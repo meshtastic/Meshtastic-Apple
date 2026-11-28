@@ -118,6 +118,14 @@ struct NodeList: View {
 				.navigationSplitViewStyle(.balanced)
 			}
 		}
+		// A link to a node that's no longer stored (a widget showing a node that has since
+		// been removed) would open an empty "Select a Node" screen. Show the list instead.
+		.task(id: router.selectedNodeNum) {
+			guard let selectedNum = router.selectedNodeNum,
+				  router.cachedNodeInfo(id: selectedNum, context: context) == nil else { return }
+			Logger.services.info("🛣 [App] Node \(selectedNum, privacy: .public) not found; showing the node list")
+			router.popToRoot(tab: .nodes)
+		}
 		.onAppear {
 			filters.fallbackLocation = connectedNode?.latestPosition?.nodeCoordinate
 		}
