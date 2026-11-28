@@ -59,6 +59,8 @@ The same **Widgets** sheet lists the Meshtastic Home Screen and Lock Screen widg
 
 Every widget has settings. On the Home Screen, touch and hold it and choose **Edit Widget**. On the Lock Screen, touch and hold it, tap **Customize**, then **Lock Screen**, and tap the widget.
 
+Tapping a widget that shows a node opens that node's details. If the node has since been removed from the app, it opens the node list instead.
+
 - **Mesh Status**: **Readings** picks what the small size shows and in what order, up to six of nodes online, battery, channel utilization, airtime, unread messages, uptime, and packets sent, received and relayed, and duplicates.
 - **Node Tracker**: the node, and on the small size **Readings Shown**, 2, 3, 6 or 8 of the node's telemetry readings under its battery and signal.
 - **Messages**: **Show** picks all messages, direct messages or one channel, and **Unread Only** leaves out what you've read.
