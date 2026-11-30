@@ -2350,6 +2350,12 @@
             "value" : "크기 비교용 바나나"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Banan dla skali"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -2679,6 +2685,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Aperçu de l’étiquette du canal %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Podgląd etykiety kanału %@"
           }
         },
         "ru" : {
@@ -4307,6 +4319,12 @@
             "value" : "지도 파일을 가져올 수 없음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się zaimportować pliku mapy"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -5324,6 +5342,12 @@
             "value" : "쇼케이스 진입"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz prezentację"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -5834,6 +5858,12 @@
             "value" : "Pour les étiquettes prédécoupées de 12 mm sur une Niimbot D110."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Do wycinanych etykiet 12 mm w drukarce Niimbot D110."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -6033,6 +6063,12 @@
             "value" : "Longueur de l’étiquette"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Długość etykiety"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -6154,6 +6190,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Aperçu du badge de %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Podgląd identyfikatora %@"
           }
         },
         "ru" : {
@@ -6295,6 +6337,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Antérieur à %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starszy niż %@"
           }
         },
         "pt-BR" : {
@@ -6887,6 +6935,12 @@
             "value" : "Imprimer une autre"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drukuj kolejną"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -6908,6 +6962,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Imprimer l’étiquette du canal"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drukuj etykietę kanału"
           }
         },
         "ru" : {
@@ -6933,6 +6993,12 @@
             "value" : "Imprimer une étiquette"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drukuj etykietę"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -6954,6 +7020,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Imprimer un badge"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drukuj identyfikator"
           }
         },
         "ru" : {
@@ -7000,6 +7072,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Impression…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Drukowanie…"
           }
         },
         "ru" : {
@@ -7488,6 +7566,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Recherche… Allumez l’imprimante et fermez l’app Niimbot."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Szukam… Włącz drukarkę i zamknij aplikację Niimbot."
           }
         },
         "ru" : {
@@ -8374,6 +8458,12 @@
             "value" : "Activez Bluetooth pour trouver l’imprimante."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Włącz Bluetooth, aby znaleźć drukarkę."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -9103,6 +9193,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Home"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ekran główny"
           }
         },
         "pt-BR" : {
@@ -18142,6 +18238,12 @@
             "value" : "케이스 확대"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przybliż obudowę"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -18222,6 +18324,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "축소"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oddal"
           }
         },
         "pt-BR" : {
@@ -18306,6 +18414,12 @@
             "value" : "화면 확대"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przybliż ekran"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -18387,6 +18501,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "전체 화면으로 보기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pełny ekran"
           }
         },
         "pt-BR" : {
@@ -18814,6 +18934,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "앱에서 열기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz w aplikacji"
           }
         },
         "pt-BR" : {
@@ -19757,6 +19883,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "서 있음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Na stojąco"
           }
         },
         "pt-BR" : {
@@ -22493,6 +22625,12 @@
             "value" : "녹화 중지"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zatrzymaj nagrywanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -25198,6 +25336,12 @@
             "value" : "%@의 3D 모델"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Model 3D: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -25902,6 +26046,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "오후"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Popołudnie"
           }
         },
         "pt-BR" : {
@@ -31094,6 +31244,12 @@
             "value" : "장치 측정 데이터"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "metryki urządzenia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -32588,6 +32744,12 @@
             "value" : "저녁"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wieczór"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -33108,6 +33270,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "보통"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Średnia"
           }
         },
         "pt-BR" : {
@@ -34341,6 +34509,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "2색 디스플레이의 상단 막대 반전"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odwrócony górny pasek dla wyświetlacza dwukolorowego"
           }
         },
         "pt-BR" : {
@@ -54967,6 +55141,12 @@
             "value" : "정오"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Południe"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -55309,6 +55489,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "오전"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rano"
           }
         },
         "pt-BR" : {
@@ -56775,6 +56961,12 @@
             "value" : "야간"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noc"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -58001,6 +58193,12 @@
             "value" : "현재 LoRa에서 수신되지 않음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niesłyszany na bieżącym LoRa"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -58082,6 +58280,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "현재 LoRa 설정에서 수신되지 않음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niesłyszany na bieżących ustawieniach LoRa"
           }
         },
         "pt-BR" : {
@@ -59835,6 +60039,12 @@
             "value" : "전력 측정 데이터"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "metryki zasilania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -60272,6 +60482,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "무작위 PIN"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Losowy PIN"
           }
         },
         "pt-BR" : {
@@ -64513,6 +64729,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "공간 지도"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mapa przestrzenna"
           }
         },
         "pt-BR" : {
@@ -85837,6 +86059,12 @@
             "value" : "고급 설정"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ustawienie zaawansowane"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -86870,6 +87098,12 @@
             "value" : "대기질 측정 데이터"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "metryki jakości powietrza"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -86950,6 +87184,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "대기질 측정 데이터"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Metryki jakości powietrza"
           }
         },
         "pt-BR" : {
@@ -89502,6 +89742,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "항상 켜짐"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zawsze włączony"
           }
         },
         "pt-BR" : {
@@ -92520,6 +92766,12 @@
             "value" : "AQI"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AQI"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -92600,6 +92852,12 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "AQI "
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "AQI "
           }
         },
@@ -92686,6 +92944,12 @@
             "value" : "AQI %1$lld, %2$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AQI %1$lld, %2$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -92766,6 +93030,12 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "AQI %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "AQI %lld"
           }
         },
@@ -92856,6 +93126,12 @@
         "ko" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "AQI %1$lld, %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "AQI %1$lld, %2$@"
           }
         },
@@ -95375,6 +95651,12 @@
             "value" : "노드 데이터베이스 백업 및 복원 중…"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tworzenie i przywracanie kopii bazy węzłów…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -97396,6 +97678,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "자전거 타기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rower"
           }
         },
         "pt-BR" : {
@@ -99454,6 +99742,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "이전 버전의 메시지와 노드를 가져오는 중…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przenoszenie wiadomości i węzłów z wcześniejszej wersji…"
           }
         },
         "pt-BR" : {
@@ -105952,6 +106246,12 @@
             "value" : "채널/키 불일치"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niezgodność kanału lub klucza"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -106666,6 +106966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "충전 중"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ŁAD"
           }
         },
         "pt-BR" : {
@@ -122729,6 +123035,12 @@
             "value" : "수신자에게 전달됨"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dostarczono do odbiorcy"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -122810,6 +123122,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "지원 중단됨 — 지원되는 설정으로 변경하십시오."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przestarzałe — przejdź na obsługiwane ustawienie"
           }
         },
         "pt-BR" : {
@@ -123272,6 +123590,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "상세 정보"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Szczegóły"
           }
         },
         "pt-BR" : {
@@ -125433,6 +125757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장치 측정 데이터"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Metryki urządzenia"
           }
         },
         "pt-BR" : {
@@ -132333,6 +132663,12 @@
             "value" : "운전"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jazda samochodem"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -137935,6 +138271,12 @@
             "value" : "%@에 진입함"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wszedł w %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -138203,6 +138545,12 @@
             "value" : "환경 측정 데이터"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "metryki środowiskowe"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -138283,6 +138631,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "환경 측정 데이터"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Metryki środowiskowe"
           }
         },
         "pt-BR" : {
@@ -142376,6 +142730,12 @@
             "value" : "만료: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wygasa: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -145079,6 +145439,12 @@
             "value" : "태그에 연결하는 데 실패했습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się połączyć z tagiem."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -145538,6 +145904,12 @@
             "value" : "태그를 읽는 데 실패했습니다"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się odczytać tagu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -145618,6 +145990,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "태그에 쓰는 데 실패했습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się zapisać tagu."
           }
         },
         "pt-BR" : {
@@ -146741,6 +147119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사용 가능한 파일"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pliki dostępne"
           }
         },
         "pt-BR" : {
@@ -150166,6 +150550,12 @@
             "value" : "따라가기"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Śledź"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -152360,6 +152750,12 @@
             "value" : "노드에서 수신 (RX): %lld"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Z radia (RX): %lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -152708,6 +153104,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "일반"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ogólne"
           }
         },
         "pt-BR" : {
@@ -156458,6 +156860,12 @@
             "value" : "위험"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niebezpieczna"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -158793,6 +159201,12 @@
             "value" : "비밀번호 숨기기"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ukryj hasło"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -159414,6 +159828,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "하이킹"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wędrówka"
           }
         },
         "pt-BR" : {
@@ -160050,6 +160470,12 @@
             "value" : "iPhone을 Meshtastic NFC 태그 가까이에 대세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zbliż iPhone'a do tagu NFC Meshtastic."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -160130,6 +160556,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone을 NFC 태그 가까이에 대세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zbliż iPhone'a do tagu NFC."
           }
         },
         "pt-BR" : {
@@ -160863,6 +161295,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "호스트 측정 데이터"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "statystyki hosta"
           }
         },
         "pt-BR" : {
@@ -169353,6 +169791,12 @@
             "value" : "유효하지 않은 페이로드입니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nieprawidłowe dane."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -176619,6 +177063,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "로컬 통계"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "statystyki lokalne"
           }
         },
         "pt-BR" : {
@@ -184190,6 +184640,12 @@
             "value" : "최대 홉 수"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maks. skoków"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -184270,6 +184726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "최대 패킷 수"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maks. pakietów"
           }
         },
         "pt-BR" : {
@@ -237678,6 +238140,12 @@
             "value" : "모델 저작권"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prawa autorskie modelu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -238208,6 +238676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "태그가 두 개 이상 감지되었습니다. 한 번에 하나의 태그만 인식시켜 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wykryto więcej niż jeden tag. Zbliż tylko jeden."
           }
         },
         "pt-BR" : {
@@ -239655,6 +240129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MQTT 업링크 활성화"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uplink MQTT włączony"
           }
         },
         "pt-BR" : {
@@ -241396,6 +241876,12 @@
             "value" : "연결된 무선 장치 필요"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wymaga połączonego radia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -243029,6 +243515,12 @@
             "value" : "NFC 태그를 성공적으로 읽었습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odczytano tag NFC."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -243109,6 +243601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NFC 태그에 성공적으로 기록했습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapisano tag NFC."
           }
         },
         "pt-BR" : {
@@ -244358,6 +244856,12 @@
             "value" : "데이터 없음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brak danych"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -244444,6 +244948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 태그에서 데이터를 찾을 수 없습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Na tym tagu nie ma danych."
           }
         },
         "pt-BR" : {
@@ -245902,6 +246412,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 태그에서 Meshtastic 링크를 찾을 수 없습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Na tym tagu nie ma linku Meshtastic."
           }
         },
         "pt-BR" : {
@@ -255368,6 +255884,12 @@
             "value" : "부팅 시에만"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tylko przy uruchomieniu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -256716,6 +257238,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "앱 창에서 열기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz w oknie aplikacji"
           }
         },
         "pt-BR" : {
@@ -259504,6 +260032,12 @@
             "value" : "버저 GPIO 출력 핀"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pin GPIO wyjścia brzęczyka "
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -259874,6 +260408,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "오버랜딩"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Overlanding"
           }
         },
         "pt-BR" : {
@@ -260404,6 +260944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "패킷 수"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Liczba pakietów"
           }
         },
         "pt-BR" : {
@@ -266273,6 +266819,12 @@
             "value" : "전력 측정 데이터"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Metryki zasilania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -268637,6 +269189,12 @@
             "value" : "iCloud 키체인에서 개인 키를 삭제했습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Klucz prywatny usunięto z pęku kluczy iCloud."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -268718,6 +269276,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "iCloud 키체인에서 개인 키를 삭제하지 못했습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się usunąć klucza prywatnego z pęku kluczy iCloud."
           }
         },
         "pt-BR" : {
@@ -268803,6 +269367,12 @@
             "value" : "iCloud 키체인에 개인 키를 저장하지 못했습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się zapisać klucza prywatnego w pęku kluczy iCloud."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -268884,6 +269454,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "iCloud 키체인에서 개인 키를 복원했습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Klucz prywatny przywrócono z pęku kluczy iCloud."
           }
         },
         "pt-BR" : {
@@ -268969,6 +269545,12 @@
             "value" : "iCloud 키체인에 개인 키를 저장했습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Klucz prywatny zapisano w pęku kluczy iCloud."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -269050,6 +269632,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "iCloud 키체인에서 개인 키 값을 찾을 수 없습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie znaleziono klucza prywatnego w pęku kluczy iCloud."
           }
         },
         "pt-BR" : {
@@ -270426,6 +271014,12 @@
             "value" : "PTT GPIO 핀 번호입니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numer pinu GPIO dla push-to-talk."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -270513,6 +271107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전원"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ZAS"
           }
         },
         "pt-BR" : {
@@ -278779,6 +279379,12 @@
             "value" : "대기질 측정 데이터 요청"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poproś o metryki jakości powietrza"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -278860,6 +279466,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "장치 측정 데이터 요청"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poproś o metryki urządzenia"
           }
         },
         "pt-BR" : {
@@ -278945,6 +279557,12 @@
             "value" : "환경 측정 데이터 요청"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poproś o metryki środowiskowe"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -279028,6 +279646,12 @@
             "value" : "호스트 측정 데이터 요청"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poproś o statystyki hosta"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -279108,6 +279732,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "로컬 통계 요청"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poproś o statystyki lokalne"
           }
         },
         "pt-BR" : {
@@ -279375,6 +280005,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "전력 측정 데이터 요청"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poproś o metryki zasilania"
           }
         },
         "pt-BR" : {
@@ -300248,6 +300884,12 @@
             "value" : "3D 모델 보기"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pokaż model 3D"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -301805,6 +302447,12 @@
             "value" : "암호 표시"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pokaż hasło"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -301886,6 +302534,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "사진 보기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pokaż zdjęcie"
           }
         },
         "pt-BR" : {
@@ -305925,6 +306579,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "스키"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Narciarstwo"
           }
         },
         "pt-BR" : {
@@ -312739,6 +313399,12 @@
             "value" : "태그가 NDEF를 지원하지 않습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tag nie obsługuje NDEF."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -312821,6 +313487,12 @@
             "value" : "태그가 읽기 전용입니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tag jest tylko do odczytu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -312901,6 +313573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "태그 용량이 부족하여 이 데이터를 저장할 수 없습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tag jest za mały na te dane."
           }
         },
         "pt-BR" : {
@@ -325471,6 +326149,12 @@
             "value" : "이 장치는 선택한 간격으로 거리 테스트 메시지를 전송합니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "To urządzenie będzie wysyłać wiadomości Range Test w wybranym interwale."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -328512,6 +329196,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "이 무선 장치는 관리 대상이므로 여기에서 설정할 수 없음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "To radio jest zarządzane i nie można go tu skonfigurować"
           }
         },
         "pt-BR" : {
@@ -332402,6 +333092,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "노드로 전송(TX): %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Do radia (TX): %lld"
           }
         },
         "pt-BR" : {
@@ -338272,6 +338968,12 @@
             "value" : "나쁨"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niezdrowa"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -338353,6 +339055,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "민감군에 나쁨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niezdrowa dla wrażliwych"
           }
         },
         "pt-BR" : {
@@ -340163,6 +340871,12 @@
             "value" : "지원되지 않는 태그 상태입니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nieobsługiwany stan tagu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -341341,6 +342055,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "업데이트됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaktualizowano: %@"
           }
         },
         "pt-BR" : {
@@ -344799,6 +345519,12 @@
             "value" : "사용자 업로드"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przesłane przez użytkownika"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -347167,6 +347893,12 @@
             "value" : "매우 나쁨"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bardzo niezdrowa"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -349345,6 +350077,12 @@
             "value" : "걷기"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spacer"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -351451,6 +352189,12 @@
             "value" : "Wi-Fi 프로비저닝"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Konfiguracja Wi-Fi"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -352627,6 +353371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NFC 태그에 쓰기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapisz na tagu NFC"
           }
         },
         "pt-BR" : {
