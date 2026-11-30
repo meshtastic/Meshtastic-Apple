@@ -17,7 +17,7 @@ The Meshtastic app connects to your radio over Bluetooth Low Energy (BLE). You c
 
 The app remembers your preferred device and reconnects automatically when the radio is in range.
 
-A radio that connects with no LoRa region set opens the radio setup flow (region, preset and name, and on firmware 2.8 status and nearby meshes). **Set Up Radio** on the Connect screen opens it again any time; see [Getting Started](getting-started.md#step-3-set-up-your-radio).
+A radio that connects with no LoRa region set opens the radio setup flow (region, preset and name, and on firmware 2.8 status and nearby meshes). **Set Up Radio** on the Connect screen opens it again any time, and reads **Edit Radio Settings** once the radio has been set up; see [Getting Started](getting-started.md#step-3-set-up-your-radio).
 
 ## Connecting from a QR Code or NFC Tag
 
@@ -58,6 +58,8 @@ On iOS 18 and later, a running Live Activity also appears in the Smart Stack on 
 The same **Widgets** sheet lists the Meshtastic Home Screen and Lock Screen widgets (Mesh Status, Node Tracker, Telemetry, Messages, Node Map and Trace Route) and the Control Center controls, and shows which ones are on your screens. iOS doesn't let an app place a widget or a control, so the sheet gives the steps. On the Home Screen, touch and hold an empty spot, tap **Edit**, then **Add Widget**, and search for Meshtastic. On the Lock Screen, touch and hold it, tap **Customize**, then **Lock Screen**, tap the widget area and choose Meshtastic.
 
 Every widget has settings. On the Home Screen, touch and hold it and choose **Edit Widget**. On the Lock Screen, touch and hold it, tap **Customize**, then **Lock Screen**, and tap the widget.
+
+Tapping a widget that shows a node opens that node's details. If the node has since been removed from the app, it opens the node list instead.
 
 - **Mesh Status**: **Readings** picks what the small size shows and in what order, up to six of nodes online, battery, channel utilization, airtime, unread messages, uptime, and packets sent, received and relayed, and duplicates.
 - **Node Tracker**: the node, and on the small size **Readings Shown**, 2, 3, 6 or 8 of the node's telemetry readings under its battery and signal.

@@ -12,10 +12,22 @@ struct RadioSetupIntroPage: View {
 	let model: RadioSetupModel
 	let onNotNow: () -> Void
 
+	private var title: String {
+		model.isEditing
+			? String(localized: "Edit Radio Settings", comment: "Radio setup intro title for a radio that has been set up")
+			: String(localized: "Set Up Your Radio", comment: "Radio setup intro title")
+	}
+
+	private var intro: AttributedString {
+		model.isEditing
+			? AttributedString(localized: "Check or change the settings your radio uses on the mesh.", comment: "Radio setup intro for a radio that has been set up")
+			: AttributedString(localized: "A few settings get your radio talking on the mesh. You can change them later in Settings.", comment: "Radio setup intro")
+	}
+
 	var body: some View {
 		OnboardingPage(
-			title: String(localized: "Set Up Your Radio", comment: "Radio setup intro title"),
-			intro: AttributedString(localized: "A few settings get your radio talking on the mesh. You can change them later in Settings.", comment: "Radio setup intro"),
+			title: title,
+			intro: intro,
 			buttonTitle: String(localized: "Get started"),
 			secondaryButtonTitle: String(localized: "Not Now", comment: "Radio setup; closes the flow"),
 			secondaryAction: onNotNow,

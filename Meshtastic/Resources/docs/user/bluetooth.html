@@ -17,7 +17,7 @@
 <li>Tap your device name in the list to connect.</li>
 </ol>
 <p>The app remembers your preferred device and reconnects automatically when the radio is in range.</p>
-<p>A radio that connects with no LoRa region set opens the radio setup flow (region, preset and name, and on firmware 2.8 status and nearby meshes). <strong>Set Up Radio</strong> on the Connect screen opens it again any time; see <a href="getting-started.html#step-3-set-up-your-radio">Getting Started</a>.</p>
+<p>A radio that connects with no LoRa region set opens the radio setup flow (region, preset and name, and on firmware 2.8 status and nearby meshes). <strong>Set Up Radio</strong> on the Connect screen opens it again any time, and reads <strong>Edit Radio Settings</strong> once the radio has been set up; see <a href="getting-started.html#step-3-set-up-your-radio">Getting Started</a>.</p>
 <h2 id="connecting-from-a-qr-code-or-nfc-tag">Connecting from a QR Code or NFC Tag</h2>
 <p>Some radios show a connect code on their screen, and provisioning tools print one on a label. Scan it with the Camera app, or read an NFC tag with <strong>Settings → Tools → Scan NFC Tag</strong>, and the app asks <strong>Connect to this device?</strong> with the radio's address. Nothing happens until you tap <strong>Connect</strong>, and <strong>Cancel</strong> leaves your current connection alone.</p>
 <ul>
@@ -43,6 +43,7 @@
 <h3 id="widgets-and-controls">Widgets and controls</h3>
 <p>The same <strong>Widgets</strong> sheet lists the Meshtastic Home Screen and Lock Screen widgets (Mesh Status, Node Tracker, Telemetry, Messages, Node Map and Trace Route) and the Control Center controls, and shows which ones are on your screens. iOS doesn't let an app place a widget or a control, so the sheet gives the steps. On the Home Screen, touch and hold an empty spot, tap <strong>Edit</strong>, then <strong>Add Widget</strong>, and search for Meshtastic. On the Lock Screen, touch and hold it, tap <strong>Customize</strong>, then <strong>Lock Screen</strong>, tap the widget area and choose Meshtastic.</p>
 <p>Every widget has settings. On the Home Screen, touch and hold it and choose <strong>Edit Widget</strong>. On the Lock Screen, touch and hold it, tap <strong>Customize</strong>, then <strong>Lock Screen</strong>, and tap the widget.</p>
+<p>Tapping a widget that shows a node opens that node's details. If the node has since been removed from the app, it opens the node list instead.</p>
 <ul>
 <li><strong>Mesh Status</strong>: <strong>Readings</strong> picks what the small size shows and in what order, up to six of nodes online, battery, channel utilization, airtime, unread messages, uptime, and packets sent, received and relayed, and duplicates.</li>
 <li><strong>Node Tracker</strong>: the node, and on the small size <strong>Readings Shown</strong>, 2, 3, 6 or 8 of the node's telemetry readings under its battery and signal.</li>

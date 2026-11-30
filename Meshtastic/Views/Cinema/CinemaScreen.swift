@@ -180,7 +180,7 @@ struct CinemaScreen: View {
 	@EnvironmentObject private var appState: AppState
 	@EnvironmentObject private var accessoryManager: AccessoryManager
 	@EnvironmentObject private var lockdown: LockdownCoordinator
-	/// The radio setup flow, from the Set Up Radio rows on Connect and Settings.
+	/// The radio setup flow, from the setup rows on Connect and Settings.
 	@State private var radioSetupRequest: RadioSetupRequest?
 
 	var body: some View {

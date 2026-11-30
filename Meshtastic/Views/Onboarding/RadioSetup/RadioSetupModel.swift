@@ -28,6 +28,59 @@ enum RadioSetupStep: Hashable, CaseIterable {
 	}
 }
 
+/// What the rows that open the flow offer for the connected radio: Set Up Radio until
+/// something the flow sets beyond the region has changed from the firmware's defaults,
+/// then Edit Radio Settings.
+enum RadioSetupEntry: Equatable {
+	/// No region, so the radio can't talk to anyone yet.
+	case regionNotSet
+	/// A region, with the preset, names and status still the firmware's defaults.
+	case setUp
+	/// The radio has been set up, so the flow edits it.
+	case edit
+
+	/// The rule, from what the store has for the radio. The LoRa values are nil until the radio
+	/// sends its config, and the status is nil before firmware 2.8. A licensed operator's long
+	/// name is made from the call sign, so a licensed radio counts as set up.
+	init(
+		nodeNum: Int64,
+		regionCode: Int?,
+		usePreset: Bool?,
+		modemPreset: Int?,
+		longName: String?,
+		shortName: String?,
+		status: String?,
+		isLicensed: Bool
+	) {
+		let changedPreset = usePreset == false || (modemPreset ?? ModemPresets.longFast.rawValue) != ModemPresets.longFast.rawValue
+		let hasStatus = !(status ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+		if regionCode == RegionCodes.unset.rawValue {
+			self = .regionNotSet
+		} else if isLicensed || changedPreset || hasStatus || !Self.hasDefaultNames(nodeNum: nodeNum, longName: longName, shortName: shortName) {
+			self = .edit
+		} else {
+			self = .setUp
+		}
+	}
+
+	/// The firmware names a new radio "Meshtastic" and the last four hex digits of its node
+	/// number, with those four digits as the short name. A name not known yet counts as default.
+	private static func hasDefaultNames(nodeNum: Int64, longName: String?, shortName: String?) -> Bool {
+		let last4 = String(nodeNum.toHex().suffix(4))
+		let defaultLong = (longName ?? "").isEmpty || longName?.lowercased() == "meshtastic \(last4)"
+		let defaultShort = (shortName ?? "").isEmpty || shortName?.lowercased() == last4
+		return defaultLong && defaultShort
+	}
+
+	/// The connected radio's entry. No region wins; then the live node once it has loaded, then
+	/// what the store had for the radio while it connects, then Set Up Radio for a radio the app
+	/// hasn't stored. `live` and `stored` are worked out without the region.
+	static func forConnectedRadio(regionCode: Int?, live: RadioSetupEntry?, stored: RadioSetupEntry?) -> RadioSetupEntry {
+		if regionCode == RegionCodes.unset.rawValue { return .regionNotSet }
+		return live ?? stored ?? .setUp
+	}
+}
+
 @MainActor @Observable
 final class RadioSetupModel {
 	static let shortNameBytes = 4
@@ -46,6 +99,8 @@ final class RadioSetupModel {
 	let isLicensed: Bool
 	let longNameLimit: Int
 	let isUnmessagable: Bool
+	/// The radio had been set up before the flow opened, so the intro reads Edit Radio Settings.
+	let isEditing: Bool
 
 	/// What the radio reported, and the draft the pages edit.
 	private(set) var loaded: Config.LoRaConfig
@@ -105,6 +160,16 @@ final class RadioSetupModel {
 		self.shortName = shortName
 		self.loadedStatus = status
 		self.status = status
+		self.isEditing = RadioSetupEntry(
+			nodeNum: nodeNum,
+			regionCode: loRaConfig.region.rawValue,
+			usePreset: loRaConfig.usePreset,
+			modemPreset: loRaConfig.modemPreset.rawValue,
+			longName: longName,
+			shortName: shortName,
+			status: supports2_8 ? status : nil,
+			isLicensed: isLicensed
+		) == .edit
 	}
 
 	/// Copies what the flow needs from the node in the store. Nil when the node is not there.

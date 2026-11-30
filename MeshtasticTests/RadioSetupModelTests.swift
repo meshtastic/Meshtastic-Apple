@@ -68,6 +68,12 @@ struct RadioSetupModelTests {
 		#expect(Set(RadioSetupStep.allCases.map(\.screenName)).count == RadioSetupStep.allCases.count)
 	}
 
+	@Test func theIntroReadsEditOnceTheRadioHasBeenSetUp() {
+		#expect(!model().isEditing, "no region yet")
+		#expect(!model(region: .us).isEditing, "a region alone")
+		#expect(model(region: .us, longName: "Base Camp").isEditing)
+	}
+
 	// MARK: Region and preset
 
 	@Test func nothingChangesUntilTheUserDoes() {
@@ -274,5 +280,66 @@ struct RadioSetupModelTests {
 		#expect(sent.offerFrequencySlot == 20)
 		#expect(sent.intervalSecs == 7200)
 		#expect(sent.targets == [MeshBeaconTargetValues(preset: 0, region: 1, channelIndex: 0, frequencySlot: 0)])
+	}
+}
+
+@Suite("RadioSetupEntry")
+struct RadioSetupEntryTests {
+
+	/// Node 0x1234abcd with a US region and everything else as the firmware leaves it.
+	private func entry(
+		regionCode: Int? = RegionCodes.us.rawValue,
+		usePreset: Bool? = true,
+		modemPreset: ModemPresets? = .longFast,
+		longName: String? = "Meshtastic abcd",
+		shortName: String? = "abcd",
+		status: String? = nil,
+		isLicensed: Bool = false
+	) -> RadioSetupEntry {
+		RadioSetupEntry(
+			nodeNum: 0x1234ABCD, regionCode: regionCode, usePreset: usePreset, modemPreset: modemPreset?.rawValue,
+			longName: longName, shortName: shortName, status: status, isLicensed: isLicensed)
+	}
+
+	@Test func anUnsetRegionComesFirst() {
+		#expect(entry(regionCode: RegionCodes.unset.rawValue) == .regionNotSet)
+		#expect(entry(regionCode: RegionCodes.unset.rawValue, longName: "Base Camp", isLicensed: true) == .regionNotSet)
+	}
+
+	@Test func aRegionAloneStillOffersSetUp() {
+		#expect(entry() == .setUp)
+		#expect(entry(regionCode: nil, usePreset: nil, modemPreset: nil, longName: nil, shortName: nil) == .setUp, "nothing reported yet")
+	}
+
+	@Test func aChangedPresetMeansEdit() {
+		#expect(entry(modemPreset: .longTurbo) == .edit)
+		#expect(entry(usePreset: false) == .edit, "custom modem settings")
+	}
+
+	@Test func aChangedNameMeansEdit() {
+		#expect(entry(longName: "Base Camp") == .edit)
+		#expect(entry(shortName: "BC") == .edit)
+		#expect(entry(longName: "Meshtastic 1234", shortName: "1234") == .edit, "another radio's default names")
+	}
+
+	@Test func theDefaultNamesMatchInEitherCase() {
+		#expect(entry(longName: "Meshtastic ABCD", shortName: "ABCD") == .setUp)
+	}
+
+	@Test func aStatusMeansEdit() {
+		#expect(entry(status: "On the trail") == .edit)
+		#expect(entry(status: " \n") == .setUp)
+	}
+
+	@Test func aLicensedOperatorMeansEdit() {
+		#expect(entry(isLicensed: true) == .edit)
+	}
+
+	@Test func theConnectedRadioUsesTheLiveNodeThenTheStoredOne() {
+		let us = RegionCodes.us.rawValue
+		#expect(RadioSetupEntry.forConnectedRadio(regionCode: RegionCodes.unset.rawValue, live: .edit, stored: .edit) == .regionNotSet)
+		#expect(RadioSetupEntry.forConnectedRadio(regionCode: us, live: .setUp, stored: .edit) == .setUp)
+		#expect(RadioSetupEntry.forConnectedRadio(regionCode: nil, live: nil, stored: .edit) == .edit, "still connecting")
+		#expect(RadioSetupEntry.forConnectedRadio(regionCode: us, live: nil, stored: nil) == .setUp, "a radio the app hasn't stored")
 	}
 }
