@@ -1411,7 +1411,8 @@ extension AccessoryManager {
 		return DeviceRoles(rawValue: Int(connectedNodeUser.role))
 	}
 
-	func checkIsVersionSupported(forVersion: String) -> Bool {
+	/// The firmware version the capability checks compare against, or nil when none is known.
+	var capabilityFirmwareVersion: String? {
 		// Prefer the live `connectedVersion` (full string including build hash,
 		// e.g. "2.8.0.3a0c08b"). Fall back to the persisted UserDefaults value
 		// (stripped of trailing hash, e.g. "2.8.0") because
@@ -1419,13 +1420,15 @@ extension AccessoryManager {
 		// reconnects before `handleDeviceMetadata` repopulates it — using only
 		// `connectedVersion` in that window collapses `myVersion` to "0.0.0"
 		// and incorrectly returns false for every capability check.
-		let storedVersion = UserDefaults.firmwareVersion
-		let myVersion: String
 		if let live = connectedVersion, !live.isEmpty {
-			myVersion = live
-		} else if storedVersion != "0.0.0" {
-			myVersion = storedVersion
-		} else {
+			return live
+		}
+		let storedVersion = UserDefaults.firmwareVersion
+		return storedVersion != "0.0.0" ? storedVersion : nil
+	}
+
+	func checkIsVersionSupported(forVersion: String) -> Bool {
+		guard let myVersion = capabilityFirmwareVersion else {
 			// No firmware info at all — be permissive (matches the prior
 			// "first-launch" behavior; newer firmware is the common case).
 			return true

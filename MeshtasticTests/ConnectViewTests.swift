@@ -556,6 +556,33 @@ struct ConnectViewCreationTests {
 		context.delete(node)
 		try context.save()
 	}
+
+	// MARK: storedRadioSetupEntry(for:in:) — the label while a radio connects
+
+	@Test func storedRadioSetupEntry_twoRadios_readsTheRequestedOne() {
+		let context = freshContext()
+		let changed = NodeInfoEntity()
+		changed.num = 0x7172_7374
+		context.insert(changed)
+		let loRaConfig = LoRaConfigEntity()
+		loRaConfig.modemPreset = Int32(ModemPresets.longTurbo.rawValue)
+		context.insert(loRaConfig)
+		changed.loRaConfig = loRaConfig
+		let untouched = NodeInfoEntity()
+		untouched.num = 0x7172_7375
+		context.insert(untouched)
+
+		#expect(Connect.storedRadioSetupEntry(for: 0x7172_7374, in: context) == .edit)
+		#expect(Connect.storedRadioSetupEntry(for: 0x7172_7375, in: context) == .setUp)
+	}
+
+	@Test func storedRadioSetupEntry_nilDeviceNum_returnsNil() {
+		#expect(Connect.storedRadioSetupEntry(for: nil, in: freshContext()) == nil)
+	}
+
+	@Test func storedRadioSetupEntry_unknownNum_returnsNil() {
+		#expect(Connect.storedRadioSetupEntry(for: 0x7172_7399, in: freshContext()) == nil)
+	}
 }
 
 // MARK: - ConnectedDevice View Tests

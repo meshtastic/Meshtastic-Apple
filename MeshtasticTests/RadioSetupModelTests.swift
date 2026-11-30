@@ -80,7 +80,7 @@ struct RadioSetupModelTests {
 	@Test func eachSettingTheFlowSetsMeansEditing() {
 		#expect(!model(region: .us, supports2_8: false, status: "On the trail").isEditing, "no status before 2.8")
 		#expect(model(region: .us, status: "On the trail").isEditing)
-		#expect(model(region: .us, isLicensed: true).isEditing)
+		#expect(!model(region: .us, isLicensed: true).isEditing, "licensed with only a region set")
 		#expect(model(region: .us, preset: .longTurbo).isEditing)
 		#expect(model(region: .us, usePreset: false).isEditing, "custom modem settings")
 	}
@@ -313,17 +313,16 @@ struct RadioSetupEntryTests {
 		modemPreset: ModemPresets? = .longFast,
 		longName: String? = "Meshtastic abcd",
 		shortName: String? = "abcd",
-		status: String? = nil,
-		isLicensed: Bool = false
+		status: String? = nil
 	) -> RadioSetupEntry {
 		RadioSetupEntry(
 			nodeNum: 0x1234ABCD, regionCode: regionCode, usePreset: usePreset, modemPreset: modemPreset?.rawValue,
-			longName: longName, shortName: shortName, status: status, isLicensed: isLicensed)
+			longName: longName, shortName: shortName, status: status)
 	}
 
 	@Test func anUnsetRegionComesFirst() {
 		#expect(entry(regionCode: RegionCodes.unset.rawValue) == .regionNotSet)
-		#expect(entry(regionCode: RegionCodes.unset.rawValue, longName: "Base Camp", isLicensed: true) == .regionNotSet)
+		#expect(entry(regionCode: RegionCodes.unset.rawValue, longName: "Base Camp") == .regionNotSet)
 	}
 
 	@Test func aRegionAloneStillOffersSetUp() {
@@ -351,8 +350,11 @@ struct RadioSetupEntryTests {
 		#expect(entry(status: " \n") == .setUp)
 	}
 
-	@Test func aLicensedOperatorMeansEdit() {
-		#expect(entry(isLicensed: true) == .edit)
+	@Test func theFirmwareHasAStatusFrom28() {
+		#expect(!RadioSetupEntry.firmwareHasStatus("2.7.15"))
+		#expect(RadioSetupEntry.firmwareHasStatus("2.8.0"))
+		#expect(RadioSetupEntry.firmwareHasStatus(nil), "a version that isn't known counts")
+		#expect(RadioSetupEntry.firmwareHasStatus(""), "a version that isn't known counts")
 	}
 
 	@Test func theConnectedRadioUsesTheLiveNodeThenTheStoredOne() {

@@ -240,4 +240,15 @@ struct SettingsNodeSortTests {
 		#expect(olderSnapshot.radioSetupEntry == .setUp)
 		#expect(currentSnapshot.radioSetupEntry == .edit)
 	}
+
+	@Test("Rebuilding the snapshots for another connected radio moves the setup row's label")
+	func setupEntryFollowsTheConnectedRadio() throws {
+		let radioA = try makeRadio(num: 7_800_006, preset: .longTurbo)
+		let radioB = try makeRadio(num: 7_800_007)
+
+		let withA = SettingsNodeSnapshot.snapshots(of: [radioA, radioB], connectedNum: 7_800_006)
+		#expect(withA.map(\.radioSetupEntry) == [RadioSetupEntry.edit, nil])
+		let withB = SettingsNodeSnapshot.snapshots(of: [radioA, radioB], connectedNum: 7_800_007)
+		#expect(withB.map(\.radioSetupEntry) == [nil, RadioSetupEntry.setUp])
+	}
 }

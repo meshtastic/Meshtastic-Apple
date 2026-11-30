@@ -218,7 +218,6 @@
             "from",
             "device",
             "connect",
-            "uses",
             "time",
             "tap",
             "short",
@@ -229,9 +228,10 @@
             "messages",
             "lets",
             "first",
-            "bluetooth"
+            "bluetooth",
+            "uses"
         ],
-        "charCount": 4826
+        "charCount": 4782
     },
     {
         "id": "lockdown",
