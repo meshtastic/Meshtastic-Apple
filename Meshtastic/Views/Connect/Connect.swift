@@ -113,7 +113,7 @@ struct Connect: View {
 	}
 
 	/// A node's names, preset and status as the setup row reads them. The region is left out.
-	private static func radioSetupEntryWithoutRegion(for node: NodeInfoEntity) -> RadioSetupEntry {
+	static func radioSetupEntryWithoutRegion(for node: NodeInfoEntity) -> RadioSetupEntry {
 		let user = node.user.flatMap { $0.modelContext != nil ? $0 : nil }
 		let loRaConfig = node.loRaConfig.flatMap { $0.modelContext != nil ? $0 : nil }
 		return RadioSetupEntry(

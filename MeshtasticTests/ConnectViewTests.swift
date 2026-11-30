@@ -504,6 +504,58 @@ struct ConnectViewCreationTests {
 			#expect(Connect.liveNode(node) == nil)  // detached after delete → guard skips it
 		}
 	}
+
+	// MARK: radioSetupEntryWithoutRegion(for:) — the setup row's reading of a node
+
+	@Test func radioSetupEntry_changedPreset_readsEdit() {
+		let context = freshContext()
+		let node = NodeInfoEntity()
+		node.num = 0x5152_5354
+		context.insert(node)
+		let loRaConfig = LoRaConfigEntity()
+		loRaConfig.modemPreset = Int32(ModemPresets.longTurbo.rawValue)
+		context.insert(loRaConfig)
+		node.loRaConfig = loRaConfig
+
+		withExtendedLifetime(context) {
+			#expect(Connect.radioSetupEntryWithoutRegion(for: node) == .edit)
+		}
+	}
+
+	@Test func radioSetupEntryWithoutRegion_removedUserAndLoRaRows_readAsDefaults() throws {
+		// Deleting the user and LoRa config rows nullifies `node.user` and `node.loRaConfig` on
+		// save, so this shows removed rows read as the firmware's defaults and nothing traps. It
+		// doesn't exercise the `modelContext` checks, which guard a row still referenced but no
+		// longer live.
+		let context = freshContext()
+		let node = NodeInfoEntity()
+		node.num = 0x6162_6364
+		context.insert(node)
+		let user = UserEntity()
+		user.num = node.num
+		user.longName = "Base Camp"
+		user.shortName = "BC"
+		context.insert(user)
+		node.user = user
+		let loRaConfig = LoRaConfigEntity()
+		loRaConfig.usePreset = false
+		context.insert(loRaConfig)
+		node.loRaConfig = loRaConfig
+		try context.save()
+		withExtendedLifetime(context) {
+			#expect(Connect.radioSetupEntryWithoutRegion(for: node) == .edit)
+		}
+
+		context.delete(user)
+		context.delete(loRaConfig)
+		try context.save()
+		withExtendedLifetime(context) {
+			#expect(Connect.radioSetupEntryWithoutRegion(for: node) == .setUp)
+		}
+
+		context.delete(node)
+		try context.save()
+	}
 }
 
 // MARK: - ConnectedDevice View Tests

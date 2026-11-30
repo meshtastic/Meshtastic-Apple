@@ -17,20 +17,23 @@ struct RadioSetupModelTests {
 	private func model(
 		region: RegionCodes = .unset,
 		preset: ModemPresets = .longFast,
+		usePreset: Bool = true,
 		supports2_8: Bool = true,
 		appliesWithoutReboot: Bool = true,
 		isLicensed: Bool = false,
 		longName: String = "Meshtastic 1234",
-		shortName: String = "1234"
+		shortName: String = "1234",
+		status: String = ""
 	) -> RadioSetupModel {
 		var lora = Config.LoRaConfig()
-		lora.usePreset = true
+		lora.usePreset = usePreset
 		lora.region = region.protoEnumValue()
 		lora.modemPreset = preset.protoEnumValue()
 		return RadioSetupModel(
 			nodeNum: 0x1234, deviceName: "Meshtastic 1234", hardwareName: "T-Beam", hardwareModelId: 4,
 			firmwareVersion: "2.8.0", supports2_8: supports2_8, appliesWithoutReboot: appliesWithoutReboot,
-			isLicensed: isLicensed, longNameLimit: 24, loRaConfig: lora, longName: longName, shortName: shortName)
+			isLicensed: isLicensed, longNameLimit: 24, loRaConfig: lora, longName: longName, shortName: shortName,
+			status: status)
 	}
 
 	// MARK: Steps
@@ -72,6 +75,23 @@ struct RadioSetupModelTests {
 		#expect(!model().isEditing, "no region yet")
 		#expect(!model(region: .us).isEditing, "a region alone")
 		#expect(model(region: .us, longName: "Base Camp").isEditing)
+	}
+
+	@Test func eachSettingTheFlowSetsMeansEditing() {
+		#expect(!model(region: .us, supports2_8: false, status: "On the trail").isEditing, "no status before 2.8")
+		#expect(model(region: .us, status: "On the trail").isEditing)
+		#expect(model(region: .us, isLicensed: true).isEditing)
+		#expect(model(region: .us, preset: .longTurbo).isEditing)
+		#expect(model(region: .us, usePreset: false).isEditing, "custom modem settings")
+	}
+
+	@Test func theIntroPageTitleAndTextFollowTheModel() {
+		let setUp = RadioSetupIntroPage(model: model(region: .us), onNotNow: {})
+		#expect(setUp.title == "Set Up Your Radio")
+		#expect(String(setUp.intro.characters) == "A few settings get your radio talking on the mesh. You can change them later in Settings.")
+		let edit = RadioSetupIntroPage(model: model(region: .us, longName: "Base Camp"), onNotNow: {})
+		#expect(edit.title == "Edit Radio Settings")
+		#expect(String(edit.intro.characters) == "Check or change the settings your radio uses on the mesh.")
 	}
 
 	// MARK: Region and preset

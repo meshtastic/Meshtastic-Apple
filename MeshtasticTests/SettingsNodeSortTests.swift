@@ -177,4 +177,67 @@ struct SettingsNodeSortTests {
 		#expect(snapshot.num == 7_790_001)
 		#expect(snapshot.isManaged)
 	}
+
+	// MARK: - Set Up Radio row
+
+	/// A radio as Settings snapshots it: its LoRa config, the firmware it reports and its status.
+	/// No user record, so its names count as the firmware's defaults.
+	private func makeRadio(
+		num: Int64,
+		region: RegionCodes = .us,
+		preset: ModemPresets = .longFast,
+		firmware: String = "2.8.0",
+		status: String? = nil
+	) throws -> NodeInfoEntity {
+		let context = sharedModelContainer.mainContext
+		let node = makeNode(num: num, favorite: false)
+		let loRaConfig = LoRaConfigEntity()
+		loRaConfig.regionCode = Int32(region.rawValue)
+		loRaConfig.modemPreset = Int32(preset.rawValue)
+		context.insert(loRaConfig)
+		node.loRaConfig = loRaConfig
+		let metadata = DeviceMetadataEntity()
+		metadata.firmwareVersion = firmware
+		context.insert(metadata)
+		node.metadata = metadata
+		node.nodeStatus = status
+		try context.save()
+		return node
+	}
+
+	@Test("The connected radio reads Edit Radio Settings once its preset has changed")
+	func connectedRadioWithChangedPreset() throws {
+		let node = try makeRadio(num: 7_800_001, preset: .longTurbo)
+
+		let snapshot = try #require(SettingsNodeSnapshot(node: node, connectedNum: 7_800_001))
+		#expect(snapshot.radioSetupEntry == .edit)
+	}
+
+	@Test("Only the connected radio's snapshot works out the setup row")
+	func otherNodesHaveNoSetupEntry() throws {
+		let node = try makeRadio(num: 7_800_002, preset: .longTurbo)
+
+		let snapshot = try #require(SettingsNodeSnapshot(node: node, connectedNum: 7_800_099))
+		#expect(snapshot.radioSetupEntry == nil)
+	}
+
+	@Test("A connected radio with no region reads as region not set")
+	func connectedRadioWithoutRegion() throws {
+		// Settings passes the stored LoRa region, and its row reads Set Up Radio for this too.
+		let node = try makeRadio(num: 7_800_003, region: .unset)
+
+		let snapshot = try #require(SettingsNodeSnapshot(node: node, connectedNum: 7_800_003))
+		#expect(snapshot.radioSetupEntry == .regionNotSet)
+	}
+
+	@Test("A status only counts on firmware 2.8")
+	func statusCountsFromFirmware28() throws {
+		let older = try makeRadio(num: 7_800_004, firmware: "2.7.15", status: "On the trail")
+		let current = try makeRadio(num: 7_800_005, firmware: "2.8.0", status: "On the trail")
+
+		let olderSnapshot = try #require(SettingsNodeSnapshot(node: older, connectedNum: 7_800_004))
+		let currentSnapshot = try #require(SettingsNodeSnapshot(node: current, connectedNum: 7_800_005))
+		#expect(olderSnapshot.radioSetupEntry == .setUp)
+		#expect(currentSnapshot.radioSetupEntry == .edit)
+	}
 }
