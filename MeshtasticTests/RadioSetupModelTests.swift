@@ -353,6 +353,11 @@ struct RadioSetupEntryTests {
 	@Test func theFirmwareHasAStatusFrom28() {
 		#expect(!RadioSetupEntry.firmwareHasStatus("2.7.15"))
 		#expect(RadioSetupEntry.firmwareHasStatus("2.8.0"))
+		#expect(RadioSetupEntry.firmwareHasStatus("2.8.0.abc1234"), "a build hash doesn't change it")
+		// A firmware built without git is stored without its last part.
+		#expect(RadioSetupEntry.firmwareHasStatus("2.8"))
+		#expect(!RadioSetupEntry.firmwareHasStatus("2.7"))
+		#expect(RadioSetupEntry.firmwareHasStatus("2.9"))
 		#expect(RadioSetupEntry.firmwareHasStatus(nil), "a version that isn't known counts")
 		#expect(RadioSetupEntry.firmwareHasStatus(""), "a version that isn't known counts")
 	}

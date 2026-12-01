@@ -522,6 +522,23 @@ struct ConnectViewCreationTests {
 		}
 	}
 
+	@Test func radioSetupEntry_statusOnBare28Firmware_readsEdit() {
+		// Firmware built without git reports "2.8.0", which the app stores as "2.8".
+		let context = freshContext()
+		let node = NodeInfoEntity()
+		node.num = 0x5152_5355
+		context.insert(node)
+		let metadata = DeviceMetadataEntity()
+		metadata.firmwareVersion = "2.8"
+		context.insert(metadata)
+		node.metadata = metadata
+		node.nodeStatus = "On the trail"
+
+		withExtendedLifetime(context) {
+			#expect(Connect.radioSetupEntryWithoutRegion(for: node) == .edit)
+		}
+	}
+
 	@Test func radioSetupEntryWithoutRegion_removedUserAndLoRaRows_readAsDefaults() throws {
 		// Deleting the user and LoRa config rows nullifies `node.user` and `node.loRaConfig` on
 		// save, so this shows removed rows read as the firmware's defaults and nothing traps. It

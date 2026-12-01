@@ -241,6 +241,15 @@ struct SettingsNodeSortTests {
 		#expect(currentSnapshot.radioSetupEntry == .edit)
 	}
 
+	@Test("A firmware stored as a bare 2.8 still counts its status")
+	func statusCountsForBare28() throws {
+		// Firmware built without git reports "2.8.0", which the app stores as "2.8".
+		let node = try makeRadio(num: 7_800_008, firmware: "2.8", status: "On the trail")
+
+		let snapshot = try #require(SettingsNodeSnapshot(node: node, connectedNum: 7_800_008))
+		#expect(snapshot.radioSetupEntry == .edit)
+	}
+
 	@Test("Rebuilding the snapshots for another connected radio moves the setup row's label")
 	func setupEntryFollowsTheConnectedRadio() throws {
 		let radioA = try makeRadio(num: 7_800_006, preset: .longTurbo)

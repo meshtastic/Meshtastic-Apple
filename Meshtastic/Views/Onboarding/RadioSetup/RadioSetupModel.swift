@@ -64,8 +64,20 @@ enum RadioSetupEntry: Equatable {
 	/// Whether a radio on this firmware has a status message: it came with 2.8. The one check
 	/// Connect, Settings and the flow use, each with the version it already reads. A version
 	/// that isn't known counts, like the app's other version gates.
+	///
+	/// Firmware built without git reports a bare "2.8.0" rather than "2.8.0.abc1234", and the
+	/// app stores the reported version without its last part, so that radio is stored as "2.8".
+	/// Missing parts count as 0 here, or "2.8" would sort before "2.8.0" and lose its status.
 	static func firmwareHasStatus(_ firmwareVersion: String?) -> Bool {
-		NodeInfoEntity.firmware(firmwareVersion, isAtLeast: "2.8.0")
+		NodeInfoEntity.firmware(firmwareVersion.map(Self.paddedToThreeParts), isAtLeast: "2.8.0")
+	}
+
+	/// "2.8" as "2.8.0" and "3" as "3.0.0". Anything else, such as a version with a build hash
+	/// or one that isn't numbers, is left as it is.
+	private static func paddedToThreeParts(_ version: String) -> String {
+		let parts = version.split(separator: ".", omittingEmptySubsequences: false)
+		guard parts.count < 3, parts.allSatisfy({ UInt($0) != nil }) else { return version }
+		return version + String(repeating: ".0", count: 3 - parts.count)
 	}
 
 	/// The firmware names a new radio "Meshtastic" and the last four hex digits of its node
