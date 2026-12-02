@@ -196,9 +196,11 @@ For messageable nodes, use **Actions > Share Contact QR** to show a Meshtastic c
 
 ### Print a Contact as a Name Tag
 
-With a Niimbot D110 label printer, the contact share sheet also offers **Print Name Tag**. It prints the contact's QR code, names and node ID on a 12 mm die-cut label, laid out like a HELLO MY NODE IS name tag, so anyone can scan it to add the contact. The layout is the one meshtastic/labeltastic prints.
+With a Niimbot D110 or B1 label printer, the contact share sheet also offers **Print Name Tag**. It prints the contact's QR code, names and node ID on a 12 mm die-cut label, laid out like a HELLO MY NODE IS name tag, so anyone can scan it to add the contact. The layout is the one meshtastic/labeltastic prints.
 
 Choose 30 or 40 mm labels to match the roll you have loaded. The first time, turn the printer on, close the Niimbot app, and pick the printer from the list; after that the sheet reconnects to it on its own. If the short name is a single emoji, it prints on the right like a pin, and the long name becomes the big line.
+
+A Niimbot B1 prints the name tag on a 50 × 30 mm die-cut label instead: a black HELLO MY NODE IS band across the top, the QR on the right, and the short name, long name and node ID on the left. The sheet knows which printer it's connected to and shows that printer's label; until a printer connects, it shows the label for the one you used last.
 
 ### Write a Contact to an NFC Tag
 

@@ -9,18 +9,21 @@ import CoreBluetooth
 import MeshtasticProtobufs
 import SwiftUI
 
-/// Prints a label on a Niimbot D110 over Bluetooth: a preview, the label length, the
-/// printer, and Print. Remembers the printer and the length. Share Contact prints a name
-/// tag with it, Share Channels a channel label.
+/// Prints a label on a Niimbot D110 or B1 over Bluetooth: a preview, the label length, the
+/// printer, and Print. Remembers the printer, its model and the length. The preview is for
+/// the model last connected until a printer connects. Share Contact prints a name tag with
+/// it, Share Channels a channel label.
 struct LabelPrintView: View {
 	let title: String
 	let previewDescription: String
-	/// Draws the label in reading orientation for a length in dots, or throws why it can't.
-	let render: (_ lengthDots: Int) throws -> CGImage?
+	/// Draws the label for a printer model and a length in dots, or throws why it can't: in
+	/// reading orientation for a model that draws along the feed, else across the head.
+	let render: (_ model: LabelPrinterModel, _ lengthDots: Int) throws -> CGImage?
 
 	@StateObject private var printer = NiimbotPrinter()
 	@AppStorage("nameTagLabelLengthMM") private var lengthMM = 40
 	@AppStorage("nameTagPrinterID") private var printerID = ""
+	@AppStorage("labelPrinterModel") private var modelName = LabelPrinterModel.d110.rawValue
 	@State private var message: String?
 	@State private var printed = false
 
@@ -42,12 +45,15 @@ struct LabelPrintView: View {
 					default:
 						EmptyView()
 					}
-					Picker("Label Length", selection: $lengthMM) {
-						Text("30 mm").tag(30)
-						Text("40 mm").tag(40)
+					if model.lengthsMM.count > 1 {
+						Picker("Label Length", selection: $lengthMM) {
+							ForEach(model.lengthsMM, id: \.self) { length in
+								Text("\(length) mm", comment: "Label printing sheet: label length option, in millimeters").tag(length)
+							}
+						}
 					}
 				} footer: {
-					Text("For 12 mm die-cut labels on a Niimbot D110.")
+					Text(model.stockDescription)
 				}
 
 				Section("Printer") {
@@ -95,11 +101,25 @@ struct LabelPrintView: View {
 			.sheetCloseButton()
 		}
 		.task { await start() }
+		.onChange(of: printer.status) { _, status in
+			if case .ready(let name) = status {
+				modelName = LabelPrinterModel(peripheralName: name).rawValue
+			}
+		}
 		.onDisappear { printer.disconnect() }
 	}
 
+	private var model: LabelPrinterModel {
+		LabelPrinterModel(rawValue: modelName) ?? .d110
+	}
+
+	/// The remembered length when this model offers it, else the model's first.
+	private var length: Int {
+		model.lengthsMM.contains(lengthMM) ? lengthMM : model.lengthsMM[0]
+	}
+
 	private var label: Result<CGImage?, Error> {
-		Result { try render(NameTagRenderer.lengthDots(millimeters: lengthMM)) }
+		Result { try render(model, NameTagRenderer.lengthDots(millimeters: length)) }
 	}
 
 	private var canPrint: Bool {
@@ -137,9 +157,11 @@ struct LabelPrintView: View {
 	private func printLabel() async {
 		message = nil
 		guard case .success(let image?) = label,
-			  let bitmap = LabelBitmap(readingOrientation: image, headDots: NameTagRenderer.headDots) else { return }
+			  let bitmap = model.drawsAlongFeed
+				? LabelBitmap(readingOrientation: image, headDots: model.headDots)
+				: LabelBitmap(acrossHead: image, headDots: model.headDots) else { return }
 		do {
-			try await printer.printLabel(bitmap)
+			try await printer.printLabel(bitmap, minimumProtocolVersion: model.minimumProtocolVersion)
 			printed = true
 		} catch {
 			message = error.localizedDescription
@@ -153,8 +175,11 @@ extension LabelPrintView {
 		self.init(
 			title: String(localized: "Print Name Tag"),
 			previewDescription: String(localized: "Name tag preview for \(node.user.longName)")
-		) { length in
-			NameTagRenderer.image(for: NameTagContent(node: node), lengthDots: length)
+		) { model, length in
+			let content = NameTagContent(node: node)
+			return model.drawsAlongFeed
+				? NameTagRenderer.image(for: content, lengthDots: length)
+				: NameTagRenderer.cardImage(for: content)
 		}
 	}
 
@@ -163,8 +188,10 @@ extension LabelPrintView {
 		self.init(
 			title: String(localized: "Print Channel Label"),
 			previewDescription: String(localized: "Channel label preview for \(content.title)")
-		) { length in
-			try ChannelLabelRenderer.image(for: content, lengthDots: length)
+		) { model, length in
+			model.drawsAlongFeed
+				? try ChannelLabelRenderer.image(for: content, lengthDots: length)
+				: try ChannelLabelRenderer.cardImage(for: content)
 		}
 	}
 }
