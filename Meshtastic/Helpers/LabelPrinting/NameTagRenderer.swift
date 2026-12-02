@@ -91,9 +91,12 @@ enum NameTagRenderer {
 		let x = endPx + qrWidth + 6
 		let width = length - x - endPx
 		let narrow = width < narrowPx
+		// The name tag's band starts at 40 mm. A connect label keeps its band at 30 mm too,
+		// since the band is what says scanning connects; the names shrink to fit under it.
+		let showsBand = !narrow || header != nil
 
 		let top: Int
-		if narrow {
+		if !showsBand {
 			top = e
 		} else {
 			canvas.band(in: CGRect(x: x, y: e, width: width, height: bandPx), text: header ?? String(localized: "HELLO MY NODE IS", comment: "Printed name tag header"), size: 21)
@@ -163,10 +166,14 @@ enum NameTagRenderer {
 		let big: Int, longMax: Int, wrappedBig: Int, wrappedLine: Int
 		let bigY: Int, longY: Int, wrappedBigY: Int, wrappedY: Int
 		let aloneMax: Int, aloneWrap: Int
-		if narrow {
+		if narrow && !showsBand {
 			(big, longMax, wrappedBig, wrappedLine) = (38, 20, 32, 16)
 			(bigY, longY, wrappedBigY, wrappedY) = (19, 50, 16, 40)
 			(aloneMax, aloneWrap) = (30, 24)
+		} else if narrow {
+			(big, longMax, wrappedBig, wrappedLine) = (26, 18, 22, 13)
+			(bigY, longY, wrappedBigY, wrappedY) = (14, 38, 11, 27)
+			(aloneMax, aloneWrap) = (24, 16)
 		} else {
 			(big, longMax, wrappedBig, wrappedLine) = (32, 18, 24, 13)
 			(bigY, longY, wrappedBigY, wrappedY) = (15, 40, 11, 27)
