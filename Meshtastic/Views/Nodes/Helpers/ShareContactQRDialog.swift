@@ -57,7 +57,17 @@ struct ShareContactQRDialog: View {
 	let node: NodeInfo
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.presentationHost) private var presentationHost
+	@Environment(\.modelContext) private var context
+	@EnvironmentObject private var accessoryManager: AccessoryManager
 	@State private var isPrintingNameTag = false
+
+	/// A connect label for this contact when it's the connected radio and a scan could reach it.
+	private var connectLabel: ConnectLabelContent? {
+		guard accessoryManager.activeDeviceNum == Int64(node.num),
+			  let device = accessoryManager.activeConnection?.device,
+			  let entity = getNodeInfo(id: Int64(node.num), context: context) else { return nil }
+		return ConnectLabelContent(node: entity, device: device)
+	}
 
 	var qrString: String {
 		ShareContactQR.urlString(for: node, manuallyVerified: manuallyVerified) ?? ""
@@ -139,7 +149,7 @@ struct ShareContactQRDialog: View {
 		}
 		.presentationDragIndicator(.visible)
 		.sheet(isPresented: $isPrintingNameTag) {
-			LabelPrintView(nameTagFor: node)
+			LabelPrintView(nameTagFor: node, connect: connectLabel)
 		}
 	}
 }
@@ -159,6 +169,7 @@ struct ShareContactQRDialog_Previews: PreviewProvider {
 		node.user = userProto
 
         return ShareContactQRDialog(manuallyVerified: false, node: node)
+			.environmentObject(AccessoryManager.shared)
     }
 }
 #endif

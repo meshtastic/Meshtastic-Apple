@@ -36,6 +36,26 @@ struct ConnectLink: Identifiable, Equatable {
 		}
 	}
 
+	/// The link as design#177 writes it, `meshtastic://meshtastic/connections?address=…&pin=…`,
+	/// the form a label or a tag carries. The PIN only goes on a Bluetooth address.
+	var urlString: String {
+		var components = URLComponents()
+		components.scheme = "meshtastic"
+		components.host = "meshtastic"
+		components.path = "/connections"
+		let raw: String
+		switch address {
+		case .bluetooth(let mac): raw = "x" + mac
+		case .tcp(let host, let port): raw = "t\(host):\(port)"
+		}
+		var items = [URLQueryItem(name: "address", value: raw)]
+		if case .bluetooth = address, let pin {
+			items.append(URLQueryItem(name: "pin", value: pin))
+		}
+		components.queryItems = items
+		return components.string ?? ""
+	}
+
 	/// Whether the URL is a connect link: the `connections` route on either form of the scheme.
 	static func canHandle(_ url: URL) -> Bool {
 		Router.isRoutable(url) && url.path == "/connections"

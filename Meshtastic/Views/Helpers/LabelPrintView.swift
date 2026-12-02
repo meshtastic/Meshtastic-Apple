@@ -9,16 +9,26 @@ import CoreBluetooth
 import MeshtasticProtobufs
 import SwiftUI
 
-/// Prints a label on a Niimbot D110 or B1 over Bluetooth: a preview, the label length, the
-/// printer, and Print. Remembers the printer, its model and the length. The preview is for
-/// the model last connected until a printer connects. Share Contact prints a name tag with
-/// it, Share Channels a channel label.
-struct LabelPrintView: View {
-	let title: String
+/// One kind of label the print sheet can make.
+struct LabelTemplate: Identifiable {
+	let id: String
+	let name: String
 	let previewDescription: String
+	/// Whether the label can carry the radio's pairing PIN, so the sheet offers leaving it out.
+	var offersPIN = false
 	/// Draws the label for a printer model and a length in dots, or throws why it can't: in
 	/// reading orientation for a model that draws along the feed, else across the head.
-	let render: (_ model: LabelPrinterModel, _ lengthDots: Int) throws -> CGImage?
+	let render: (_ model: LabelPrinterModel, _ lengthDots: Int, _ includingPIN: Bool) throws -> CGImage?
+}
+
+/// Prints a label on a Niimbot D110 or B1 over Bluetooth: a preview, the kind of label when
+/// there's a choice, the label length, the printer, and Print. Remembers the printer, its
+/// model and the length. The preview is for the model last connected until a printer
+/// connects. Share Contact prints a name tag with it, or a connect label for the connected
+/// radio, and Share Channels a channel label.
+struct LabelPrintView: View {
+	let title: String
+	let templates: [LabelTemplate]
 
 	@StateObject private var printer = NiimbotPrinter()
 	@AppStorage("nameTagLabelLengthMM") private var lengthMM = 40
@@ -26,10 +36,30 @@ struct LabelPrintView: View {
 	@AppStorage("labelPrinterModel") private var modelName = LabelPrinterModel.d110.rawValue
 	@State private var message: String?
 	@State private var printed = false
+	@State private var templateID: String
+	@State private var includesPIN = true
+
+	init(title: String, templates: [LabelTemplate]) {
+		self.title = title
+		self.templates = templates
+		_templateID = State(initialValue: templates.first?.id ?? "")
+	}
 
 	var body: some View {
 		NavigationStack {
 			List {
+				if templates.count > 1 {
+					Section {
+						Picker("Label", selection: $templateID) {
+							ForEach(templates) { template in
+								Text(template.name).tag(template.id)
+							}
+						}
+						.pickerStyle(.segmented)
+						.listRowBackground(Color.clear)
+						.listRowInsets(EdgeInsets())
+					}
+				}
 				Section {
 					switch label {
 					case .success(let image?):
@@ -38,7 +68,7 @@ struct LabelPrintView: View {
 							.resizable()
 							.aspectRatio(contentMode: .fit)
 							.overlay(RoundedRectangle(cornerRadius: 6).stroke(.secondary.opacity(0.4)))
-							.accessibilityLabel(Text(previewDescription))
+							.accessibilityLabel(Text(template.previewDescription))
 					case .failure(let error):
 						Label(error.localizedDescription, systemImage: "exclamationmark.triangle")
 							.foregroundStyle(.secondary)
@@ -52,8 +82,16 @@ struct LabelPrintView: View {
 							}
 						}
 					}
+					if template.offersPIN {
+						Toggle("Include PIN", isOn: $includesPIN)
+					}
 				} footer: {
-					Text(model.stockDescription)
+					VStack(alignment: .leading, spacing: 6) {
+						if template.offersPIN && includesPIN {
+							Text("Anyone who scans this label can pair with the radio. The PIN is only in the code, never printed as text.")
+						}
+						Text(model.stockDescription)
+					}
 				}
 
 				Section("Printer") {
@@ -118,8 +156,12 @@ struct LabelPrintView: View {
 		model.lengthsMM.contains(lengthMM) ? lengthMM : model.lengthsMM[0]
 	}
 
+	private var template: LabelTemplate {
+		templates.first { $0.id == templateID } ?? templates[0]
+	}
+
 	private var label: Result<CGImage?, Error> {
-		Result { try render(model, NameTagRenderer.lengthDots(millimeters: length)) }
+		Result { try template.render(model, NameTagRenderer.lengthDots(millimeters: length), includesPIN) }
 	}
 
 	private var canPrint: Bool {
@@ -170,28 +212,46 @@ struct LabelPrintView: View {
 }
 
 extension LabelPrintView {
-	/// A node's contact as a name tag.
-	init(nameTagFor node: NodeInfo) {
-		self.init(
-			title: String(localized: "Print Name Tag"),
+	/// A node's contact as a name tag and, for the connected radio when a scan could reach
+	/// it, a connect label as the other choice.
+	init(nameTagFor node: NodeInfo, connect: ConnectLabelContent? = nil) {
+		var templates = [LabelTemplate(
+			id: "nameTag",
+			name: String(localized: "Name Tag", comment: "Label printing sheet: the contact name tag label"),
 			previewDescription: String(localized: "Name tag preview for \(node.user.longName)")
-		) { model, length in
+		) { model, length, _ in
 			let content = NameTagContent(node: node)
 			return model.drawsAlongFeed
 				? NameTagRenderer.image(for: content, lengthDots: length)
 				: NameTagRenderer.cardImage(for: content)
+		}]
+		if let connect {
+			templates.append(LabelTemplate(
+				id: "connect",
+				name: String(localized: "Scan to Connect", comment: "Label printing sheet: the connect label, which connects to the radio when scanned"),
+				previewDescription: String(localized: "Connect label preview for \(node.user.longName)"),
+				offersPIN: connect.hasPIN
+			) { model, length, includingPIN in
+				let content = connect.nameTag(includingPIN: includingPIN)
+				let header = String(localized: "SCAN TO CONNECT", comment: "Printed connect label header")
+				return model.drawsAlongFeed
+					? NameTagRenderer.image(for: content, lengthDots: length, header: header, footers: connect.compactFooters(includingPIN: includingPIN))
+					: NameTagRenderer.cardImage(for: content, header: header, footers: connect.transportLines(includingPIN: includingPIN))
+			})
 		}
+		self.init(title: String(localized: "Print Name Tag"), templates: templates)
 	}
 
 	/// Shared channels as a label anyone can scan to join.
 	init(channelLabelFor content: ChannelLabelContent) {
-		self.init(
-			title: String(localized: "Print Channel Label"),
+		self.init(title: String(localized: "Print Channel Label"), templates: [LabelTemplate(
+			id: "channel",
+			name: content.title,
 			previewDescription: String(localized: "Channel label preview for \(content.title)")
-		) { model, length in
+		) { model, length, _ in
 			model.drawsAlongFeed
 				? try ChannelLabelRenderer.image(for: content, lengthDots: length)
 				: try ChannelLabelRenderer.cardImage(for: content)
-		}
+		}])
 	}
 }
