@@ -24,7 +24,7 @@ packages:
     majorVersion: 4.17.0
   TAKPacket-SDK:
     url: https://github.com/meshtastic/TAKPacket-SDK.git
-    minorVersion: 0.10.0
+    minorVersion: 0.11.0
   CocoaMQTT:
     url: https://github.com/emqx/CocoaMQTT
     majorVersion: 2.4.2

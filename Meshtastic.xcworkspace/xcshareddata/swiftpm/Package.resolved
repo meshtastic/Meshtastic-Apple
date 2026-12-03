@@ -1,4 +1,5 @@
 {
+  "originHash" : "9165116cebe9dcc53f0927dea9e2a7a3b66c312e090dc83400cd00328c29e75b",
   "pins" : [
     {
       "identity" : "cocoamqtt",
@@ -131,8 +132,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-log.git",
       "state" : {
-        "revision" : "e3da04078777e6a1b72ce19981fbd6539b0847d8",
-        "version" : "1.17.0"
+        "revision" : "c7413d967b97aae67c46452bf7645bdb7b200e8e",
+        "version" : "1.17.2"
       }
     },
     {
@@ -167,8 +168,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/meshtastic/TAKPacket-SDK.git",
       "state" : {
-        "revision" : "c02c625f13226f39e30ff7ecdbfa8150783c1f70",
-        "version" : "0.10.0"
+        "revision" : "8b83b9746459c056fdcaae9f9b6c641c695ce62a",
+        "version" : "0.11.0"
       }
     },
     {
@@ -181,5 +182,5 @@
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }
