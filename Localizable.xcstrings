@@ -279292,6 +279292,9 @@
         }
       }
     },
+    "Play on Node" : {
+      "comment" : "Ringtone settings: button that has the node play its saved ringtone once"
+    },
     "Please be advised that because the map report is not encrypted, your data may be stored and displayed permanently by third parties. Meshtastic does not assume responsibility for any such storage, display or disclosure of this data." : {
       "localizations" : {
         "da" : {

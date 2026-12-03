@@ -186,7 +186,7 @@ screen may briefly appear before the radio finishes identifying itself.
 | Neighbor Info | Periodically broadcasts information about directly-heard neighbors to help visualise mesh topology. Update interval ranges from 4 hours (default) to 72 hours. Enable **Transmit over LoRa** to share neighbour data over the radio in addition to MQTT and PhoneAPI. |
 | Range Test | Automated range testing with position logging. |
 | Pax Counter | Anonymised foot-traffic counting via Bluetooth/Wi-Fi probe detection. Configure WiFi Threshold (dBm) and BLE Threshold (dBm) to control the RSSI sensitivity for device counting — default is −80 dBm for both. |
-| Ringtone | Custom RTTTL melodies for notification tones. |
+| Ringtone | Custom RTTTL melodies for notification tones. On firmware 2.8.4 and later, **Play on Node** has the node play its saved ringtone once, to hear it after a change or to find the node by sound. It's off while the ringtone has unsaved changes. |
 | Store & Forward | Store packets for nodes that are temporarily offline. |
 | Serial | UART serial output for integration with other hardware. |
 | Telemetry | Device, environment, and air-quality sensor reporting. |

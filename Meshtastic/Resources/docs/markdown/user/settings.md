@@ -68,7 +68,7 @@ When sharing channels, the share screen shows a QR code and link, and — on iPh
 
 ### Security
 
-Configure PKI (Public Key Infrastructure) encryption for direct messages. Requires firmware 2.5+.
+Configure PKI (Public Key Infrastructure) encryption for direct messages. Requires firmware 2.5+. This section also holds the serial output and debug log streaming switches.
 
 #### Packet Authenticity
 
@@ -115,7 +115,7 @@ BLE radio settings including PIN mode and power saving. Changes apply on next ra
 
 ### Device
 
-Device role, serial output, debug log streaming, and node info broadcast interval.
+Device role, rebroadcast mode, node info broadcast interval, button and LED options, time zone, and GPIO pins. Serial output and debug log streaming are under [Security](#security).
 
 The **Repeater** role is deprecated and can no longer be selected for new configurations. If a node is still set to Repeater it is shown as "Repeater (Deprecated)" with a reminder to switch it to a Router-based role (Router or Router Late).
 
@@ -186,7 +186,7 @@ screen may briefly appear before the radio finishes identifying itself.
 | Neighbor Info | Periodically broadcasts information about directly-heard neighbors to help visualise mesh topology. Update interval ranges from 4 hours (default) to 72 hours. Enable **Transmit over LoRa** to share neighbour data over the radio in addition to MQTT and PhoneAPI. |
 | Range Test | Automated range testing with position logging. |
 | Pax Counter | Anonymised foot-traffic counting via Bluetooth/Wi-Fi probe detection. Configure WiFi Threshold (dBm) and BLE Threshold (dBm) to control the RSSI sensitivity for device counting — default is −80 dBm for both. |
-| Ringtone | Custom RTTTL melodies for notification tones. |
+| Ringtone | Custom RTTTL melodies for notification tones. On firmware 2.8.4 and later, **Play on Node** has the node play its saved ringtone once, to hear it after a change or to find the node by sound. It's off while the ringtone has unsaved changes. |
 | Store & Forward | Store packets for nodes that are temporarily offline. |
 | Serial | UART serial output for integration with other hardware. |
 | Telemetry | Device, environment, and air-quality sensor reporting. |
