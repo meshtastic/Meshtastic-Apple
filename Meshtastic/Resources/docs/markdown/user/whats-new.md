@@ -9,10 +9,22 @@ nav_order: 0
 Recent user-facing changes from roughly the last 12 months. Newest at the top.
 
 <!-- INDEX_WHATS_NEW_START -->
+**Dec 2026** — [Settings](settings.md#lora) — Changing the region, preset or bandwidth sets the frequency slot back to the default, so the radio is never left on a slot the new setting doesn't have.
+
 <!-- Add new entries at the top. Format:
 **Month YYYY** — [Page title](relative/path.md) — One sentence describing what changed or why it matters.
 Show roughly the last 12 months of changes; archive entries older than a year by removing them.
 -->
+**Dec 2026** — [Nodes](nodes.md#print-a-contact-as-a-name-tag) — Name tags and channel labels also print on a Niimbot B1, on 50 × 30 mm labels.
+
+**Nov 2026** — [Getting Started](getting-started.md#step-3-set-up-your-radio) — Once a radio has a region, the rows on the Connect screen and in Settings read **Edit Radio Settings** instead of **Set Up Radio**, and open the same steps.
+
+**Nov 2026** — [Firmware Updates](firmware.md#checking-for-updates) — The Firmware Updates page opens with the same radio card as the update screen, with **Update** when a newer stable release is out. The radio's technical details are under **Advanced**.
+
+**Nov 2026** — [Firmware Updates](firmware.md#installing-an-update) — The USB firmware update, the nRF52 bootloader update and factory erase use the same screen as the Bluetooth update: the radio's picture and name, then numbered steps.
+
+**Nov 2026** — [Firmware Updates](firmware.md#checking-for-updates) — When a new stable firmware is out for the connected radio, **Update** on the Connect screen downloads it and opens the update screen.
+
 **Nov 2026** — [Bluetooth](bluetooth.md#widgets-and-controls) — Every widget has settings in Edit Widget: the Mesh Status readings, a channel or direct messages and unread only for Messages, online or favorite nodes on the Node Map, and a minimum number of hops for Trace Route. The small widgets fit more in, the small maps fill the widget, and the small Telemetry widget can show up to 12 readings.
 
 **Nov 2026** — [Cinema](cinema.md#control-panel) — On Apple Vision Pro, the Cinema's ham shack is fuller: many more radios on the operating desk, a soldering bench, a rack with a repeater and an amplifier, an old tube receiver under the window, and more of the app's radios around the room.

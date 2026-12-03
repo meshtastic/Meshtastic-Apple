@@ -17,7 +17,7 @@ The Meshtastic app connects to your radio over Bluetooth Low Energy (BLE). You c
 
 The app remembers your preferred device and reconnects automatically when the radio is in range.
 
-A radio that connects with no LoRa region set opens the radio setup flow (region, preset and name, and on firmware 2.8 status and nearby meshes). **Set Up Radio** on the Connect screen opens it again any time; see [Getting Started](getting-started.md#step-3-set-up-your-radio).
+A radio that connects with no LoRa region set opens the radio setup flow (region, preset and name, and on firmware 2.8 status and nearby meshes). **Set Up Radio** on the Connect screen opens it again any time, and reads **Edit Radio Settings** once the radio has a region; see [Getting Started](getting-started.md#step-3-set-up-your-radio).
 
 ## Connecting from a QR Code or NFC Tag
 
@@ -59,6 +59,8 @@ The same **Widgets** sheet lists the Meshtastic Home Screen and Lock Screen widg
 
 Every widget has settings. On the Home Screen, touch and hold it and choose **Edit Widget**. On the Lock Screen, touch and hold it, tap **Customize**, then **Lock Screen**, and tap the widget.
 
+Tapping a widget that shows a node opens that node's details. If the node has since been removed from the app, it opens the node list instead.
+
 - **Mesh Status**: **Readings** picks what the small size shows and in what order, up to six of nodes online, battery, channel utilization, airtime, unread messages, uptime, and packets sent, received and relayed, and duplicates.
 - **Node Tracker**: the node, and on the small size **Readings Shown**, 2, 3, 6 or 8 of the node's telemetry readings under its battery and signal.
 - **Messages**: **Show** picks all messages, direct messages or one channel, and **Unread Only** leaves out what you've read.
@@ -75,7 +77,9 @@ A Telemetry widget shows one node's sensor readings, using the same tiles as the
 
 You can pair multiple radios but only one is active at a time. Switch between them by tapping a different device in the Connect view.
 
-When you switch radios, the app restores the last saved local database for that radio if one exists, then reconnects and resumes syncing with the newly active device. After the new radio finishes its initial config handshake, the app first reapplies the bundled Meshtastic hardware catalog that ships with the app, then refreshes the same catalog from the Meshtastic API in the background so hardware names, images, and firmware-target metadata stay current.
+When you switch to a different radio, the app restores the last saved local database for that radio if one exists, then reconnects and resumes syncing with the newly active device. After the new radio finishes its initial config handshake, the app first reapplies the bundled Meshtastic hardware catalog that ships with the app, then refreshes the same catalog from the Meshtastic API in the background so hardware names, images, and firmware-target metadata stay current.
+
+If you connect to the same radio another way, such as by its IP address instead of its hostname, the app keeps its messages and nodes as they are.
 
 ## BLE Signal Strength
 

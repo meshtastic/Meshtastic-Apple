@@ -1,5 +1,5 @@
 {
-  "api_hash": "77b5e24587a42bf374ff87400b36e3e6e7e5a6610ef80f4a715b5331de7f0fcd",
+  "api_hash": "f0f905ab195f4b17247143d196c2589dcefafae89a23410a06b518fadd88a7cd",
   "files": {
     "axiometa-genesis-mini.svg": {
       "etag": "\"6ea3ddf5fac2625c58833840275b98a3\""
@@ -30,6 +30,9 @@
     },
     "heltec-mesh-node-t114.svg": {
       "etag": "\"5a183e933a9886ed38b258c7923b3105\""
+    },
+    "heltec-mesh-pocket-v2.svg": {
+      "etag": "\"f6048789487796e95ccce5ddfbd92fe8\""
     },
     "heltec-mesh-solar.svg": {
       "etag": "\"80ee3e192cc4aeb6f6ec4bf54deebbce\""
@@ -102,6 +105,9 @@
     },
     "meshnology_w12.svg": {
       "etag": "\"6ae0178b461fc2b666f51cd54f76659a\""
+    },
+    "meshpager-x2.svg": {
+      "etag": "\"f945c8afb6963d5b84b93bc227eee058\""
     },
     "meshtasticd_tux.svg": {
       "etag": "\"b1dd17d142f042f588989d682c159356\""
