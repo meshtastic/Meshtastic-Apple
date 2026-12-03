@@ -7,7 +7,7 @@
 //  The guided setup for a connected radio: region, preset and name, then on firmware 2.8
 //  the status message and nearby meshes. Opens on its own the
 //  first time a radio with no region connects, and from the rows on Connect and Settings,
-//  which read Set Up Radio until the radio has been set up and Edit Radio Settings after.
+//  which read Set Up Radio until the radio has a region and Edit Radio Settings after.
 //
 
 import SwiftData

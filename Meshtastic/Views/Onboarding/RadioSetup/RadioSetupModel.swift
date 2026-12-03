@@ -28,76 +28,6 @@ enum RadioSetupStep: Hashable, CaseIterable {
 	}
 }
 
-/// What the rows that open the flow offer for the connected radio: Set Up Radio until
-/// something the flow sets beyond the region has changed from the firmware's defaults,
-/// then Edit Radio Settings.
-enum RadioSetupEntry: Equatable {
-	/// No region, so the radio can't talk to anyone yet.
-	case regionNotSet
-	/// A region, with the preset, names and status still the firmware's defaults.
-	case setUp
-	/// The radio has been set up, so the flow edits it.
-	case edit
-
-	/// The rule, from what the store has for the radio. The LoRa values are nil until the radio
-	/// sends its config, and the status is nil where `firmwareHasStatus` says the firmware has none.
-	init(
-		nodeNum: Int64,
-		regionCode: Int?,
-		usePreset: Bool?,
-		modemPreset: Int?,
-		longName: String?,
-		shortName: String?,
-		status: String?
-	) {
-		let changedPreset = usePreset == false || (modemPreset ?? ModemPresets.longFast.rawValue) != ModemPresets.longFast.rawValue
-		let hasStatus = !(status ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-		if regionCode == RegionCodes.unset.rawValue {
-			self = .regionNotSet
-		} else if changedPreset || hasStatus || !Self.hasDefaultNames(nodeNum: nodeNum, longName: longName, shortName: shortName) {
-			self = .edit
-		} else {
-			self = .setUp
-		}
-	}
-
-	/// Whether a radio on this firmware has a status message: it came with 2.8. The one check
-	/// Connect, Settings and the flow use, each with the version it already reads. A version
-	/// that isn't known counts, like the app's other version gates.
-	///
-	/// Firmware built without git reports a bare "2.8.0" rather than "2.8.0.abc1234", and the
-	/// app stores the reported version without its last part, so that radio is stored as "2.8".
-	/// Missing parts count as 0 here, or "2.8" would sort before "2.8.0" and lose its status.
-	static func firmwareHasStatus(_ firmwareVersion: String?) -> Bool {
-		NodeInfoEntity.firmware(firmwareVersion.map(Self.paddedToThreeParts), isAtLeast: "2.8.0")
-	}
-
-	/// "2.8" as "2.8.0" and "3" as "3.0.0". Anything else, such as a version with a build hash
-	/// or one that isn't numbers, is left as it is.
-	private static func paddedToThreeParts(_ version: String) -> String {
-		let parts = version.split(separator: ".", omittingEmptySubsequences: false)
-		guard parts.count < 3, parts.allSatisfy({ UInt($0) != nil }) else { return version }
-		return version + String(repeating: ".0", count: 3 - parts.count)
-	}
-
-	/// The firmware names a new radio "Meshtastic" and the last four hex digits of its node
-	/// number, with those four digits as the short name. A name not known yet counts as default.
-	private static func hasDefaultNames(nodeNum: Int64, longName: String?, shortName: String?) -> Bool {
-		let last4 = String(nodeNum.toHex().suffix(4))
-		let defaultLong = (longName ?? "").isEmpty || longName?.lowercased() == "meshtastic \(last4)"
-		let defaultShort = (shortName ?? "").isEmpty || shortName?.lowercased() == last4
-		return defaultLong && defaultShort
-	}
-
-	/// The connected radio's entry. No region wins; then the live node once it has loaded, then
-	/// what the store had for the radio while it connects, then Set Up Radio for a radio the app
-	/// hasn't stored. `live` and `stored` are worked out without the region.
-	static func forConnectedRadio(regionCode: Int?, live: RadioSetupEntry?, stored: RadioSetupEntry?) -> RadioSetupEntry {
-		if regionCode == RegionCodes.unset.rawValue { return .regionNotSet }
-		return live ?? stored ?? .setUp
-	}
-}
-
 @MainActor @Observable
 final class RadioSetupModel {
 	static let shortNameBytes = 4
@@ -116,7 +46,7 @@ final class RadioSetupModel {
 	let isLicensed: Bool
 	let longNameLimit: Int
 	let isUnmessagable: Bool
-	/// The radio had been set up before the flow opened, so the intro reads Edit Radio Settings.
+	/// The radio already has a region, so the intro reads Edit Radio Settings.
 	let isEditing: Bool
 
 	/// What the radio reported, and the draft the pages edit.
@@ -169,6 +99,7 @@ final class RadioSetupModel {
 		self.isLicensed = isLicensed
 		self.longNameLimit = longNameLimit
 		self.isUnmessagable = isUnmessagable
+		self.isEditing = loRaConfig.region != .unset
 		self.loaded = loRaConfig
 		self.draft = loRaConfig
 		self.loadedLongName = longName
@@ -177,23 +108,12 @@ final class RadioSetupModel {
 		self.shortName = shortName
 		self.loadedStatus = status
 		self.status = status
-		self.isEditing = RadioSetupEntry(
-			nodeNum: nodeNum,
-			regionCode: loRaConfig.region.rawValue,
-			usePreset: loRaConfig.usePreset,
-			modemPreset: loRaConfig.modemPreset.rawValue,
-			longName: longName,
-			shortName: shortName,
-			status: supports2_8 ? status : nil
-		) == .edit
 	}
 
 	/// Copies what the flow needs from the node in the store. Nil when the node is not there.
 	convenience init?(nodeNum: Int64, context: ModelContext, accessoryManager: AccessoryManager) {
 		guard let node = getNodeInfo(id: nodeNum, context: context) else { return nil }
-		// The live session's version, through the status check Connect and Settings use. The
-		// status came with 2.8, the same floor as the flow's other 2.8 pages.
-		let supports2_8 = RadioSetupEntry.firmwareHasStatus(accessoryManager.capabilityFirmwareVersion)
+		let supports2_8 = accessoryManager.checkIsVersionSupported(forVersion: "2.8.0")
 		var lora = node.loRaConfig.map { Config.LoRaConfig(entity: $0) } ?? Config.LoRaConfig()
 		if node.loRaConfig == nil {
 			// A radio that has not sent its config yet runs on a preset, like the firmware default.

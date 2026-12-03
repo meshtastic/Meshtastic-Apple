@@ -203,7 +203,7 @@ struct ContentView: View {
 	/// Opens the radio setup flow on its own, once per radio, when the connected radio has no
 	/// LoRa region and nothing else is in the way. The radio is marked as offered before the
 	/// flow opens, so one the user closes, or the app loses, never comes back by itself; the
-	/// setup rows on Connect and Settings open it any time.
+	/// Set Up Radio rows on Connect and Settings open it any time.
 	private func presentRadioSetupIfNeeded() {
 		guard radioSetupRequest == nil, let nodeNum = accessoryManager.activeDeviceNum else { return }
 		let trigger = RadioSetupTrigger(

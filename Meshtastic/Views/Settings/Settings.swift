@@ -34,12 +34,10 @@ struct SettingsNodeSnapshot: Identifiable, Equatable {
 	/// The node's own reported firmware, for the module version gates.
 	let firmwareVersion: String?
 	let isManaged: Bool
-	/// How the Set Up Radio row reads. Only set for the connected radio, the one the row is for.
-	let radioSetupEntry: RadioSetupEntry?
 
 	var id: Int64 { num }
 
-	@MainActor init?(node: NodeInfoEntity, connectedNum: Int64? = nil) {
+	@MainActor init?(node: NodeInfoEntity) {
 		guard node.modelContext != nil, !node.isDeleted else { return nil }
 
 		num = node.num
@@ -67,11 +65,9 @@ struct SettingsNodeSnapshot: Identifiable, Equatable {
 		}
 		isManaged = managed
 
-		var liveUser: UserEntity?
 		if let user = node.user,
 			user.modelContext != nil,
 			!user.isDeleted {
-			liveUser = user
 			userLongName = user.localLongName
 			hwModelId = user.hwModelId
 			userIsLicensed = user.isLicensed
@@ -98,11 +94,9 @@ struct SettingsNodeSnapshot: Identifiable, Equatable {
 			}
 		}
 
-		var liveLoRaConfig: LoRaConfigEntity?
 		if let loRaConfig = node.loRaConfig,
 			loRaConfig.modelContext != nil,
 			!loRaConfig.isDeleted {
-			liveLoRaConfig = loRaConfig
 			regionCode = Int(loRaConfig.regionCode)
 		} else {
 			regionCode = nil
@@ -125,26 +119,6 @@ struct SettingsNodeSnapshot: Identifiable, Equatable {
 		} else {
 			hasTAKConfig = false
 		}
-
-		// Other nodes skip this: the refresh runs over every stored node on the main thread.
-		if num == connectedNum {
-			radioSetupEntry = RadioSetupEntry(
-				nodeNum: num,
-				regionCode: regionCode,
-				usePreset: liveLoRaConfig?.usePreset,
-				modemPreset: liveLoRaConfig.map { Int($0.modemPreset) },
-				longName: liveUser?.longName,
-				shortName: liveUser?.shortName,
-				status: RadioSetupEntry.firmwareHasStatus(firmwareVersion) ? node.statusMessageDisplay : nil
-			)
-		} else {
-			radioSetupEntry = nil
-		}
-	}
-
-	/// The snapshots for the node list. Only the connected radio's carries the setup row's label.
-	@MainActor static func snapshots(of nodes: [NodeInfoEntity], connectedNum: Int64?) -> [SettingsNodeSnapshot] {
-		nodes.compactMap { SettingsNodeSnapshot(node: $0, connectedNum: connectedNum) }
 	}
 }
 
@@ -161,7 +135,7 @@ struct Settings: View {
 
 	private func refreshNodes() {
 		let descriptor = FetchDescriptor<NodeInfoEntity>(sortBy: [SortDescriptor(\NodeInfoEntity.lastHeard, order: .reverse)])
-		nodes = SettingsNodeSnapshot.snapshots(of: (try? context.fetch(descriptor)) ?? [], connectedNum: accessoryManager.activeDeviceNum)
+		nodes = ((try? context.fetch(descriptor)) ?? []).compactMap(SettingsNodeSnapshot.init)
 	}
 
 	/// Nodes for the admin / configuration picker, ordered favorites-first while
@@ -296,23 +270,23 @@ struct Settings: View {
 		Section("Radio Configuration") {
 			// The guided setup for the connected radio: region, preset and name. Not offered
 			// while a remote node is selected; it only ever writes to the connected radio.
-			// Set Up Radio until the radio has been set up, Edit Radio Settings after.
 			if accessoryManager.isConnected, let deviceNum = accessoryManager.activeDeviceNum,
 			   selectedNode == 0 || selectedNode == preferredNodeNum {
 				Button {
 					openRadioSetup(deviceNum)
 				} label: {
-					if nodes.first(where: { $0.num == deviceNum })?.radioSetupEntry == .edit {
-						Label {
-							Text("Edit Radio Settings")
-						} icon: {
-							Image(systemName: "slider.horizontal.3")
-						}
-					} else {
+					// Set Up Radio until the radio has a region, Edit Radio Settings after.
+					if accessoryManager.connectedLoRaRegionCode == RegionCodes.unset.rawValue {
 						Label {
 							Text("Set Up Radio")
 						} icon: {
 							Image(systemName: "checklist")
+						}
+					} else {
+						Label {
+							Text("Edit Radio Settings")
+						} icon: {
+							Image(systemName: "slider.horizontal.3")
 						}
 					}
 				}
@@ -1008,11 +982,6 @@ struct Settings: View {
 					// Physical connection changed — any prior remote admin session is invalid
 					preferredNodeNum = Int(newDevice!)
 					selectedNode = Int(newDevice!)
-					// The setup row's label is only worked out for the connected radio, so pick
-					// up the new one now. Off screen, switching to Settings refreshes anyway.
-					if router.selectedTab == .settings {
-						refreshNodes()
-					}
 				}
 			}
 			.onAppear {

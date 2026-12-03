@@ -17,23 +17,20 @@ struct RadioSetupModelTests {
 	private func model(
 		region: RegionCodes = .unset,
 		preset: ModemPresets = .longFast,
-		usePreset: Bool = true,
 		supports2_8: Bool = true,
 		appliesWithoutReboot: Bool = true,
 		isLicensed: Bool = false,
 		longName: String = "Meshtastic 1234",
-		shortName: String = "1234",
-		status: String = ""
+		shortName: String = "1234"
 	) -> RadioSetupModel {
 		var lora = Config.LoRaConfig()
-		lora.usePreset = usePreset
+		lora.usePreset = true
 		lora.region = region.protoEnumValue()
 		lora.modemPreset = preset.protoEnumValue()
 		return RadioSetupModel(
 			nodeNum: 0x1234, deviceName: "Meshtastic 1234", hardwareName: "T-Beam", hardwareModelId: 4,
 			firmwareVersion: "2.8.0", supports2_8: supports2_8, appliesWithoutReboot: appliesWithoutReboot,
-			isLicensed: isLicensed, longNameLimit: 24, loRaConfig: lora, longName: longName, shortName: shortName,
-			status: status)
+			isLicensed: isLicensed, longNameLimit: 24, loRaConfig: lora, longName: longName, shortName: shortName)
 	}
 
 	// MARK: Steps
@@ -44,6 +41,11 @@ struct RadioSetupModelTests {
 		#expect(RadioSetupModel.nextStep(after: .preset, isLicensed: false) == .name)
 		#expect(RadioSetupModel.nextStep(after: .name, isLicensed: false) == .done)
 		#expect(RadioSetupModel.nextStep(after: .done, isLicensed: false) == nil)
+	}
+
+	@Test func introReadsEditOnceTheRadioHasARegion() {
+		#expect(!model(region: .unset).isEditing)
+		#expect(model(region: .us).isEditing)
 	}
 
 	@Test func licensedOperatorsSkipTheNamePage() {
@@ -69,29 +71,6 @@ struct RadioSetupModelTests {
 
 	@Test func everyStepHasItsOwnScreenName() {
 		#expect(Set(RadioSetupStep.allCases.map(\.screenName)).count == RadioSetupStep.allCases.count)
-	}
-
-	@Test func theIntroReadsEditOnceTheRadioHasBeenSetUp() {
-		#expect(!model().isEditing, "no region yet")
-		#expect(!model(region: .us).isEditing, "a region alone")
-		#expect(model(region: .us, longName: "Base Camp").isEditing)
-	}
-
-	@Test func eachSettingTheFlowSetsMeansEditing() {
-		#expect(!model(region: .us, supports2_8: false, status: "On the trail").isEditing, "no status before 2.8")
-		#expect(model(region: .us, status: "On the trail").isEditing)
-		#expect(!model(region: .us, isLicensed: true).isEditing, "licensed with only a region set")
-		#expect(model(region: .us, preset: .longTurbo).isEditing)
-		#expect(model(region: .us, usePreset: false).isEditing, "custom modem settings")
-	}
-
-	@Test func theIntroPageTitleAndTextFollowTheModel() {
-		let setUp = RadioSetupIntroPage(model: model(region: .us), onNotNow: {})
-		#expect(setUp.title == "Set Up Your Radio")
-		#expect(String(setUp.intro.characters) == "A few settings get your radio talking on the mesh. You can change them later in Settings.")
-		let edit = RadioSetupIntroPage(model: model(region: .us, longName: "Base Camp"), onNotNow: {})
-		#expect(edit.title == "Edit Radio Settings")
-		#expect(String(edit.intro.characters) == "Check or change the settings your radio uses on the mesh.")
 	}
 
 	// MARK: Region and preset
@@ -300,73 +279,5 @@ struct RadioSetupModelTests {
 		#expect(sent.offerFrequencySlot == 20)
 		#expect(sent.intervalSecs == 7200)
 		#expect(sent.targets == [MeshBeaconTargetValues(preset: 0, region: 1, channelIndex: 0, frequencySlot: 0)])
-	}
-}
-
-@Suite("RadioSetupEntry")
-struct RadioSetupEntryTests {
-
-	/// Node 0x1234abcd with a US region and everything else as the firmware leaves it.
-	private func entry(
-		regionCode: Int? = RegionCodes.us.rawValue,
-		usePreset: Bool? = true,
-		modemPreset: ModemPresets? = .longFast,
-		longName: String? = "Meshtastic abcd",
-		shortName: String? = "abcd",
-		status: String? = nil
-	) -> RadioSetupEntry {
-		RadioSetupEntry(
-			nodeNum: 0x1234ABCD, regionCode: regionCode, usePreset: usePreset, modemPreset: modemPreset?.rawValue,
-			longName: longName, shortName: shortName, status: status)
-	}
-
-	@Test func anUnsetRegionComesFirst() {
-		#expect(entry(regionCode: RegionCodes.unset.rawValue) == .regionNotSet)
-		#expect(entry(regionCode: RegionCodes.unset.rawValue, longName: "Base Camp") == .regionNotSet)
-	}
-
-	@Test func aRegionAloneStillOffersSetUp() {
-		#expect(entry() == .setUp)
-		#expect(entry(regionCode: nil, usePreset: nil, modemPreset: nil, longName: nil, shortName: nil) == .setUp, "nothing reported yet")
-	}
-
-	@Test func aChangedPresetMeansEdit() {
-		#expect(entry(modemPreset: .longTurbo) == .edit)
-		#expect(entry(usePreset: false) == .edit, "custom modem settings")
-	}
-
-	@Test func aChangedNameMeansEdit() {
-		#expect(entry(longName: "Base Camp") == .edit)
-		#expect(entry(shortName: "BC") == .edit)
-		#expect(entry(longName: "Meshtastic 1234", shortName: "1234") == .edit, "another radio's default names")
-	}
-
-	@Test func theDefaultNamesMatchInEitherCase() {
-		#expect(entry(longName: "Meshtastic ABCD", shortName: "ABCD") == .setUp)
-	}
-
-	@Test func aStatusMeansEdit() {
-		#expect(entry(status: "On the trail") == .edit)
-		#expect(entry(status: " \n") == .setUp)
-	}
-
-	@Test func theFirmwareHasAStatusFrom28() {
-		#expect(!RadioSetupEntry.firmwareHasStatus("2.7.15"))
-		#expect(RadioSetupEntry.firmwareHasStatus("2.8.0"))
-		#expect(RadioSetupEntry.firmwareHasStatus("2.8.0.abc1234"), "a build hash doesn't change it")
-		// A firmware built without git is stored without its last part.
-		#expect(RadioSetupEntry.firmwareHasStatus("2.8"))
-		#expect(!RadioSetupEntry.firmwareHasStatus("2.7"))
-		#expect(RadioSetupEntry.firmwareHasStatus("2.9"))
-		#expect(RadioSetupEntry.firmwareHasStatus(nil), "a version that isn't known counts")
-		#expect(RadioSetupEntry.firmwareHasStatus(""), "a version that isn't known counts")
-	}
-
-	@Test func theConnectedRadioUsesTheLiveNodeThenTheStoredOne() {
-		let us = RegionCodes.us.rawValue
-		#expect(RadioSetupEntry.forConnectedRadio(regionCode: RegionCodes.unset.rawValue, live: .edit, stored: .edit) == .regionNotSet)
-		#expect(RadioSetupEntry.forConnectedRadio(regionCode: us, live: .setUp, stored: .edit) == .setUp)
-		#expect(RadioSetupEntry.forConnectedRadio(regionCode: nil, live: nil, stored: .edit) == .edit, "still connecting")
-		#expect(RadioSetupEntry.forConnectedRadio(regionCode: us, live: nil, stored: nil) == .setUp, "a radio the app hasn't stored")
 	}
 }
