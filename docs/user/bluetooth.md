@@ -77,7 +77,9 @@ A Telemetry widget shows one node's sensor readings, using the same tiles as the
 
 You can pair multiple radios but only one is active at a time. Switch between them by tapping a different device in the Connect view.
 
-When you switch radios, the app restores the last saved local database for that radio if one exists, then reconnects and resumes syncing with the newly active device. After the new radio finishes its initial config handshake, the app first reapplies the bundled Meshtastic hardware catalog that ships with the app, then refreshes the same catalog from the Meshtastic API in the background so hardware names, images, and firmware-target metadata stay current.
+When you switch to a different radio, the app restores the last saved local database for that radio if one exists, then reconnects and resumes syncing with the newly active device. After the new radio finishes its initial config handshake, the app first reapplies the bundled Meshtastic hardware catalog that ships with the app, then refreshes the same catalog from the Meshtastic API in the background so hardware names, images, and firmware-target metadata stay current.
+
+If you connect to the same radio another way, such as by its IP address instead of its hostname, the app keeps its messages and nodes as they are.
 
 ## BLE Signal Strength
 

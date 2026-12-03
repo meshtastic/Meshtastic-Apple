@@ -1302,10 +1302,30 @@ func switchToDevice(
 		}
 	}
 
-	// Back up, disconnect, clear (always) and restore (when the target has a backup). The clear
-	// runs even when the target node number is unknown — a switch to a never-seen radio
-	// previously skipped it and dumped the new radio's nodes on top of the old radio's data.
-	// The backup comes before the disconnect so a failed one leaves the user where they were.
+	// An endpoint we can't place yet may be the same radio reached another way (a hostname
+	// and an IP for one TCP radio, or a BLE relay), and the same node number on both sides is
+	// the same radio. Either way, keep the live store and reconnect: handleMyInfo checks the
+	// radio that answers and backs up and clears the store if it belongs to a different one.
+	// Clearing here instead loses everything written since the last backup.
+	guard let targetNodeNum, targetNodeNum != currentNodeNum else {
+		Logger.backup.info("💾 Keeping the live store; the radio's MyInfo decides whether it changes")
+		if accessoryManager.allowDisconnect {
+			try? await accessoryManager.disconnect()
+		}
+		router.popAllStacks()
+		router.selectedTab = .connect
+		onRestoreComplete?()
+		clearNotifications()
+		do {
+			try await accessoryManager.connect(to: device, refreshDeviceHardwareFromAPI: true)
+		} catch {
+			Logger.backup.error("💾 Failed to connect to target: \(error.localizedDescription, privacy: .public)")
+		}
+		return
+	}
+
+	// A different, known radio: back up, disconnect, clear and restore its backup. The backup
+	// comes before the disconnect so a failed one leaves the user where they were.
 	let restoreResult: NodeBackupResult
 	do {
 		restoreResult = try await backupCurrentAndRestoreDatabase(
@@ -1327,11 +1347,11 @@ func switchToDevice(
 	}
 	switch restoreResult {
 	case .success:
-		Logger.backup.info("💾 Backup restored for target node \(targetNodeNum.map { String($0) } ?? "?", privacy: .public)")
+		Logger.backup.info("💾 Backup restored for target node \(targetNodeNum, privacy: .public)")
 	case .skipped(let reason):
 		Logger.backup.warning("💾 Restore skipped: \(reason, privacy: .public)")
 	case .noBackupFound:
-		Logger.backup.info("💾 No backup for target node \(targetNodeNum.map { String($0) } ?? "unknown", privacy: .public) — radio will populate fresh data")
+		Logger.backup.info("💾 No backup for target node \(targetNodeNum, privacy: .public) — radio will populate fresh data")
 	}
 
 	onRestoreComplete?()
