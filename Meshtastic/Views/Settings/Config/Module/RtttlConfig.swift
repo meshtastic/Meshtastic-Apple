@@ -52,7 +52,7 @@ struct RtttlConfig: View {
 						Label("Play on Node", systemImage: "speaker.wave.2")
 					}
 					// The node plays the ringtone it has saved, not the one being typed.
-					.disabled(hasChanges || ringtone.isEmpty)
+					.disabled(ringtone.isEmpty || ringtone != node?.rtttlConfig?.ringtone ?? "")
 				}
 			}
 		}

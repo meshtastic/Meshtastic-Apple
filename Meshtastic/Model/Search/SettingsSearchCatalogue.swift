@@ -269,6 +269,13 @@ enum SettingsSearchCatalogue {
 			listSection: .configure,
 			label: String(localized: "Ringtone Transfer Language", comment: "Settings control"),
 			requiresConnection: true),
+		.init(
+			destination: .ringtone,
+			screenTitle: String(localized: "Ringtone", comment: "Settings screen"),
+			sectionTitle: String(localized: "Options", comment: "Settings section"),
+			listSection: .configure,
+			label: String(localized: "Play on Node", comment: "Settings control"),
+			requiresConnection: true),
 
 		// MARK: Device Links
 		.init(
