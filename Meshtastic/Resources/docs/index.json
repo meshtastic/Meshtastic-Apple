@@ -398,35 +398,35 @@
             "node",
             "nodes",
             "radio",
+            "name",
+            "device",
             "contact",
             "shows",
             "key",
-            "device",
-            "name",
             "from",
             "screen",
             "only",
             "firmware",
             "heard",
-            "public",
             "app",
+            "public",
             "one",
             "model",
             "list",
             "messages",
+            "tag",
             "mesh",
             "long",
             "hardware",
             "open",
             "direct",
             "detail",
+            "connected",
+            "also",
             "under",
-            "tag",
-            "shown",
-            "row",
-            "connected"
+            "shown"
         ],
-        "charCount": 24564
+        "charCount": 25384
     },
     {
         "id": "settings",
@@ -465,7 +465,7 @@
             "before",
             "beacon"
         ],
-        "charCount": 21859
+        "charCount": 22021
     },
     {
         "id": "showcase",
@@ -787,8 +787,8 @@
         "keywords": [
             "nov",
             "map",
-            "cinema",
             "radio",
+            "cinema",
             "apple",
             "vision",
             "pro",
@@ -797,10 +797,10 @@
             "screen",
             "node",
             "firmware",
-            "new",
             "nodes",
-            "now",
+            "new",
             "one",
+            "now",
             "messages",
             "mesh",
             "from",
@@ -813,10 +813,10 @@
             "jun",
             "channel",
             "page",
-            "lookout",
-            "view"
+            "opens",
+            "lookout"
         ],
-        "charCount": 18889
+        "charCount": 19089
     },
     {
         "id": "adding-features",

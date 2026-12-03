@@ -202,6 +202,8 @@ On a D110, choose 30 or 40 mm labels to match the roll you have loaded; the B1 t
 
 A Niimbot B1 prints the name tag on a 50 × 30 mm die-cut label instead: a black HELLO MY NODE IS band across the top, the QR on the right, and the short name, long name and node ID on the left. The sheet knows which printer it's connected to and shows that printer's label; until a printer connects, it shows the label for the one you used last.
 
+For the radio you're connected to, the sheet also offers **Scan to Connect**: a label for the radio's case whose QR opens the "Connect to this device?" prompt in the Meshtastic app on another phone. It's laid out like the name tag, with a SCAN TO CONNECT band on every label length (the name tag's band starts at 40 mm), and its bottom line says how it connects: Bluetooth, or Wi-Fi or Ethernet with the radio's address. It's offered over Bluetooth when the radio reports the address it advertises on (firmware 2.8 and later on ESP32 and nRF52), and over a network connection. A serial connection gets none. When the radio pairs with a fixed PIN, the code carries the PIN and the label says "PIN"; anyone who scans it can pair, so **Include PIN** lets you print it without. The PIN is never printed as text.
+
 ### Write a Contact to an NFC Tag
 
 On iPhones with NFC hardware (iOS 18 or later), the contact share sheet also offers **Write to NFC Tag**. Hold a writable NFC tag near the top of your iPhone and the contact link is saved to it, replacing whatever the tag held before. Anyone can then tap that tag with their phone to open the contact in Meshtastic — the tag carries exactly the same link the QR code encodes.
