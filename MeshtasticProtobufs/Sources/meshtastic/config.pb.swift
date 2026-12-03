@@ -998,6 +998,14 @@ public nonisolated struct Config: Sendable {
     public var compassNorthTop: Bool = false
 
     ///
+    /// If true, the bearings and distance screen is replaced by the radar minimap.
+    public var bearingsViewRadar: Bool = false
+
+    ///
+    /// If true, the radar minimap only plots favorite nodes.
+    public var radarFavoritesOnly: Bool = false
+
+    ///
     /// Flip screen vertically, for cases that mount the screen upside down
     public var flipScreen: Bool = false
 
@@ -1509,7 +1517,7 @@ public nonisolated struct Config: Sendable {
     }
 
     ///
-    /// Set where LORA FEM is enabled, disabled, or not present
+    /// Set whether the LoRa FEM LNA is enabled, disabled, automatic, or not present
     public var femLnaMode: Config.LoRaConfig.FEM_LNA_Mode {
       get {_storage._femLnaMode}
       set {_uniqueStorage()._femLnaMode = newValue}
@@ -1561,7 +1569,7 @@ public nonisolated struct Config: Sendable {
       case jp // = 5
 
       ///
-      /// Australia / New Zealand
+      /// Australia / Brazil / New Zealand (915-928MHz)
       case anz // = 6
 
       ///
@@ -1848,7 +1856,7 @@ public nonisolated struct Config: Sendable {
 
       ///
       /// Very Long Range - Slow
-      /// Deprecated in 2.5: Works only with txco and is unusably slow
+      /// Deprecated: works only with a TCXO and is unusably slow.
       ///
       /// NOTE: This enum value was marked as deprecated in the .proto file
       case veryLongSlow // = 2
@@ -2021,6 +2029,10 @@ public nonisolated struct Config: Sendable {
       ///
       /// FEM_LNA is not present on the device
       case notPresent // = 2
+
+      ///
+      /// FEM_LNA is present; the firmware switches it in or bypasses it from the measured noise floor
+      case auto // = 3
       case UNRECOGNIZED(Int)
 
       public init() {
@@ -2032,6 +2044,7 @@ public nonisolated struct Config: Sendable {
         case 0: self = .disabled
         case 1: self = .enabled
         case 2: self = .notPresent
+        case 3: self = .auto
         default: self = .UNRECOGNIZED(rawValue)
         }
       }
@@ -2041,6 +2054,7 @@ public nonisolated struct Config: Sendable {
         case .disabled: return 0
         case .enabled: return 1
         case .notPresent: return 2
+        case .auto: return 3
         case .UNRECOGNIZED(let i): return i
         }
       }
@@ -2050,6 +2064,7 @@ public nonisolated struct Config: Sendable {
         .disabled,
         .enabled,
         .notPresent,
+        .auto,
       ]
 
     }
@@ -2868,7 +2883,7 @@ nonisolated extension Config.NetworkConfig.IpV4Config: SwiftProtobuf.Message, Sw
 
 nonisolated extension Config.DisplayConfig: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = Config.protoMessageName + ".DisplayConfig"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}screen_on_secs\0\u{3}gps_format\0\u{3}auto_screen_carousel_secs\0\u{3}compass_north_top\0\u{3}flip_screen\0\u{1}units\0\u{1}oled\0\u{1}displaymode\0\u{3}heading_bold\0\u{3}wake_on_tap_or_motion\0\u{3}compass_orientation\0\u{3}use_12h_clock\0\u{3}use_long_node_name\0\u{3}enable_message_bubbles\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}screen_on_secs\0\u{3}gps_format\0\u{3}auto_screen_carousel_secs\0\u{3}compass_north_top\0\u{3}flip_screen\0\u{1}units\0\u{1}oled\0\u{1}displaymode\0\u{3}heading_bold\0\u{3}wake_on_tap_or_motion\0\u{3}compass_orientation\0\u{3}use_12h_clock\0\u{3}use_long_node_name\0\u{3}enable_message_bubbles\0\u{3}bearings_view_radar\0\u{3}radar_favorites_only\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2890,6 +2905,8 @@ nonisolated extension Config.DisplayConfig: SwiftProtobuf.Message, SwiftProtobuf
       case 12: try { try decoder.decodeSingularBoolField(value: &self.use12HClock) }()
       case 13: try { try decoder.decodeSingularBoolField(value: &self.useLongNodeName) }()
       case 14: try { try decoder.decodeSingularBoolField(value: &self.enableMessageBubbles) }()
+      case 15: try { try decoder.decodeSingularBoolField(value: &self.bearingsViewRadar) }()
+      case 16: try { try decoder.decodeSingularBoolField(value: &self.radarFavoritesOnly) }()
       default: break
       }
     }
@@ -2938,6 +2955,12 @@ nonisolated extension Config.DisplayConfig: SwiftProtobuf.Message, SwiftProtobuf
     if self.enableMessageBubbles != false {
       try visitor.visitSingularBoolField(value: self.enableMessageBubbles, fieldNumber: 14)
     }
+    if self.bearingsViewRadar != false {
+      try visitor.visitSingularBoolField(value: self.bearingsViewRadar, fieldNumber: 15)
+    }
+    if self.radarFavoritesOnly != false {
+      try visitor.visitSingularBoolField(value: self.radarFavoritesOnly, fieldNumber: 16)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2946,6 +2969,8 @@ nonisolated extension Config.DisplayConfig: SwiftProtobuf.Message, SwiftProtobuf
     if lhs.gpsFormat != rhs.gpsFormat {return false}
     if lhs.autoScreenCarouselSecs != rhs.autoScreenCarouselSecs {return false}
     if lhs.compassNorthTop != rhs.compassNorthTop {return false}
+    if lhs.bearingsViewRadar != rhs.bearingsViewRadar {return false}
+    if lhs.radarFavoritesOnly != rhs.radarFavoritesOnly {return false}
     if lhs.flipScreen != rhs.flipScreen {return false}
     if lhs.units != rhs.units {return false}
     if lhs.oled != rhs.oled {return false}
@@ -3196,7 +3221,7 @@ nonisolated extension Config.LoRaConfig.ModemPreset: SwiftProtobuf._ProtoNamePro
 }
 
 nonisolated extension Config.LoRaConfig.FEM_LNA_Mode: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0DISABLED\0\u{1}ENABLED\0\u{1}NOT_PRESENT\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0DISABLED\0\u{1}ENABLED\0\u{1}NOT_PRESENT\0\u{1}AUTO\0")
 }
 
 nonisolated extension Config.BluetoothConfig: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {

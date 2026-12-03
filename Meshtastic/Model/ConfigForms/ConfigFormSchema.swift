@@ -66,6 +66,8 @@ extension Config.DisplayConfig: ConfigSchemaMessage {
 		static let gpsFormat = ConfigField<Config.DisplayConfig, Config.DisplayConfig.DeprecatedGpsCoordinateFormat>(tag: 2, name: "gps_format", keyPath: \.gpsFormat, identity: FieldIdentity(messageName: "meshtastic.Config.DisplayConfig", tag: 2))
 		static let autoScreenCarouselSecs = ConfigField<Config.DisplayConfig, UInt32>(tag: 3, name: "auto_screen_carousel_secs", keyPath: \.autoScreenCarouselSecs, identity: FieldIdentity(messageName: "meshtastic.Config.DisplayConfig", tag: 3))
 		static let compassNorthTop = ConfigField<Config.DisplayConfig, Bool>(tag: 4, name: "compass_north_top", keyPath: \.compassNorthTop, identity: FieldIdentity(messageName: "meshtastic.Config.DisplayConfig", tag: 4))
+		static let bearingsViewRadar = ConfigField<Config.DisplayConfig, Bool>(tag: 15, name: "bearings_view_radar", keyPath: \.bearingsViewRadar, identity: FieldIdentity(messageName: "meshtastic.Config.DisplayConfig", tag: 15))
+		static let radarFavoritesOnly = ConfigField<Config.DisplayConfig, Bool>(tag: 16, name: "radar_favorites_only", keyPath: \.radarFavoritesOnly, identity: FieldIdentity(messageName: "meshtastic.Config.DisplayConfig", tag: 16))
 		static let flipScreen = ConfigField<Config.DisplayConfig, Bool>(tag: 5, name: "flip_screen", keyPath: \.flipScreen, identity: FieldIdentity(messageName: "meshtastic.Config.DisplayConfig", tag: 5))
 		static let units = ConfigField<Config.DisplayConfig, Config.DisplayConfig.DisplayUnits>(tag: 6, name: "units", keyPath: \.units, identity: FieldIdentity(messageName: "meshtastic.Config.DisplayConfig", tag: 6))
 		static let oled = ConfigField<Config.DisplayConfig, Config.DisplayConfig.OledType>(tag: 7, name: "oled", keyPath: \.oled, identity: FieldIdentity(messageName: "meshtastic.Config.DisplayConfig", tag: 7))
@@ -83,6 +85,8 @@ extension Config.DisplayConfig: ConfigSchemaMessage {
 		.init(Fields.gpsFormat, kind: .enumeration, enumTypeName: "meshtastic.Config.DisplayConfig.DeprecatedGpsCoordinateFormat", isDeprecated: true),
 		.init(Fields.autoScreenCarouselSecs, kind: .uint32),
 		.init(Fields.compassNorthTop, kind: .bool, isDeprecated: true),
+		.init(Fields.bearingsViewRadar, kind: .bool),
+		.init(Fields.radarFavoritesOnly, kind: .bool),
 		.init(Fields.flipScreen, kind: .bool),
 		.init(Fields.units, kind: .enumeration, enumTypeName: "meshtastic.Config.DisplayConfig.DisplayUnits"),
 		.init(Fields.oled, kind: .enumeration, enumTypeName: "meshtastic.Config.DisplayConfig.OledType"),
