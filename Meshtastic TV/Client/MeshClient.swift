@@ -68,6 +68,42 @@ final class MeshClient {
 	}
 	private(set) var stats: ConnectedNodeStats?
 
+	/// A channel configured on the connected radio, for the message settings.
+	struct RadioChannel: Identifiable, Equatable {
+		let index: Int
+		let name: String
+		var id: Int { index }
+	}
+
+	/// The connected radio's enabled channels, from the config dump. Session only.
+	private(set) var channels: [RadioChannel] = []
+
+	/// A text message heard by the connected radio.
+	struct TextMessage: Identifiable, Equatable {
+		let id = UUID()
+		let from: UInt32
+		let text: String
+		let channelIndex: Int
+		let isDirect: Bool
+	}
+
+	/// Text messages heard since MapScreen last took them, oldest first. A list rather
+	/// than the latest value alone: several can arrive before SwiftUI next updates.
+	private(set) var pendingTextMessages: [TextMessage] = []
+	private static let maxPendingTextMessages = 20
+
+	/// Hands over the waiting messages, oldest first, and clears the list.
+	func takePendingTextMessages() -> [TextMessage] {
+		let messages = pendingTextMessages
+		if !messages.isEmpty { pendingTextMessages = [] }
+		return messages
+	}
+
+	/// Channel names by index as the radio sent them; an empty primary name means
+	/// the radio uses the LoRa preset's name (e.g. "LongFast").
+	private var channelNames: [Int: String] = [:]
+	private var loraPresetName: String?
+
 	/// The tvOS-local SwiftData store the map and list read via `@Query`. Every
 	/// upsert lands here; nothing is kept in memory, so the map survives relaunch.
 	private let context: ModelContext
@@ -103,9 +139,14 @@ final class MeshClient {
 		// Stats and the edition describe one radio's session — they must not survive a switch.
 		stats = nil
 		firmwareEdition = .vanilla
+		channelNames = [:]
+		loraPresetName = nil
+		channels = []
+		pendingTextMessages = []
 		// Note: the persisted node store is intentionally NOT cleared here — keeping
 		// it is what leaves the map populated across relaunches until the radio's
-		// fresh node-DB dump updates it.
+		// fresh node-DB dump updates it. A different radio clears it once its myInfo
+		// arrives (clearNodesIfNewRadio), since the host alone doesn't say which radio it is.
 
 		connectionGeneration += 1
 		let generation = connectionGeneration
@@ -376,6 +417,7 @@ final class MeshClient {
 	private func ingest(_ fromRadio: FromRadio, generation: Int) {
 		switch fromRadio.payloadVariant {
 		case .myInfo(let myInfo):
+			clearNodesIfNewRadio(myInfo.myNodeNum)
 			myNodeNum = myInfo.myNodeNum
 			firmwareEdition = myInfo.firmwareEdition
 
@@ -384,6 +426,21 @@ final class MeshClient {
 
 		case .packet(let packet):
 			ingestPacket(packet)
+
+		case .channel(let channel):
+			let index = Int(channel.index)
+			if channel.role == .disabled {
+				channelNames[index] = nil
+			} else {
+				channelNames[index] = channel.settings.name
+			}
+			rebuildChannels()
+
+		case .config(let config):
+			if case .lora(let lora) = config.payloadVariant {
+				loraPresetName = lora.usePreset ? Self.presetName(lora.modemPreset) : nil
+				rebuildChannels()
+			}
 
 		case .configCompleteID:
 			// Initial dump finished — we have the node database; go live.
@@ -455,15 +512,19 @@ final class MeshClient {
 			if node.lastHeard != heard { node.lastHeard = heard }
 		}
 		if info.snr != 0, node.snr != info.snr { node.snr = info.snr }
+		if node.isFavorite != info.isFavorite { node.isFavorite = info.isFavorite }
 	}
 
 	private func ingestPacket(_ packet: MeshPacket) {
 		guard case .decoded(let data) = packet.payloadVariant else { return }
+		markHeard(packet)
 		switch data.portnum {
 		case .positionApp:
 			ingestPosition(packet, data)
 		case .telemetryApp:
 			ingestTelemetry(packet, data)
+		case .textMessageApp:
+			ingestText(packet, data)
 		default:
 			break
 		}
@@ -485,6 +546,52 @@ final class MeshClient {
 		node.latitude = latitude
 		node.longitude = longitude
 		node.lastHeard = Date()
+	}
+
+	private func ingestText(_ packet: MeshPacket, _ data: DataMessage) {
+		// Reactions carry a single emoji and point at another message — not worth a bubble.
+		guard data.emoji == 0, packet.from != myNodeNum,
+		      let text = String(data: data.payload, encoding: .utf8)?
+				.trimmingCharacters(in: .whitespacesAndNewlines),
+		      !text.isEmpty else { return }
+		// The radio replays messages it held while no client was connected, with their
+		// original receive time. Those are old news on a live map. A radio with no clock
+		// sends rxTime 0 on every packet, live ones included, so 0 can't be treated as a
+		// replay; those messages are shown.
+		if packet.rxTime > 0,
+		   Date().timeIntervalSince1970 - TimeInterval(packet.rxTime) > Self.maxTextMessageAge {
+			return
+		}
+		pendingTextMessages.append(TextMessage(
+			from: packet.from,
+			text: text,
+			channelIndex: Int(packet.channel),
+			isDirect: myNodeNum != nil && packet.to == myNodeNum
+		))
+		// Nothing takes them while the map isn't on screen; keep only the newest.
+		if pendingTextMessages.count > Self.maxPendingTextMessages {
+			pendingTextMessages.removeFirst(pendingTextMessages.count - Self.maxPendingTextMessages)
+		}
+	}
+
+	private static let maxTextMessageAge: TimeInterval = 5 * 60
+
+	private func rebuildChannels() {
+		let updated = channelNames.keys.sorted().map { index -> RadioChannel in
+			let name = channelNames[index] ?? ""
+			if !name.isEmpty { return RadioChannel(index: index, name: name) }
+			if index == 0 {
+				return RadioChannel(index: index, name: loraPresetName ?? String(localized: "Primary"))
+			}
+			return RadioChannel(index: index, name: String(localized: "Channel \(index)"))
+		}
+		if updated != channels { channels = updated }
+	}
+
+	/// Display name of a LoRa preset as the firmware shows it, e.g. `.longFast` -> "LongFast".
+	private static func presetName(_ preset: Config.LoRaConfig.ModemPreset) -> String {
+		let raw = String(describing: preset)
+		return raw.prefix(1).uppercased() + raw.dropFirst()
 	}
 
 	/// Telemetry from the CONNECTED node feeds the stats strip. Other nodes' telemetry is
@@ -525,5 +632,43 @@ final class MeshClient {
 		if metrics.hasAirUtilTx { updated.airUtilTx = metrics.airUtilTx }
 		updated.receivedAt = Date()
 		stats = updated
+	}
+}
+
+// MARK: - Node store upkeep
+
+extension MeshClient {
+
+	/// UserDefaults key for the node number of the radio the node store belongs to.
+	static let lastRadioNodeNumKey = "tvLastRadioNodeNum"
+
+	/// The node store is one radio's view of the mesh: its nodes, favorites and last-heard times.
+	/// It's kept across relaunches and reconnects to the same radio, so the map stays populated
+	/// until the node DB dump arrives, and cleared when a different radio connects. The dump that
+	/// follows `myInfo` fills it again.
+	private func clearNodesIfNewRadio(_ nodeNum: UInt32) {
+		let defaults = UserDefaults.standard
+		let previous = defaults.object(forKey: Self.lastRadioNodeNumKey) as? Int
+		defaults.set(Int(nodeNum), forKey: Self.lastRadioNodeNumKey)
+		// No radio recorded yet (first connect, or a store from before this was tracked): keep it.
+		guard let previous, previous != Int(nodeNum) else { return }
+		do {
+			try context.delete(model: MeshNode.self)
+			try context.save()
+			Logger.transport.info("📺 [MeshClient] New radio connected; cleared the node store")
+		} catch {
+			Logger.transport.error("📺 [MeshClient] Failed to clear the node store: \(error.localizedDescription, privacy: .public)")
+		}
+	}
+
+	/// Moves the sender's last-heard time forward for any packet, not just positions, so the list's
+	/// most-recently-heard order reflects telemetry and messages too. Uses the packet's own receive
+	/// time when it has one: the radio replays stored packets after the node DB, and those must not
+	/// count as heard now. Throttled to a minute, like positions, to keep the list @Query quiet.
+	private func markHeard(_ packet: MeshPacket) {
+		let heard = packet.rxTime > 0 ? Date(timeIntervalSince1970: TimeInterval(packet.rxTime)) : Date()
+		let node = node(for: packet.from)
+		if let lastHeard = node.lastHeard, heard.timeIntervalSince(lastHeard) <= 60 { return }
+		node.lastHeard = heard
 	}
 }

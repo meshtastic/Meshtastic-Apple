@@ -24,7 +24,7 @@ packages:
     majorVersion: 4.17.0
   TAKPacket-SDK:
     url: https://github.com/meshtastic/TAKPacket-SDK.git
-    minorVersion: 0.10.0
+    minorVersion: 0.11.0
   CocoaMQTT:
     url: https://github.com/emqx/CocoaMQTT
     majorVersion: 2.4.2
@@ -230,6 +230,9 @@ targets:
       # Real-size device models, Chirpy and the banana for scale (iPhone, iPad, Mac and Vision Pro).
       - path: "Meshtastic/Resources/DeviceModels"
         type: syncedFolder
+      # Noto Emoji (OFL-1.1) for the black-and-white emoji on printed name tags.
+      - path: "Meshtastic/Resources/Fonts"
+        type: syncedFolder
       - path: "Meshtastic/MeshtasticApp.swift"
       - path: "Meshtastic/AppState.swift"
       - path: "Meshtastic/MeshtasticAppDelegate.swift"
@@ -379,7 +382,7 @@ targets:
             - "$(inherited)"
             - "@executable_path/Frameworks"
           MACOSX_DEPLOYMENT_TARGET: "14.6"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           OTHER_LDFLAGS:
             - "-weak_framework"
             - "SwiftUI"
@@ -429,7 +432,7 @@ targets:
             - "$(inherited)"
             - "@executable_path/Frameworks"
           MACOSX_DEPLOYMENT_TARGET: "14.6"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           OTHER_LDFLAGS:
             - "-weak_framework"
             - "SwiftUI"
@@ -479,7 +482,7 @@ targets:
             - "@executable_path/Frameworks"
             - "@executable_path/../../Frameworks"
           MACOSX_DEPLOYMENT_TARGET: "14.6"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           PRODUCT_BUNDLE_IDENTIFIER: "$(MESHTASTIC_BUNDLE_ID_PREFIX).Widgets"
           PRODUCT_NAME: "$(TARGET_NAME)"
           PROVISIONING_PROFILE_SPECIFIER: ""
@@ -509,7 +512,7 @@ targets:
             - "@executable_path/Frameworks"
             - "@executable_path/../../Frameworks"
           MACOSX_DEPLOYMENT_TARGET: "14.6"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           PRODUCT_BUNDLE_IDENTIFIER: "$(MESHTASTIC_BUNDLE_ID_PREFIX).Widgets"
           PRODUCT_NAME: "$(TARGET_NAME)"
           PROVISIONING_PROFILE_SPECIFIER: ""
@@ -557,7 +560,7 @@ targets:
             - "$(inherited)"
             - "@executable_path/Frameworks"
             - "@executable_path/../../Frameworks"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           PRODUCT_BUNDLE_IDENTIFIER: "$(MESHTASTIC_BUNDLE_ID_PREFIX).MessagesExtension"
           PRODUCT_NAME: "$(TARGET_NAME)"
           SKIP_INSTALL: "YES"
@@ -585,7 +588,7 @@ targets:
             - "$(inherited)"
             - "@executable_path/Frameworks"
             - "@executable_path/../../Frameworks"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           PRODUCT_BUNDLE_IDENTIFIER: "$(MESHTASTIC_BUNDLE_ID_PREFIX).MessagesExtension"
           PRODUCT_NAME: "$(TARGET_NAME)"
           SKIP_INSTALL: "YES"
@@ -595,6 +598,53 @@ targets:
           SWIFT_EMIT_LOC_STRINGS: "YES"
           SWIFT_VERSION: "5.0"
           TARGETED_DEVICE_FAMILY: "1,2"
+
+  MeshtasticUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: "MeshtasticUITests"
+        type: syncedFolder
+    dependencies:
+      - target: Meshtastic
+    settings:
+      configs:
+        Debug:
+          ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: "YES"
+          CLANG_CXX_LANGUAGE_STANDARD: "gnu++20"
+          CODE_SIGN_STYLE: "Automatic"
+          CURRENT_PROJECT_VERSION: "1"
+          ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+          GCC_C_LANGUAGE_STANDARD: "gnu17"
+          GENERATE_INFOPLIST_FILE: "YES"
+          IPHONEOS_DEPLOYMENT_TARGET: "17.5"
+          PRODUCT_BUNDLE_IDENTIFIER: "gvh.MeshtasticClient.MeshtasticUITests"
+          PRODUCT_NAME: "$(TARGET_NAME)"
+          SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+          SUPPORTS_MACCATALYST: "YES"
+          SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG $(inherited)"
+          SWIFT_EMIT_LOC_STRINGS: "NO"
+          SWIFT_VERSION: "5.0"
+          TARGETED_DEVICE_FAMILY: "1,2"
+          TEST_TARGET_NAME: "Meshtastic"
+        Release:
+          ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: "YES"
+          CLANG_CXX_LANGUAGE_STANDARD: "gnu++20"
+          CODE_SIGN_STYLE: "Automatic"
+          CURRENT_PROJECT_VERSION: "1"
+          GCC_C_LANGUAGE_STANDARD: "gnu17"
+          GENERATE_INFOPLIST_FILE: "YES"
+          IPHONEOS_DEPLOYMENT_TARGET: "17.5"
+          PRODUCT_BUNDLE_IDENTIFIER: "gvh.MeshtasticClient.MeshtasticUITests"
+          PRODUCT_NAME: "$(TARGET_NAME)"
+          SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+          SUPPORTS_MACCATALYST: "YES"
+          SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+          SWIFT_EMIT_LOC_STRINGS: "NO"
+          SWIFT_VERSION: "5.0"
+          TARGETED_DEVICE_FAMILY: "1,2"
+          TEST_TARGET_NAME: "Meshtastic"
 
   MeshtasticTests:
     type: bundle.unit-test
@@ -621,7 +671,7 @@ targets:
           GCC_C_LANGUAGE_STANDARD: "gnu17"
           GENERATE_INFOPLIST_FILE: "YES"
           IPHONEOS_DEPLOYMENT_TARGET: "17.5"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           PRODUCT_BUNDLE_IDENTIFIER: "$(MESHTASTIC_BUNDLE_ID_PREFIX).MeshtasticTests"
           PRODUCT_NAME: "$(TARGET_NAME)"
           SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
@@ -641,7 +691,7 @@ targets:
           GCC_C_LANGUAGE_STANDARD: "gnu17"
           GENERATE_INFOPLIST_FILE: "YES"
           IPHONEOS_DEPLOYMENT_TARGET: "17.5"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           PRODUCT_BUNDLE_IDENTIFIER: "$(MESHTASTIC_BUNDLE_ID_PREFIX).MeshtasticTests"
           PRODUCT_NAME: "$(TARGET_NAME)"
           SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
@@ -681,7 +731,7 @@ targets:
           LD_RUNPATH_SEARCH_PATHS:
             - "$(inherited)"
             - "@executable_path/Frameworks"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           PRODUCT_BUNDLE_IDENTIFIER: "$(MESHTASTIC_BUNDLE_ID_PREFIX).watchkitapp"
           PRODUCT_NAME: "$(TARGET_NAME)"
           SDKROOT: "watchos"
@@ -709,7 +759,7 @@ targets:
           LD_RUNPATH_SEARCH_PATHS:
             - "$(inherited)"
             - "@executable_path/Frameworks"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           PRODUCT_BUNDLE_IDENTIFIER: "$(MESHTASTIC_BUNDLE_ID_PREFIX).watchkitapp"
           PRODUCT_NAME: "$(TARGET_NAME)"
           SDKROOT: "watchos"
@@ -770,7 +820,7 @@ targets:
           LD_RUNPATH_SEARCH_PATHS:
             - "$(inherited)"
             - "@executable_path/Frameworks"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           PRODUCT_BUNDLE_IDENTIFIER: "$(MESHTASTIC_BUNDLE_ID_PREFIX)"
           PRODUCT_NAME: "$(TARGET_NAME)"
           SDKROOT: "appletvos"
@@ -789,7 +839,7 @@ targets:
           LD_RUNPATH_SEARCH_PATHS:
             - "$(inherited)"
             - "@executable_path/Frameworks"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           PRODUCT_BUNDLE_IDENTIFIER: "$(MESHTASTIC_BUNDLE_ID_PREFIX)"
           PRODUCT_NAME: "$(TARGET_NAME)"
           SDKROOT: "appletvos"
@@ -814,7 +864,7 @@ targets:
           CURRENT_PROJECT_VERSION: "1"
           DEVELOPMENT_TEAM: "$(MESHTASTIC_DEVELOPMENT_TEAM)"
           GENERATE_INFOPLIST_FILE: "YES"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           PRODUCT_BUNDLE_IDENTIFIER: "$(MESHTASTIC_BUNDLE_ID_PREFIX).TVUITests"
           PRODUCT_NAME: "$(TARGET_NAME)"
           SDKROOT: "appletvos"
@@ -827,7 +877,7 @@ targets:
           CURRENT_PROJECT_VERSION: "1"
           DEVELOPMENT_TEAM: "$(MESHTASTIC_DEVELOPMENT_TEAM)"
           GENERATE_INFOPLIST_FILE: "YES"
-          MARKETING_VERSION: "2.7.30"
+          MARKETING_VERSION: "2.7.31"
           PRODUCT_BUNDLE_IDENTIFIER: "$(MESHTASTIC_BUNDLE_ID_PREFIX).TVUITests"
           PRODUCT_NAME: "$(TARGET_NAME)"
           SDKROOT: "appletvos"
@@ -866,6 +916,14 @@ schemes:
       config: Debug
     archive:
       config: Release
+  "Meshtastic UI Tests":
+    build:
+      targets:
+        Meshtastic: all
+    test:
+      config: Debug
+      targets:
+        - MeshtasticUITests
   "Meshtastic (Background BLE)":
     build:
       targets:

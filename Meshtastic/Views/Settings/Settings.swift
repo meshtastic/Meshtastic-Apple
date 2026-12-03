@@ -275,10 +275,19 @@ struct Settings: View {
 				Button {
 					openRadioSetup(deviceNum)
 				} label: {
-					Label {
-						Text("Set Up Radio")
-					} icon: {
-						Image(systemName: "checklist")
+					// Set Up Radio until the radio has a region, Edit Radio Settings after.
+					if accessoryManager.connectedLoRaRegionCode == RegionCodes.unset.rawValue {
+						Label {
+							Text("Set Up Radio")
+						} icon: {
+							Image(systemName: "checklist")
+						}
+					} else {
+						Label {
+							Text("Edit Radio Settings")
+						} icon: {
+							Image(systemName: "slider.horizontal.3")
+						}
 					}
 				}
 			}

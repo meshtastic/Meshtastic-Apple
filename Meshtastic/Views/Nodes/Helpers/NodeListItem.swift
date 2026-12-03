@@ -171,31 +171,31 @@ struct NodeListItem: View {
 			desc = "Unknown".localized + " " + "Node".localized
 		}
 		if isDirectlyConnected {
-			desc += ", currently connected"
+			desc += ", " + "Connected".localized
 		}
 		if summary.favorite {
-			desc += ", favorite"
+			desc += ", " + "Favorite".localized
 		}
 		if let status = summary.statusMessage {
-			desc += ", status: " + status
+			desc += ", " + String(format: "%@: %@", "Status".localized, status)
 		}
 		if let lastHeard = summary.lastHeard {
 			let relative = Self.relativeDateFormatter.localizedString(for: lastHeard, relativeTo: Date())
-			desc += ", last heard " + relative
+			desc += ", " + String(format: "%@: %@", "Last heard".localized, relative)
 		}
 		if summary.isOnline {
-			desc += ", online"
+			desc += ", " + "Online".localized
 		} else {
-			desc += ", offline"
+			desc += ", " + "Offline".localized
 		}
 		if summary.isUnheardOnCurrentLora {
 			desc += ", " + UnheardOnCurrentLora.label
 		}
 		if let roleName = summary.role?.name {
-			desc += ", role: \(roleName)"
+			desc += ", " + String(format: "%@: %@", "Role".localized, roleName)
 		}
 		if summary.hopsAway > 0 {
-			desc += ", \(summary.hopsAway) hops away"
+			desc += ", " + String(localized: "\(Int(summary.hopsAway)) hops away")
 		}
 		if let battery = summary.batteryLevel {
 			if battery > 100 {
@@ -203,7 +203,7 @@ struct NodeListItem: View {
 			} else if battery == 100 {
 				desc += ", " + "Charging".localized
 			} else {
-				desc += ", battery \(battery)%"
+				desc += ", " + String(format: "%@: %@", "Battery".localized, (Double(battery) / 100).formatted(.percent))
 			}
 		}
 		if !isDirectlyConnected, let (nodeCoord, myCoord) = cachedLocationData {

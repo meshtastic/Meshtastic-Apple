@@ -41,7 +41,7 @@ The Configure picker lists live nodes from the current node database, with favor
 
 ### LoRa
 
-**Set Up Radio**, at the top of Radio Configuration, walks through region, preset and name for the connected radio, and on firmware 2.8 its status and nearby meshes; see [Getting Started](getting-started.md#step-3-set-up-your-radio). The LoRa screen has every setting:
+**Set Up Radio**, at the top of Radio Configuration, walks through region, preset and name for the connected radio, and on firmware 2.8 its status and nearby meshes. Once the radio has a region, the row reads **Edit Radio Settings** and opens the same steps; see [Getting Started](getting-started.md#step-3-set-up-your-radio). The LoRa screen has every setting:
 
 | Setting | Description |
 |---------|-------------|
@@ -61,6 +61,8 @@ Saving LoRa settings may reboot the radio and briefly disconnect it. If the radi
 Manage up to 8 channels (0–7). Channel 0 is the primary broadcast channel. Additional channels create isolated messaging groups with their own encryption keys.
 
 **Precise Location** is offered only on a channel with a private key. A channel anyone can decrypt shares an approximate location at most: one with no key, a 1 byte key, the default key, or a secondary channel with no key of its own under such a primary. This holds for channels added from a QR code or link too, whatever precision the link carried. Giving the primary such a key, or joining a mesh that uses one, brings secondaries with no key of their own down to approximate first.
+
+When sharing channels, the share screen can also **Print Label** on a Niimbot D110 or B1 label printer: the channel QR, the channel's name, its region and preset, and whether scanning it adds or replaces channels, on a 12 mm die-cut label on the D110 or a 50 × 30 mm one on the B1. A set of several channels with their own keys can make a QR too dense to print at that size; the print sheet says so, and sharing fewer channels fixes it.
 
 When sharing channels, the share screen shows a QR code and link, and — on iPhones with NFC hardware (iOS 18 or later) — a **Write to NFC Tag** button. Hold a writable NFC tag near the top of your iPhone to save the channel link to it, replacing any content the tag already held; tapping that tag on another phone opens the same add-or-replace channels flow the QR code does.
 

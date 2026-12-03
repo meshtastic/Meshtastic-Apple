@@ -79,6 +79,13 @@
 			remoteGlobalIDString = A2F1595BC848E48B138C58E1;
 			remoteInfo = WidgetsExtension;
 		};
+		16EA78A3ED2490812413C1D3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B1FDE49A580C939ADB9E00CE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FEF4168AE260CFE34C972EBB;
+			remoteInfo = Meshtastic;
+		};
 		1B5441E6472D077F86C7500B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = B1FDE49A580C939ADB9E00CE /* Project object */;
@@ -138,6 +145,7 @@
 /* Begin PBXFileReference section */
 		074A4F4A084E3897FDDE16FB /* NodeDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NodeDiscovery.swift; path = "Meshtastic TV/Client/NodeDiscovery.swift"; sourceTree = "<group>"; };
 		0875C7B0694DBE671437CC1A /* Connection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
+		09F893619C1C48BB1EAA0F4E /* MeshtasticUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MeshtasticUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0AEAC3FF0190C3F8166D22E3 /* MeshtasticDataModelV 52.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "MeshtasticDataModelV 52.xcdatamodel"; sourceTree = "<group>"; };
 		0CC33262B2EA2E8463E8BE95 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		0D3292ABF1A342707957A3F6 /* MeshtasticDataModelV4.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = MeshtasticDataModelV4.xcdatamodel; sourceTree = "<group>"; };
@@ -158,6 +166,7 @@
 		3026281785101DB699D06321 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		3191C07890D78978DBD3794B /* MeshtasticDataModel.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = MeshtasticDataModel.xcdatamodel; sourceTree = "<group>"; };
 		3213438021C94F7AA7D793B2 /* MeshtasticDataModelV 37.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "MeshtasticDataModelV 37.xcdatamodel"; sourceTree = "<group>"; };
+		3784293F623B7F0570312801 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = tr; path = tr.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
 		391CFE3B9D9A0171B3C3C8E9 /* mqtt_roots.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = mqtt_roots.json; sourceTree = "<group>"; };
 		39F62F9EFBE4C40C44059CA8 /* MeshtasticDataModelV 55.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "MeshtasticDataModelV 55.xcdatamodel"; sourceTree = "<group>"; };
 		3A1DD2267690F9B5200EFA73 /* MeshtasticDataModelV 24.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "MeshtasticDataModelV 24.xcdatamodel"; sourceTree = "<group>"; };
@@ -337,6 +346,15 @@
 			path = Extensions;
 			sourceTree = "<group>";
 		};
+		133005B6E255406DEFC95D44 /* MeshtasticUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = MeshtasticUITests;
+			sourceTree = "<group>";
+		};
 		1A7C0874097266C63EDD8A18 /* Import */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			explicitFileTypes = {
@@ -471,6 +489,16 @@
 			);
 			name = Router;
 			path = Router;
+			sourceTree = "<group>";
+		};
+		A29A1D7F0B7FCF0F74AF547A /* Fonts */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			name = Fonts;
+			path = Fonts;
 			sourceTree = "<group>";
 		};
 		B47C68738DD365F2A873DF1E /* CarPlay */ = {
@@ -683,6 +711,7 @@
 				1A740EACFF7FA4000F22EF4E /* Meshtastic.app */,
 				591BC4981F3D80C31349BEED /* MeshtasticMessages.appex */,
 				53E4E3191A93EDE5C8C08E1C /* MeshtasticTests.xctest */,
+				09F893619C1C48BB1EAA0F4E /* MeshtasticUITests.xctest */,
 				E4053FDE501FD7E0A02CEA8D /* WidgetsExtension.appex */,
 			);
 			name = Products;
@@ -815,6 +844,7 @@
 				E9F0C0CD7E869D2F9CBD57E6 /* MeshtasticMessages */,
 				867FD80926C4A4286D635BAD /* MeshtasticTests */,
 				9AE441C6AC684B0738ED364A /* MeshtasticTVUITests */,
+				133005B6E255406DEFC95D44 /* MeshtasticUITests */,
 				B1164BC223065B49DA279E52 /* Message Sharing */,
 				8F644F7974EA8B14E77ED53A /* Packages */,
 				2A48F14E28F527FEDF8BDA62 /* research */,
@@ -839,6 +869,7 @@
 				C9A178D4960C8B5434676256 /* DeviceModels */,
 				6B3F64B089C3A398FEBE6C9C /* docs */,
 				C0810161F73BC57A90E60D0C /* event_firmware.json */,
+				A29A1D7F0B7FCF0F74AF547A /* Fonts */,
 				0846840A4300FE311DCFDA44 /* images */,
 				391CFE3B9D9A0171B3C3C8E9 /* mqtt_roots.json */,
 				B079D165838E646EE754DC6E /* urls.json */,
@@ -895,6 +926,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		28B0B51E3AE1F3623280EB90 /* MeshtasticUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3355725D1130C11F4E9A6903 /* Build configuration list for PBXNativeTarget "MeshtasticUITests" */;
+			buildPhases = (
+				53E16A3FD2E9B9DB9FD89638 /* Sources */,
+				8CEAB9779266146CC72E804D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6A374F1598142E4209F81DAA /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				133005B6E255406DEFC95D44 /* MeshtasticUITests */,
+			);
+			name = MeshtasticUITests;
+			packageProductDependencies = (
+			);
+			productName = MeshtasticUITests;
+			productReference = 09F893619C1C48BB1EAA0F4E /* MeshtasticUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		55AF3400F316106F54C5485F /* MeshtasticTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 29E5C755B9F9C20FFDD3DB73 /* Build configuration list for PBXNativeTarget "MeshtasticTests" */;
@@ -1059,6 +1112,7 @@
 				811D897CDBB8285F81701314 /* Enums */,
 				C21C46F8F2BCFF68F31B12C0 /* Export */,
 				11D3172B1FEF230630B7A990 /* Extensions */,
+				A29A1D7F0B7FCF0F74AF547A /* Fonts */,
 				22FDA4B8722F2CC1F4B5A929 /* Helpers */,
 				1A7C0874097266C63EDD8A18 /* Import */,
 				25C42CF0517289648017F9AA /* Intents */,
@@ -1104,6 +1158,11 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					28B0B51E3AE1F3623280EB90 = {
+						DevelopmentTeam = "$(MESHTASTIC_DEVELOPMENT_TEAM)";
+						ProvisioningStyle = Automatic;
+						TestTargetID = FEF4168AE260CFE34C972EBB;
+					};
 					55AF3400F316106F54C5485F = {
 						DevelopmentTeam = "$(MESHTASTIC_DEVELOPMENT_TEAM)";
 						ProvisioningStyle = Automatic;
@@ -1152,6 +1211,7 @@
 				"pt-BR",
 				ru,
 				sr,
+				tr,
 				uk,
 				"zh-Hans",
 				"zh-Hant",
@@ -1181,6 +1241,7 @@
 				FEF4168AE260CFE34C972EBB /* Meshtastic */,
 				A2F1595BC848E48B138C58E1 /* WidgetsExtension */,
 				C92DCD5C1ED45374936973F2 /* MeshtasticMessages */,
+				28B0B51E3AE1F3623280EB90 /* MeshtasticUITests */,
 				55AF3400F316106F54C5485F /* MeshtasticTests */,
 				C4BC64E061C609D15F5DFAF5 /* Meshtastic Watch App */,
 				731011765CF28FC65E45163E /* Meshtastic TV */,
@@ -1203,6 +1264,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				597DA0CDA9930BC262A72FCA /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8CEAB9779266146CC72E804D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1309,6 +1377,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		53E16A3FD2E9B9DB9FD89638 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5E955A559EEB811D0823F8D4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1374,6 +1449,11 @@
 			target = FEF4168AE260CFE34C972EBB /* Meshtastic */;
 			targetProxy = D28FD0EC2A7A271CF7A6C3A5 /* PBXContainerItemProxy */;
 		};
+		6A374F1598142E4209F81DAA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FEF4168AE260CFE34C972EBB /* Meshtastic */;
+			targetProxy = 16EA78A3ED2490812413C1D3 /* PBXContainerItemProxy */;
+		};
 		9F8D08FE8C3920E29BC0C051 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			platformFilter = ios;
@@ -1413,6 +1493,7 @@
 				5927E5660D36A603597524F8 /* pt-BR */,
 				E4FC9164DF840C79496963DD /* ru */,
 				9DBED19900EBE8EC0F488AC6 /* sr */,
+				3784293F623B7F0570312801 /* tr */,
 				79D0E50414CB20BC27C5EA43 /* uk */,
 				9C0850C36BB4CC43CFB1DB8F /* zh-Hans */,
 				BD1780B27CE8A3FF56E1C632 /* zh-Hant */,
@@ -1424,6 +1505,28 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		249887A9B149E96083FFC2BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
+				PRODUCT_BUNDLE_IDENTIFIER = gvh.MeshtasticClient.MeshtasticUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Meshtastic;
+			};
+			name = Release;
+		};
 		32D524754999BA9E27FF5ADC /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1431,7 +1534,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "$(MESHTASTIC_DEVELOPMENT_TEAM)";
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MESHTASTIC_BUNDLE_ID_PREFIX).TVUITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = appletvos;
@@ -1454,7 +1557,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MESHTASTIC_BUNDLE_ID_PREFIX).MeshtasticTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1479,7 +1582,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MESHTASTIC_BUNDLE_ID_PREFIX).MeshtasticTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1651,7 +1754,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MESHTASTIC_BUNDLE_ID_PREFIX).Widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1686,7 +1789,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MESHTASTIC_BUNDLE_ID_PREFIX).MessagesExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1713,7 +1816,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MESHTASTIC_BUNDLE_ID_PREFIX)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = appletvos;
@@ -1738,7 +1841,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MESHTASTIC_BUNDLE_ID_PREFIX)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = appletvos;
@@ -1770,7 +1873,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MESHTASTIC_BUNDLE_ID_PREFIX).MessagesExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1782,6 +1885,30 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
+		};
+		B46369D92F48C640E6A18B46 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
+				PRODUCT_BUNDLE_IDENTIFIER = gvh.MeshtasticClient.MeshtasticUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Meshtastic;
+			};
+			name = Debug;
 		};
 		C5CD95E6488D0FB0F90E2021 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -1804,7 +1931,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MESHTASTIC_BUNDLE_ID_PREFIX).Widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1840,7 +1967,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MESHTASTIC_BUNDLE_ID_PREFIX).watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1860,7 +1987,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "$(MESHTASTIC_DEVELOPMENT_TEAM)";
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MESHTASTIC_BUNDLE_ID_PREFIX).TVUITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = appletvos;
@@ -1893,7 +2020,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MESHTASTIC_BUNDLE_ID_PREFIX).watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1944,7 +2071,7 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				OTHER_LDFLAGS = (
 					"-weak_framework",
 					SwiftUI,
@@ -1999,7 +2126,7 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MARKETING_VERSION = 2.7.30;
+				MARKETING_VERSION = 2.7.31;
 				OTHER_LDFLAGS = (
 					"-weak_framework",
 					SwiftUI,
@@ -2025,6 +2152,15 @@
 			buildConfigurations = (
 				5BA3D57F33296B59D6A97D56 /* Debug */,
 				5554BC660DC627BF91EFBD63 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3355725D1130C11F4E9A6903 /* Build configuration list for PBXNativeTarget "MeshtasticUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B46369D92F48C640E6A18B46 /* Debug */,
+				249887A9B149E96083FFC2BD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -2164,7 +2300,7 @@
 			repositoryURL = "https://github.com/meshtastic/TAKPacket-SDK.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.10.0;
+				minimumVersion = 0.11.0;
 			};
 		};
 		EF8B64957FF0A454C2EE0FBB /* XCRemoteSwiftPackageReference "CocoaMQTT" */ = {

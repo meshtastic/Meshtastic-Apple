@@ -1,0 +1,65 @@
+//
+//  LabelPrinterModel.swift
+//  Meshtastic
+//
+//  Copyright(c) Garth Vander Houwen 12/1/26.
+//
+
+import Foundation
+
+/// The Niimbot models the app lays labels out for, and what differs between them: the
+/// head's width, the label stock, which way the label runs, and the print sequence.
+/// Values from meshtastic/labeltastic's printer profiles.
+enum LabelPrinterModel: String, CaseIterable {
+	/// 12 mm head (96 dots), 30 or 40 x 15 mm die-cut labels read along the feed.
+	case d110
+	/// 48 mm head (384 dots), 50 x 30 mm die-cut labels read across the head.
+	case b1
+
+	/// The model for a printer's advertised name, e.g. "B1-H12345678". Models the app has no
+	/// layout of its own for get the D110's, as before.
+	init(peripheralName: String?) {
+		let name = peripheralName ?? ""
+		if name == "B1" || name.hasPrefix("B1-") || name.hasPrefix("B1_") {
+			self = .b1
+		} else {
+			self = .d110
+		}
+	}
+
+	/// Dots across the print head. Labels narrower than this are centered on it.
+	var headDots: Int {
+		switch self {
+		case .d110: return 96
+		case .b1: return 384
+		}
+	}
+
+	/// Label lengths along the feed, in millimeters, that the picker offers.
+	var lengthsMM: [Int] {
+		switch self {
+		case .d110: return [30, 40]
+		case .b1: return [30]
+		}
+	}
+
+	/// Whether the label is drawn along the feed and turned a quarter to print. The B1's
+	/// card is drawn across the head as it prints.
+	var drawsAlongFeed: Bool { self == .d110 }
+
+	/// The newest print sequence regardless of what the printer reports. The B1 accepts the
+	/// older sequence and prints blank labels.
+	var minimumProtocolVersion: Int {
+		switch self {
+		case .d110: return 0
+		case .b1: return 3
+		}
+	}
+
+	var stockDescription: String {
+		switch self {
+		case .d110: return String(localized: "For 12 mm die-cut labels on a Niimbot D110.", comment: "Label printing sheet: footer under the label length")
+		case .b1: return String(localized: "For 50 × 30 mm die-cut labels on a Niimbot B1.", comment: "Label printing sheet: footer under the label length")
+		}
+	}
+}
