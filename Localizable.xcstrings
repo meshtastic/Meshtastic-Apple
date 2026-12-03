@@ -924,6 +924,41 @@
         }
       }
     },
+    "%lld mm" : {
+      "comment" : "Label printing sheet: label length option, in millimeters",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld mm"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld mm"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld мм"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld мм"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld mm"
+          }
+        }
+      }
+    },
     "%lld nodes near %@, %lld meters, bearing %lld degrees" : {
       "comment" : "Cinema lookout: VoiceOver label for a marker out the window that stands for several nodes close together",
       "localizations" : {
@@ -1476,41 +1511,6 @@
     "3" : {
       "shouldTranslate" : false
     },
-    "30 mm" : {
-      "comment" : "Label printing sheet: label length option",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "30 mm"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "30 mm"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "30 мм"
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "30 мм"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "30 mm"
-          }
-        }
-      }
-    },
     "3D model © Meshtastic LLC. The product and its name, logos and marks belong to %@." : {
       "comment" : "Showcase model card: who owns the model and who owns the product; the argument is the maker",
       "localizations" : {
@@ -1608,41 +1608,6 @@
     },
     "4" : {
       "shouldTranslate" : false
-    },
-    "40 mm" : {
-      "comment" : "Label printing sheet: label length option",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "40 mm"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "40 mm"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "40 мм"
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "40 мм"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "40 mm"
-          }
-        }
-      }
     },
     "6" : {
       "shouldTranslate" : false
@@ -6634,6 +6599,9 @@
         }
       }
     },
+    "For 50 × 30 mm die-cut labels on a Niimbot B1." : {
+      "comment" : "Label printing sheet: footer under the label length"
+    },
     "Getting Your Radio Ready" : {
       "comment" : "Firmware update screen title while the radio restarts into update mode",
       "localizations" : {
@@ -9788,37 +9756,37 @@
         }
       }
     },
-    "These channels make a QR too dense for a 12 mm label. Share fewer channels to print one." : {
+    "These channels make a QR too dense for this label. Share fewer channels to print one." : {
       "comment" : "Label printing: the channel QR is too big to print",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Ces canaux produisent un code QR trop dense pour une étiquette de 12 mm. Partagez moins de canaux pour pouvoir l’imprimer."
+            "value" : "Ces canaux produisent un code QR trop dense pour cette étiquette. Partagez moins de canaux pour pouvoir l’imprimer."
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Przy tych kanałach kod QR jest zbyt gęsty dla etykiety 12 mm. Udostępnij mniej kanałów, aby go wydrukować."
+            "state" : "machine_translated",
+            "value" : "Przy tych kanałach kod QR jest zbyt gęsty dla tej etykiety. Udostępnij mniej kanałów, aby go wydrukować."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "С этими каналами QR-код получается слишком плотным для этикетки 12 мм. Чтобы напечатать его, поделитесь меньшим числом каналов."
+            "value" : "С этими каналами QR-код получается слишком плотным для этой этикетки. Чтобы напечатать его, поделитесь меньшим числом каналов."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Са овим каналима QR код је превише густ за етикету од 12 мм. Подели мање канала да би га одштампао."
+            "value" : "Са овим каналима QR код је превише густ за ову етикету. Подели мање канала да би га одштампао."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Bu kanallar, 12 mm etiket için fazla yoğun bir QR kodu oluşturuyor. Etiket yazdırmak için daha az kanal paylaşın."
+            "value" : "Bu kanallar, bu etiket için fazla yoğun bir QR kodu oluşturuyor. Etiket yazdırmak için daha az kanal paylaşın."
           }
         }
       }

@@ -205,14 +205,59 @@ enum NameTagRenderer {
 		return canvas.image()
 	}
 
+	// MARK: B1 card
+
+	/// The B1's 50 x 30 mm card, drawn across the head as it prints: 384 dots across and
+	/// 30 mm of feed less labeltastic's 4 rows of slack.
+	static let cardWidth = 384
+	static let cardHeight = lengthDots(millimeters: 30)
+	static let cardBandPx = 40
+	/// 2 mm: the 48 mm head may sit off-center on 50 mm stock, so ink keeps away from both edges.
+	static let cardMarginPx = 16
+	/// Everything under the band less 4 dots top and bottom, so a contact QR gets 4 dots per
+	/// module where labeltastic's 168 gives it 3.
+	static let cardQRPx = cardHeight - cardBandPx - 8
+	static let cardLogoPx = 28
+
+	/// labeltastic's render_card with a one-line band, so the QR can take the full height
+	/// under it: a black HELLO MY NODE IS band across the top with the mark in it, the QR on
+	/// the right, and the short name, long name and node ID on the left.
+	static func cardImage(for content: NameTagContent) -> CGImage? {
+		guard let canvas = NameTagCanvas(width: cardWidth, height: cardHeight) else { return nil }
+		canvas.cardBand(String(localized: "HELLO MY NODE IS", comment: "Printed name tag header"))
+		let qrX = cardWidth - cardMarginPx - cardQRPx
+		if let modules = qrModules(for: content, maxSide: cardQRPx, minModule: 3) {
+			canvas.drawQR(modules, x: qrX, y: cardBandPx + 4, side: cardQRPx)
+		}
+		let x = cardMarginPx
+		let width = qrX - 8 - x
+		let long = NameTagCanvas.clean(content.longName).isEmpty ? "?" : NameTagCanvas.clean(content.longName)
+		let cleanedShort = NameTagCanvas.clean(content.shortName)
+		let short = cleanedShort.isEmpty ? String(content.nodeID.suffix(4)) : cleanedShort
+		for (text, start, y) in [(short, 56, 92), (content.nodeID, 20, 212)] {
+			let (fitted, size) = canvas.fit(text, maxWidth: width, size: start, minSize: 12)
+			canvas.draw(fitted, x: x, yCenter: y, size: size)
+		}
+		// A long name too wide for one line at a readable size takes two before it's cut.
+		let (longText, longSize) = canvas.fit(long, maxWidth: width, size: 24, minSize: 12)
+		if longSize < 16, let (pair, size) = canvas.wrapTwo(long, width: width, start: 20, minSize: 13) {
+			canvas.draw(pair.0, x: x, yCenter: 157 - (size + 2) / 2, size: size)
+			canvas.draw(pair.1, x: x, yCenter: 157 + (size + 2) / 2, size: size)
+		} else {
+			canvas.draw(longText, x: x, yCenter: 160, size: longSize)
+		}
+		return canvas.image()
+	}
+
 	/// The contact QR's modules, trimming the long name in the payload until the code fits
-	/// at 2 dots per module with a one-module quiet zone. Nil when the node can't be shared.
-	static func qrModules(for content: NameTagContent, maxSide: Int) -> [[Bool]]? {
+	/// at `minModule` dots per module with a one-module quiet zone. Nil when the node can't
+	/// be shared.
+	static func qrModules(for content: NameTagContent, maxSide: Int, minModule: Int = 2) -> [[Bool]]? {
 		var modules: [[Bool]]?
 		for cut in [nil, 32, 24, 16] as [Int?] {
 			guard let url = content.contactURL(cut), let code = qrMatrix(url) else { return modules }
 			modules = code
-			if (code.count + 2) * 2 <= maxSide { break }
+			if (code.count + 2) * minModule <= maxSide { break }
 		}
 		return modules
 	}
@@ -341,16 +386,22 @@ final class NameTagCanvas {
 
 	/// Draws text with its vertical middle at yCenter, as PIL's "lm" anchor does: halfway
 	/// between each font's ascender and descender.
-	func draw(_ text: String, x: Int, yCenter: Int, size: Int, startingAt startX: Int? = nil) {
+	func draw(_ text: String, x: Int, yCenter: Int, size: Int, startingAt startX: Int? = nil, gray: CGFloat = 0) {
 		var cursor = CGFloat(startX ?? x)
 		for run in runs(text) {
 			let runFont = font(emoji: run.emoji, size: size)
 			let baseline = CGFloat(yCenter) + (CTFontGetAscent(runFont) - CTFontGetDescent(runFont)) / 2
-			let runLine = line(run.text, font: runFont)
+			let runLine = line(run.text, font: runFont, gray: gray)
 			context.textPosition = CGPoint(x: cursor, y: baseline)
 			CTLineDraw(runLine, context)
 			cursor += CGFloat(CTLineGetTypographicBounds(runLine, nil, nil, nil))
 		}
+	}
+
+	/// Draws text centered on centerX, as PIL's "mm" anchor does across.
+	func drawCentered(_ text: String, centerX: Int, yCenter: Int, size: Int, gray: CGFloat = 0) {
+		let textWidth = width(of: text, size: size)
+		draw(text, x: centerX - Int((textWidth / 2).rounded()), yCenter: yCenter, size: size, gray: gray)
 	}
 
 	/// Shrinks the size until the text fits; at the minimum size, ellipsizes it.
@@ -420,21 +471,47 @@ final class NameTagCanvas {
 		context.restoreGState()
 	}
 
+	// MARK: B1 card
+
+	/// The card's black band across the top: the mark in white at the left margin and the
+	/// text in white, centered on the label but kept clear of the mark.
+	func cardBand(_ text: String) {
+		let band = NameTagRenderer.cardBandPx, logo = NameTagRenderer.cardLogoPx
+		fill(x: 0, y: 0, width: width, height: band, gray: 0)
+		let logoWidth = Self.markWidth(height: logo)
+		drawMark(height: logo, right: NameTagRenderer.cardMarginPx + logoWidth, bottom: (band + logo) / 2, gray: 1)
+		let room = width - 2 * (NameTagRenderer.cardMarginPx + logoWidth + 8)
+		let (fitted, size) = fit(text, maxWidth: room, size: 24, minSize: 10)
+		drawCentered(fitted, centerX: width / 2, yCenter: band / 2, size: size, gray: 1)
+	}
+
+	/// A QR in a `side`-dot square, at the largest whole number of dots per module that
+	/// leaves a one-module quiet zone, centered in the square.
+	func drawQR(_ modules: [[Bool]], x: Int, y: Int, side: Int) {
+		let module = max(1, side / (modules.count + 2))
+		let inset = (side - modules.count * module) / 2
+		for (row, line) in modules.enumerated() {
+			for (column, ink) in line.enumerated() where ink {
+				fill(x: x + inset + column * module, y: y + inset + row * module, width: module, height: module, gray: 0)
+			}
+		}
+	}
+
 	// MARK: Mark
 
 	/// The bare Ms of the Meshtastic M-PWRD mark, `height` dots tall, its right and bottom
 	/// edges at the given points. Coordinates from meshtastic/design's M-PWRD_BW_Border.svg,
 	/// as labeltastic traces them. Returns its width.
 	@discardableResult
-	func drawMark(height markHeight: Int, right: Int, bottom: Int) -> Int {
-		let (mx, my, mw, mh) = (0.27480, 0.20476, 1.76724, 0.91943)
+	func drawMark(height markHeight: Int, right: Int, bottom: Int, gray: CGFloat = 0) -> Int {
+		let (mx, my, mw, mh) = (Self.markBounds.minX, Self.markBounds.minY, Self.markBounds.width, Self.markBounds.height)
 		let slash = [(0.38985, 1.11826), (0.27480, 1.03796), (0.85635, 0.20476), (0.97139, 0.28505)]
 		let chevron = [(1.49623, 0.25395), (2.04204, 1.03727), (1.91897, 1.12302), (1.42250, 0.41052),
 					   (0.92756, 1.12419), (0.80430, 1.03871), (1.34843, 0.25412)]
 		let scale = Double(markHeight) / mh
 		let markWidth = Int((mw / mh * Double(markHeight)).rounded())
 		let originX = Double(right - markWidth), originY = Double(bottom - markHeight)
-		context.setFillColor(gray: 0, alpha: 1)
+		context.setFillColor(gray: gray, alpha: 1)
 		for polygon in [slash, chevron] {
 			let path = CGMutablePath()
 			for (index, point) in polygon.enumerated() {
@@ -446,5 +523,13 @@ final class NameTagCanvas {
 			context.fillPath()
 		}
 		return markWidth
+	}
+
+	/// The mark's left, top, width and height in the SVG's units.
+	private static let markBounds = CGRect(x: 0.27480, y: 0.20476, width: 1.76724, height: 0.91943)
+
+	/// How wide the mark is at a given height, to place it by its left edge.
+	static func markWidth(height markHeight: Int) -> Int {
+		Int((markBounds.width / markBounds.height * Double(markHeight)).rounded())
 	}
 }

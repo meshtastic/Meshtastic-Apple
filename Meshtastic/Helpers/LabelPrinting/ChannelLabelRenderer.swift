@@ -47,7 +47,7 @@ enum ChannelLabelRenderer {
 	enum Failure: LocalizedError {
 		case qrTooBig
 		var errorDescription: String? {
-			String(localized: "These channels make a QR too dense for a 12 mm label. Share fewer channels to print one.")
+			String(localized: "These channels make a QR too dense for this label. Share fewer channels to print one.", comment: "Label printing: the channel QR is too big to print")
 		}
 	}
 
@@ -92,16 +92,39 @@ enum ChannelLabelRenderer {
 		canvas.draw(bigText, x: x, yCenter: blockTop + bigSize / 2, size: bigSize)
 		canvas.draw(radioText, x: x, yCenter: blockTop + bigSize + 4 + radioSize / 2, size: radioSize)
 
-		let action: String
-		if content.replaces {
-			action = String(localized: "Replaces channels")
-		} else if content.channelCount == 1 {
-			action = String(localized: "Adds 1 channel")
-		} else {
-			action = String(localized: "Adds \(content.channelCount) channels")
-		}
-		let (actionText, actionSize) = canvas.fit(action, maxWidth: width - markWidth - 6, size: 14)
+		let (actionText, actionSize) = canvas.fit(action(for: content), maxWidth: width - markWidth - 6, size: 14)
 		canvas.draw(actionText, x: x, yCenter: idY, size: actionSize)
 		return canvas.image()
+	}
+
+	/// The B1's 50 x 30 mm card, laid out like its name tag: a black JOIN MY MESH band with
+	/// the mark, the QR on the right, and the channel's name, region and preset, and what
+	/// scanning does on the left.
+	static func cardImage(for content: ChannelLabelContent) throws -> CGImage? {
+		let side = NameTagRenderer.cardQRPx
+		guard let modules = NameTagRenderer.qrMatrix(content.url) else { return nil }
+		guard (modules.count + 2) * 2 <= side else { throw Failure.qrTooBig }
+		guard let canvas = NameTagCanvas(width: NameTagRenderer.cardWidth, height: NameTagRenderer.cardHeight) else { return nil }
+		canvas.cardBand(String(localized: "JOIN MY MESH"))
+		let qrX = NameTagRenderer.cardWidth - NameTagRenderer.cardMarginPx - side
+		canvas.drawQR(modules, x: qrX, y: NameTagRenderer.cardBandPx + 4, side: side)
+		let x = NameTagRenderer.cardMarginPx
+		let width = qrX - 8 - x
+		let title = NameTagCanvas.clean(content.title)
+		for (text, start, y) in [(title, 44, 90), (content.radio, 22, 152), (action(for: content), 18, 210)] {
+			let (fitted, size) = canvas.fit(text, maxWidth: width, size: start, minSize: 12)
+			canvas.draw(fitted, x: x, yCenter: y, size: size)
+		}
+		return canvas.image()
+	}
+
+	/// What scanning the label does.
+	private static func action(for content: ChannelLabelContent) -> String {
+		if content.replaces {
+			return String(localized: "Replaces channels")
+		} else if content.channelCount == 1 {
+			return String(localized: "Adds 1 channel")
+		}
+		return String(localized: "Adds \(content.channelCount) channels")
 	}
 }

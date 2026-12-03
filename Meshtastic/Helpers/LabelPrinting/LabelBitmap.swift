@@ -35,16 +35,8 @@ struct LabelBitmap: Equatable {
 	/// so its height runs across the head, as labeltastic does for the D110. Anything darker
 	/// than mid gray is ink: the printer can't print gray, and dithering it makes noise.
 	init?(readingOrientation image: CGImage, headDots: Int) {
-		guard image.height <= headDots else { return nil }
+		guard image.height <= headDots, let gray = Self.grayPixels(of: image) else { return nil }
 		let width = image.width, height = image.height
-		var gray = [UInt8](repeating: 255, count: width * height)
-		guard let context = CGContext(
-			data: &gray, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
-			space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
-		) else { return nil }
-		context.setFillColor(gray: 1, alpha: 1)
-		context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-		context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
 		self.init(width: headDots, height: width)
 		// Centred across the head when the picture is shorter than it.
 		let inset = (headDots - height) / 2
@@ -55,6 +47,34 @@ struct LabelBitmap: Equatable {
 				setInk(x: inset + height - 1 - y, y: x)
 			}
 		}
+	}
+
+	/// A picture drawn as it prints, its width across the head (the B1's card), centered on
+	/// the head when narrower.
+	init?(acrossHead image: CGImage, headDots: Int) {
+		guard image.width <= headDots, let gray = Self.grayPixels(of: image) else { return nil }
+		let width = image.width, height = image.height
+		self.init(width: headDots, height: height)
+		let inset = (headDots - width) / 2
+		for y in 0..<height {
+			for x in 0..<width where gray[y * width + x] < 128 {
+				setInk(x: inset + x, y: y)
+			}
+		}
+	}
+
+	/// The picture's pixels as 8-bit gray on white, top row first.
+	private static func grayPixels(of image: CGImage) -> [UInt8]? {
+		let width = image.width, height = image.height
+		var gray = [UInt8](repeating: 255, count: width * height)
+		guard let context = CGContext(
+			data: &gray, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+			space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+		) else { return nil }
+		context.setFillColor(gray: 1, alpha: 1)
+		context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+		context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+		return gray
 	}
 }
 

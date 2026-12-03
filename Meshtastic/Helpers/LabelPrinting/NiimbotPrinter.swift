@@ -116,14 +116,16 @@ final class NiimbotPrinter: NSObject, ObservableObject {
 
 	/// Prints one label. `density` 1-3 on the D110. Runs the sequence the printer's
 	/// protocol version calls for: v3 and later print blank on the older sequence.
-	func printLabel(_ bitmap: LabelBitmap, density: UInt8 = 3) async throws {
+	/// `minimumProtocolVersion` forces the newer sequence on models that need it whatever
+	/// they report (the B1).
+	func printLabel(_ bitmap: LabelBitmap, density: UInt8 = 3, minimumProtocolVersion: Int = 0) async throws {
 		guard channel != nil else { throw NiimbotPrinterError.noResponse(request: NiimbotRequest.connect.rawValue) }
 		let name = peripheral?.name ?? "printer"
 		status = .printing(name)
 		defer { if case .printing = status { status = .ready(name) } }
 
 		_ = try? await transceive(.heartbeat, [0x01])  // wakes a dozing printer
-		let version = await protocolVersion()
+		let version = max(await protocolVersion(), minimumProtocolVersion)
 		Logger.services.info("🏷️ [Label] \(name, privacy: .public) protocol v\(version)")
 		let quantity: UInt16 = 1
 		let height = UInt16(bitmap.height), width = UInt16(bitmap.width)

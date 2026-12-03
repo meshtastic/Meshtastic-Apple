@@ -10,8 +10,8 @@
             "app",
             "tap",
             "screen",
-            "widget",
             "connect",
+            "widget",
             "bluetooth",
             "shows",
             "device",
@@ -26,17 +26,17 @@
             "meshtastic",
             "widgets",
             "then",
-            "radios",
+            "nodes",
+            "messages",
             "live",
             "list",
             "connection",
             "choose",
             "activity",
             "time",
-            "small",
-            "power"
+            "small"
         ],
-        "charCount": 9108
+        "charCount": 9269
     },
     {
         "id": "carplay",
@@ -399,34 +399,34 @@
             "nodes",
             "radio",
             "contact",
+            "shows",
             "key",
             "device",
-            "shows",
-            "from",
             "name",
+            "from",
             "screen",
             "only",
             "firmware",
             "heard",
             "public",
             "app",
-            "model",
             "one",
+            "model",
             "list",
             "messages",
             "mesh",
+            "long",
             "hardware",
             "open",
-            "long",
             "direct",
             "detail",
             "under",
+            "tag",
             "shown",
             "row",
-            "also",
-            "tap"
+            "connected"
         ],
-        "charCount": 24130
+        "charCount": 24564
     },
     {
         "id": "settings",
@@ -459,13 +459,13 @@
             "default",
             "shows",
             "setting",
+            "one",
             "lora",
             "language",
             "before",
-            "beacon",
-            "still"
+            "beacon"
         ],
-        "charCount": 21670
+        "charCount": 21719
     },
     {
         "id": "showcase",
@@ -797,8 +797,8 @@
             "screen",
             "node",
             "firmware",
-            "new",
             "nodes",
+            "new",
             "now",
             "one",
             "messages",
@@ -811,12 +811,12 @@
             "shows",
             "radios",
             "jun",
+            "channel",
             "page",
             "lookout",
-            "channel",
             "view"
         ],
-        "charCount": 18607
+        "charCount": 18710
     },
     {
         "id": "adding-features",
