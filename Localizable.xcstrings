@@ -713,6 +713,12 @@
             "value" : "입력 %lld바이트가 삭제되었습니다. 노드의 처리 속도가 따라가지 못하고 있습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odrzucono %lld bajtów wejścia, węzeł nie nadąża"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -1059,6 +1065,36 @@
                 "stringUnit" : {
                   "state" : "machine_translated",
                   "value" : "무선 장치 %lld대"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld radio"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld radia"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld radiów"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld radia"
                 }
               }
             }
@@ -3861,6 +3897,12 @@
             "value" : "원격 셸을 열려면 무선 장치에 연결하십시오."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połącz się z radiem, aby otworzyć zdalną powłokę."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -3964,6 +4006,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "세션을 열 수 없습니다(%@). 노드가 사용자 무선 장치의 공개 키를 관리자 키로 등록하고 있어야 하며 통신 범위 안에 있어야 합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się otworzyć sesji (%@). Węzeł musi mieć klucz publiczny Twojego radia jako klucz administratora i być w zasięgu."
           }
         },
         "pt-BR" : {
@@ -5439,6 +5487,12 @@
             "value" : "노드에서 보낸 오류: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Błąd z węzła: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -5519,6 +5573,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Esc 키"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escape"
           }
         },
         "pt-BR" : {
@@ -6335,7 +6395,14 @@
       }
     },
     "Other Versions" : {
-
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inne wersje"
+          }
+        }
+      }
     },
     "Over 2 hours old · %@" : {
       "comment" : "Telemetry widget warning. The argument is how long ago, such as 3 hours ago.",
@@ -6356,6 +6423,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "2時間以上前 · %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starsze niż 2 godziny · %@"
           }
         },
         "pt-BR" : {
@@ -7822,7 +7895,15 @@
       }
     },
     "Step %lld: %@" : {
-      "comment" : "VoiceOver label for a numbered firmware screen step: the step number, then its title"
+      "comment" : "VoiceOver label for a numbered firmware screen step: the step number, then its title",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Krok %lld: %@"
+          }
+        }
+      }
     },
     "Stuffy" : {
       "comment" : "CO2 level from 1000 to 2000 ppm",
@@ -8756,6 +8837,12 @@
             "value" : "주파수 슬롯 %lld"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "slot częstotliwości %lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -9539,6 +9626,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "나가기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wyjdź"
           }
         },
         "pt-BR" : {
@@ -11012,6 +11105,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "노드에서 응답이 없습니다. 노드가 사용자 무선 장치의 공개 키를 관리자 키로 등록하고 있어야 하며 통신 범위 안에 있어야 합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brak odpowiedzi od węzła. Musi mieć klucz publiczny Twojego radia jako klucz administratora i być w zasięgu."
           }
         },
         "pt-BR" : {
@@ -15385,6 +15484,12 @@
             "value" : "노드가 세션을 거부했습니다. 노드가 사용자 무선 장치의 공개 키를 관리자 키로 등록하고 있어야 합니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Węzeł odrzucił sesję. Musi mieć klucz publiczny Twojego radia jako klucz administratora."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -15465,6 +15570,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "노드가 더 이상 응답하지 않습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Węzeł przestał odpowiadać."
           }
         },
         "pt-BR" : {
@@ -15549,6 +15660,12 @@
             "value" : "노드에 세션 종료를 요청할 수 없습니다: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się poprosić węzła o zakończenie sesji: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -15629,6 +15746,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "노드가 이 장치에 더 이상 남아 있지 않은 입력을 요청했습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Węzeł poprosił o dane wejściowe, których to urządzenie już nie ma."
           }
         },
         "pt-BR" : {
@@ -15891,6 +16014,12 @@
             "value" : "이 노드는 노드 목록에 없습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tego węzła nie ma na liście węzłów."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -15973,6 +16102,12 @@
             "value" : "이 노드가 아직 공개 키를 공유하지 않았으므로 원격 셸을 열 수 없습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ten węzeł nie udostępnił jeszcze klucza publicznego, więc nie można otworzyć do niego zdalnej powłoki."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -16053,6 +16188,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "이 노드의 펌웨어는 원격 셸이 추가된 2.8.2보다 이전 버전입니다. 셸을 사용하려면 펌웨어를 업데이트하십시오."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Firmware tego węzła jest starszy niż 2.8.2, w którym dodano zdalną powłokę. Zaktualizuj go, aby jej używać."
           }
         },
         "pt-BR" : {
@@ -18899,6 +19040,12 @@
             "value" : "%lld/%lld페이지, 무선 장치 %lld대"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Strona %lld z %lld, radia: %lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -20922,6 +21069,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "· %lld대 표시되지 않음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "· nie pokazano: %lld"
           }
         },
         "pt-BR" : {
@@ -23151,6 +23304,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "%@까지"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Do %@"
           }
         },
         "pt-BR" : {
@@ -26248,6 +26407,12 @@
             "value" : "주변 조명 모듈 설정 수신됨: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu Ambient Lighting: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -26418,6 +26583,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "오디오 모듈 설정 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu audio: %@"
           }
         },
         "pt-BR" : {
@@ -27387,6 +27558,12 @@
             "value" : "Bluetooth 설정 수신됨: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację Bluetooth: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -28352,6 +28529,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "사전 정의 메시지 모듈 설정 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu gotowych wiadomości: %@"
           }
         },
         "pt-BR" : {
@@ -30750,6 +30933,12 @@
             "value" : "감지 센서 모듈 설정 수신됨: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu czujnika wykrywania: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -30920,6 +31109,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "장치 설정 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację urządzenia: %@"
           }
         },
         "pt-BR" : {
@@ -31524,6 +31719,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "디스플레이 설정 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację ekranu: %@"
           }
         },
         "pt-BR" : {
@@ -32669,6 +32870,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "외부 알림 모듈 설정 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu powiadomień zewnętrznych: %@"
           }
         },
         "pt-BR" : {
@@ -36383,6 +36590,12 @@
             "value" : "LoRa 설정 수신됨: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację LoRa: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -37799,6 +38012,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "메시 비콘 모듈 설정 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu Mesh Beacon: %@"
           }
         },
         "pt-BR" : {
@@ -55394,6 +55613,12 @@
             "value" : "MQTT 모듈 설정 수신됨: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu MQTT: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -55744,6 +55969,12 @@
             "value" : "이웃 노드 정보 설정 수신됨: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację Info o sąsiadach: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -55997,6 +56228,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "네트워크 설정 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację sieci: %@"
           }
         },
         "pt-BR" : {
@@ -56260,6 +56497,12 @@
             "value" : "새 노드"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nowy węzeł"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -56341,6 +56584,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "새 노드가 발견되었습니다"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wykryto nowy węzeł"
           }
         },
         "pt-BR" : {
@@ -56690,6 +56939,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "밤"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noc"
           }
         },
         "pt-BR" : {
@@ -57649,6 +57904,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "노드 상태 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano status węzła: %@"
           }
         },
         "pt-BR" : {
@@ -59230,6 +59491,12 @@
             "value" : "PAX 카운터 설정 수신됨: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację PAX Counter: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -59669,6 +59936,12 @@
             "value" : "위치 설정 수신됨: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację pozycji: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -59750,6 +60023,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "전원 설정 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację zasilania: %@"
           }
         },
         "pt-BR" : {
@@ -60355,6 +60634,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "통신 거리 테스트 모듈 설정 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu Range Test: %@"
           }
         },
         "pt-BR" : {
@@ -61952,6 +62237,12 @@
             "value" : "RTTTL 벨소리 설정 수신됨: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację dzwonka RTTTL: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -62478,6 +62769,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "보안 설정 수신됨: @"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację bezpieczeństwa: @"
           }
         },
         "pt-BR" : {
@@ -63362,6 +63659,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "시리얼 모듈 설정 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu portu szeregowego: %@"
           }
         },
         "pt-BR" : {
@@ -64598,6 +64901,12 @@
             "value" : "상태 메시지 모듈 설정 수신됨: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu wiadomości statusowych: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -64768,6 +65077,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "스토어 & 포워드 모듈 설정 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu Store & Forward: %@"
           }
         },
         "pt-BR" : {
@@ -65119,6 +65434,12 @@
             "value" : "TAK 모듈 설정 수신됨: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu TAK: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -65289,6 +65610,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "텔레메트리 모듈 설정 수신됨: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odebrano konfigurację modułu telemetrii: %@"
           }
         },
         "pt-BR" : {
@@ -67504,6 +67831,12 @@
             "value" : "토픽: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temat: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -68421,6 +68754,12 @@
             "value" : "“%@”은(는) 예약된 모듈 채널 이름이므로 메시지 채널 목록에 표시되지 않습니다. 메시지 채널에는 다른 이름을 선택하십시오."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "„%@” to zastrzeżona nazwa kanału modułu i nie pojawi się na liście kanałów w Wiadomościach. Wybierz inną nazwę dla kanału do wiadomości."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -68867,6 +69206,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보드에 맞게 PIN_GPS_EN을 (재)정의하세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "(Ponownie) zdefiniuj PIN_GPS_EN dla swojej płytki."
           }
         },
         "pt-BR" : {
@@ -71130,6 +71475,12 @@
             "value" : "%@ dBm"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ dBm"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -71213,6 +71564,12 @@
             "value" : "%@ 도"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ stopni"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -71294,6 +71651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장치 %@개"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Urządzenia: %@"
           }
         },
         "pt-BR" : {
@@ -73499,6 +73862,12 @@
             "value" : "%d dBm"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%d dBm"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -75240,6 +75609,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "노드 %lld개 발견됨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wykryte węzły: %lld"
           }
         },
         "pt-BR" : {
@@ -83078,6 +83453,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "“%@” 채널을 추가 채널로 추가합니다. 노드는 현재 메시를 유지하며 재부팅되지 않습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dodaj „%@” jako dodatkowy kanał — radio zostanie w obecnej sieci, bez ponownego uruchamiania."
           }
         },
         "pt-BR" : {
@@ -92072,6 +92453,12 @@
             "value" : "이 저장된 설정을 %@에 적용합니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zastosuj tę zapisaną konfigurację do %@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -93947,6 +94334,12 @@
             "value" : "Meshtastic에 대해 무엇이든 물어보세요.\n문서를 찾아 이해하기 쉽게 답변해 드립니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapytaj mnie o cokolwiek dotyczącego Meshtastic.\nPrzeszukam dokumentację i odpowiem prostym językiem."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -94205,6 +94598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가능한 경우 패킷을 인증하지만, 최대 호환성을 위해 서명되지 않은 트래픽도 허용합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uwierzytelniaj pakiety, gdy to możliwe, ale przyjmuj ruch niepodpisany dla maksymalnej zgodności."
           }
         },
         "pt-BR" : {
@@ -94840,6 +95239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사용 가능한 Wi-Fi 네트워크"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dostępne sieci"
           }
         },
         "pt-BR" : {
@@ -96010,6 +96415,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "균형 — 인증된 패킷 우선"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zrównoważona — preferuj uwierzytelnione"
           }
         },
         "pt-BR" : {
@@ -97564,6 +97975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "바이너리 데이터 (%lld 바이트)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dane binarne (%lld bajtów)"
           }
         },
         "pt-BR" : {
@@ -101384,6 +101801,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "사전 정의 메시지"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gotowa wiadomość"
           }
         },
         "pt-BR" : {
@@ -105780,6 +106203,12 @@
             "value" : "채널 사용률 %@%%"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wykorzystanie kanału %@%%"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -106133,6 +106562,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "채널 및 LoRa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kanały i LoRa"
           }
         },
         "pt-BR" : {
@@ -106489,6 +106924,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "채팅 위주: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przeważa czat: %@"
           }
         },
         "pt-BR" : {
@@ -110250,6 +110691,12 @@
             "value" : "나침반"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kompas"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -110419,6 +110866,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "호환 — 서명되지 않은 패킷 허용"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zgodna — przyjmuj niepodpisane"
           }
         },
         "pt-BR" : {
@@ -110680,6 +111133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장치 설정 완료"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dokończ konfigurację urządzenia"
           }
         },
         "pt-BR" : {
@@ -110956,6 +111415,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 설정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Konfiguracja dla: %@"
           }
         },
         "pt-BR" : {
@@ -112599,6 +113064,12 @@
             "value" : "Bluetooth를 통해 mPWRD-OS 장치를 Wi-Fi 네트워크에 연결하세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połącz urządzenie z mPWRD-OS z siecią Wi-Fi przez Bluetooth."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -112965,6 +113436,12 @@
             "value" : "연결된 노드 %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połączony węzeł %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -113152,6 +113629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "블루투스 장치에 연결됨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połączono z urządzeniem Bluetooth"
           }
         },
         "pt-BR" : {
@@ -115287,6 +115770,12 @@
             "value" : "IP 주소 복사"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kopiuj adres IP"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -115370,6 +115859,12 @@
             "value" : "SSH 명령 복사"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kopiuj polecenie SSH"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -115451,6 +115946,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "%@에 연결할 수 없습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się połączyć z %@."
           }
         },
         "pt-BR" : {
@@ -118857,6 +119358,12 @@
             "value" : "현재: %lld"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bieżąca: %lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -119571,6 +120078,12 @@
             "value" : "데이터베이스 브라우저"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przeglądarka bazy danych"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -119752,6 +120265,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "낮"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dzień"
           }
         },
         "pt-BR" : {
@@ -124977,6 +125496,12 @@
             "value" : "장치 연결됨"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Urządzenie połączone"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -125815,6 +126340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장치 역할은 '%@'입니다. 최적의 작동을 위해 TAK 또는 TAK Tracker로 설정하는 것이 좋습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rola urządzenia to „%@”. Do optymalnego działania ustaw TAK lub TAK Tracker."
           }
         },
         "pt-BR" : {
@@ -130645,6 +131176,12 @@
             "value" : "다운링크 활성화"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Downlink włączony"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -134381,6 +134918,12 @@
             "value" : "이모지"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Emoji"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -136967,6 +137510,12 @@
             "value" : "암호화"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Szyfrowanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -137329,6 +137878,12 @@
             "value" : "1 - 32바이트 사이의 암호 문구를 입력하세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wpisz hasło o długości od 1 do 32 bajtów."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -137410,6 +137965,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "토픽을 입력하십시오."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wpisz temat."
           }
         },
         "pt-BR" : {
@@ -137678,6 +138239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wi-Fi 비밀번호 입력"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wpisz hasło"
           }
         },
         "pt-BR" : {
@@ -138023,6 +138590,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "엔티티 (%lld)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encje (%lld)"
           }
         },
         "pt-BR" : {
@@ -141995,6 +142568,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "만료일"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wygaśnięcie"
           }
         },
         "pt-BR" : {
@@ -147222,6 +147801,12 @@
             "value" : "장치 찾기"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Znajdź urządzenie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -147676,6 +148261,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "다른 지도를 가져오기 전에 현재 진행 중인 오프라인 지도 작업을 완료하십시오."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dokończ bieżącą operację na mapie offline, zanim zaimportujesz kolejną mapę."
           }
         },
         "pt-BR" : {
@@ -152184,6 +152775,12 @@
             "value" : "별칭"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przyjazna nazwa"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -152543,6 +153140,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "가스 저항"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rezystancja gazu"
           }
         },
         "pt-BR" : {
@@ -154650,6 +155253,12 @@
             "value" : "로터리 엔코더 누름 버튼용 GPIO 핀"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pin GPIO przycisku enkodera obrotowego."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -155568,6 +156177,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "그룹 메시지"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wiadomość grupowa"
           }
         },
         "pt-BR" : {
@@ -157014,6 +157629,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "하트"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serce"
           }
         },
         "pt-BR" : {
@@ -169701,6 +170322,12 @@
             "value" : "IP 주소"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adres IP"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -172894,6 +173521,12 @@
             "value" : "혼잡도가 가장 낮음: **%1$@** (%2$@ 사용률)"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Najmniej obciążony: **%1$@** (wykorzystanie %2$@)"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -175731,6 +176364,12 @@
             "value" : "불러오는 중…"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ładowanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -177528,6 +178167,12 @@
             "value" : "%lld초 후 다시 시도하세요"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spróbuj ponownie za %lld s"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -177615,6 +178260,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "타이머가 끝날 때까지 기다린 후 다시 시도하세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poczekaj, aż minie czas, zanim spróbujesz ponownie."
           }
         },
         "pt-BR" : {
@@ -177706,6 +178357,12 @@
             "value" : "시도 횟수 초과"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zbyt wiele prób"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -177793,6 +178450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장치 연결 중…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Łączenie z urządzeniem…"
           }
         },
         "pt-BR" : {
@@ -177884,6 +178547,12 @@
             "value" : "저장된 암호가 더 이상 작동하지 않습니다. 현재 암호를 입력하세요"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapisane hasło już nie działa. Wpisz aktualne."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -177971,6 +178640,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 장치는 잠겨 있습니다. 계속하려면 암호를 입력하세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "To urządzenie jest zablokowane. Wpisz hasło, aby kontynuować."
           }
         },
         "pt-BR" : {
@@ -178062,6 +178737,12 @@
             "value" : "세션이 만료되었습니다. 암호를 다시 입력하세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sesja wygasła. Wpisz hasło ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -178149,6 +178830,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장치 시계를 사용할 수 없습니다. 암호가 필요합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zegar urządzenia jest niedostępny, wymagane hasło."
           }
         },
         "pt-BR" : {
@@ -178240,6 +178927,12 @@
             "value" : "저장된 자격 증명이 유효하지 않습니다. 암호를 다시 입력하세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapisane dane logowania są nieprawidłowe, wpisz hasło ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -178327,6 +179020,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "암호"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hasło"
           }
         },
         "pt-BR" : {
@@ -178418,6 +179117,12 @@
             "value" : "잘못된 암호입니다. 다시 시도하세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Błędne hasło. Spróbuj ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -178505,6 +179210,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "비워 두면 펌웨어 기본값을 사용합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zostaw puste, aby użyć domyślnej wartości firmware'u."
           }
         },
         "pt-BR" : {
@@ -178596,6 +179307,12 @@
             "value" : "남은 부팅 횟수 (선택 사항)"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pozostałe uruchomienia (opcjonalnie)"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -178683,6 +179400,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "부팅당 실행 시간 제한입니다. 제한을 두지 않으려면 비워 두세요. 제한 시간이 지나면 장치가 재부팅되며, 다음 부팅 시 부팅 횟수 TTL을 통해 자동으로 잠금 해제됩니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Limit czasu działania na jedno uruchomienie. Zostaw puste, aby nie ustawiać limitu. Po upływie limitu urządzenie uruchomi się ponownie, a kolejne uruchomienie odblokuje się automatycznie dzięki limitowi uruchomień."
           }
         },
         "pt-BR" : {
@@ -178774,6 +179497,12 @@
             "value" : "세션 제한 시간 (분)"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Limit sesji (minuty)"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -178861,6 +179590,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시간 제한을 사용하지 않으려면 비워 두세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zostaw puste, aby nie ograniczać czasu."
           }
         },
         "pt-BR" : {
@@ -178952,6 +179687,12 @@
             "value" : "유효 시간 (선택 사항)"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ważność w godzinach (opcjonalnie)"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -179039,6 +179780,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "세션"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sesja"
           }
         },
         "pt-BR" : {
@@ -179130,6 +179877,12 @@
             "value" : "최초 설정입니다. 나중에 다시 입력할 수 있는 암호 문구를 선택하세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pierwsza konfiguracja. Wybierz hasło, które zapamiętasz."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -179217,6 +179970,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "암호 설정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ustaw hasło"
           }
         },
         "pt-BR" : {
@@ -179308,6 +180067,12 @@
             "value" : "장치 암호 설정"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ustaw hasło urządzenia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -179397,6 +180162,12 @@
             "value" : "잠금 해제"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odblokuj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -179484,6 +180255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장치 잠금 해제"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odblokuj urządzenie"
           }
         },
         "pt-BR" : {
@@ -181646,6 +182423,12 @@
             "value" : "M5 Stack Card KB / RAK Keypad"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "M5 Stack Card KB / RAK Keypad"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -182383,6 +183166,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "수동 설정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Konfiguracja ręczna"
           }
         },
         "pt-BR" : {
@@ -184616,6 +185405,12 @@
             "value" : "전송 빈도 제한 기간 동안 노드별로 허용되는 최대 패킷 수입니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maksymalna liczba pakietów od jednego węzła w oknie limitu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -186339,6 +187134,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meshtastic 노드 %@에서 채널을 공유했습니다"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Węzeł Meshtastic %@ udostępnił Ci kanały"
           }
         },
         "pt-BR" : {
@@ -237234,6 +238035,12 @@
             "value" : "동일한 노드의 위치 업데이트 간 최소 간격을 초 단위로 설정합니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Minimalny odstęp w sekundach między aktualizacjami pozycji od tego samego węzła."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -239137,6 +239944,12 @@
             "value" : "MQTT 다운링크"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MQTT Downlink"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -239577,6 +240390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MQTT 업링크"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "MQTT Uplink"
           }
         },
         "pt-BR" : {
@@ -240956,6 +241775,12 @@
             "value" : "주변 기기"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Urządzenia w pobliżu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -242212,6 +243037,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wi-Fi 네트워크 이름"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwa sieci"
           }
         },
         "pt-BR" : {
@@ -244001,6 +244832,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결된 Bluetooth 기기가 없습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brak połączonego urządzenia Bluetooth"
           }
         },
         "pt-BR" : {
@@ -247532,6 +248369,12 @@
             "value" : "%@에 대한 기록을 찾을 수 없습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brak rekordów dla %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -248050,6 +248893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SSH 클라이언트를 찾을 수 없습니다. 설치를 위해 App Store를 엽니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie znaleziono klienta SSH. Otworzymy App Store, aby można było go zainstalować."
           }
         },
         "pt-BR" : {
@@ -249033,6 +249882,12 @@
             "value" : "노드 Core Data 백업 %1$@ - %2$@ - %3$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kopia zapasowa Core Data węzła %1$@ - %2$@ - %3$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -249126,6 +249981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "노드 Core Data 백업 %1$@/%2$@ - %3$@ - %4$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kopia zapasowa Core Data węzła %1$@/%2$@ - %3$@ - %4$@"
           }
         },
         "pt-BR" : {
@@ -249860,6 +250721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "노드 이름: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwa węzła: %@"
           }
         },
         "pt-BR" : {
@@ -251200,6 +252067,12 @@
             "value" : "노이즈 플로어 %d dBm"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poziom szumu %d dBm"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -251547,6 +252420,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "북쪽"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Północ"
           }
         },
         "pt-BR" : {
@@ -253451,6 +254330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "홉 수"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Liczba skoków"
           }
         },
         "pt-BR" : {
@@ -256120,6 +257005,12 @@
             "value" : "암호학적으로 인증된 메시 패킷만 표시하고 처리합니다. 오래된 노드와 크기가 큰 패킷은 표시되지 않을 수 있습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pokazuj i przetwarzaj tylko kryptograficznie uwierzytelnione pakiety. Starsze węzły i zbyt duże pakiety mogą zniknąć."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -257342,6 +258233,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SSH 클라이언트 열기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz klienta SSH"
           }
         },
         "pt-BR" : {
@@ -259148,6 +260045,12 @@
             "value" : "기타 네트워크"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inna sieć"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -259230,6 +260133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기타 네트워크…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inna sieć…"
           }
         },
         "pt-BR" : {
@@ -259799,6 +260708,12 @@
             "value" : "2시간 이상 지남 · %@ 전"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starsze niż 2 godziny · %@ temu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -260240,6 +261155,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "소유자 이름"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwa właściciela"
           }
         },
         "pt-BR" : {
@@ -261207,6 +262128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "암호 길이: 32바이트 중 %lld바이트"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Długość hasła: %lld z 32 bajtów"
           }
         },
         "pt-BR" : {
@@ -265626,6 +266553,12 @@
             "value" : "위치"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pozycje"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -269879,6 +270812,12 @@
             "value" : "프로비저닝 실패"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Konfiguracja nie powiodła się"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -270878,6 +271817,12 @@
             "value" : "잡음이 가장 적은 채널: %1$@ (노이즈 플로어 %2$@ dBm)"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Najcichszy kanał: **%1$@** (poziom szumu %2$@ dBm)"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -271058,6 +272003,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "무선 및 장치"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Radio i urządzenie"
           }
         },
         "pt-BR" : {
@@ -271556,6 +272507,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "RAK 로터리 인코더"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RAK Rotary Encoder"
           }
         },
         "pt-BR" : {
@@ -274179,6 +275136,12 @@
             "value" : "권장. 서명 가능한 것으로 알려진 노드의 서명되지 않은 다운그레이드 시도를 거부합니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zalecane. Odrzucaj niepodpisane próby obniżenia zabezpieczeń od węzłów, o których wiadomo, że podpisują."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -275448,6 +276411,12 @@
             "value" : "중계 노드 %lld"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przekaźnik %lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -275622,6 +276591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%d %@를 통해 중계됨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przekazane przez %1$d %2$@"
           }
         },
         "pt-BR" : {
@@ -276161,6 +277136,12 @@
             "value" : "원격 관리 대상: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zdalne zarządzanie dla: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -276253,6 +277234,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PKI 원격 관리: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zdalny administrator PKI: %@"
           }
         },
         "pt-BR" : {
@@ -276874,6 +277861,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "다른 지도를 가져오기 전에 오프라인 지도를 하나 제거하십시오."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usuń mapę offline, zanim zaimportujesz kolejną."
           }
         },
         "pt-BR" : {
@@ -279294,6 +280287,12 @@
             "value" : "PKI 원격 관리 요청: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poproś o administratora PKI: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -279644,6 +280643,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "필수"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wymagane"
           }
         },
         "pt-BR" : {
@@ -283199,6 +284204,12 @@
             "value" : "벨소리 및 사전 정의 메시지"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dzwonek i gotowe wiadomości"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -285121,6 +286132,12 @@
             "value" : "RSSI %@ dBm"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RSSI %@ dBm"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -285206,6 +286223,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RSSI %d dBm"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "RSSI %d dBm"
@@ -285299,6 +286322,12 @@
             "value" : "RSSI %ddB"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RSSI %ddB"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -285384,6 +286413,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "RSSI %lld dBm"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "RSSI %lld dBm"
@@ -286852,6 +287887,12 @@
             "value" : "사용자 설정을 %@에 저장할까요?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapisać konfigurację użytkownika w %@?"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -287839,6 +288880,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "스캔 중…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Skanowanie…"
           }
         },
         "pt-BR" : {
@@ -288865,6 +289912,12 @@
             "value" : "초"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sekundy"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -288946,6 +289999,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "섹션"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sekcja"
           }
         },
         "pt-BR" : {
@@ -289397,6 +290456,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "보안 및 식별 정보"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bezpieczeństwo i tożsamość"
           }
         },
         "pt-BR" : {
@@ -294632,6 +295697,12 @@
             "value" : "센서 데이터 중심: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przeważają czujniki: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -297608,6 +298679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wi-Fi 설정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Skonfiguruj Wi-Fi"
           }
         },
         "pt-BR" : {
@@ -302864,6 +303941,12 @@
             "value" : "종료"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wyłącz"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -303425,6 +304508,12 @@
             "value" : "SSH로 로그인하여 기본 사용자 이름과 비밀번호를 변경하세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaloguj się przez SSH, aby zmienić domyślną nazwę użytkownika i hasło."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -303785,6 +304874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "신호 강도"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Siła sygnału"
           }
         },
         "pt-BR" : {
@@ -310682,6 +311777,12 @@
             "value" : "스토어 & 포워드"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Store and Forward"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -310952,6 +312053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "엄격 — 인증 필요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ścisła — wymagaj uwierzytelnienia"
           }
         },
         "pt-BR" : {
@@ -311678,6 +312785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지원됨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Obsługiwane"
           }
         },
         "pt-BR" : {
@@ -312661,6 +313774,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "목록이 비어 있습니다"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pusta tabela"
           }
         },
         "pt-BR" : {
@@ -316489,6 +317608,12 @@
             "value" : "브로커가 연결을 종료했습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Broker zamknął połączenie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -316570,6 +317695,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "브로커가 구독을 확인하지 않았습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Broker nie potwierdził subskrypcji."
           }
         },
         "pt-BR" : {
@@ -316655,6 +317786,12 @@
             "value" : "브로커가 이 토픽 필터를 허용하지 않습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Broker nie pozwala na te filtry tematów."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -316736,6 +317873,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "브로커가 연결을 거부했습니다: %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Broker odrzucił połączenie: %@."
           }
         },
         "pt-BR" : {
@@ -320335,6 +321478,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "오프라인 지도 파일을 읽을 수 없습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się odczytać pliku mapy offline."
           }
         },
         "pt-BR" : {
@@ -325389,6 +326538,12 @@
             "value" : "이 장치는 현재 앱 버전에서 인식할 수 없는 패킷 인증 정책을 보고했습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "To urządzenie zgłosiło zasadę autentyczności pakietów, której ta wersja aplikacji nie rozpoznaje."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -325565,6 +326720,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "이 파일은 유효한 PMTiles 또는 MBTiles 지도가 아닙니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ten plik nie jest prawidłową mapą PMTiles ani MBTiles."
           }
         },
         "pt-BR" : {
@@ -325915,6 +327076,12 @@
             "value" : "이 지도의 확대/축소 범위가 유효하지 않습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta mapa ma nieprawidłowy zakres powiększenia."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -325997,6 +327164,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "이 지도의 지리적 경계가 유효하지 않습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta mapa ma nieprawidłowe granice geograficzne."
           }
         },
         "pt-BR" : {
@@ -326167,6 +327340,12 @@
             "value" : "이 지도는 오프라인 지도 크기 제한보다 큽니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta mapa przekracza limit rozmiaru map offline."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -326247,6 +327426,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "이 지도는 Meshtastic에서 표시할 수 없는 타일 형식을 사용합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta mapa używa formatu kafelków, którego Meshtastic nie może wyświetlić."
           }
         },
         "pt-BR" : {
@@ -326331,6 +327516,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "이 지도를 가져오면 오프라인 지도 저장 공간 제한을 초과합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta mapa przekroczyłaby limit miejsca na mapy offline."
           }
         },
         "pt-BR" : {
@@ -328083,6 +329274,12 @@
             "value" : "이 오프라인 지도는 이미 설치되어 있습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta mapa offline jest już zainstalowana."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -329493,6 +330690,12 @@
             "value" : "기본 채널이 다음과 같이 변경됩니다:\n• 이름: TAK\n• 암호화: 새로운 256비트 AES 키\n• LoRa 프리셋: Short Fast (TAK 권장)\n\nTAK Server가 정상적으로 작동하려면 이 설정이 필요합니다. 기존 채널 공유 링크는 모두 유효하지 않게 됩니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "To zmieni Twój kanał główny na:\n• Nazwa: TAK\n• Szyfrowanie: nowy 256-bitowy klucz AES\n• Preset LoRa: Short Fast (zalecany dla TAK)\n\nJest to wymagane do prawidłowego działania TAK Server. Wszystkie dotychczasowe linki udostępniania kanałów przestaną działać."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -329681,6 +330884,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@의 백업이 영구적으로 삭제되고 저장 공간 %2$@가 확보됩니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "To trwale usunie kopię zapasową dla %1$@ i zwolni %2$@ miejsca."
           }
         },
         "pt-BR" : {
@@ -330213,6 +331422,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "임계값"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Próg"
           }
         },
         "pt-BR" : {
@@ -332856,6 +334071,12 @@
             "value" : "토픽은 최대 31바이트까지 가능합니다(æ, ø, å는 각각 2바이트 사용)."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temat może mieć najwyżej 31 bajtów (æ, ø i å zajmują po dwa)."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -332937,6 +334158,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "토픽에는 + 또는 #을 포함할 수 없습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temat nie może zawierać + ani #."
           }
         },
         "pt-BR" : {
@@ -333022,6 +334249,12 @@
             "value" : "토픽에는 공백이나 제어 문자를 포함할 수 없습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temat nie może zawierać spacji ani znaków sterujących."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -333103,6 +334336,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "토픽에는 슬래시를 연속으로 두 개 포함할 수 없습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temat nie może zawierać dwóch ukośników z rzędu."
           }
         },
         "pt-BR" : {
@@ -333188,6 +334427,12 @@
             "value" : "토픽은 /2로 끝날 수 없습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temat nie może kończyć się na /2."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -333271,6 +334516,12 @@
             "value" : "토픽은 슬래시로 끝날 수 없습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temat nie może kończyć się ukośnikiem."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -333352,6 +334603,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "토픽은 슬래시로 시작할 수 없습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Temat nie może zaczynać się od ukośnika."
           }
         },
         "pt-BR" : {
@@ -335390,6 +336647,12 @@
             "value" : "트래픽 관리"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zarządzanie ruchem"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -336665,6 +337928,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prawda"
           }
         },
         "pt-BR" : {
@@ -339169,6 +340438,12 @@
             "value" : "알 수 없는 정책"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nieznana zasada"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -339991,6 +341266,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지원되지 않음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nieobsługiwane"
           }
         },
         "pt-BR" : {
@@ -341797,6 +343078,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "업링크 활성화"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uplink włączony"
           }
         },
         "pt-BR" : {
@@ -343871,6 +345158,12 @@
             "value" : "원격 장치와 공유 키를 생성하는 데 사용됩니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Służy do utworzenia wspólnego klucza ze zdalnym urządzeniem."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -345542,6 +346835,12 @@
             "value" : "기본"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vanilla"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "machine_translated",
@@ -345913,6 +347212,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "검증됨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zweryfikowany"
           }
         },
         "pt-BR" : {
@@ -350832,6 +352137,12 @@
             "value" : "허가된 운영자 모드의 기능:\n* 노드 이름을 자신의 호출 부호로 설정합니다.\n* 10분마다 노드 정보를 브로드캐스트합니다.\n* 주파수, 듀티 사이클 및 송신 전력을 재정의합니다.\n* 암호화를 비활성화합니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Co robi tryb licencjonowanego operatora:\n* Ustawia nazwę węzła na Twój znak wywoławczy \n* Rozgłasza informacje o węźle co 10 minut \n* Nadpisuje częstotliwość, duty cycle i moc nadawania \n* Wyłącza szyfrowanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -354182,6 +355493,12 @@
             "value" : "mPWRD-OS 장치가 Wi-Fi 네트워크에 연결되었습니다."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Urządzenie z mPWRD-OS połączyło się z siecią Wi-Fi."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -354818,6 +356135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "비밀번호는 Bluetooth를 통해 장치로 직접 전송되며 저장되지 않습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hasło trafia bezpośrednio do urządzenia przez Bluetooth i nigdy nie jest zapisywane."
           }
         },
         "pt-BR" : {
