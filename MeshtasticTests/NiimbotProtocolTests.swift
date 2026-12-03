@@ -7,6 +7,7 @@
 
 import CoreGraphics
 import Foundation
+import MeshtasticProtobufs
 import Testing
 @testable import Meshtastic
 
@@ -114,5 +115,22 @@ struct NiimbotProtocolTests {
 		#expect(!inked.isEmpty)
 		// Every inked row reports its dots in thirds of the head; all zeros would print blank.
 		#expect(inked.allSatisfy { $0.bytes[6] != 0 || $0.bytes[7] != 0 || $0.bytes[8] != 0 })
+	}
+
+	@Test("The largest contact a node can share still gets 3 dots per module on the B1 card")
+	func cardQRWorstCase() throws {
+		var node = NodeInfo()
+		node.num = UInt32.max
+		node.user.id = "!ffffffff"
+		node.user.longName = String(repeating: "🛰️", count: 10)
+		node.user.shortName = "🛰️"
+		node.user.publicKey = Data(repeating: 0xff, count: 32)
+		node.user.macaddr = Data(repeating: 0xff, count: 6)
+		node.user.hwModel = .privateHw
+		node.user.role = .routerLate
+		node.user.isLicensed = true
+		let content = NameTagContent(node: node)
+		let modules = try #require(NameTagRenderer.qrModules(for: content, maxSide: NameTagRenderer.cardQRPx, minModule: 3))
+		#expect(NameTagRenderer.cardQRPx / (modules.count + 2) >= 3)
 	}
 }
