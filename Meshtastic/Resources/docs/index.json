@@ -438,25 +438,25 @@
             "app",
             "settings",
             "node",
-            "channel",
             "region",
+            "channel",
             "firmware",
             "device",
             "from",
             "connected",
             "only",
-            "key",
             "preset",
+            "key",
             "mesh",
             "channels",
             "nodes",
             "name",
             "messages",
+            "default",
             "configuration",
             "tag",
             "set",
             "nfc",
-            "default",
             "shows",
             "setting",
             "one",
@@ -465,7 +465,7 @@
             "before",
             "beacon"
         ],
-        "charCount": 21719
+        "charCount": 21859
     },
     {
         "id": "showcase",
@@ -788,8 +788,8 @@
             "nov",
             "map",
             "cinema",
-            "apple",
             "radio",
+            "apple",
             "vision",
             "pro",
             "settings",
@@ -797,8 +797,8 @@
             "screen",
             "node",
             "firmware",
-            "nodes",
             "new",
+            "nodes",
             "now",
             "one",
             "messages",
@@ -816,7 +816,7 @@
             "lookout",
             "view"
         ],
-        "charCount": 18710
+        "charCount": 18889
     },
     {
         "id": "adding-features",

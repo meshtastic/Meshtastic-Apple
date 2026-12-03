@@ -17,6 +17,7 @@ struct RadioSetupModelTests {
 	private func model(
 		region: RegionCodes = .unset,
 		preset: ModemPresets = .longFast,
+		channelNum: UInt32 = 0,
 		supports2_8: Bool = true,
 		appliesWithoutReboot: Bool = true,
 		isLicensed: Bool = false,
@@ -27,6 +28,7 @@ struct RadioSetupModelTests {
 		lora.usePreset = true
 		lora.region = region.protoEnumValue()
 		lora.modemPreset = preset.protoEnumValue()
+		lora.channelNum = channelNum
 		return RadioSetupModel(
 			nodeNum: 0x1234, deviceName: "Meshtastic 1234", hardwareName: "T-Beam", hardwareModelId: 4,
 			firmwareVersion: "2.8.0", supports2_8: supports2_8, appliesWithoutReboot: appliesWithoutReboot,
@@ -179,6 +181,28 @@ struct RadioSetupModelTests {
 		#expect(custom.draft.usePreset, "choosing a preset is the explicit switch")
 	}
 
+	@Test func aNewPresetGoesBackToTheDefaultSlot() {
+		let model = model(region: .us, preset: .longFast, channelNum: 20)
+		model.selectPreset(.medFast)
+		#expect(model.draft.channelNum == 0)
+		model.selectPreset(.longFast)
+		#expect(model.draft.channelNum == 20)
+	}
+
+	@Test func aNewRegionGoesBackToTheDefaultSlot() {
+		let model = model(region: .us, preset: .longFast, channelNum: 20)
+		model.selectRegion(.anz, regionInfo: nil)
+		#expect(model.draft.channelNum == 0)
+		model.selectRegion(.us, regionInfo: nil)
+		#expect(model.draft.channelNum == 20)
+	}
+
+	@Test func choosingTheSamePresetKeepsTheSlot() {
+		let model = model(region: .us, preset: .longFast, channelNum: 20)
+		model.selectPreset(.longFast)
+		#expect(model.draft.channelNum == 20)
+	}
+
 	@Test func oldFirmwareNeverChangesThePreset() {
 		let model = model(supports2_8: false)
 		model.selectRegion(.us, regionInfo: nil)
@@ -279,59 +303,5 @@ struct RadioSetupModelTests {
 		#expect(sent.offerFrequencySlot == 20)
 		#expect(sent.intervalSecs == 7200)
 		#expect(sent.targets == [MeshBeaconTargetValues(preset: 0, region: 1, channelIndex: 0, frequencySlot: 0)])
-	}
-
-	@Test func changingPresetOrRegionClearsAnOutOfRangeSlot() {
-		var lora = Config.LoRaConfig()
-		lora.region = .jp
-		lora.usePreset = true
-		lora.modemPreset = .liteSlow
-		lora.channelNum = 15
-		let model = RadioSetupModel(
-			nodeNum: 1, deviceName: "Radio", hardwareName: nil, hardwareModelId: nil, firmwareVersion: "2.8.0",
-			supports2_8: true, appliesWithoutReboot: true, isLicensed: false, longNameLimit: 24,
-			loRaConfig: lora, longName: "Node", shortName: "NODE")
-
-		model.selectPreset(.longFast)
-		#expect(model.draft.channelNum == 0)
-		#expect(model.slotResetNotice != nil)
-
-		model.selectPreset(.narrowSlow)
-		#expect(model.draft.channelNum == 15)
-		#expect(model.slotResetNotice == nil)
-
-		model.selectRegion(.eu868, regionInfo: nil)
-		#expect(model.draft.channelNum == 0)
-		#expect(model.slotResetNotice != nil)
-	}
-
-	@Test func reconciledSlotResetCountsAsLoRaChange() {
-		var lora = Config.LoRaConfig()
-		lora.region = .jp
-		lora.usePreset = true
-		lora.modemPreset = .longFast
-		lora.channelNum = 15 // already out of range for JP LongFast (12 slots)
-		let model = RadioSetupModel(
-			nodeNum: 1, deviceName: "Radio", hardwareName: nil, hardwareModelId: nil, firmwareVersion: "2.8.0",
-			supports2_8: true, appliesWithoutReboot: true, isLicensed: false, longNameLimit: 24,
-			loRaConfig: lora, longName: "Node", shortName: "NODE")
-
-		#expect(!model.hasLoRaChanges)
-		model.selectPreset(.narrowSlow)
-		model.selectPreset(.longFast)
-		#expect(model.draft.channelNum == 0)
-		#expect(model.slotResetNotice != nil)
-		#expect(model.hasLoRaChanges)
-
-		var valid = lora
-		valid.channelNum = 5
-		let unchanged = RadioSetupModel(
-			nodeNum: 1, deviceName: "Radio", hardwareName: nil, hardwareModelId: nil, firmwareVersion: "2.8.0",
-			supports2_8: true, appliesWithoutReboot: true, isLicensed: false, longNameLimit: 24,
-			loRaConfig: valid, longName: "Node", shortName: "NODE")
-		unchanged.selectPreset(.narrowSlow)
-		unchanged.selectPreset(.longFast)
-		#expect(unchanged.draft.channelNum == 5)
-		#expect(!unchanged.hasLoRaChanges)
 	}
 }

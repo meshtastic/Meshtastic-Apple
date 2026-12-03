@@ -732,13 +732,18 @@ final class TAKServerManager: ObservableObject {
 
 	// MARK: - Auto-fix Primary Channel
 
+	/// The radio's LoRa settings switched to ShortFast. Everything else, frequency override and
+	/// offset included, stays as it was; a frequency slot goes back to the default when the
+	/// preset changes, since the old number is a different frequency at ShortFast's bandwidth.
 	static func shortFastLoRaConfig(preserving currentLoRa: LoRaConfigEntity?) -> Config.LoRaConfig {
 		var loraConfig = currentLoRa.map(Config.LoRaConfig.init(entity:)) ?? Config.LoRaConfig()
+		if !loraConfig.usePreset || loraConfig.modemPreset != .shortFast {
+			loraConfig.channelNum = 0
+		}
 		loraConfig.modemPreset = .shortFast
 		loraConfig.usePreset = true
 		loraConfig.txEnabled = true
 		loraConfig.hopLimit = 3
-		LoRaConfig.reconcile(&loraConfig)
 		return loraConfig
 	}
 
@@ -812,7 +817,7 @@ final class TAKServerManager: ObservableObject {
 
 			// Also set LoRa modem preset to shortFast for optimal TAK performance
 			let loraConfig = Self.shortFastLoRaConfig(preserving: connectedNode.loRaConfig)
-			
+
 			do {
 				try await accessoryManager.saveLoRaConfig(config: loraConfig, fromUser: user, toUser: user)
 				Logger.tak.info("Successfully set LoRa modem preset to shortFast")

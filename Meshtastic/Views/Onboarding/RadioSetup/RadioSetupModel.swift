@@ -157,10 +157,7 @@ final class RadioSetupModel {
 	var hasChosenRegion: Bool { isRegionSupported && draft.region != .unset }
 
 	var hasLoRaChanges: Bool {
-		draft.region != loaded.region
-			|| draft.modemPreset != loaded.modemPreset
-			|| draft.usePreset != loaded.usePreset
-			|| draft.channelNum != loaded.channelNum
+		draft.region != loaded.region || draft.modemPreset != loaded.modemPreset || draft.usePreset != loaded.usePreset
 	}
 
 	var restartsOnLoRaSave: Bool { hasLoRaChanges && !appliesWithoutReboot }
@@ -204,10 +201,6 @@ final class RadioSetupModel {
 		ModemPresets.usBandwidthWarning(region: region, preset: preset, supports2_8: supports2_8)
 	}
 
-	var slotResetNotice: String? {
-		LoRaConfig.slotResetNotice(draft, previousSlot: Int(loaded.channelNum))
-	}
-
 	func availablePresets(regionInfo: RegionPresetInfo?) -> [ModemPresets] {
 		ModemPresets.available(forRegion: region, current: preset, supports2_8: supports2_8, regionInfo: regionInfo)
 	}
@@ -233,8 +226,7 @@ final class RadioSetupModel {
 			currentPreset: preset) {
 			draft.modemPreset = next.protoEnumValue()
 		}
-		draft.channelNum = loaded.channelNum
-		LoRaConfig.reconcile(&draft)
+		resetSlotIfChanged()
 	}
 
 	/// Starts the draft on `region` when the radio has none, and remembers it so the region
@@ -250,8 +242,14 @@ final class RadioSetupModel {
 	func selectPreset(_ preset: ModemPresets) {
 		draft.modemPreset = preset.protoEnumValue()
 		draft.usePreset = true
-		draft.channelNum = loaded.channelNum
-		LoRaConfig.reconcile(&draft)
+		resetSlotIfChanged()
+	}
+
+	/// A frequency slot number means a different frequency once the region or preset changes,
+	/// so a changed draft goes back to the default slot. Back on the radio's own settings, the
+	/// radio's slot returns.
+	private func resetSlotIfChanged() {
+		draft.channelNum = hasLoRaChanges ? 0 : loaded.channelNum
 	}
 
 	func setLongName(_ typed: String) {
