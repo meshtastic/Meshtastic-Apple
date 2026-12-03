@@ -182,7 +182,12 @@ private struct RegionRow: View {
 
 	private var selection: Binding<Int> {
 		Binding(get: { config.region.rawValue },
-				set: { if let region = Config.LoRaConfig.RegionCode(rawValue: $0) { config.region = region } })
+				set: {
+					guard let region = Config.LoRaConfig.RegionCode(rawValue: $0), region != config.region else { return }
+					config.region = region
+					// A slot number means a different frequency in another band, so go back to the default.
+					config.channelNum = 0
+				})
 	}
 
 	private var presetInfo: RegionPresetInfo? {
@@ -262,7 +267,12 @@ private struct ModemPresetRow: View {
 
 	private var selection: Binding<Int> {
 		Binding(get: { config.modemPreset.rawValue },
-				set: { if let preset = Config.LoRaConfig.ModemPreset(rawValue: $0) { config.modemPreset = preset } })
+				set: {
+					guard let preset = Config.LoRaConfig.ModemPreset(rawValue: $0), preset != config.modemPreset else { return }
+					config.modemPreset = preset
+					// Slots are as wide as the bandwidth, so the old number is a different frequency now.
+					config.channelNum = 0
+				})
 	}
 
 	private var region: RegionCodes? { RegionCodes(rawValue: config.region.rawValue) }
@@ -315,7 +325,13 @@ private struct BandwidthRow: View {
 	private var selection: Binding<Int> {
 		Binding(
 			get: { Bandwidths.pickerValue(forStoredValue: Int(config.bandwidth), region: region) },
-			set: { config.bandwidth = UInt32(truncatingIfNeeded: $0) })
+			set: {
+				let bandwidth = UInt32(truncatingIfNeeded: $0)
+				guard bandwidth != config.bandwidth else { return }
+				config.bandwidth = bandwidth
+				// Slots are as wide as the bandwidth, so the old number is a different frequency now.
+				config.channelNum = 0
+			})
 	}
 
 	var body: some View {

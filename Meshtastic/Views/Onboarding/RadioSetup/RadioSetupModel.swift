@@ -226,6 +226,7 @@ final class RadioSetupModel {
 			currentPreset: preset) {
 			draft.modemPreset = next.protoEnumValue()
 		}
+		resetSlotIfChanged()
 	}
 
 	/// Starts the draft on `region` when the radio has none, and remembers it so the region
@@ -241,6 +242,14 @@ final class RadioSetupModel {
 	func selectPreset(_ preset: ModemPresets) {
 		draft.modemPreset = preset.protoEnumValue()
 		draft.usePreset = true
+		resetSlotIfChanged()
+	}
+
+	/// A frequency slot number means a different frequency once the region or preset changes,
+	/// so a changed draft goes back to the default slot. Back on the radio's own settings, the
+	/// radio's slot returns.
+	private func resetSlotIfChanged() {
+		draft.channelNum = hasLoRaChanges ? 0 : loaded.channelNum
 	}
 
 	func setLongName(_ typed: String) {

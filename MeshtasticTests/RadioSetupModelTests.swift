@@ -17,6 +17,7 @@ struct RadioSetupModelTests {
 	private func model(
 		region: RegionCodes = .unset,
 		preset: ModemPresets = .longFast,
+		channelNum: UInt32 = 0,
 		supports2_8: Bool = true,
 		appliesWithoutReboot: Bool = true,
 		isLicensed: Bool = false,
@@ -27,6 +28,7 @@ struct RadioSetupModelTests {
 		lora.usePreset = true
 		lora.region = region.protoEnumValue()
 		lora.modemPreset = preset.protoEnumValue()
+		lora.channelNum = channelNum
 		return RadioSetupModel(
 			nodeNum: 0x1234, deviceName: "Meshtastic 1234", hardwareName: "T-Beam", hardwareModelId: 4,
 			firmwareVersion: "2.8.0", supports2_8: supports2_8, appliesWithoutReboot: appliesWithoutReboot,
@@ -177,6 +179,28 @@ struct RadioSetupModelTests {
 		#expect(custom.presetSummary == "Custom")
 		custom.selectPreset(.longTurbo)
 		#expect(custom.draft.usePreset, "choosing a preset is the explicit switch")
+	}
+
+	@Test func aNewPresetGoesBackToTheDefaultSlot() {
+		let model = model(region: .us, preset: .longFast, channelNum: 20)
+		model.selectPreset(.medFast)
+		#expect(model.draft.channelNum == 0)
+		model.selectPreset(.longFast)
+		#expect(model.draft.channelNum == 20)
+	}
+
+	@Test func aNewRegionGoesBackToTheDefaultSlot() {
+		let model = model(region: .us, preset: .longFast, channelNum: 20)
+		model.selectRegion(.anz, regionInfo: nil)
+		#expect(model.draft.channelNum == 0)
+		model.selectRegion(.us, regionInfo: nil)
+		#expect(model.draft.channelNum == 20)
+	}
+
+	@Test func choosingTheSamePresetKeepsTheSlot() {
+		let model = model(region: .us, preset: .longFast, channelNum: 20)
+		model.selectPreset(.longFast)
+		#expect(model.draft.channelNum == 20)
 	}
 
 	@Test func oldFirmwareNeverChangesThePreset() {
