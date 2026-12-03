@@ -46,6 +46,8 @@ final class RadioSetupModel {
 	let isLicensed: Bool
 	let longNameLimit: Int
 	let isUnmessagable: Bool
+	/// The radio already has a region, so the intro reads Edit Radio Settings.
+	let isEditing: Bool
 
 	/// What the radio reported, and the draft the pages edit.
 	private(set) var loaded: Config.LoRaConfig
@@ -97,6 +99,7 @@ final class RadioSetupModel {
 		self.isLicensed = isLicensed
 		self.longNameLimit = longNameLimit
 		self.isUnmessagable = isUnmessagable
+		self.isEditing = loRaConfig.region != .unset
 		self.loaded = loRaConfig
 		self.draft = loRaConfig
 		self.loadedLongName = longName

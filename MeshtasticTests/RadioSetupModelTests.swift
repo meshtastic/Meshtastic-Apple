@@ -43,6 +43,11 @@ struct RadioSetupModelTests {
 		#expect(RadioSetupModel.nextStep(after: .done, isLicensed: false) == nil)
 	}
 
+	@Test func introReadsEditOnceTheRadioHasARegion() {
+		#expect(!model(region: .unset).isEditing)
+		#expect(model(region: .us).isEditing)
+	}
+
 	@Test func licensedOperatorsSkipTheNamePage() {
 		#expect(RadioSetupModel.nextStep(after: .preset, isLicensed: true) == .done)
 	}

@@ -337,7 +337,7 @@ struct Connect: View {
 							// firmware leaves the coordinator at .none, so the
 							// banner shows normally there too.
 							// A radio with no region cannot talk to anyone, so the setup row shouts
-							// until it has one, then stays as a quiet way back into the flow.
+							// until it has one, then stays as a quiet way back into the flow to edit its settings.
 							if !lockdown.isBlockingSession, let deviceNum = accessoryManager.activeDeviceNum {
 								Button {
 									openRadioSetup(deviceNum)
@@ -351,7 +351,7 @@ struct Connect: View {
 										}
 										.foregroundColor(.red)
 									} else {
-										Label("Set Up Radio", systemImage: "checklist")
+										Label("Edit Radio Settings", systemImage: "slider.horizontal.3")
 											.font(.callout)
 									}
 								}
