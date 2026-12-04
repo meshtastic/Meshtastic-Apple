@@ -31,11 +31,30 @@ enum DFUUpdateState: Equatable {
 enum DFURestartPolicy {
 	static let maxRestarts = 3
 	static let delay: Duration = .seconds(2)
+	/// How long each connection, and the scan for the bootloader after the radio restarts into
+	/// it, may take. NordicDFU's default of 10 seconds is often too short for a radio to restart
+	/// and start advertising its bootloader, which is the most common way these updates fail.
+	static let connectionTimeout: TimeInterval = 25
+	/// How long a restart looks for a bootloader advertising somewhere the app hasn't seen,
+	/// before going back to the radio's normal identifier.
+	static let bootloaderScan: TimeInterval = 10
+	/// How long restarts keep trying before any bootloader has been reached. Until then the radio
+	/// still has its firmware and boots back into it, so a restart is safe but has to stop
+	/// somewhere; the bootloader itself gives up on an idle update after 6 minutes.
+	static let budgetBeforeBootloader: Duration = .seconds(300)
 
 	/// `finishing` covers a user stop and the disconnect after activation, when the device is
-	/// booting its new firmware and a fresh session would reach it.
-	static func shouldRestart(linkLost: Bool, bootloaderTargetKnown: Bool, finishing: Bool, restartsSoFar: Int) -> Bool {
-		linkLost && bootloaderTargetKnown && !finishing && restartsSoFar < maxRestarts
+	/// booting its new firmware and a fresh session would reach it. Without a known bootloader
+	/// the restart goes back to the radio's firmware, which sends it into the bootloader again.
+	static func shouldRestart(
+		linkLost: Bool,
+		bootloaderTargetKnown: Bool,
+		finishing: Bool,
+		restartsSoFar: Int,
+		elapsed: Duration
+	) -> Bool {
+		guard linkLost, !finishing, restartsSoFar < maxRestarts else { return false }
+		return bootloaderTargetKnown || elapsed < budgetBeforeBootloader
 	}
 }
 
@@ -87,6 +106,8 @@ class DFUViewModel: NSObject, ObservableObject {
 	private var activating = false
 	private var restarts = 0
 	private var restartTask: Task<Void, Never>?
+	/// When this attempt started, for the restart budget.
+	private var attemptStarted = ContinuousClock.now
 
     // MARK: - Start DFU
     /// Call this function from your SwiftUI View
@@ -103,6 +124,7 @@ class DFUViewModel: NSObject, ObservableObject {
 		self.stopRequested = false
 		self.activating = false
 		self.restarts = 0
+		self.attemptStarted = .now
         self.didAbort = false
 		self.isRestarting = false
 		self.failedBeforeTransfer = false
@@ -121,6 +143,7 @@ class DFUViewModel: NSObject, ObservableObject {
 		stopRequested = false
 		activating = false
 		restarts = 0
+		attemptStarted = .now
 		didAbort = false
 		isRestarting = false
 		failedBeforeTransfer = false
@@ -147,6 +170,7 @@ class DFUViewModel: NSObject, ObservableObject {
 		initiator.forceDfu = false
 		initiator.disableResume = true
 		initiator.packetReceiptNotificationParameter = 8
+		initiator.connectionTimeout = DFURestartPolicy.connectionTimeout
 		initiator.peripheralSelector = selector
 		initiator.delegate = self
 		initiator.progressDelegate = self
@@ -165,6 +189,11 @@ class DFUViewModel: NSObject, ObservableObject {
 	/// Starts the update over from START after the link dropped. Runs at once rather than
 	/// waiting on the user: a drop before START leaves a valid application, which the bootloader
 	/// boots after 6 minutes without activity. After START it waits in DFU with no application.
+	///
+	/// When no bootloader was found, usually because the radio took longer to restart into it
+	/// than the scan waited, the restart first looks for a bootloader advertising anywhere,
+	/// since it may have come up at an identifier the app hasn't seen. If none answers, the
+	/// restart goes back to the radio's own firmware, which restarts it into the bootloader.
 	private func restart(after error: DFUError, message: String) -> Bool {
 		let linkLost = error == .deviceDisconnected || error == .failedToConnect
 		let bootloaderIdentifier = self.bootloaderIdentifier
@@ -172,23 +201,39 @@ class DFUViewModel: NSObject, ObservableObject {
 				linkLost: linkLost,
 				bootloaderTargetKnown: bootloaderIdentifier != nil,
 				finishing: stopRequested || activating,
-				restartsSoFar: restarts
+				restartsSoFar: restarts,
+				elapsed: ContinuousClock.now - attemptStarted
 			  ),
-			  let bootloaderIdentifier else {
+			  let target = bootloaderIdentifier ?? targetIdentifier else {
 			return false
 		}
 		restarts += 1
-		Logger.services.warning("NRF DFU: link lost (\(message, privacy: .public)), starting over, attempt \(self.restarts) of \(DFURestartPolicy.maxRestarts)")
-		restartTarget = bootloaderIdentifier
+		let attempt = restarts + 1
+		let attempts = DFURestartPolicy.maxRestarts + 1
+		Logger.services.warning("NRF DFU: link lost (\(message, privacy: .public)), starting over, attempt \(attempt) of \(attempts), bootloader known: \(bootloaderIdentifier != nil)")
+		if let bootloaderIdentifier {
+			restartTarget = bootloaderIdentifier
+		}
 		progress = 0
 		isRestarting = false
 		state = .starting
-		statusMessage = "Reconnecting..."
+		statusMessage = String(
+			localized: "Reconnecting (attempt \(attempt) of \(attempts))…",
+			comment: "Firmware update status while an nRF52 update starts over; the attempt number, then the number of attempts"
+		)
+		let lookForBootloader = bootloaderIdentifier == nil
 		restartTask = Task { @MainActor [weak self] in
 			try? await Task.sleep(for: DFURestartPolicy.delay)
 			guard let self, !Task.isCancelled else { return }
+			var target = target
+			if lookForBootloader, let found = await DFUBootloaderScanner().find(within: DFURestartPolicy.bootloaderScan) {
+				Logger.services.info("NRF DFU: restarting against the bootloader found by scanning")
+				self.restartTarget = found
+				target = found
+			}
+			guard !Task.isCancelled else { return }
 			self.restartTask = nil
-			self.run(targetIdentifier: bootloaderIdentifier)
+			self.run(targetIdentifier: target)
 		}
 		return true
 	}
@@ -252,8 +297,10 @@ extension DFUViewModel: DFUServiceDelegate {
 		}
 		self.failedBeforeTransfer = !attemptReachedTransfer
 		self.lastErrorClass = "DFUError.\(String(describing: error))"
-		self.state = .error(message)
-		self.statusMessage = "Error: \(message)"
+		// The tries go into the message, which is also what the update report carries.
+		let reason = restarts > 0 ? "\(message) (after \(restarts + 1) tries)" : message
+		self.state = .error(reason)
+		self.statusMessage = "Error: \(reason)"
     }
 }
 
