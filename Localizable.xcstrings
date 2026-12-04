@@ -423,6 +423,9 @@
         }
       }
     },
+    "%@ (after %lld tries)" : {
+      "comment" : "Firmware update error after several tries; the error, then the number of tries"
+    },
     "%@ Current" : {
       "comment" : "Power tile and log column title. %@ is the channel's label, such as Solar or Channel 1.",
       "localizations" : {
@@ -5721,6 +5724,9 @@
         }
       }
     },
+    "Connecting (attempt %lld of %lld)…" : {
+      "comment" : "Firmware update status while looking for the radio again; the attempt number, then the number of attempts"
+    },
     "Connecting to %@…" : {
       "comment" : "Label printing: connecting to a printer; the argument is the printer's name",
       "localizations" : {
@@ -6371,6 +6377,9 @@
           }
         }
       }
+    },
+    "Couldn't reconnect to your radio. Make sure it's on and nearby, then try again." : {
+      "comment" : "Firmware update error when the app can't reconnect to the radio before trying the update again"
     },
     "Current Bootloader Version" : {
       "comment" : "Firmware screen: label above the radio's installed nRF52 bootloader version",
@@ -12701,6 +12710,9 @@
           }
         }
       }
+    },
+    "Reconnecting (attempt %lld of %lld)…" : {
+      "comment" : "Firmware update status while an nRF52 update starts over; the attempt number, then the number of attempts"
     },
     "Replaces channels" : {
       "comment" : "Printed channel label: scanning it replaces the radio's channels",
