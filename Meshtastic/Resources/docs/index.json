@@ -439,8 +439,8 @@
             "settings",
             "node",
             "region",
-            "channel",
             "firmware",
+            "channel",
             "device",
             "from",
             "connected",
@@ -465,7 +465,7 @@
             "before",
             "beacon"
         ],
-        "charCount": 21859
+        "charCount": 22211
     },
     {
         "id": "showcase",
@@ -793,9 +793,9 @@
             "vision",
             "pro",
             "settings",
+            "node",
             "app",
             "screen",
-            "node",
             "firmware",
             "new",
             "nodes",
@@ -816,7 +816,7 @@
             "lookout",
             "view"
         ],
-        "charCount": 18889
+        "charCount": 19029
     },
     {
         "id": "adding-features",
