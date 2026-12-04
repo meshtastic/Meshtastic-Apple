@@ -171,28 +171,28 @@
             "file",
             "event",
             "shows",
+            "mode",
+            "bluetooth",
             "updates",
             "tap",
             "meshtastic",
-            "bluetooth",
             "hardware",
             "connected",
             "nrf52",
-            "mode",
             "board",
             "radios",
+            "into",
+            "back",
+            "while",
             "from",
             "without",
-            "while",
-            "into",
             "erase",
             "copy",
-            "back",
+            "before",
             "release",
-            "older",
-            "install"
+            "older"
         ],
-        "charCount": 13495
+        "charCount": 13952
     },
     {
         "id": "getting-started",
@@ -465,7 +465,7 @@
             "before",
             "beacon"
         ],
-        "charCount": 21859
+        "charCount": 22021
     },
     {
         "id": "showcase",
@@ -794,29 +794,29 @@
             "pro",
             "settings",
             "app",
+            "firmware",
             "screen",
             "node",
-            "firmware",
             "new",
             "nodes",
             "now",
+            "bluetooth",
+            "update",
             "one",
             "messages",
             "mesh",
             "from",
-            "bluetooth",
             "set",
-            "update",
             "real",
             "shows",
             "radios",
             "jun",
             "channel",
+            "updates",
             "page",
-            "lookout",
-            "view"
+            "lookout"
         ],
-        "charCount": 18889
+        "charCount": 19090
     },
     {
         "id": "adding-features",

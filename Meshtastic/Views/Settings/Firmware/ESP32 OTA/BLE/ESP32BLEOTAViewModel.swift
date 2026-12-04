@@ -53,6 +53,14 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 	/// What kind of error ended the last attempt, for the update report.
 	private(set) var lastErrorClass: String?
 
+	/// True once this attempt opened the radio's update service. Until then the radio may
+	/// have given up on update mode and booted back into its firmware, so Try Again has to
+	/// ask it to restart into update mode again.
+	@Published private(set) var reachedDevice = false
+
+	/// The radio a try reached, so later tries stay with it.
+	private var boundIdentifier: UUID?
+
 	/// What the update report may say about the last error. The screen can show
 	/// `error.localizedDescription`, but a file error's description names the file,
 	/// which the report must not carry.
@@ -85,47 +93,36 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 		}
 	}
 	
-	func startOTA(binURL: URL, desiredPeripheral: UUID?) async {
+	func startOTA(binURL: URL) async {
 		deviceRefusal = nil
 		lastDeviceNotice = nil
 		lastReportableMessage = nil
+		reachedDevice = false
+		boundIdentifier = nil
+		var triesSuffix = ""
 
 		do {
 			// --- 1. Connection Phase ---
 			self.statusMessage = "Connecting..."
 			self.otaStatus = .waitingForConnection
-			
-			// Scan has its own internal timeout logic in AsyncCentral
+
 			try await ble.waitUntilPoweredOn()
-			let peripheral = try await ble.scan(for: meshtasticOTAServiceId, timeout: 15.0)
-			
-			name = peripheral.name ?? "unknown"
+			let link: OTALink
+			do {
+				link = try await reachDevice()
+			} catch let failure as ReachFailure {
+				triesSuffix = failure.attempts > 1 ? " (after \(failure.attempts) tries)" : ""
+				throw failure.error
+			}
+			let peripheral = link.peripheral
+			let statusChar = link.status
+			let otaChar = link.ota
+			reachedDevice = true
 			// Every exit from here on leaves the device connected otherwise, including the
 			// failures: the device sits in update mode holding a link to an app that has
 			// given up on it.
 			defer { ble.disconnect(peripheral) }
-			
-			try await ble.connect(peripheral, timeout: 10)
-			
-			otaStatus = .connected
-			self.statusMessage = "Discovering Services..."
-			
-			let services = try await ble.discoverServices([meshtasticOTAServiceId], on: peripheral, timeout: 10)
-			guard let service = services.first(where: { $0.uuid == meshtasticOTAServiceId }) else { throw BLEError.serviceMissing }
-			
-			let chars = try await ble.discoverCharacteristics([statusCharacteristicId, otaCharacteristicId],
-															 in: service,
-															 on: peripheral,
-															 timeout: 10)
-			
-			guard
-				let statusChar = chars.first(where: { $0.uuid == statusCharacteristicId }),
-				let otaChar = chars.first(where: { $0.uuid == otaCharacteristicId })
-			else { throw BLEError.characteristicMissing }
-			
-			// --- 2. Setup Notification Stream ---
-			try await ble.setNotify(true, for: statusChar, on: peripheral, timeout: 5)
-			
+
 			let stream = ble.notifications(for: statusChar)
 			var iterator = stream.makeAsyncIterator()
 			
@@ -261,13 +258,94 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 			self.otaStatus = .error
 			// The radio's own reason beats "the device never advertised in OTA mode", which is
 			// only ever the symptom of it.
-			self.statusMessage = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription
-			lastReportableMessage = deviceRefusal ?? lastDeviceNotice ?? FirmwareFlashAttempt.reportableMessage(of: error)
+			self.statusMessage = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription + triesSuffix
+			lastReportableMessage = deviceRefusal ?? lastDeviceNotice ?? FirmwareFlashAttempt.reportableMessage(of: error) + triesSuffix
 			Logger.services.error("OTA Failed: \(self.statusMessage, privacy: .public)")
 		}
 
 	}
 	
+	// MARK: - Reaching the radio
+
+	/// The radio's update service, open and with notifications on.
+	private struct OTALink {
+		let peripheral: CBPeripheral
+		let status: CBCharacteristic
+		let ota: CBCharacteristic
+	}
+
+	/// The error that ended the last try, and how many tries there were.
+	private struct ReachFailure: Error {
+		let error: Error
+		let attempts: Int
+	}
+
+	/// Finds the radio in update mode and opens its update service, trying again when a scan
+	/// or connection fails. The radio can take a while to restart into its OTA loader, and a
+	/// first connection to it sometimes fails, so one try often isn't enough.
+	private func reachDevice() async throws -> OTALink {
+		var attempt = 1
+		while true {
+			try Task.checkCancellation()
+			if attempt > 1 {
+				statusMessage = "Connecting (attempt \(attempt) of \(ESP32BLEOTATimings.connectAttempts))..."
+			}
+			do {
+				return try await openUpdateService()
+			} catch {
+				// A refusal from the radio ends the update; the sheet cancels this task.
+				guard deviceRefusal == nil, ESP32BLEOTARetry.shouldRetry(after: error, attempt: attempt) else {
+					throw ReachFailure(error: error, attempts: attempt)
+				}
+				Logger.services.warning("📡 [ESP32 BLE OTA] Try \(attempt) of \(ESP32BLEOTATimings.connectAttempts) failed: \(error.localizedDescription, privacy: .public)")
+				do {
+					try await Task.sleep(for: ESP32BLEOTATimings.retryDelay)
+				} catch {
+					throw ReachFailure(error: error, attempts: attempt)
+				}
+				attempt += 1
+			}
+		}
+	}
+
+	/// One try: scan for the update service, connect, and open the status and data channels.
+	private func openUpdateService() async throws -> OTALink {
+		let peripheral = try await ble.scan(
+			for: meshtasticOTAServiceId,
+			desiredUUID: boundIdentifier,
+			timeout: ESP32BLEOTATimings.scanTimeout
+		)
+		name = peripheral.name ?? "unknown"
+		Logger.services.info("📡 [ESP32 BLE OTA] Found \(self.name, privacy: .public) in update mode")
+		do {
+			try await ble.connect(peripheral, timeout: ESP32BLEOTATimings.connectTimeout)
+
+			otaStatus = .connected
+			statusMessage = "Discovering Services..."
+
+			let services = try await ble.discoverServices([meshtasticOTAServiceId], on: peripheral, timeout: 10)
+			guard let service = services.first(where: { $0.uuid == meshtasticOTAServiceId }) else { throw BLEError.serviceMissing }
+			// This radio offers the update service, so later tries stay with it.
+			boundIdentifier = peripheral.identifier
+
+			let chars = try await ble.discoverCharacteristics([statusCharacteristicId, otaCharacteristicId],
+															 in: service,
+															 on: peripheral,
+															 timeout: 10)
+			guard
+				let statusChar = chars.first(where: { $0.uuid == statusCharacteristicId }),
+				let otaChar = chars.first(where: { $0.uuid == otaCharacteristicId })
+			else { throw BLEError.characteristicMissing }
+
+			try await ble.setNotify(true, for: statusChar, on: peripheral, timeout: 5)
+			return OTALink(peripheral: peripheral, status: statusChar, ota: otaChar)
+		} catch {
+			ble.disconnect(peripheral)
+			otaStatus = .waitingForConnection
+			throw error
+		}
+	}
+
 	// MARK: - Helpers
 
 	private func markUploadCompleted(logMessage: String) {
