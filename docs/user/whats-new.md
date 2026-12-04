@@ -9,6 +9,8 @@ nav_order: 0
 Recent user-facing changes from roughly the last 12 months. Newest at the top.
 
 <!-- INDEX_WHATS_NEW_START -->
+**Dec 2026** — [Firmware Updates](firmware.md) — nRF52 updates warn about an outdated bootloader before starting, and a Bluetooth update that fails to start offers **Update over USB Instead** when the release has a `.uf2` build for the radio.
+
 **Dec 2026** — [Firmware Updates](firmware.md) — ESP32 updates over Wi-Fi retry the connection to the radio instead of failing on the first refusal, and find the radio again if it comes back at a new address.
 
 **Dec 2026** — [Firmware Updates](firmware.md) — ESP32 Bluetooth updates keep looking for the radio for up to a few minutes after it restarts into update mode, and **Try Again** now reconnects to the radio first so the update can start over.
