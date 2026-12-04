@@ -221,9 +221,17 @@ struct BootloaderUpgradeView: View {
 	}
 
 	private func install() {
-		guard case .resolved(_, let image) = phase, let driveURL else { return }
+		guard case .resolved(let boardID, let image) = phase, let driveURL else { return }
 		phase = .installing
-		let attempt = FirmwareFlashAttempt(radio: radio, method: .bootloader)
+		var details = [
+			"board_id": boardID,
+			"uf2_file": image.fileName,
+			"bootloader_version": OTAFIXBootloader.releaseTag
+		]
+		if let lastFault {
+			details["bootloader_fault"] = lastFault.summary
+		}
+		let attempt = FirmwareFlashAttempt(radio: radio, method: .bootloader, details: details)
 		installTask = Task {
 			do {
 				let (data, response) = try await URLSession.shared.data(from: image.url)

@@ -42,7 +42,10 @@ final class FirmwareFlashAttempt {
 	private let attributes: [String: any Encodable]
 	private(set) var isFinished = false
 
-	init(radio: FirmwareUpdateRadio?, method: FirmwareFlashMethod) {
+	/// `details` carries what only the method knows: the bootloader and factory erase
+	/// screens report the board the drive named, the file written, and the bootloader
+	/// going on.
+	init(radio: FirmwareUpdateRadio?, method: FirmwareFlashMethod, details: [String: String] = [:]) {
 		var attributes: [String: any Encodable] = [
 			"method": method.rawValue,
 			"clean_install": false,
@@ -58,6 +61,9 @@ final class FirmwareFlashAttempt {
 		// The flasher reports the release id, which starts with a "v".
 		if let version = radio?.firmwareBuild ?? radio?.firmwareVersion {
 			attributes["firmware_version"] = version.hasPrefix("v") ? version : "v\(version)"
+		}
+		for (key, value) in details {
+			attributes[key] = value
 		}
 		self.attributes = attributes
 		RUMMonitor.shared().addAction(type: .custom, name: "flash_start", attributes: attributes)

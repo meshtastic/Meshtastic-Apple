@@ -50,6 +50,8 @@ struct FactoryEraseView: View {
 	@State private var installTask: Task<Void, Never>?
 	@State private var driveURL: URL?
 	@State private var lastFault: BootloaderFault?
+	/// The Board-ID the drive reported, for the erase report.
+	@State private var boardID: String?
 
 	var body: some View {
 		FirmwareUpdateScreen(
@@ -186,6 +188,7 @@ struct FactoryEraseView: View {
 	private func handleDrivePick(_ result: Result<[URL], Error>) {
 		releaseDriveAccess()
 		lastFault = nil
+		boardID = nil
 		do {
 			guard let url = try result.get().first else { return }
 			guard url.startAccessingSecurityScopedResource() else {
@@ -199,6 +202,7 @@ struct FactoryEraseView: View {
 				return
 			}
 			lastFault = BootloaderFaultNotice.record(fromInfoText: infoText)
+			boardID = OTAFIXBootloader.parseBoardID(fromInfoText: infoText)
 			// A bootloader that erases itself takes one file for every board and needs
 			// no SoftDevice match. Anything else — line absent, or a family we do not
 			// ship — falls through to the SoftDevice-specific path unchanged.
@@ -246,7 +250,14 @@ struct FactoryEraseView: View {
 		guard case .resolved(let method, let entry) = phase, let driveURL else { return }
 		let image = entry.image
 		phase = .installing
-		let attempt = FirmwareFlashAttempt(radio: radio, method: .factoryErase)
+		var details = ["uf2_file": image.fileName]
+		if let boardID {
+			details["board_id"] = boardID
+		}
+		if let lastFault {
+			details["bootloader_fault"] = lastFault.summary
+		}
+		let attempt = FirmwareFlashAttempt(radio: radio, method: .factoryErase, details: details)
 		installTask = Task {
 			do {
 				let (data, response) = try await URLSession.shared.data(from: image.url)
