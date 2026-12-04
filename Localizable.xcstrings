@@ -9333,7 +9333,7 @@
         }
       }
     },
-    "Installing the bootloader. This takes a few minutes." : {
+    "Installing the bootloader. This takes about ten minutes." : {
       "comment" : "Bluetooth bootloader upgrade status while the radio installs its new bootloader"
     },
     "Installs Meshtastic nRF52 Bootloader %@ for faster, more reliable Bluetooth updates, then reinstalls the firmware." : {

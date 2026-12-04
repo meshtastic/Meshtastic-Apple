@@ -329,7 +329,7 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		guard let firmwarePackage else { throw BLEBootloaderRefusal.packageNotBootloader }
 		stage = .installingBootloader
 		progress = 0
-		detail = String(localized: "Installing the bootloader. This takes a few minutes.", comment: "Bluetooth bootloader upgrade status while the radio installs its new bootloader")
+		detail = String(localized: "Installing the bootloader. This takes about ten minutes.", comment: "Bluetooth bootloader upgrade status while the radio installs its new bootloader")
 		let (target, identity) = try await awaitNewBootloader(firstLook: newBootloader == nil ? Timing.swapFirstLook : .zero)
 		newBootloader = identity
 		bootloaderIdentifier = target
