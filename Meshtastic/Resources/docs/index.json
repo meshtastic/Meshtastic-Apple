@@ -181,18 +181,18 @@
             "mode",
             "board",
             "radios",
+            "into",
             "from",
+            "back",
             "without",
             "while",
-            "into",
             "erase",
             "copy",
-            "back",
             "release",
             "older",
             "install"
         ],
-        "charCount": 13495
+        "charCount": 13697
     },
     {
         "id": "getting-started",
@@ -465,7 +465,7 @@
             "before",
             "beacon"
         ],
-        "charCount": 21859
+        "charCount": 22021
     },
     {
         "id": "showcase",
@@ -794,19 +794,19 @@
             "pro",
             "settings",
             "app",
+            "firmware",
             "screen",
             "node",
-            "firmware",
             "new",
             "nodes",
             "now",
+            "bluetooth",
             "one",
             "messages",
             "mesh",
             "from",
-            "bluetooth",
-            "set",
             "update",
+            "set",
             "real",
             "shows",
             "radios",
@@ -816,7 +816,7 @@
             "lookout",
             "view"
         ],
-        "charCount": 18889
+        "charCount": 19078
     },
     {
         "id": "adding-features",
