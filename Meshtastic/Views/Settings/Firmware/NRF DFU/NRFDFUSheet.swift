@@ -25,8 +25,15 @@ struct NRFDFUSheet: View {
 	var bootloaderAdvice: BootloaderAdvice?
 	/// The board's PlatformIO target, for opening the bootloader upgrade.
 	var platformioTarget: String?
+	/// The `.uf2` build of the same release, offered when the Bluetooth update fails before
+	/// any firmware goes across.
+	var usbFirmware: FirmwareFile?
 
 	@State private var showBootloaderUpgrade = false
+	@State private var showUSBUpdate = false
+	@State private var isPreparingUSB = false
+	@State private var usbError: String?
+	@State private var usbDownloadTask: Task<Void, Never>?
 
 	var body: some View {
 		FirmwareUpdateView(
@@ -36,6 +43,8 @@ struct NRFDFUSheet: View {
 			isStartDisabled: !(accessoryManager.activeConnection?.connection is BLEConnection),
 			onStart: { startTask = Task { await startUpdate() } },
 			onRetry: {
+				// A Bluetooth retry replaces a USB download that hasn't finished.
+				cancelUSBDownload()
 				if dfuViewModel.canRetry {
 					accessoryManager.otaInProgress = true
 					accessoryManager.shouldAutomaticallyConnectToPreferredPeripheralAfterError = false
@@ -55,8 +64,21 @@ struct NRFDFUSheet: View {
 			},
 			// Only blame the bootloader when it isn't known to be current.
 			failureNotice: dfuViewModel.failedBeforeTransfer && bootloaderAdvice != nil ? .didNotEnterUpdateMode : nil,
-			onUpgradeBootloader: bootloaderAdvice != nil && platformioTarget != nil ? { showBootloaderUpgrade = true } : nil
+			onUpgradeBootloader: bootloaderAdvice != nil && platformioTarget != nil ? { showBootloaderUpgrade = true } : nil,
+			readyNotice: NRFUpdateOffers.warnsBeforeStart(advice: bootloaderAdvice) ? .outdatedBootloader : nil,
+			onUseUSB: NRFUpdateOffers.offersUSB(
+				failedBeforeTransfer: dfuViewModel.failedBeforeTransfer,
+				hasUSBFirmware: usbFirmware != nil
+			) ? { useUSB() } : nil,
+			isPreparingUSB: isPreparingUSB,
+			usbError: usbError
 		)
+		.hostedSheet(isPresented: $showUSBUpdate) {
+			if let usbFirmware {
+				UF2MassStorageView(fileURL: usbFirmware.localUrl)
+					.environment(\.firmwareUpdateRadio, radio)
+			}
+		}
 		.hostedSheet(isPresented: $showBootloaderUpgrade) {
 			if let platformioTarget {
 				BootloaderUpgradeView(platformioTarget: platformioTarget)
@@ -80,6 +102,8 @@ struct NRFDFUSheet: View {
 		.onDisappear {
 			// Closed while the update was still going.
 			attempt?.cancelled(percentDone: dfuViewModel.progress)
+			usbDownloadTask?.cancel()
+			usbDownloadTask = nil
 			startTask?.cancel()
 			startTask = nil
 			if accessoryManager.otaInProgress {
@@ -125,6 +149,42 @@ struct NRFDFUSheet: View {
 		Logger.services.info("NRF DFU: handing the radio to the DFU library")
 		attempt = FirmwareFlashAttempt(radio: radio, method: .nordicDFU)
 		dfuViewModel.startDFU(peripheral: peripheral, zipFileUrl: firmwareToFlash)
+	}
+
+	/// Opens the USB update with the same release's `.uf2` build, downloading it first if needed.
+	private func useUSB() {
+		guard let usbFirmware, !isPreparingUSB else { return }
+		usbError = nil
+		if FileManager.default.fileExists(atPath: usbFirmware.localUrl.path) {
+			showUSBUpdate = true
+			return
+		}
+		isPreparingUSB = true
+		usbDownloadTask = Task {
+			defer {
+				isPreparingUSB = false
+				usbDownloadTask = nil
+			}
+			do {
+				try await usbFirmware.download()
+				// A download can finish after Try Again cancelled it.
+				guard !Task.isCancelled else { return }
+				showUSBUpdate = true
+			} catch is CancellationError {
+				// The screen closed.
+			} catch let error as URLError where error.code == .cancelled {
+				// The screen closed.
+			} catch {
+				Logger.services.error("NRF DFU: couldn't download the USB firmware: \(error.localizedDescription, privacy: .public)")
+				usbError = String(localized: "Couldn't download the USB firmware. Check your internet connection and try again.", comment: "Shown under Update over USB Instead when the .uf2 firmware download fails")
+			}
+		}
+	}
+
+	private func cancelUSBDownload() {
+		usbDownloadTask?.cancel()
+		usbDownloadTask = nil
+		isPreparingUSB = false
 	}
 
 	/// Abort, then wait for the library to confirm before handing the radio back: restarting

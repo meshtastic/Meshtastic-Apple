@@ -181,6 +181,7 @@ extension AsyncCentral: CBCentralManagerDelegate, CBPeripheralDelegate {
 	nonisolated func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
 	                                advertisementData: [String: Any], rssi RSSI: NSNumber) {
 		MainActor.assumeIsolated {
+			guard ESP32BLEOTARetry.accepts(identifier: peripheral.identifier, boundTo: desiredUUID) else { return }
 			finishScan(with: .success(peripheral))
 		}
 	}

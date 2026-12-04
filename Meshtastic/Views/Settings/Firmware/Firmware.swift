@@ -337,7 +337,12 @@ private struct FirmwareContentView: View {
 			// and a second name would split its history in Error Tracking.
 			switch installation.type {
 			case .otaZip:
-				NRFDFUSheet(firmwareToFlash: installation.url, bootloaderAdvice: nrfBootloaderAdvice, platformioTarget: firmwareTarget)
+				NRFDFUSheet(
+					firmwareToFlash: installation.url,
+					bootloaderAdvice: nrfBootloaderAdvice,
+					platformioTarget: firmwareTarget,
+					usbFirmware: usbFirmware(matching: installation.url)
+				)
 					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: selectedChannel))
 					.trackScreen(.nordicDFUUpdate)
 					// An update has to keep running and can't be backed out of mid-transfer, which a page
@@ -469,6 +474,12 @@ private struct FirmwareContentView: View {
 			firmwareBuild: FirmwareFileVersion.build(in: firmwareFile.lastPathComponent),
 			firmwareChannel: channel
 		)
+	}
+
+	/// The `.uf2` build of the same release as a Bluetooth update file in the list.
+	private func usbFirmware(matching firmwareFile: URL) -> FirmwareFile? {
+		guard let file = firmwareList.firmwareFiles.first(where: { $0.localUrl == firmwareFile }) else { return nil }
+		return NRFUpdateOffers.usbFirmware(matching: file, in: firmwareList.firmwareFiles)
 	}
 
 	/// The channel of the firmware tab the user is on.

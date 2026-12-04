@@ -423,6 +423,9 @@
         }
       }
     },
+    "%@ (after %lld tries)" : {
+      "comment" : "Firmware update error after several tries; the error, then the number of tries"
+    },
     "%@ Current" : {
       "comment" : "Power tile and log column title. %@ is the channel's label, such as Solar or Channel 1.",
       "localizations" : {
@@ -3379,6 +3382,9 @@
     "Before anything is written, the app checks that the radio's bootloader is the board and SoftDevice this bootloader is for, and stops if it isn't." : {
       "comment" : "Note on the Bluetooth bootloader update screen"
     },
+    "Bluetooth updates often fail on older bootloaders. Updating the bootloader over USB first makes this update much more likely to work." : {
+      "comment" : "Firmware update screen warning before an update, when the radio's bootloader is older than 2.6.0"
+    },
     "Bootloader Installed" : {
       "comment" : "Bootloader update screen title after the file is written",
       "localizations" : {
@@ -5730,6 +5736,9 @@
         }
       }
     },
+    "Connecting (attempt %lld of %lld)…" : {
+      "comment" : "Firmware update status while looking for the radio again; the attempt number, then the number of attempts"
+    },
     "Connecting to %@…" : {
       "comment" : "Label printing: connecting to a printer; the argument is the printer's name",
       "localizations" : {
@@ -6196,6 +6205,9 @@
         }
       }
     },
+    "Couldn't download the USB firmware. Check your internet connection and try again." : {
+      "comment" : "Shown under Update over USB Instead when the .uf2 firmware download fails"
+    },
     "Couldn't Import Map File" : {
       "localizations" : {
         "de" : {
@@ -6377,6 +6389,9 @@
           }
         }
       }
+    },
+    "Couldn't reconnect to your radio. Make sure it's on and nearby, then try again." : {
+      "comment" : "Firmware update error when the app can't reconnect to the radio before trying the update again"
     },
     "Current Bootloader Version" : {
       "comment" : "Firmware screen: label above the radio's installed nRF52 bootloader version",
@@ -12729,6 +12744,9 @@
     "Reinstalling the Firmware" : {
       "comment" : "Bluetooth bootloader update screen title while the firmware is written"
     },
+    "Reconnecting (attempt %lld of %lld)…" : {
+      "comment" : "Firmware update status while an nRF52 update starts over; the attempt number, then the number of attempts"
+    },
     "Replaces channels" : {
       "comment" : "Printed channel label: scanning it replaces the radio's channels",
       "localizations" : {
@@ -16670,6 +16688,9 @@
     "This radio's bootloader can't take this package over Bluetooth. Nothing was written. Turn the radio off and on, then update the bootloader over USB instead." : {
       "comment" : "Bluetooth bootloader upgrade refused because the radio's bootloader uses Secure DFU"
     },
+    "This Radio's Bootloader Is Outdated" : {
+      "comment" : "Firmware update screen warning before an update, when the radio's bootloader is older than 2.6.0"
+    },
     "This radio's firmware is too old to update from your phone. Update it once from a computer with the Web Flasher, and later updates can come from here." : {
       "comment" : "Shown when an ESP32 radio's firmware predates phone updates",
       "localizations" : {
@@ -17479,6 +17500,9 @@
           }
         }
       }
+    },
+    "Update over USB Instead" : {
+      "comment" : "Button on a failed Bluetooth firmware update that installs the same firmware from the radio's USB drive"
     },
     "Update This Radio From a Computer" : {
       "comment" : "Firmware update screen title when the phone can't update the radio",
