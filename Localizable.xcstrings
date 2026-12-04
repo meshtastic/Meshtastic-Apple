@@ -17783,6 +17783,9 @@
     "Upgrade Bootloader over Bluetooth" : {
       "comment" : "Firmware Updates: Maintenance button that upgrades the bootloader over Bluetooth"
     },
+    "Upgrade Bootloader over USB" : {
+      "comment" : "Firmware Updates: Maintenance button that upgrades the bootloader over USB"
+    },
     "Upgrade the Bootloader over Bluetooth" : {
       "comment" : "Bluetooth bootloader update screen title before it starts"
     },

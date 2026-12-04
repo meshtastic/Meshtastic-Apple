@@ -281,18 +281,19 @@ private struct FirmwareContentView: View {
 					if let bootloaderStatus {
 						bootloaderVersionRow(bootloaderStatus)
 					}
-					if showsBootloaderUpgrade && !(bootloaderStatus?.isUpToDate ?? false) {
-						Button {
-							showBootloaderUpgrade = true
-						} label: {
-							Label("Upgrade Bootloader", systemImage: "memorychip")
-						}
-					}
+					// Bluetooth first: most people update from their phone, with no computer or cable.
 					if let job = bleBootloaderUpgrade {
 						Button {
 							bleBootloaderJob = job
 						} label: {
 							Label("Upgrade Bootloader over Bluetooth", systemImage: "dot.radiowaves.left.and.right")
+						}
+					}
+					if showsBootloaderUpgrade && !(bootloaderStatus?.isUpToDate ?? false) {
+						Button {
+							showBootloaderUpgrade = true
+						} label: {
+							Label("Upgrade Bootloader over USB", systemImage: "cable.connector")
 						}
 					}
 					Button(role: .destructive) {

@@ -171,6 +171,7 @@
             "bluetooth",
             "file",
             "event",
+            "usb",
             "shows",
             "mode",
             "tap",
@@ -184,7 +185,6 @@
             "hardware",
             "from",
             "again",
-            "usb",
             "release",
             "radios",
             "nrf52",
@@ -192,7 +192,7 @@
             "while",
             "version"
         ],
-        "charCount": 17106
+        "charCount": 17331
     },
     {
         "id": "getting-started",
