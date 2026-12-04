@@ -182,17 +182,17 @@
             "board",
             "radios",
             "from",
+            "back",
             "without",
             "while",
             "into",
             "erase",
             "copy",
-            "back",
+            "before",
             "release",
-            "older",
-            "install"
+            "older"
         ],
-        "charCount": 13495
+        "charCount": 13822
     },
     {
         "id": "getting-started",
@@ -465,7 +465,7 @@
             "before",
             "beacon"
         ],
-        "charCount": 21859
+        "charCount": 22021
     },
     {
         "id": "showcase",
@@ -787,16 +787,16 @@
         "keywords": [
             "nov",
             "map",
-            "cinema",
             "radio",
+            "cinema",
             "apple",
             "vision",
             "pro",
             "settings",
             "app",
+            "firmware",
             "screen",
             "node",
-            "firmware",
             "new",
             "nodes",
             "now",
@@ -812,11 +812,11 @@
             "radios",
             "jun",
             "channel",
+            "updates",
             "page",
-            "lookout",
-            "view"
+            "lookout"
         ],
-        "charCount": 18889
+        "charCount": 19083
     },
     {
         "id": "adding-features",
