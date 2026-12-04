@@ -302,6 +302,7 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 				detail = Self.severalBootloadersDetail
 				ambiguous = true
 			case .none:
+				if let direct = await bootloaderByIdentifier() { return direct }
 				Logger.services.info("BLE bootloader: no bootloader seen yet")
 			}
 		}
@@ -411,11 +412,38 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 			case .secure(let found):
 				Logger.services.info("BLE bootloader: this radio answered with Secure DFU (\(found.name ?? "unnamed", privacy: .public)); looking again")
 			case .none:
+				if let direct = await bootloaderByIdentifier() {
+					do {
+						let identity = try await link.readIdentity(of: direct.identifier)
+						try BLEBootloaderCheck.verify(identity, against: package)
+						Logger.services.info("BLE bootloader: found the new bootloader by connecting to it")
+						return (direct.identifier, identity)
+					} catch let error as BLEBootloaderLink.LinkError where error != .bluetoothUnavailable {
+						Logger.services.info("BLE bootloader: couldn't read the bootloader yet: \(error.localizedDescription, privacy: .public)")
+					}
+				}
 				Logger.services.info("BLE bootloader: no bootloader seen yet (\(seen.count) Secure DFU devices ignored)")
 			}
 			try await Task.sleep(for: Timing.swapPause)
 		}
 		throw BLEBootloaderLink.LinkError.notFound
+	}
+
+	/// A bootloader at one of this radio's own identifiers that a scan can't see. Entered from a
+	/// bonded phone, the bootloader keeps the radio's address and advertises without the
+	/// discoverable flag, which iOS leaves out of scan results; connecting to the identifier still
+	/// works, as NordicDFU does. The bootloader is told from the firmware by its firmware
+	/// revision, which carries the SoftDevice ("s140 7.3.0"); the firmware's doesn't.
+	private func bootloaderByIdentifier() async -> BLEBootloaderLink.Found? {
+		for identifier in preferredIdentifiers {
+			guard !Task.isCancelled else { return nil }
+			guard let identity = try? await link.readIdentity(of: identifier) else { continue }
+			if identity.softDevice != nil {
+				Logger.services.info("BLE bootloader: reached the bootloader by connecting to the radio's identifier")
+				return BLEBootloaderLink.Found(identifier: identifier, name: nil, isSecure: false)
+			}
+		}
+		return nil
 	}
 
 	/// Shown while more than one bootloader is in range and none is known to be this radio.
