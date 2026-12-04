@@ -254,6 +254,7 @@ struct FactoryEraseView: View {
 				try Task.checkCancellation()
 				guard image.matches(data) else {
 					Logger.services.error("Factory erase image failed checksum verification: \(image.fileName, privacy: .public)")
+					Logger.datadog.firmwareUpdateFailed(.factoryErase, reason: "checksum mismatch")
 					phase = .failed(String(localized: "The downloaded image did not match its pinned checksum. Nothing was written — try again later."))
 					return
 				}
@@ -276,12 +277,14 @@ struct FactoryEraseView: View {
 				let destination = driveURL.appendingPathComponent(image.fileName)
 				try data.write(to: destination)
 				Logger.services.info("Wrote factory erase image \(image.fileName, privacy: .public) to the device drive")
+				Logger.datadog.firmwareUpdateSucceeded(.factoryErase)
 				phase = .done(method)
 			} catch is CancellationError {
 				// Dismissed mid-install; nothing was written.
 			} catch {
 				// The error can carry the drive path — keep it out of public logs.
 				Logger.services.error("Factory erase failed: \(error.localizedDescription, privacy: .private)")
+				Logger.datadog.firmwareUpdateFailed(.factoryErase, reason: DatadogLogger.privateSafeReason(error))
 				phase = .failed(String(localized: "Could not write the erase image: \(error.localizedDescription)"))
 			}
 		}

@@ -171,6 +171,7 @@ struct ESP32WifiOTASheet: View {
 				releaseRadio()
 			} catch {
 				Logger.services.error("📡 [ESP32 WiFi OTA] Failed: \(error.localizedDescription, privacy: .public)")
+				Logger.datadog.firmwareUpdateFailed(.esp32WiFi, reason: error.localizedDescription)
 				releaseRadio()
 			}
 		}

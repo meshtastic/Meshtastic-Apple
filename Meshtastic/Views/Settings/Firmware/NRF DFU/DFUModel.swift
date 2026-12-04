@@ -58,6 +58,8 @@ class DFUViewModel: NSObject, ObservableObject {
     @Published var progress: Double = 0.0
     @Published var state: DFUUpdateState = .idle
     @Published var statusMessage: String = "Ready"
+	/// The radio's firmware target, reported with the update's result when known.
+	var platformioTarget: String?
 	/// Set when the library confirms an abort. Handing the radio back to the app before
 	/// this lands restarts discovery while NordicDFU still owns the peripheral.
 	@Published private(set) var didAbort = false
@@ -133,6 +135,7 @@ class DFUViewModel: NSObject, ObservableObject {
 	private func run(targetIdentifier: UUID) {
 		guard let zipFileUrl, let firmware = try? DFUFirmware(urlToZipFile: zipFileUrl) else {
 			Logger.services.error("NRF DFU: could not read the firmware zip")
+			Logger.datadog.firmwareUpdateFailed(.nordicDFU, reason: "could not read the firmware zip", target: platformioTarget)
 			self.state = .error("Invalid Zip File")
 			return
 		}
@@ -218,6 +221,7 @@ extension DFUViewModel: DFUServiceDelegate {
 			self.state = .success
 			self.statusMessage = "Update Complete"
 			self.progress = 1.0
+			Logger.datadog.firmwareUpdateSucceeded(.nordicDFU, target: platformioTarget)
 		case .disconnecting:
 			self.activating = true
 			self.isRestarting = true
@@ -248,6 +252,7 @@ extension DFUViewModel: DFUServiceDelegate {
 			return
 		}
 		self.failedBeforeTransfer = !attemptReachedTransfer
+		Logger.datadog.firmwareUpdateFailed(.nordicDFU, reason: message, target: platformioTarget)
 		self.state = .error(message)
 		self.statusMessage = "Error: \(message)"
     }

@@ -251,6 +251,7 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 			// only ever the symptom of it.
 			self.statusMessage = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription
 			Logger.services.error("OTA Failed: \(self.statusMessage, privacy: .public)")
+			Logger.datadog.firmwareUpdateFailed(.esp32Bluetooth, reason: self.statusMessage)
 		}
 
 	}
@@ -262,6 +263,7 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 		self.otaStatus = .completed
 		self.statusMessage = "Success! Rebooting..."
 		Logger.services.info("\(logMessage)")
+		Logger.datadog.firmwareUpdateSucceeded(.esp32Bluetooth)
 	}
 	
 	/// Executes an async operation with a strict timeout.

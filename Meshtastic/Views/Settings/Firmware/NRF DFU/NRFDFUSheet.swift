@@ -104,6 +104,7 @@ struct NRFDFUSheet: View {
 		accessoryManager.shouldAutomaticallyConnectToPreferredPeripheralAfterError = false
 		accessoryManager.stopDiscovery()
 		Logger.services.info("NRF DFU: handing the radio to the DFU library")
+		dfuViewModel.platformioTarget = platformioTarget
 		dfuViewModel.startDFU(peripheral: peripheral, zipFileUrl: firmwareToFlash)
 	}
 

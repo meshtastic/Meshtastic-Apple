@@ -233,18 +233,21 @@ struct BootloaderUpgradeView: View {
 				try Task.checkCancellation()
 				guard image.matches(data) else {
 					Logger.services.error("OTAFIX image failed checksum verification: \(image.fileName, privacy: .public)")
+					Logger.datadog.firmwareUpdateFailed(.bootloader, reason: "checksum mismatch")
 					phase = .failed(String(localized: "The downloaded image did not match its pinned checksum. Nothing was written — try again later."))
 					return
 				}
 				let destination = driveURL.appendingPathComponent(image.fileName)
 				try data.write(to: destination)
 				Logger.services.info("Wrote OTAFIX bootloader \(image.fileName, privacy: .public) to the device drive")
+				Logger.datadog.firmwareUpdateSucceeded(.bootloader)
 				phase = .done(fileName: image.fileName)
 			} catch is CancellationError {
 				// Dismissed mid-install; nothing was written.
 			} catch {
 				// The error can carry the drive path — keep it out of public logs.
 				Logger.services.error("OTAFIX bootloader install failed: \(error.localizedDescription, privacy: .private)")
+				Logger.datadog.firmwareUpdateFailed(.bootloader, reason: DatadogLogger.privateSafeReason(error))
 				phase = .failed(String(localized: "Could not install the update: \(error.localizedDescription)"))
 			}
 		}

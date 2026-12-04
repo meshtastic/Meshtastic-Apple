@@ -161,6 +161,7 @@ struct ESP32BLEOTASheet: View {
 				releaseRadio()
 			} catch {
 				Logger.services.error("📡 [ESP32 BLE OTA] Failed: \(error.localizedDescription, privacy: .public)")
+				Logger.datadog.firmwareUpdateFailed(.esp32Bluetooth, reason: error.localizedDescription)
 				releaseRadio()
 			}
 		}
