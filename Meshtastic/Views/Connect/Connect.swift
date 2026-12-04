@@ -607,7 +607,12 @@ struct Connect: View {
 		.hostedSheet(item: $firmwareUpdatePlan) { plan in
 			switch plan.file.firmwareType {
 			case .otaZip:
-				NRFDFUSheet(firmwareToFlash: plan.file.localUrl, bootloaderAdvice: plan.bootloaderAdvice, platformioTarget: plan.firmwareTarget)
+				NRFDFUSheet(
+					firmwareToFlash: plan.file.localUrl,
+					bootloaderAdvice: plan.bootloaderAdvice,
+					platformioTarget: plan.firmwareTarget,
+					usbFirmware: plan.usbFirmware
+				)
 					.environment(\.firmwareUpdateRadio, plan.radio)
 					.trackScreen(.nordicDFUUpdate)
 					// An update has to keep running and can't be backed out of mid-transfer, which a page

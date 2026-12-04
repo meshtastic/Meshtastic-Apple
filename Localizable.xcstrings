@@ -3373,6 +3373,9 @@
         }
       }
     },
+    "Bluetooth updates often fail on older bootloaders. Updating the bootloader over USB first makes this update much more likely to work." : {
+      "comment" : "Firmware update screen warning before an update, when the radio's bootloader is older than 2.6.0"
+    },
     "Bootloader Installed" : {
       "comment" : "Bootloader update screen title after the file is written",
       "localizations" : {
@@ -6183,6 +6186,9 @@
           }
         }
       }
+    },
+    "Couldn't download the USB firmware. Check your internet connection and try again." : {
+      "comment" : "Shown under Update over USB Instead when the .uf2 firmware download fails"
     },
     "Couldn't Import Map File" : {
       "localizations" : {
@@ -16595,6 +16601,9 @@
         }
       }
     },
+    "This Radio's Bootloader Is Outdated" : {
+      "comment" : "Firmware update screen warning before an update, when the radio's bootloader is older than 2.6.0"
+    },
     "This radio's firmware is too old to update from your phone. Update it once from a computer with the Web Flasher, and later updates can come from here." : {
       "comment" : "Shown when an ESP32 radio's firmware predates phone updates",
       "localizations" : {
@@ -17401,6 +17410,9 @@
           }
         }
       }
+    },
+    "Update over USB Instead" : {
+      "comment" : "Button on a failed Bluetooth firmware update that installs the same firmware from the radio's USB drive"
     },
     "Update This Radio From a Computer" : {
       "comment" : "Firmware update screen title when the phone can't update the radio",
