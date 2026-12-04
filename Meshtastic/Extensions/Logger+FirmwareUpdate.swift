@@ -70,12 +70,13 @@ final class FirmwareFlashAttempt {
 	}
 
 	/// The update finished. `confirmedByRadio` is false when the app only wrote a file to the
-	/// radio's USB drive and can't see whether the radio took it.
+	/// radio's USB drive and can't see whether the radio took it. That case is reported as
+	/// `download`, the value the web flasher uses for its UF2 handoff.
 	func succeeded(confirmedByRadio: Bool = true) {
 		guard !isFinished else { return }
 		isFinished = true
 		var success = attributes
-		success["outcome_source"] = confirmedByRadio ? "device" : "drive"
+		success["outcome_source"] = confirmedByRadio ? "device" : "download"
 		RUMMonitor.shared().addAction(type: .custom, name: "flash_success", attributes: success)
 		RUMMonitor.shared().addAction(type: .custom, name: "firmware_flash", attributes: attributes)
 		var log = attributes
