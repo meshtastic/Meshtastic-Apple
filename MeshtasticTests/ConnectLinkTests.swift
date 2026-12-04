@@ -128,4 +128,17 @@ struct ConnectLinkTests {
 		#expect(tcp.transportLines(includingPIN: true) == ["Ethernet · 10.0.0.5", "Connects over Ethernet", "Ethernet"])
 		#expect(tcp.compactFooters(includingPIN: true).first == "!ae024fd7 · Ethernet")
 	}
+
+	@Test func connectLabelRefusesAQRTooDenseToScan() throws {
+		func label(host: String) -> ConnectLabelContent {
+			ConnectLabelContent(
+				shortName: "2a80", longName: "Meshtastic 2a80", nodeID: "!ae024fd7",
+				link: ConnectLink(address: .tcp(host: host, port: 4403), pin: nil), network: .wifi)
+		}
+		try label(host: "10.0.0.5").checkQRFits(side: NameTagRenderer.headDots, includingPIN: false)
+		let long = String(repeating: "a", count: 120) + ".local"
+		#expect(throws: ConnectLabelContent.Failure.self) {
+			try label(host: long).checkQRFits(side: NameTagRenderer.headDots, includingPIN: false)
+		}
+	}
 }

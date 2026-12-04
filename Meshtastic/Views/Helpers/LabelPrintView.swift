@@ -232,6 +232,7 @@ extension LabelPrintView {
 				previewDescription: String(localized: "Connect label preview for \(node.user.longName)"),
 				offersPIN: connect.hasPIN
 			) { model, length, includingPIN in
+				try connect.checkQRFits(side: model.drawsAlongFeed ? NameTagRenderer.headDots : NameTagRenderer.cardQRPx, includingPIN: includingPIN)
 				let content = connect.nameTag(includingPIN: includingPIN)
 				let header = String(localized: "SCAN TO CONNECT", comment: "Printed connect label header")
 				return model.drawsAlongFeed

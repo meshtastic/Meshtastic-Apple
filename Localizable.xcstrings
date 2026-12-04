@@ -9764,6 +9764,9 @@
         }
       }
     },
+    "The radio's address makes a QR too dense for this label." : {
+      "comment" : "Label printing: the connect label's QR is too big to print"
+    },
     "The radio restarts as soon as the file is written, so the file picker may say it couldn't save. That's expected." : {
       "comment" : "Note on the USB firmware update screen",
       "localizations" : {

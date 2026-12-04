@@ -46,7 +46,8 @@ struct ConnectLabelContent {
 		case .serial:
 			return nil
 		}
-		link = ConnectLink(address: address, pin: Self.fixedPIN(of: node))
+		// The link only carries a PIN for Bluetooth; a network connection doesn't pair.
+		link = ConnectLink(address: address, pin: network == .bluetooth ? Self.fixedPIN(of: node) : nil)
 		shortName = node.user?.shortName ?? ""
 		longName = node.user?.longName ?? ""
 		nodeID = node.user?.userId ?? String(format: "!%08x", node.num)
@@ -72,6 +73,20 @@ struct ConnectLabelContent {
 
 	func urlString(includingPIN: Bool) -> String {
 		ConnectLink(address: link.address, pin: includingPIN ? link.pin : nil).urlString
+	}
+
+	enum Failure: LocalizedError {
+		case qrTooBig
+		var errorDescription: String? {
+			String(localized: "The radio's address makes a QR too dense for this label.", comment: "Label printing: the connect label's QR is too big to print")
+		}
+	}
+
+	/// Throws when the link's QR can't fit in `side` dots at 2 dots per module with a quiet
+	/// zone, the smallest that scans off thermal paper. The address can't be trimmed.
+	func checkQRFits(side: Int, includingPIN: Bool) throws {
+		guard let modules = NameTagRenderer.qrMatrix(urlString(includingPIN: includingPIN)) else { return }
+		guard (modules.count + 2) * 2 <= side else { throw Failure.qrTooBig }
 	}
 
 	/// The node's names and the link as name tag content, so the label lays out like one.

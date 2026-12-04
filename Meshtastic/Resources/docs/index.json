@@ -396,8 +396,8 @@
         "navOrder": 4,
         "keywords": [
             "node",
-            "nodes",
             "radio",
+            "nodes",
             "name",
             "device",
             "contact",
@@ -414,19 +414,19 @@
             "model",
             "list",
             "messages",
+            "long",
             "tag",
             "mesh",
-            "long",
             "hardware",
+            "connected",
             "open",
             "direct",
             "detail",
-            "connected",
             "also",
             "under",
             "shown"
         ],
-        "charCount": 25384
+        "charCount": 25560
     },
     {
         "id": "settings",
@@ -801,10 +801,10 @@
             "new",
             "one",
             "now",
+            "bluetooth",
             "messages",
             "mesh",
             "from",
-            "bluetooth",
             "set",
             "update",
             "real",
@@ -816,7 +816,7 @@
             "opens",
             "lookout"
         ],
-        "charCount": 19089
+        "charCount": 19097
     },
     {
         "id": "adding-features",
