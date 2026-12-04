@@ -13,6 +13,8 @@ struct NRFDFUSheet: View {
 	@Environment(\.dismiss) var dismiss
 	@EnvironmentObject var accessoryManager: AccessoryManager
 	@StateObject private var dfuViewModel = DFUViewModel()
+	/// The update being reported to Datadog; a retry starts a new one.
+	@State private var attempt: FirmwareFlashAttempt?
 	/// Held so closing the sheet while it's still reaching the radio cancels the start.
 	@State private var startTask: Task<Void, Never>?
 
@@ -38,6 +40,7 @@ struct NRFDFUSheet: View {
 					accessoryManager.otaInProgress = true
 					accessoryManager.shouldAutomaticallyConnectToPreferredPeripheralAfterError = false
 					accessoryManager.stopDiscovery()
+					attempt = FirmwareFlashAttempt(radio: radio, method: .nordicDFU)
 					dfuViewModel.retry()
 				} else {
 					startTask = Task { await startUpdate() }
@@ -60,7 +63,23 @@ struct NRFDFUSheet: View {
 					.environment(\.firmwareUpdateRadio, radio?.withoutFirmware)
 			}
 		}
+		.onChange(of: dfuViewModel.state) { _, state in
+			switch state {
+			case .success:
+				attempt?.succeeded()
+			case .error(let message):
+				if dfuViewModel.didAbort {
+					attempt?.cancelled(percentDone: dfuViewModel.progress)
+				} else {
+					attempt?.failed(errorClass: dfuViewModel.lastErrorClass ?? "DFUError", message: message, percentDone: dfuViewModel.progress)
+				}
+			default:
+				break
+			}
+		}
 		.onDisappear {
+			// Closed while the update was still going.
+			attempt?.cancelled(percentDone: dfuViewModel.progress)
 			startTask?.cancel()
 			startTask = nil
 			if accessoryManager.otaInProgress {
@@ -104,6 +123,7 @@ struct NRFDFUSheet: View {
 		accessoryManager.shouldAutomaticallyConnectToPreferredPeripheralAfterError = false
 		accessoryManager.stopDiscovery()
 		Logger.services.info("NRF DFU: handing the radio to the DFU library")
+		attempt = FirmwareFlashAttempt(radio: radio, method: .nordicDFU)
 		dfuViewModel.startDFU(peripheral: peripheral, zipFileUrl: firmwareToFlash)
 	}
 

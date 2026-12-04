@@ -1,0 +1,126 @@
+//
+//  Logger+FirmwareUpdate.swift
+//  Meshtastic
+//
+//  Copyright(c) Garth Vander Houwen 12/3/26.
+//
+
+import DatadogLogs
+import DatadogRUM
+import Foundation
+
+/// How the firmware reached the radio. The web flasher reports `esptool` and `uf2`; these are
+/// the app's own paths, reported under the same `method` attribute.
+enum FirmwareFlashMethod: String {
+	case esp32Bluetooth = "esp32-ble"
+	case esp32WiFi = "esp32-wifi"
+	case nordicDFU = "nrf-dfu"
+	case uf2
+	case bootloader = "nrf-bootloader"
+	case factoryErase = "nrf-factory-erase"
+}
+
+/// Where the firmware being installed came from, as the web flasher names it.
+enum FirmwareFlashChannel: String {
+	case stable, alpha, nightly, local, unknown
+}
+
+/// One firmware update attempt, reported to Datadog with the web flasher's events and
+/// attribute names so the two can be counted with the same query:
+///
+/// - `flash_start` when the update starts,
+/// - `flash_success` and `firmware_flash`, plus a "Firmware flash completed" log, when it
+///   finishes,
+/// - `flash_error`, plus a "Firmware flash failed" log, when it fails or is cancelled.
+///   `error_kind` is `user_cancelled` or `flash_failed`, so cancels can be left out of
+///   failure rates.
+///
+/// Only the first outcome counts; a retry is a new attempt.
+@MainActor
+final class FirmwareFlashAttempt {
+
+	private let attributes: [String: any Encodable]
+	private(set) var isFinished = false
+
+	/// `details` carries what only the method knows: the bootloader and factory erase
+	/// screens report the board the drive named, the file written, and the bootloader
+	/// going on.
+	init(radio: FirmwareUpdateRadio?, method: FirmwareFlashMethod, details: [String: String] = [:]) {
+		var attributes: [String: any Encodable] = [
+			"method": method.rawValue,
+			"clean_install": false,
+			"firmware_channel": (radio?.firmwareChannel ?? .unknown).rawValue
+		]
+		if let hardware = radio?.hardware {
+			attributes["hw_model"] = hardware.hwModel
+			attributes["hw_model_slug"] = hardware.hwModelSlug
+			attributes["platformio_target"] = hardware.platformioTarget
+			attributes["architecture"] = hardware.architecture
+			attributes["support_level"] = hardware.supportLevel
+		}
+		// The flasher reports the release id, which starts with a "v".
+		if let version = radio?.firmwareBuild ?? radio?.firmwareVersion {
+			attributes["firmware_version"] = version.hasPrefix("v") ? version : "v\(version)"
+		}
+		for (key, value) in details {
+			attributes[key] = value
+		}
+		self.attributes = attributes
+		RUMMonitor.shared().addAction(type: .custom, name: "flash_start", attributes: attributes)
+	}
+
+	/// The update finished. `confirmedByRadio` is false when the app only wrote a file to the
+	/// radio's USB drive and can't see whether the radio took it. That case is reported as
+	/// `download`, the value the web flasher uses for its UF2 handoff.
+	func succeeded(confirmedByRadio: Bool = true) {
+		guard !isFinished else { return }
+		isFinished = true
+		var success = attributes
+		success["outcome_source"] = confirmedByRadio ? "device" : "download"
+		RUMMonitor.shared().addAction(type: .custom, name: "flash_success", attributes: success)
+		RUMMonitor.shared().addAction(type: .custom, name: "firmware_flash", attributes: attributes)
+		var log = attributes
+		log["event_type"] = "firmware_flash"
+		Self.logger.info("Firmware flash completed", attributes: log)
+	}
+
+	/// The update failed. `message` is what the screen showed; it must not carry file paths.
+	func failed(errorClass: String, message: String, percentDone: Double) {
+		finish(kind: "flash_failed", errorClass: errorClass, message: message, percentDone: percentDone)
+	}
+
+	/// The user stopped the update or closed the screen while it was running.
+	func cancelled(percentDone: Double) {
+		finish(kind: "user_cancelled", errorClass: "Cancelled", message: "", percentDone: percentDone)
+	}
+
+	private func finish(kind: String, errorClass: String, message: String, percentDone: Double) {
+		guard !isFinished else { return }
+		isFinished = true
+		var failure = attributes
+		failure["error_kind"] = kind
+		failure["error_class"] = errorClass
+		failure["error_message"] = String(message.prefix(200))
+		failure["flash_percent_done"] = Int((min(max(percentDone, 0), 1) * 100).rounded())
+		RUMMonitor.shared().addAction(type: .custom, name: "flash_error", attributes: failure)
+		failure["event_type"] = "flash_error"
+		Self.logger.warn("Firmware flash failed", attributes: failure)
+	}
+
+	/// A class for an error that says what failed without its message, which can carry a
+	/// file path.
+	nonisolated static func errorClass(of error: Error) -> String {
+		let nsError = error as NSError
+		return "\(String(describing: type(of: error))) \(nsError.domain) \(nsError.code)"
+	}
+
+	/// A message that can be reported for an error. A Foundation file error names the file
+	/// it could not read, so it is reported by its class alone.
+	nonisolated static func reportableMessage(of error: Error) -> String {
+		(error as NSError).domain == NSCocoaErrorDomain ? "" : error.localizedDescription
+	}
+
+	private static let logger = DatadogLogs.Logger.create(
+		with: DatadogLogs.Logger.Configuration(name: "firmware-flash", remoteLogThreshold: .info)
+	)
+}

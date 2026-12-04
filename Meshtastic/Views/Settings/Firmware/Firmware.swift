@@ -323,17 +323,17 @@ private struct FirmwareContentView: View {
 			switch installation.type {
 			case .otaZip:
 				NRFDFUSheet(firmwareToFlash: installation.url, bootloaderAdvice: nrfBootloaderAdvice, platformioTarget: firmwareTarget)
-					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url))
+					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: selectedChannel))
 					.trackScreen(.nordicDFUUpdate)
 					// An update has to keep running and can't be backed out of mid-transfer, which a page
 					// on the cinema screen can't promise; it runs in the app window.
 					.hostedWindowOnly()
 			case .uf2:
 				UF2MassStorageView(fileURL: installation.url)
-					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url))
+					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: selectedChannel))
 			case .bin:
 				ESP32OTAIntroSheet(binFileURL: installation.url)
-					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url))
+					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: selectedChannel))
 					.trackScreen(.esp32Update)
 										.hostedWindowOnly()
 			}
@@ -444,15 +444,26 @@ private struct FirmwareContentView: View {
 
 	/// The radio as the update screen shows it: its picture, its own name, and the version
 	/// read from the firmware file's name.
-	private func updateRadio(for firmwareFile: URL) -> FirmwareUpdateRadio {
+	private func updateRadio(for firmwareFile: URL, channel: FirmwareFlashChannel) -> FirmwareUpdateRadio {
 		let longName = node.user?.longName ?? ""
 		return FirmwareUpdateRadio(
 			hardware: hardware,
 			pioEnv: node.myInfo?.pioEnv,
 			name: longName.isEmpty ? (hardware.displayName ?? "") : longName,
 			firmwareVersion: FirmwareFileVersion.version(in: firmwareFile.lastPathComponent),
-			firmwareBuild: FirmwareFileVersion.build(in: firmwareFile.lastPathComponent)
+			firmwareBuild: FirmwareFileVersion.build(in: firmwareFile.lastPathComponent),
+			firmwareChannel: channel
 		)
+	}
+
+	/// The channel of the firmware tab the user is on.
+	private var selectedChannel: FirmwareFlashChannel {
+		switch firmwareSelection {
+		case .stable: .stable
+		case .alpha: .alpha
+		case .nightly: .nightly
+		case .downloaded: .unknown
+		}
 	}
 	
 	@ViewBuilder
@@ -656,17 +667,17 @@ private struct FirmwareContentView: View {
 					switch type {
 					case .otaZip:
 						NRFDFUSheet(firmwareToFlash: locallyChosenFirmwareFile, bootloaderAdvice: nrfBootloaderAdvice, platformioTarget: firmwareTarget)
-							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile))
+							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile, channel: .local))
 							.trackScreen(.nordicDFUUpdate)
 							// An update has to keep running and can't be backed out of mid-transfer, which a page
 							// on the cinema screen can't promise; it runs in the app window.
 							.hostedWindowOnly()
 					case .uf2:
 						UF2MassStorageView(fileURL: locallyChosenFirmwareFile)
-							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile))
+							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile, channel: .local))
 					case .bin:
 						ESP32OTAIntroSheet(binFileURL: locallyChosenFirmwareFile)
-							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile))
+							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile, channel: .local))
 							.trackScreen(.esp32Update)
 														.hostedWindowOnly()
 					}

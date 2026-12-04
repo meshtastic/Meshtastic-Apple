@@ -14,7 +14,10 @@ struct ESP32BLEOTASheet: View {
 	@EnvironmentObject var accessoryManager: AccessoryManager
 	@Environment(\.dismiss) var dismiss
 	@Environment(\.modelContext) var context
+	@Environment(\.firmwareUpdateRadio) private var radio
 	@StateObject var ota = ESP32BLEOTAViewModel()
+	/// The update being reported to Datadog; a retry starts a new one.
+	@State private var attempt: FirmwareFlashAttempt?
 	
 	@State var rebootSuccessful = false
 	
@@ -72,7 +75,20 @@ struct ESP32BLEOTASheet: View {
 			// re-send it, since by then the mesh connection is gone.
 			rebootSuccessful = false
 		}
+		.onChange(of: ota.otaStatus) { _, status in
+			switch status {
+			case .completed:
+				attempt?.succeeded()
+			case .error:
+				let errorClass = ota.deviceRefusal != nil ? "DeviceRefusal" : (ota.lastErrorClass ?? "OTAError")
+				attempt?.failed(errorClass: errorClass, message: ota.lastReportableMessage ?? ota.statusMessage, percentDone: ota.transferProgress)
+			default:
+				break
+			}
+		}
 		.onDisappear {
+			// Closed while the update was still going.
+			attempt?.cancelled(percentDone: ota.transferProgress)
 			Logger.services.info("📡 [ESP32 BLE OTA] Sheet dismissed (otaInProgress=\(accessoryManager.otaInProgress))")
 			otaTask?.cancel()
 			otaTask = nil
@@ -101,7 +117,8 @@ struct ESP32BLEOTASheet: View {
 			  let user = connectedNode.user else {
 			return
 		}
-		
+		attempt = FirmwareFlashAttempt(radio: radio, method: .esp32Bluetooth)
+
 		otaTask = Task {
 			do {
 				if !rebootSuccessful {
@@ -161,6 +178,7 @@ struct ESP32BLEOTASheet: View {
 				releaseRadio()
 			} catch {
 				Logger.services.error("📡 [ESP32 BLE OTA] Failed: \(error.localizedDescription, privacy: .public)")
+				attempt?.failed(errorClass: FirmwareFlashAttempt.errorClass(of: error), message: FirmwareFlashAttempt.reportableMessage(of: error), percentDone: 0)
 				releaseRadio()
 			}
 		}

@@ -77,6 +77,8 @@ class DFUViewModel: NSObject, ObservableObject {
     @Published var progress: Double = 0.0
     @Published var state: DFUUpdateState = .idle
     @Published var statusMessage: String = "Ready"
+	/// What kind of error ended the last attempt, for the update report.
+	private(set) var lastErrorClass: String?
 	/// Set when the library confirms an abort. Handing the radio back to the app before
 	/// this lands restarts discovery while NordicDFU still owns the peripheral.
 	@Published private(set) var didAbort = false
@@ -156,6 +158,7 @@ class DFUViewModel: NSObject, ObservableObject {
 	private func run(targetIdentifier: UUID) {
 		guard let zipFileUrl, let firmware = try? DFUFirmware(urlToZipFile: zipFileUrl) else {
 			Logger.services.error("NRF DFU: could not read the firmware zip")
+			self.lastErrorClass = "InvalidZip"
 			self.state = .error("Invalid Zip File")
 			return
 		}
@@ -293,6 +296,7 @@ extension DFUViewModel: DFUServiceDelegate {
 			return
 		}
 		self.failedBeforeTransfer = !attemptReachedTransfer
+		self.lastErrorClass = "DFUError.\(String(describing: error))"
 		// The tries go into the message, which is also what the update report carries.
 		let reason = restarts > 0 ? "\(message) (after \(restarts + 1) tries)" : message
 		self.state = .error(reason)
