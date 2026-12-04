@@ -86,8 +86,16 @@ final class BLEBootloaderLink: NSObject {
 				}
 				try Task.checkCancellation()
 				// Start DFU, application type: the firmware answers by restarting into its bootloader.
-				try? await self.write(Data([0x01, 0x04]), to: controlPoint, on: peripheral, timeout: 5)
-				Logger.services.info("BLE bootloader: sent the restart into the bootloader")
+				// The restart can drop the link before the write response arrives, so a failed write
+				// is logged, not thrown.
+				do {
+					try await self.write(Data([0x01, 0x04]), to: controlPoint, on: peripheral, timeout: 5)
+					Logger.services.info("BLE bootloader: sent the restart into the bootloader")
+				} catch is CancellationError {
+					throw CancellationError()
+				} catch {
+					Logger.services.warning("BLE bootloader: the restart write wasn't confirmed: \(error.localizedDescription, privacy: .public)")
+				}
 			}
 		} catch is CancellationError {
 			throw CancellationError()

@@ -302,8 +302,16 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 				detail = Self.severalBootloadersDetail
 				ambiguous = true
 			case .none:
-				if let direct = await bootloaderByIdentifier() { return direct }
-				Logger.services.info("BLE bootloader: no bootloader seen yet")
+				let probe = await probeRadioIdentifiers()
+				if let direct = probe.bootloader { return direct }
+				if probe.firmwareAnswered, !firmwareMayBeGone, let radioIdentifier {
+					// The restart didn't take: the radio still runs its firmware. Ask again.
+					Logger.services.info("BLE bootloader: the radio is still running its firmware; sending the restart again")
+					try await link.triggerBootloader(on: radioIdentifier)
+					try await Task.sleep(for: Timing.rebootWait)
+				} else {
+					Logger.services.info("BLE bootloader: no bootloader seen yet")
+				}
 			}
 		}
 		throw ambiguous ? BLEBootloaderRefusal.ambiguous : BLEBootloaderLink.LinkError.notFound
@@ -434,16 +442,23 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 	/// discoverable flag, which iOS leaves out of scan results; connecting to the identifier still
 	/// works, as NordicDFU does. The bootloader is told from the firmware by its firmware
 	/// revision, which carries the SoftDevice ("s140 7.3.0"); the firmware's doesn't.
-	private func bootloaderByIdentifier() async -> BLEBootloaderLink.Found? {
+	/// `firmwareAnswered` is true when the radio is still running its firmware there.
+	private func probeRadioIdentifiers() async -> (bootloader: BLEBootloaderLink.Found?, firmwareAnswered: Bool) {
+		var firmwareAnswered = false
 		for identifier in preferredIdentifiers {
-			guard !Task.isCancelled else { return nil }
+			guard !Task.isCancelled else { break }
 			guard let identity = try? await link.readIdentity(of: identifier) else { continue }
 			if identity.softDevice != nil {
 				Logger.services.info("BLE bootloader: reached the bootloader by connecting to the radio's identifier")
-				return BLEBootloaderLink.Found(identifier: identifier, name: nil, isSecure: false)
+				return (BLEBootloaderLink.Found(identifier: identifier, name: nil, isSecure: false), false)
 			}
+			if identity.firmwareRevision != nil { firmwareAnswered = true }
 		}
-		return nil
+		return (nil, firmwareAnswered)
+	}
+
+	private func bootloaderByIdentifier() async -> BLEBootloaderLink.Found? {
+		await probeRadioIdentifiers().bootloader
 	}
 
 	/// Shown while more than one bootloader is in range and none is known to be this radio.
