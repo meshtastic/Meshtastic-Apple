@@ -66,6 +66,16 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 	/// which the report must not carry.
 	private(set) var lastReportableMessage: String?
 
+	/// Try Again couldn't reconnect to the radio to send it into update mode again.
+	func reportReconnectFailure() {
+		statusMessage = String(
+			localized: "Couldn't reconnect to your radio. Make sure it's on and nearby, then try again.",
+			comment: "Firmware update error when the app can't reconnect to the radio before trying the update again"
+		)
+		lastReportableMessage = "Couldn't reconnect to the radio for another try"
+		otaStatus = .error
+	}
+
 	func retry() {
 		self.transferProgress = 0
 		self.statusMessage = ""
@@ -99,7 +109,7 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 		lastReportableMessage = nil
 		reachedDevice = false
 		boundIdentifier = nil
-		var triesSuffix = ""
+		var reachAttempts = 1
 
 		do {
 			// --- 1. Connection Phase ---
@@ -111,7 +121,7 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 			do {
 				link = try await reachDevice()
 			} catch let failure as ReachFailure {
-				triesSuffix = failure.attempts > 1 ? " (after \(failure.attempts) tries)" : ""
+				reachAttempts = failure.attempts
 				throw failure.error
 			}
 			let peripheral = link.peripheral
@@ -137,6 +147,8 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 			Logger.services.info("Firmware Size: \(fileSize), Hash: \(fileHash)")
 			
 			// Unified Protocol Command: "OTA <size> <hash>\n"
+			// The screen may have closed while the file was read; don't start an update nobody sees.
+			try Task.checkCancellation()
 			let command = "OTA \(fileSize) \(fileHash)\n"
 			
 			// --- 4. Handshake ---
@@ -258,8 +270,13 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 			self.otaStatus = .error
 			// The radio's own reason beats "the device never advertised in OTA mode", which is
 			// only ever the symptom of it.
-			self.statusMessage = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription + triesSuffix
-			lastReportableMessage = deviceRefusal ?? lastDeviceNotice ?? FirmwareFlashAttempt.reportableMessage(of: error) + triesSuffix
+			let shown = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription
+			let reportable = deviceRefusal ?? lastDeviceNotice ?? FirmwareFlashAttempt.reportableMessage(of: error)
+			self.statusMessage = reachAttempts > 1
+				? String(localized: "\(shown) (after \(reachAttempts) tries)", comment: "Firmware update error after several tries; the error, then the number of tries")
+				: shown
+			// The report reads the same in every language.
+			lastReportableMessage = reachAttempts > 1 ? "\(reportable) (after \(reachAttempts) tries)" : reportable
 			Logger.services.error("OTA Failed: \(self.statusMessage, privacy: .public)")
 		}
 
@@ -288,7 +305,10 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 		while true {
 			try Task.checkCancellation()
 			if attempt > 1 {
-				statusMessage = "Connecting (attempt \(attempt) of \(ESP32BLEOTATimings.connectAttempts))..."
+				statusMessage = String(
+					localized: "Connecting (attempt \(attempt) of \(ESP32BLEOTATimings.connectAttempts))…",
+					comment: "Firmware update status while looking for the radio again; the attempt number, then the number of attempts"
+				)
 			}
 			do {
 				return try await openUpdateService()
@@ -318,12 +338,17 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 		name = peripheral.name ?? "unknown"
 		Logger.services.info("📡 [ESP32 BLE OTA] Found \(self.name, privacy: .public) in update mode")
 		do {
+			// The Bluetooth waits end on their own deadlines, not on cancellation, so check
+			// after each one: a closed screen must not go on to set up the update.
+			try Task.checkCancellation()
 			try await ble.connect(peripheral, timeout: ESP32BLEOTATimings.connectTimeout)
+			try Task.checkCancellation()
 
 			otaStatus = .connected
 			statusMessage = "Discovering Services..."
 
 			let services = try await ble.discoverServices([meshtasticOTAServiceId], on: peripheral, timeout: 10)
+			try Task.checkCancellation()
 			guard let service = services.first(where: { $0.uuid == meshtasticOTAServiceId }) else { throw BLEError.serviceMissing }
 			// This radio offers the update service, so later tries stay with it.
 			boundIdentifier = peripheral.identifier
@@ -332,12 +357,14 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 															 in: service,
 															 on: peripheral,
 															 timeout: 10)
+			try Task.checkCancellation()
 			guard
 				let statusChar = chars.first(where: { $0.uuid == statusCharacteristicId }),
 				let otaChar = chars.first(where: { $0.uuid == otaCharacteristicId })
 			else { throw BLEError.characteristicMissing }
 
 			try await ble.setNotify(true, for: statusChar, on: peripheral, timeout: 5)
+			try Task.checkCancellation()
 			return OTALink(peripheral: peripheral, status: statusChar, ota: otaChar)
 		} catch {
 			ble.disconnect(peripheral)

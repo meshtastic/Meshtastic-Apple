@@ -22,6 +22,8 @@ struct ESP32BLEOTASheet: View {
 	@State var rebootSuccessful = false
 	/// The radio as the app knew it before the reboot, so Try Again can reconnect to it.
 	@State private var otaDevice: Device?
+	/// The radio has to be reconnected before the next try, and hasn't been yet.
+	@State private var needsReconnect = false
 	
 	// The stuff we're updating, and the place we're updating it to
 	let binFileURL: URL
@@ -42,7 +44,7 @@ struct ESP32BLEOTASheet: View {
 			isStartDisabled: accessoryManager.activeDeviceNum == nil,
 			onStart: { startBLEProcess() },
 			onRetry: {
-				let mustRestartRadio = rebootSuccessful && !ota.reachedDevice
+				let mustRestartRadio = needsReconnect || (rebootSuccessful && !ota.reachedDevice)
 				var transaction = Transaction(animation: .none)
 				transaction.disablesAnimations = true
 				withTransaction(transaction) {
@@ -120,17 +122,26 @@ struct ESP32BLEOTASheet: View {
 	/// usually given up and booted back into the firmware. Sending the update again from
 	/// there needs the reboot command again, and that needs the radio connected, so reconnect
 	/// to it. The radio stays claimed for the update, which keeps this screen up; Update is
-	/// available again once the connection is back.
+	/// available again once the connection is back. If it can't reconnect, the screen fails
+	/// again with Try Again, which tries the reconnect again.
 	private func reconnectForRetry() {
 		rebootSuccessful = false
-		guard let otaDevice else { return }
+		needsReconnect = true
+		guard let otaDevice else {
+			ota.reportReconnectFailure()
+			return
+		}
 		otaTask?.cancel()
 		otaTask = Task {
 			Logger.services.info("📡 [ESP32 BLE OTA] Reconnecting to the radio before trying again")
 			do {
 				try await accessoryManager.connect(to: otaDevice, retries: 5)
+				needsReconnect = false
+			} catch is CancellationError {
+				// The screen closed.
 			} catch {
 				Logger.services.error("📡 [ESP32 BLE OTA] Couldn't reconnect for another try: \(error.localizedDescription, privacy: .public)")
+				ota.reportReconnectFailure()
 			}
 		}
 	}

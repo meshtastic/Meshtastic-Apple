@@ -170,14 +170,14 @@
             "screen",
             "file",
             "event",
+            "tap",
             "shows",
             "mode",
             "bluetooth",
             "updates",
-            "tap",
             "meshtastic",
-            "hardware",
             "connected",
+            "hardware",
             "nrf52",
             "board",
             "radios",
@@ -189,10 +189,10 @@
             "erase",
             "copy",
             "before",
-            "release",
-            "older"
+            "again",
+            "release"
         ],
-        "charCount": 13952
+        "charCount": 14071
     },
     {
         "id": "getting-started",
@@ -787,8 +787,8 @@
         "keywords": [
             "nov",
             "map",
-            "cinema",
             "radio",
+            "cinema",
             "apple",
             "vision",
             "pro",
@@ -816,7 +816,7 @@
             "page",
             "lookout"
         ],
-        "charCount": 19090
+        "charCount": 19112
     },
     {
         "id": "adding-features",

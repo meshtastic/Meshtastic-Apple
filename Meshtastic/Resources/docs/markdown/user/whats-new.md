@@ -9,7 +9,7 @@ nav_order: 0
 Recent user-facing changes from roughly the last 12 months. Newest at the top.
 
 <!-- INDEX_WHATS_NEW_START -->
-**Dec 2026** — [Firmware Updates](firmware.md) — ESP32 Bluetooth updates keep looking for the radio for up to a few minutes after it restarts into update mode, and **Try Again** now sends it back into update mode first.
+**Dec 2026** — [Firmware Updates](firmware.md) — ESP32 Bluetooth updates keep looking for the radio for up to a few minutes after it restarts into update mode, and **Try Again** now reconnects to the radio first so the update can start over.
 
 **Dec 2026** — [Settings](settings.md#lora) — Changing the region, preset or bandwidth sets the frequency slot back to the default, so the radio is never left on a slot the new setting doesn't have.
 
