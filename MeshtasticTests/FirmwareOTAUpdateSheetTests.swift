@@ -55,16 +55,37 @@ struct FirmwareOTAUpdateSheetTests {
 
 	@Test("A dropped DFU starts over against a known bootloader, up to the restart limit")
 	func testDFURestartPolicy() {
-		#expect(DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: true, finishing: false, restartsSoFar: 0))
-		#expect(DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: true, finishing: false, restartsSoFar: DFURestartPolicy.maxRestarts - 1))
-		#expect(!DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: true, finishing: false, restartsSoFar: DFURestartPolicy.maxRestarts))
+		let soon: Duration = .seconds(10)
+		#expect(DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: true, finishing: false, restartsSoFar: 0, elapsed: soon))
+		#expect(DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: true, finishing: false, restartsSoFar: DFURestartPolicy.maxRestarts - 1, elapsed: soon))
+		#expect(!DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: true, finishing: false, restartsSoFar: DFURestartPolicy.maxRestarts, elapsed: soon))
 	}
 
-	@Test("A DFU error that is not a lost link, with no bootloader to return to, or after a stop or activation, does not restart")
+	@Test("A DFU that never found the bootloader starts over within the budget")
+	func testDFURestartPolicyWithoutBootloader() {
+		let budget = DFURestartPolicy.budgetBeforeBootloader
+		#expect(DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: false, finishing: false, restartsSoFar: 0, elapsed: .seconds(30)))
+		#expect(!DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: false, finishing: false, restartsSoFar: 0, elapsed: budget))
+		#expect(!DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: false, finishing: false, restartsSoFar: DFURestartPolicy.maxRestarts, elapsed: .seconds(30)))
+	}
+
+	@Test("Once the bootloader is known, a long transfer still starts over after the budget")
+	func testDFURestartPolicyBudgetOnlyBeforeBootloader() {
+		let long = DFURestartPolicy.budgetBeforeBootloader + .seconds(300)
+		#expect(DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: true, finishing: false, restartsSoFar: 0, elapsed: long))
+	}
+
+	@Test("A DFU error that is not a lost link, or after a stop or activation, does not restart")
 	func testDFURestartPolicyRefuses() {
-		#expect(!DFURestartPolicy.shouldRestart(linkLost: false, bootloaderTargetKnown: true, finishing: false, restartsSoFar: 0))
-		#expect(!DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: false, finishing: false, restartsSoFar: 0))
-		#expect(!DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: true, finishing: true, restartsSoFar: 0))
+		let soon: Duration = .seconds(10)
+		#expect(!DFURestartPolicy.shouldRestart(linkLost: false, bootloaderTargetKnown: true, finishing: false, restartsSoFar: 0, elapsed: soon))
+		#expect(!DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: true, finishing: true, restartsSoFar: 0, elapsed: soon))
+		#expect(!DFURestartPolicy.shouldRestart(linkLost: true, bootloaderTargetKnown: false, finishing: true, restartsSoFar: 0, elapsed: soon))
+	}
+
+	@Test("The bootloader scan waits longer than the library's 10 second default")
+	func testDFUConnectionTimeout() {
+		#expect(DFURestartPolicy.connectionTimeout > 10)
 	}
 
 	@Test("LocalOTAStatusCode descriptions match expected values")
