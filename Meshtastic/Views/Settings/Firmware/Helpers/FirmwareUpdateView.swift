@@ -55,6 +55,8 @@ struct FirmwareUpdateRadio {
 	let firmwareVersion: String?
 	/// The exact build going on, with its commit hash, for the Details log.
 	var firmwareBuild: String?
+	/// Which list the firmware came from, reported with the update's result.
+	var firmwareChannel: FirmwareFlashChannel = .unknown
 
 	/// The same radio with no firmware going on, for the bootloader and erase screens.
 	var withoutFirmware: FirmwareUpdateRadio {

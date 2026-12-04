@@ -24,6 +24,7 @@ import UniformTypeIdentifiers
 
 struct FactoryEraseView: View {
 	@Environment(\.dismiss) var dismiss
+	@Environment(\.firmwareUpdateRadio) private var radio
 
 	/// Which erase the drive supports, and so which header check gates the write.
 	enum Method: Equatable {
@@ -49,6 +50,8 @@ struct FactoryEraseView: View {
 	@State private var installTask: Task<Void, Never>?
 	@State private var driveURL: URL?
 	@State private var lastFault: BootloaderFault?
+	/// The Board-ID the drive reported, for the erase report.
+	@State private var boardID: String?
 
 	var body: some View {
 		FirmwareUpdateScreen(
@@ -185,6 +188,7 @@ struct FactoryEraseView: View {
 	private func handleDrivePick(_ result: Result<[URL], Error>) {
 		releaseDriveAccess()
 		lastFault = nil
+		boardID = nil
 		do {
 			guard let url = try result.get().first else { return }
 			guard url.startAccessingSecurityScopedResource() else {
@@ -198,6 +202,7 @@ struct FactoryEraseView: View {
 				return
 			}
 			lastFault = BootloaderFaultNotice.record(fromInfoText: infoText)
+			boardID = OTAFIXBootloader.parseBoardID(fromInfoText: infoText)
 			// A bootloader that erases itself takes one file for every board and needs
 			// no SoftDevice match. Anything else — line absent, or a family we do not
 			// ship — falls through to the SoftDevice-specific path unchanged.
@@ -245,6 +250,14 @@ struct FactoryEraseView: View {
 		guard case .resolved(let method, let entry) = phase, let driveURL else { return }
 		let image = entry.image
 		phase = .installing
+		var details = ["uf2_file": image.fileName]
+		if let boardID {
+			details["board_id"] = boardID
+		}
+		if let lastFault {
+			details["bootloader_fault"] = lastFault.summary
+		}
+		let attempt = FirmwareFlashAttempt(radio: radio, method: .factoryErase, details: details)
 		installTask = Task {
 			do {
 				let (data, response) = try await URLSession.shared.data(from: image.url)
@@ -255,6 +268,7 @@ struct FactoryEraseView: View {
 				guard image.matches(data) else {
 					Logger.services.error("Factory erase image failed checksum verification: \(image.fileName, privacy: .public)")
 					phase = .failed(String(localized: "The downloaded image did not match its pinned checksum. Nothing was written — try again later."))
+					attempt.failed(errorClass: "ChecksumMismatch", message: "downloaded image did not match its pinned checksum", percentDone: 0)
 					return
 				}
 				// The digest proves the bytes; this proves the row: a swapped URL/digest
@@ -264,12 +278,14 @@ struct FactoryEraseView: View {
 					guard let expected = entry.expectedFamilyID, NRF52FactoryErase.uf2FamilyID(data) == expected else {
 						Logger.services.error("Factory erase file does not carry the bootloader erase family ID")
 						phase = .failed(String(localized: "The erase file is not the one the bootloader expects. Nothing was written."))
+						attempt.failed(errorClass: "FamilyIDMismatch", message: "erase file is not the one the bootloader expects", percentDone: 0)
 						return
 					}
 				case .softDevice(let variant):
 					guard NRF52FactoryErase.uf2FirstTargetAddress(data) == variant.applicationStartAddress else {
 						Logger.services.error("Factory erase image start address does not match SoftDevice S140 \(variant.rawValue, privacy: .public)")
 						phase = .failed(String(localized: "The erase image does not match the radio's SoftDevice. Nothing was written."))
+						attempt.failed(errorClass: "SoftDeviceMismatch", message: "erase image does not match the radio's SoftDevice", percentDone: 0)
 						return
 					}
 				}
@@ -277,12 +293,20 @@ struct FactoryEraseView: View {
 				try data.write(to: destination)
 				Logger.services.info("Wrote factory erase image \(image.fileName, privacy: .public) to the device drive")
 				phase = .done(method)
+				// Written to the drive; the app can't see the radio take it.
+				attempt.succeeded(confirmedByRadio: false)
 			} catch is CancellationError {
 				// Dismissed mid-install; nothing was written.
+				attempt.cancelled(percentDone: 0)
+			} catch let urlError as URLError where urlError.code == .cancelled {
+				// Dismissed mid-download; nothing was written.
+				attempt.cancelled(percentDone: 0)
 			} catch {
 				// The error can carry the drive path — keep it out of public logs.
 				Logger.services.error("Factory erase failed: \(error.localizedDescription, privacy: .private)")
 				phase = .failed(String(localized: "Could not write the erase image: \(error.localizedDescription)"))
+				// The message can carry the drive's path; the class is enough.
+				attempt.failed(errorClass: FirmwareFlashAttempt.errorClass(of: error), message: "", percentDone: 0)
 			}
 		}
 	}

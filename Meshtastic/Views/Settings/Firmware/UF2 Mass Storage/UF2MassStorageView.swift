@@ -10,6 +10,9 @@ import OSLog
 
 struct UF2MassStorageView: View {
 	@Environment(\.dismiss) var dismiss
+	@Environment(\.firmwareUpdateRadio) private var radio
+	/// The save being reported to Datadog.
+	@State private var attempt: FirmwareFlashAttempt?
 
 	@State private var isExporting = false
 	@State private var document: FirmwareDocument?
@@ -61,16 +64,27 @@ struct UF2MassStorageView: View {
 			switch result {
 			case .success(let url):
 				Logger.services.info("Firmware Saved to \(url.path)")
+				// Written to the drive; the app can't see the radio take it.
+				attempt?.succeeded(confirmedByRadio: false)
 			case .failure(let error):
 				Logger.services.error("Failed to save firmware: \(error.localizedDescription)")
+				if (error as? CocoaError)?.code == .userCancelled {
+					attempt?.cancelled(percentDone: 0)
+				} else {
+					// The message can carry the drive's path; the class is enough.
+					attempt?.failed(errorClass: FirmwareFlashAttempt.errorClass(of: error), message: "", percentDone: 0)
+				}
 			}
 		}
 	}
 
 	func prepareFirmwareForExport() {
+		attempt = FirmwareFlashAttempt(radio: radio, method: .uf2)
 		if let data = try? Data(contentsOf: fileURL) {
 			self.document = FirmwareDocument(data: data)
 			self.isExporting = true
+		} else {
+			attempt?.failed(errorClass: "FileReadFailed", message: "", percentDone: 0)
 		}
 	}
 }

@@ -106,7 +106,9 @@ struct FirmwareUpdatePlan: Identifiable {
 			pioEnv: pioEnv,
 			name: radioName,
 			firmwareVersion: FirmwareFileVersion.version(in: file.localUrl.lastPathComponent),
-			firmwareBuild: FirmwareFileVersion.build(in: file.localUrl.lastPathComponent)
+			firmwareBuild: FirmwareFileVersion.build(in: file.localUrl.lastPathComponent),
+			// The Connect screen only offers the latest stable release.
+			firmwareChannel: .stable
 		)
 	}
 
