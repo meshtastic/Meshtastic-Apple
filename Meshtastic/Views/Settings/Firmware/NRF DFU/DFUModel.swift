@@ -35,6 +35,9 @@ enum DFURestartPolicy {
 	/// it, may take. NordicDFU's default of 10 seconds is often too short for a radio to restart
 	/// and start advertising its bootloader, which is the most common way these updates fail.
 	static let connectionTimeout: TimeInterval = 25
+	/// How long a restart looks for a bootloader advertising somewhere the app hasn't seen,
+	/// before going back to the radio's normal identifier.
+	static let bootloaderScan: TimeInterval = 10
 	/// How long restarts keep trying before any bootloader has been reached. Until then the radio
 	/// still has its firmware and boots back into it, so a restart is safe but has to stop
 	/// somewhere; the bootloader itself gives up on an idle update after 6 minutes.
@@ -185,8 +188,9 @@ class DFUViewModel: NSObject, ObservableObject {
 	/// boots after 6 minutes without activity. After START it waits in DFU with no application.
 	///
 	/// When no bootloader was found, usually because the radio took longer to restart into it
-	/// than the scan waited, the restart goes back to the radio's own firmware, which restarts
-	/// it into the bootloader again.
+	/// than the scan waited, the restart first looks for a bootloader advertising anywhere,
+	/// since it may have come up at an identifier the app hasn't seen. If none answers, the
+	/// restart goes back to the radio's own firmware, which restarts it into the bootloader.
 	private func restart(after error: DFUError, message: String) -> Bool {
 		let linkLost = error == .deviceDisconnected || error == .failedToConnect
 		let bootloaderIdentifier = self.bootloaderIdentifier
@@ -210,10 +214,21 @@ class DFUViewModel: NSObject, ObservableObject {
 		progress = 0
 		isRestarting = false
 		state = .starting
-		statusMessage = "Reconnecting (attempt \(attempt) of \(attempts))..."
+		statusMessage = String(
+			localized: "Reconnecting (attempt \(attempt) of \(attempts))…",
+			comment: "Firmware update status while an nRF52 update starts over; the attempt number, then the number of attempts"
+		)
+		let lookForBootloader = bootloaderIdentifier == nil
 		restartTask = Task { @MainActor [weak self] in
 			try? await Task.sleep(for: DFURestartPolicy.delay)
 			guard let self, !Task.isCancelled else { return }
+			var target = target
+			if lookForBootloader, let found = await DFUBootloaderScanner().find(within: DFURestartPolicy.bootloaderScan) {
+				Logger.services.info("NRF DFU: restarting against the bootloader found by scanning")
+				self.restartTarget = found
+				target = found
+			}
+			guard !Task.isCancelled else { return }
 			self.restartTask = nil
 			self.run(targetIdentifier: target)
 		}

@@ -12696,6 +12696,9 @@
         }
       }
     },
+    "Reconnecting (attempt %lld of %lld)…" : {
+      "comment" : "Firmware update status while an nRF52 update starts over; the attempt number, then the number of attempts"
+    },
     "Replaces channels" : {
       "comment" : "Printed channel label: scanning it replaces the radio's channels",
       "localizations" : {
