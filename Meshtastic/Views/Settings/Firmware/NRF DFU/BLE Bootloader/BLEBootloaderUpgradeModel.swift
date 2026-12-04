@@ -298,9 +298,11 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 			case .secure:
 				throw BLEBootloaderRefusal.secureBootloader
 			case .ambiguous:
+				Logger.services.warning("BLE bootloader: \(seen.filter { !$0.isSecure }.count) bootloaders in range and none is known to be this radio")
+				detail = Self.severalBootloadersDetail
 				ambiguous = true
 			case .none:
-				break
+				Logger.services.info("BLE bootloader: no bootloader seen yet")
 			}
 		}
 		throw ambiguous ? BLEBootloaderRefusal.ambiguous : BLEBootloaderLink.LinkError.notFound
@@ -375,33 +377,53 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 	}
 
 	/// After the bootloader write the radio copies its new bootloader into place and comes
-	/// back advertising. Looks for it until the time limit. The bootloader the write went to is
-	/// taken when it answers and checks out; any other has to check out and already report the
-	/// new version. A failed connection or read just means looking again.
+	/// back advertising, often at a new Bluetooth identifier. Looks for it until the time limit,
+	/// the way Meshtastic-Android does: it is the bootloader the write went to, or the only one in
+	/// range, and it has to report this board and SoftDevice. Its version isn't required to match:
+	/// a bootloader that didn't take still gets its firmware back, and the finished screen says
+	/// which version it reports. Two or more unknown bootloaders and none is taken. A failed
+	/// connection or read just means looking again.
 	private func awaitNewBootloader(firstLook: Duration) async throws -> (UUID, BLEBootloaderIdentity) {
+		let waitingDetail = detail
 		try await Task.sleep(for: firstLook)
 		let deadline = ContinuousClock.now + Timing.swapTimeout
 		while ContinuousClock.now < deadline {
 			try Task.checkCancellation()
 			let seen = try await link.scanBootloaders(within: Timing.scanWindow, preferred: Set(preferredIdentifiers))
-			if case .found(let found) = BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers) {
+			let choice = BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers)
+			detail = choice == .ambiguous ? Self.severalBootloadersDetail : waitingDetail
+			switch choice {
+			case .found(let found):
+				let isWrittenRadio = preferredIdentifiers.contains(found.identifier)
 				do {
 					let identity = try await link.readIdentity(of: found.identifier)
 					try BLEBootloaderCheck.verify(identity, against: package)
-					let isWrittenRadio = preferredIdentifiers.contains(found.identifier)
-					if isWrittenRadio || identity.version?.description == package.version {
-						return (found.identifier, identity)
-					}
-					Logger.services.info("BLE bootloader: ignoring a bootloader that isn't this radio's")
+					Logger.services.info("BLE bootloader: found the new bootloader (\(isWrittenRadio ? "same identifier" : "new identifier", privacy: .public))")
+					return (found.identifier, identity)
 				} catch let error as BLEBootloaderLink.LinkError where error != .bluetoothUnavailable {
 					Logger.services.info("BLE bootloader: couldn't read the bootloader yet: \(error.localizedDescription, privacy: .public)")
-				} catch is BLEBootloaderRefusal where !preferredIdentifiers.contains(found.identifier) {
+				} catch is BLEBootloaderRefusal where !isWrittenRadio {
 					Logger.services.info("BLE bootloader: ignoring a bootloader for another board")
 				}
+			case .ambiguous:
+				let count = seen.filter { !$0.isSecure }.count
+				Logger.services.warning("BLE bootloader: \(count) bootloaders in range and none is known to be this radio; waiting for one")
+			case .secure(let found):
+				Logger.services.info("BLE bootloader: this radio answered with Secure DFU (\(found.name ?? "unnamed", privacy: .public)); looking again")
+			case .none:
+				Logger.services.info("BLE bootloader: no bootloader seen yet (\(seen.count) Secure DFU devices ignored)")
 			}
 			try await Task.sleep(for: Timing.swapPause)
 		}
 		throw BLEBootloaderLink.LinkError.notFound
+	}
+
+	/// Shown while more than one bootloader is in range and none is known to be this radio.
+	private static var severalBootloadersDetail: String {
+		String(
+			localized: "Several radios nearby are waiting in their bootloaders, and the app can't tell which one is yours. Turn the others off or move away from them. The app keeps looking.",
+			comment: "Bluetooth bootloader upgrade status while more than one radio nearby is in its bootloader"
+		)
 	}
 
 	/// One NordicDFU write to a radio already in its bootloader.

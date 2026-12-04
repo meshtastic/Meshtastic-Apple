@@ -31,7 +31,7 @@ final class BLEBootloaderLink: NSObject {
 			case .timeout, .disconnected:
 				return String(localized: "Lost the radio while checking its bootloader.", comment: "Bluetooth bootloader upgrade lost the connection while reading the bootloader")
 			case .notFound:
-				return String(localized: "The radio never showed up in its bootloader.", comment: "Bluetooth bootloader upgrade couldn't find the radio's bootloader")
+				return String(localized: "The app couldn't find the radio's bootloader.", comment: "Bluetooth bootloader upgrade couldn't find the radio's bootloader")
 			}
 		}
 	}

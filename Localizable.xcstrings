@@ -13474,6 +13474,9 @@
     "Sending the Bootloader" : {
       "comment" : "Bluetooth bootloader update screen title while the bootloader is written"
     },
+    "Several radios nearby are waiting in their bootloaders, and the app can't tell which one is yours. Turn the others off or move away from them. The app keeps looking." : {
+      "comment" : "Bluetooth bootloader upgrade status while more than one radio nearby is in its bootloader"
+    },
     "Show Labels" : {
       "comment" : "Node Map widget setting: counts over the map on the small size",
       "localizations" : {
@@ -14341,6 +14344,9 @@
         }
       }
     },
+    "The app couldn't find the radio's bootloader." : {
+      "comment" : "Bluetooth bootloader upgrade couldn't find the radio's bootloader"
+    },
     "The bootloader didn't report its board, so the package for %@ wasn't written." : {
       "comment" : "Bluetooth bootloader upgrade refused because the bootloader didn't say which board it is; the board the package is for"
     },
@@ -14539,9 +14545,6 @@
     },
     "The radio is restarting into its firmware. The app reconnects on its own." : {
       "comment" : "Bluetooth bootloader update screen message when it finished"
-    },
-    "The radio never showed up in its bootloader." : {
-      "comment" : "Bluetooth bootloader upgrade couldn't find the radio's bootloader"
     },
     "The Radio Wasn't Erased" : {
       "comment" : "Factory erase screen title after a failure",
