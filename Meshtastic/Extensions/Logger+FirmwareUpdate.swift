@@ -5,46 +5,109 @@
 //  Copyright(c) Garth Vander Houwen 12/3/26.
 //
 
+import DatadogLogs
 import DatadogRUM
 import Foundation
 
-/// How the radio's firmware was being written.
-enum FirmwareUpdateMethod: String {
+/// How the firmware reached the radio. The web flasher reports `esptool` and `uf2`; these are
+/// the app's own paths, reported under the same `method` attribute.
+enum FirmwareFlashMethod: String {
 	case esp32Bluetooth = "esp32-ble"
 	case esp32WiFi = "esp32-wifi"
 	case nordicDFU = "nrf-dfu"
+	case uf2
 	case bootloader = "nrf-bootloader"
 	case factoryErase = "nrf-factory-erase"
 }
 
-extension DatadogLogger {
+/// Where the firmware being installed came from, as the web flasher names it.
+enum FirmwareFlashChannel: String {
+	case stable, alpha, nightly, local, unknown
+}
 
-	/// Reports a finished firmware update, so updates can be counted by method and radio.
-	/// The radio's model and firmware come with every event as global attributes.
-	func firmwareUpdateSucceeded(_ method: FirmwareUpdateMethod, target: String? = nil) {
-		var attributes: [String: any Encodable] = ["method": method.rawValue, "outcome": "success"]
-		attributes["target"] = target
-		RUMMonitor.shared().addAction(type: .custom, name: "firmwareUpdate", attributes: attributes)
+/// One firmware update attempt, reported to Datadog with the web flasher's events and
+/// attribute names so the two can be counted with the same query:
+///
+/// - `flash_start` when the update starts,
+/// - `flash_success` and `firmware_flash`, plus a "Firmware flash completed" log, when it
+///   finishes,
+/// - `flash_error`, plus a "Firmware flash failed" log, when it fails or is cancelled.
+///   `error_kind` is `user_cancelled` or `flash_failed`, so cancels can be left out of
+///   failure rates.
+///
+/// Only the first outcome counts; a retry is a new attempt.
+@MainActor
+final class FirmwareFlashAttempt {
+
+	private let attributes: [String: any Encodable]
+	private(set) var isFinished = false
+
+	init(radio: FirmwareUpdateRadio?, method: FirmwareFlashMethod) {
+		var attributes: [String: any Encodable] = [
+			"method": method.rawValue,
+			"clean_install": false,
+			"firmware_channel": (radio?.firmwareChannel ?? .unknown).rawValue
+		]
+		if let hardware = radio?.hardware {
+			attributes["hw_model"] = hardware.hwModel
+			attributes["hw_model_slug"] = hardware.hwModelSlug
+			attributes["platformio_target"] = hardware.platformioTarget
+			attributes["architecture"] = hardware.architecture
+			attributes["support_level"] = hardware.supportLevel
+		}
+		// The flasher reports the release id, which starts with a "v".
+		if let version = radio?.firmwareBuild ?? radio?.firmwareVersion {
+			attributes["firmware_version"] = version.hasPrefix("v") ? version : "v\(version)"
+		}
+		self.attributes = attributes
+		RUMMonitor.shared().addAction(type: .custom, name: "flash_start", attributes: attributes)
 	}
 
-	/// Reports a firmware update that ended in an error, as both a RUM error (for Error
-	/// Tracking) and a `firmwareUpdate` action (so successes and failures count together).
-	/// `reason` must not carry file paths or anything else private.
-	func firmwareUpdateFailed(_ method: FirmwareUpdateMethod, reason: String, target: String? = nil) {
-		var attributes: [String: any Encodable] = ["method": method.rawValue, "outcome": "failure", "reason": reason]
-		attributes["target"] = target
-		RUMMonitor.shared().addAction(type: .custom, name: "firmwareUpdate", attributes: attributes)
-		RUMMonitor.shared().addError(
-			message: "Firmware update failed (\(method.rawValue)): \(reason)",
-			type: "FirmwareUpdateFailed",
-			source: .source,
-			attributes: attributes
-		)
+	/// The update finished. `confirmedByRadio` is false when the app only wrote a file to the
+	/// radio's USB drive and can't see whether the radio took it.
+	func succeeded(confirmedByRadio: Bool = true) {
+		guard !isFinished else { return }
+		isFinished = true
+		var success = attributes
+		success["outcome_source"] = confirmedByRadio ? "device" : "drive"
+		RUMMonitor.shared().addAction(type: .custom, name: "flash_success", attributes: success)
+		RUMMonitor.shared().addAction(type: .custom, name: "firmware_flash", attributes: attributes)
+		var log = attributes
+		log["event_type"] = "firmware_flash"
+		Self.logger.info("Firmware flash completed", attributes: log)
 	}
 
-	/// A reason for an error that can't carry a path: its domain and code, not its message.
-	static func privateSafeReason(_ error: Error) -> String {
+	/// The update failed. `message` is what the screen showed; it must not carry file paths.
+	func failed(errorClass: String, message: String, percentDone: Double) {
+		finish(kind: "flash_failed", errorClass: errorClass, message: message, percentDone: percentDone)
+	}
+
+	/// The user stopped the update or closed the screen while it was running.
+	func cancelled(percentDone: Double) {
+		finish(kind: "user_cancelled", errorClass: "Cancelled", message: "", percentDone: percentDone)
+	}
+
+	private func finish(kind: String, errorClass: String, message: String, percentDone: Double) {
+		guard !isFinished else { return }
+		isFinished = true
+		var failure = attributes
+		failure["error_kind"] = kind
+		failure["error_class"] = errorClass
+		failure["error_message"] = String(message.prefix(200))
+		failure["flash_percent_done"] = Int((min(max(percentDone, 0), 1) * 100).rounded())
+		RUMMonitor.shared().addAction(type: .custom, name: "flash_error", attributes: failure)
+		failure["event_type"] = "flash_error"
+		Self.logger.warn("Firmware flash failed", attributes: failure)
+	}
+
+	/// A class for an error that says what failed without its message, which can carry a
+	/// file path.
+	nonisolated static func errorClass(of error: Error) -> String {
 		let nsError = error as NSError
-		return "\(nsError.domain) \(nsError.code)"
+		return "\(String(describing: type(of: error))) \(nsError.domain) \(nsError.code)"
 	}
+
+	private static let logger = DatadogLogs.Logger.create(
+		with: DatadogLogs.Logger.Configuration(name: "firmware-flash", remoteLogThreshold: .info)
+	)
 }

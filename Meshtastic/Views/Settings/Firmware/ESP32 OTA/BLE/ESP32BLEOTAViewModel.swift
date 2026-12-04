@@ -50,6 +50,9 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 	/// radio's own words are a better error than the timeout.
 	private var lastDeviceNotice: String?
 
+	/// What kind of error ended the last attempt, for the update report.
+	private(set) var lastErrorClass: String?
+
 	func retry() {
 		self.transferProgress = 0
 		self.statusMessage = ""
@@ -246,12 +249,12 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 				throw BLEOTAFailure.unexpectedResponse("Stream ended without OK")
 			}
 		} catch {
+			lastErrorClass = deviceRefusal != nil ? "DeviceRefusal" : FirmwareFlashAttempt.errorClass(of: error)
 			self.otaStatus = .error
 			// The radio's own reason beats "the device never advertised in OTA mode", which is
 			// only ever the symptom of it.
 			self.statusMessage = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription
 			Logger.services.error("OTA Failed: \(self.statusMessage, privacy: .public)")
-			Logger.datadog.firmwareUpdateFailed(.esp32Bluetooth, reason: self.statusMessage)
 		}
 
 	}
@@ -263,7 +266,6 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 		self.otaStatus = .completed
 		self.statusMessage = "Success! Rebooting..."
 		Logger.services.info("\(logMessage)")
-		Logger.datadog.firmwareUpdateSucceeded(.esp32Bluetooth)
 	}
 	
 	/// Executes an async operation with a strict timeout.

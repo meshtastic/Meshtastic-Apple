@@ -22,6 +22,7 @@ import UniformTypeIdentifiers
 
 struct BootloaderUpgradeView: View {
 	@Environment(\.dismiss) var dismiss
+	@Environment(\.firmwareUpdateRadio) private var radio
 
 	/// The connected node's build target, for boards whose stock bootloader shares another board's Board-ID.
 	var platformioTarget: String?
@@ -222,6 +223,7 @@ struct BootloaderUpgradeView: View {
 	private func install() {
 		guard case .resolved(_, let image) = phase, let driveURL else { return }
 		phase = .installing
+		let attempt = FirmwareFlashAttempt(radio: radio, method: .bootloader)
 		installTask = Task {
 			do {
 				let (data, response) = try await URLSession.shared.data(from: image.url)
@@ -233,22 +235,25 @@ struct BootloaderUpgradeView: View {
 				try Task.checkCancellation()
 				guard image.matches(data) else {
 					Logger.services.error("OTAFIX image failed checksum verification: \(image.fileName, privacy: .public)")
-					Logger.datadog.firmwareUpdateFailed(.bootloader, reason: "checksum mismatch")
 					phase = .failed(String(localized: "The downloaded image did not match its pinned checksum. Nothing was written — try again later."))
+					attempt.failed(errorClass: "ChecksumMismatch", message: "downloaded image did not match its pinned checksum", percentDone: 0)
 					return
 				}
 				let destination = driveURL.appendingPathComponent(image.fileName)
 				try data.write(to: destination)
 				Logger.services.info("Wrote OTAFIX bootloader \(image.fileName, privacy: .public) to the device drive")
-				Logger.datadog.firmwareUpdateSucceeded(.bootloader)
 				phase = .done(fileName: image.fileName)
+				// Written to the drive; the app can't see the radio take it.
+				attempt.succeeded(confirmedByRadio: false)
 			} catch is CancellationError {
 				// Dismissed mid-install; nothing was written.
+				attempt.cancelled(percentDone: 0)
 			} catch {
 				// The error can carry the drive path — keep it out of public logs.
 				Logger.services.error("OTAFIX bootloader install failed: \(error.localizedDescription, privacy: .private)")
-				Logger.datadog.firmwareUpdateFailed(.bootloader, reason: DatadogLogger.privateSafeReason(error))
 				phase = .failed(String(localized: "Could not install the update: \(error.localizedDescription)"))
+				// The message can carry the drive's path; the class is enough.
+				attempt.failed(errorClass: FirmwareFlashAttempt.errorClass(of: error), message: "", percentDone: 0)
 			}
 		}
 	}

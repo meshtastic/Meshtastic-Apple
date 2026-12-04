@@ -46,8 +46,11 @@ class ESP32WifiOTAViewModel: ObservableObject {
 
 	/// End the update before any bytes are sent, and say why. The sheet shows
 	/// `statusMessage`, so the reason has to land there and not only in the log.
+	/// What kind of error ended the last attempt, for the update report.
+	private(set) var lastErrorClass: String?
+
 	func reportFailure(_ message: String) {
-		Logger.datadog.firmwareUpdateFailed(.esp32WiFi, reason: message)
+		lastErrorClass = "SetupFailed"
 		errorMessage = message
 		statusMessage = message
 		otaState = .error
@@ -127,13 +130,12 @@ class ESP32WifiOTAViewModel: ObservableObject {
 			statusMessage = "Success!"
 			otaState = .completed
 			Logger.services.info("[ESP OTA] Update Complete")
-			Logger.datadog.firmwareUpdateSucceeded(.esp32WiFi)
 			
 		} catch {
+			lastErrorClass = deviceRefusal != nil ? "DeviceRefusal" : FirmwareFlashAttempt.errorClass(of: error)
 			// The radio's own reason beats the timeout, which is only ever the symptom of it.
 			let reason = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription
 			Logger.services.error("[ESP OTA] Error: \(reason, privacy: .public)")
-			Logger.datadog.firmwareUpdateFailed(.esp32WiFi, reason: reason)
 			errorMessage = reason
 			statusMessage = deviceRefusal ?? "Failed"
 			otaState = .error
