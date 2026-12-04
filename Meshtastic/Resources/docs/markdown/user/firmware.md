@@ -65,6 +65,18 @@ When the radio's firmware reports its bootloader version, the section shows it n
 
 If the drive is not a bootloader drive, the board is not one the bootloader supports, or the download does not match its checksum, nothing is written.
 
+### Over Bluetooth
+
+When the app is connected to the radio over Bluetooth, the radio reports a bootloader older than the latest release, and there is a Bluetooth package for its board, the section also shows **Upgrade Bootloader over Bluetooth**. It needs no cable: the app installs the bootloader, then reinstalls the latest stable firmware, in about ten minutes. Unplug the radio's USB cable first; with a cable attached, the new bootloader waits on USB instead of Bluetooth.
+
+1. The app downloads the bootloader package and the firmware, and checks the package against its published checksum, before it touches the radio.
+2. It restarts the radio into its bootloader and reads which board and SoftDevice the bootloader reports. If either isn't exactly what the package was built for, nothing is written and the radio goes back to its firmware. A bootloader for the wrong board can only be fixed with a debug probe.
+3. It sends the new bootloader (step 1 of 2), waits a few minutes while the radio installs it, checks the new bootloader the same way, then sends the firmware (step 2 of 2).
+
+Once step 1 has started, the radio has no firmware until step 2 finishes. If something fails after that point, **Try Again** picks up where it stopped, without sending the bootloader again once it's installed. The radio can also be finished over USB from its bootloader drive.
+
+Boards without a Bluetooth package, and radios on firmware that doesn't report the bootloader version, use the USB steps above.
+
 The list of supported boards and the checksums it is verified against are refreshed from meshtastic.org in the background, so a newly supported board works without waiting for an app update. The app ships with a copy, so this screen still works offline.
 
 ## Factory Erase (nRF52)

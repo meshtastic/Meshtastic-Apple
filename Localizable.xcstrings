@@ -518,6 +518,9 @@
         }
       }
     },
+    "%@ The radio is waiting in its bootloader without firmware. Tap Try Again to finish, or install the firmware over USB." : {
+      "comment" : "Bluetooth bootloader upgrade failure after something was written; the reason, then what to do"
+    },
     "%@ Voltage" : {
       "comment" : "Power tile and log column title. %@ is the channel's label, such as Solar or Channel 1.",
       "localizations" : {
@@ -3373,6 +3376,9 @@
         }
       }
     },
+    "Before anything is written, the app checks that the radio's bootloader is the board and SoftDevice this bootloader is for, and stops if it isn't." : {
+      "comment" : "Note on the Bluetooth bootloader update screen"
+    },
     "Bootloader Installed" : {
       "comment" : "Bootloader update screen title after the file is written",
       "localizations" : {
@@ -3550,6 +3556,9 @@
           }
         }
       }
+    },
+    "Bootloader Updated" : {
+      "comment" : "Bluetooth bootloader update screen title when it finished"
     },
     "Brought to you by" : {
       "comment" : "Showcase: plaque on the wall naming who made the showcase, above the Meshtastic Solutions name",
@@ -3931,6 +3940,9 @@
           }
         }
       }
+    },
+    "Checking the bootloader…" : {
+      "comment" : "Bluetooth bootloader upgrade status while reading what the bootloader reports"
     },
     "ChUtil" : {
       "comment" : "Short label for channel utilization in a small widget",
@@ -7011,6 +7023,9 @@
         }
       }
     },
+    "Downloading the bootloader and firmware…" : {
+      "comment" : "Bluetooth bootloader upgrade status while downloading"
+    },
     "Downloading, checking and writing the file." : {
       "comment" : "Bootloader update screen message while the file is downloaded and written",
       "localizations" : {
@@ -9303,6 +9318,12 @@
         }
       }
     },
+    "Installing the bootloader. This takes a few minutes." : {
+      "comment" : "Bluetooth bootloader upgrade status while the radio installs its new bootloader"
+    },
+    "Installs Meshtastic nRF52 Bootloader %@ for faster, more reliable Bluetooth updates, then reinstalls the firmware." : {
+      "comment" : "Bluetooth bootloader update screen message before it starts; the bootloader version"
+    },
     "It restarted but didn't wait for the update. This usually means its bootloader needs updating. Update the bootloader over USB, then try again." : {
       "comment" : "Firmware update screen message when the radio restarted but never entered update mode",
       "localizations" : {
@@ -9391,6 +9412,9 @@
           }
         }
       }
+    },
+    "It takes about ten minutes. Keep your phone near the radio and the app open until it finishes." : {
+      "comment" : "Note on the Bluetooth bootloader update screen"
     },
     "JOIN MY MESH" : {
       "comment" : "Printed channel label header, in capitals like HELLO MY NODE IS",
@@ -9748,6 +9772,9 @@
         }
       }
     },
+    "Lost the radio while checking its bootloader." : {
+      "comment" : "Bluetooth bootloader upgrade lost the connection while reading the bootloader"
+    },
     "Minimum Hops" : {
       "comment" : "Trace Route widget setting",
       "localizations" : {
@@ -9836,6 +9863,9 @@
           }
         }
       }
+    },
+    "More than one radio nearby is waiting in its bootloader, and the app can't tell which is yours. Nothing was written. Move away from the others and try again." : {
+      "comment" : "Bluetooth bootloader upgrade stopped because several radios were in their bootloaders nearby"
     },
     "Name tag preview for %@" : {
       "comment" : "VoiceOver: preview of a name tag; the argument is the node's long name",
@@ -12696,6 +12726,9 @@
         }
       }
     },
+    "Reinstalling the Firmware" : {
+      "comment" : "Bluetooth bootloader update screen title while the firmware is written"
+    },
     "Replaces channels" : {
       "comment" : "Printed channel label: scanning it replaces the radio's channels",
       "localizations" : {
@@ -12873,6 +12906,9 @@
           }
         }
       }
+    },
+    "Restarting the radio into its bootloader…" : {
+      "comment" : "Bluetooth bootloader upgrade status while the radio restarts into its bootloader"
     },
     "Restarting Your Radio" : {
       "comment" : "Firmware update screen title after the transfer while the radio restarts",
@@ -13413,6 +13449,9 @@
           }
         }
       }
+    },
+    "Sending the Bootloader" : {
+      "comment" : "Bluetooth bootloader update screen title while the bootloader is written"
     },
     "Show Labels" : {
       "comment" : "Node Map widget setting: counts over the map on the small size",
@@ -14281,6 +14320,15 @@
         }
       }
     },
+    "The bootloader didn't report its board, so the package for %@ wasn't written." : {
+      "comment" : "Bluetooth bootloader upgrade refused because the bootloader didn't say which board it is; the board the package is for"
+    },
+    "The bootloader package couldn't be checked, so nothing was written." : {
+      "comment" : "Bluetooth bootloader upgrade refused because the downloaded package is not a usable bootloader package"
+    },
+    "The bootloader reports %@, but this package is for %@. Nothing was written." : {
+      "comment" : "Bluetooth bootloader upgrade refused because the bootloader is for another board or SoftDevice; what it reports, then what the package is for"
+    },
     "The Bootloader Wasn't Installed" : {
       "comment" : "Bootloader update screen title after a failure",
       "localizations" : {
@@ -14370,6 +14418,12 @@
         }
       }
     },
+    "The Bootloader Wasn't Updated" : {
+      "comment" : "Bluetooth bootloader update screen title after a failure"
+    },
+    "The firmware is back on, but the bootloader reports %@ instead of %@." : {
+      "comment" : "Bluetooth bootloader update finished, but the bootloader reports another version; the reported version, then the expected one"
+    },
     "The Meshtastic nRF52 Bootloader makes Bluetooth firmware updates faster and more reliable. It's installed from the radio's USB drive." : {
       "comment" : "Bootloader update screen message before a drive is chosen",
       "localizations" : {
@@ -14458,6 +14512,15 @@
           }
         }
       }
+    },
+    "The radio has no firmware until this finishes. If you stop, it stays in its bootloader until you install firmware over USB." : {
+      "comment" : "Explains what happens when a Bluetooth bootloader update is stopped after writing started"
+    },
+    "The radio is restarting into its firmware. The app reconnects on its own." : {
+      "comment" : "Bluetooth bootloader update screen message when it finished"
+    },
+    "The radio never showed up in its bootloader." : {
+      "comment" : "Bluetooth bootloader upgrade couldn't find the radio's bootloader"
     },
     "The Radio Wasn't Erased" : {
       "comment" : "Factory erase screen title after a failure",
@@ -16150,6 +16213,9 @@
         }
       }
     },
+    "The radio's bootloader couldn't be confirmed." : {
+      "comment" : "Bluetooth bootloader upgrade failure: the bootloader check failed after writing had started"
+    },
     "The Update Didn't Finish" : {
       "comment" : "Firmware update screen title after an update fails",
       "localizations" : {
@@ -16327,6 +16393,12 @@
           }
         }
       }
+    },
+    "The update was stopped." : {
+      "comment" : "Bluetooth bootloader upgrade status after the user stopped it"
+    },
+    "The update was stopped. Nothing was written." : {
+      "comment" : "Bluetooth bootloader upgrade status after the user stopped it before anything was written"
     },
     "These channels make a QR too dense for this label. Share fewer channels to print one." : {
       "comment" : "Label printing: the channel QR is too big to print",
@@ -16595,6 +16667,9 @@
         }
       }
     },
+    "This radio's bootloader can't take this package over Bluetooth. Nothing was written. Turn the radio off and on, then update the bootloader over USB instead." : {
+      "comment" : "Bluetooth bootloader upgrade refused because the radio's bootloader uses Secure DFU"
+    },
     "This radio's firmware is too old to update from your phone. Update it once from a computer with the Web Flasher, and later updates can come from here." : {
       "comment" : "Shown when an ESP32 radio's firmware predates phone updates",
       "localizations" : {
@@ -16772,6 +16847,9 @@
           }
         }
       }
+    },
+    "Unplug the radio's USB cable first. With a cable attached, the new bootloader waits on USB instead of Bluetooth." : {
+      "comment" : "Note on the Bluetooth bootloader update screen"
     },
     "Unread Messages" : {
       "comment" : "Mesh Status widget reading",
@@ -17668,6 +17746,18 @@
           }
         }
       }
+    },
+    "Upgrade Bootloader over Bluetooth" : {
+      "comment" : "Firmware Updates: Maintenance button that upgrades the bootloader over Bluetooth"
+    },
+    "Upgrade the Bootloader over Bluetooth" : {
+      "comment" : "Bluetooth bootloader update screen title before it starts"
+    },
+    "Uploading the bootloader, step 1 of 2…" : {
+      "comment" : "Bluetooth bootloader upgrade status while the bootloader is written"
+    },
+    "Uploading the firmware, step 2 of 2…" : {
+      "comment" : "Bluetooth bootloader upgrade status while the firmware is written"
     },
     "Wrote %@. The radio is installing the bootloader and restarts on its own." : {
       "comment" : "Bootloader update screen message after the file is written; the file name",

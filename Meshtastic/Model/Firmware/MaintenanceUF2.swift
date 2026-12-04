@@ -84,6 +84,37 @@ private func isSafeUf2FileName(_ name: String) -> Bool {
 	name.wholeMatch(of: safeUf2FileName) != nil
 }
 
+/// The SoftDevice + bootloader DFU packages are `.zip` files, kept to a separate allowlist so
+/// the drive-write path's `.uf2` rule is never loosened.
+private let safeBootloaderZipFileName = /^[A-Za-z0-9._-]+\.zip$/
+
+/// Where the Bluetooth bootloader packages may come from: the Meshtastic nRF52 Bootloader
+/// releases, matched as a whole string. A package written to the wrong board can only be
+/// undone with a debug probe, so a fetched manifest can't point these anywhere else.
+private let bootloaderReleaseBase = /^https:\/\/github\.com\/meshtastic\/nRF52_Bootloader\/releases\/download\/[A-Za-z0-9._-]+$/
+
+/// One `otafixBleDfuByTarget` row, before it is checked and turned into a package.
+struct BLEBootloaderRow {
+	let slug: String
+	let softDevice: String
+	let bleModel: String
+	let sha256: String
+}
+
+/// A SoftDevice + bootloader DFU package for one board, written over Bluetooth.
+///
+/// Selected by the radio's platformio target, then checked against what the bootloader itself
+/// reports before anything is written: its Device Information model must equal `bleModel` and
+/// its SoftDevice must equal `softDevice`, exactly. Same contract as Meshtastic-Android.
+struct BLEBootloaderPackage: Sendable, Equatable {
+	let image: MaintenanceUF2
+	let softDevice: NRF52FactoryErase.SoftDeviceVariant
+	/// The bootloader's `BLEDIS_MODEL`, as it reports in Device Information Model Number (0x2A24).
+	let bleModel: String
+	/// The bootloader release this package installs.
+	let version: String
+}
+
 private func isLowercaseHexDigest(_ value: String) -> Bool {
 	value.count == 64 && value.allSatisfy { $0.isHexDigit && (!$0.isLetter || $0.isLowercase) }
 }
@@ -115,6 +146,13 @@ private struct MaintenanceUf2ManifestPayload: Decodable {
 		let expectedFamilyId: UInt32?
 	}
 
+	struct BleDfuAsset: Decodable {
+		let otafixBoardSlug: String
+		let softDevice: String
+		let bleModel: String
+		let sha256: String
+	}
+
 	struct EraseSet: Decodable {
 		let nrf52: [String: EraseRow]?
 		let nrf52Bootloader: EraseRow?
@@ -129,6 +167,8 @@ private struct MaintenanceUf2ManifestPayload: Decodable {
 	let otafixByBoardId: [String: Asset]
 	let otafixSupportedTargets: [String]
 	let erase: EraseSet?
+	/// SoftDevice + bootloader DFU packages keyed by platformio target. Absent from older manifests.
+	let otafixBleDfuByTarget: [String: BleDfuAsset]?
 
 	/// Builds the board-ID keyed image map, deriving each release asset's filename/URL from
 	/// `otafixBase` + `otafixReleaseTag` the same way Android's `otafixAsset()` does — the JSON
@@ -158,6 +198,19 @@ private struct MaintenanceUf2ManifestPayload: Decodable {
 		let name = "update-\(slug)_bootloader-\(otafixReleaseTag)_nosd.uf2"
 		guard isSafeUf2FileName(name), let url = URL(string: "\(otafixBase)/\(name)") else { return nil }
 		return MaintenanceUF2(url: url, fileName: name, sha256: sha256)
+	}
+
+	/// The Bluetooth bootloader packages, keyed by platformio target. A row that would make an
+	/// unsafe file name, an unverifiable digest, an unknown SoftDevice or a package from outside
+	/// the bootloader releases is dropped: that board simply isn't offered the upgrade.
+	func bleBootloaderPackages() -> [String: BLEBootloaderPackage] {
+		var result: [String: BLEBootloaderPackage] = [:]
+		for (target, row) in otafixBleDfuByTarget ?? [:] {
+			let source = BLEBootloaderRow(slug: row.otafixBoardSlug, softDevice: row.softDevice, bleModel: row.bleModel, sha256: row.sha256)
+			guard let package = OTAFIXBootloader.blePackage(source, releaseTag: otafixReleaseTag, base: otafixBase) else { continue }
+			result[target] = package
+		}
+		return result
 	}
 
 	/// Resolves the erase rows into images served by the API's own asset route. A row whose
@@ -245,6 +298,7 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 	private var _overrideImagesByBoardID: [String: [String: MaintenanceUF2]] = [:]
 	private var _supportedTargets: Set<String>
 	private var _eraseSet: MaintenanceUf2EraseSet
+	private var _bleBootloaderPackages: [String: BLEBootloaderPackage]
 	private var lastRefreshAttempt: Date = .distantPast
 
 	private init() {
@@ -252,6 +306,7 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 		_imagesByBoardID = OTAFIXBootloader.bundledImagesByBoardID
 		_supportedTargets = OTAFIXBootloader.bundledSupportedTargets
 		_eraseSet = NRF52FactoryErase.bundledEraseSet
+		_bleBootloaderPackages = OTAFIXBootloader.bundledBLEPackages
 	}
 
 	/// Decodes and validates `rawBytes` and, only then, replaces the live manifest. Returns
@@ -273,6 +328,7 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 		_overrideImagesByBoardID = decoded.overrideImagesByBoardID()
 		_supportedTargets = Set(decoded.otafixSupportedTargets)
 		_eraseSet = decoded.eraseSet()
+		_bleBootloaderPackages = decoded.bleBootloaderPackages()
 		lock.unlock()
 		return true
 	}
@@ -304,6 +360,15 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 	var eraseSet: MaintenanceUf2EraseSet {
 		lock.lock(); defer { lock.unlock() }
 		return _eraseSet
+	}
+
+	/// The Bluetooth bootloader package for a platformio target, matched case-insensitively.
+	func bleBootloaderPackage(forTarget platformioTarget: String) -> BLEBootloaderPackage? {
+		let target = platformioTarget.trimmingCharacters(in: .whitespacesAndNewlines)
+		guard !target.isEmpty else { return nil }
+		lock.lock(); defer { lock.unlock() }
+		if let exact = _bleBootloaderPackages[target] { return exact }
+		return _bleBootloaderPackages.first { $0.key.caseInsensitiveCompare(target) == .orderedSame }?.value
 	}
 
 	/// The row's override for `platformioTarget` when it has one, else the row's own image.
@@ -635,6 +700,66 @@ enum OTAFIXBootloader {
 		"heltec-mesh-node-t1"
 	]
 
+	/// Bluetooth (SoftDevice + bootloader DFU) packages, from `otafixBleDfuByTarget`. Boards
+	/// missing here, such as the Wio Tracker L1 E-Ink and the XIAO nRF52840 kit, are only
+	/// offered the USB upgrade.
+	static let bundledBLEPackages: [String: BLEBootloaderPackage] = {
+		let rows = [
+			BLEBootloaderSeedRow(target: "rak4631", slug: "wiscore_rak4631_board", softDevice: "6.1.1", model: "WisBlock RAK4631", sha256: "1701b3610b774edf87e2a2630315fd50bddfac9fef4fcfc014ba9a1c2684464b"),
+			BLEBootloaderSeedRow(target: "rak_wismeshtag", slug: "wismesh_tag", softDevice: "6.1.1", model: "WisMesh Tag", sha256: "16799695b3ec1774da679b81c606b81f7cdaa049e7b4db53c21cf59bb94e56c7"),
+			BLEBootloaderSeedRow(target: "t-echo", slug: "lilygo_techo", softDevice: "6.1.1", model: "T-Echo v1.0", sha256: "8c94b8917b7924671bf4c29a8c12a995b9bd39d1a81a5c5add10ceea9a806283"),
+			BLEBootloaderSeedRow(target: "heltec-mesh-node-t114", slug: "heltec_t114", softDevice: "6.1.1", model: "HT-n5262", sha256: "067bd37998770e99fd8c00b671877ccfb4019c870335996eae9020378d468d6e"),
+			BLEBootloaderSeedRow(target: "nrf52_promicro_diy_tcxo", slug: "promicro_nrf52840", softDevice: "6.1.1", model: "ProMicro NRF52840", sha256: "e36e3b7bbd9dee9ac7fa22afd422a04a739dd85693f87fdc5f0a1edbd02dd988"),
+			BLEBootloaderSeedRow(target: "thinknode_m1", slug: "thinknode_m1", softDevice: "6.1.1", model: "ThinkNodeM1", sha256: "990b36bc61e2d2cfb5747893e935024954e4b5fd6f59f79ed4fbe179f9371951"),
+			BLEBootloaderSeedRow(target: "thinknode_m3", slug: "thinknode_m3", softDevice: "6.1.1", model: "ThinkNode-M3", sha256: "3288a08da2ce2c687f331c5e7c1fc414a780a37a7301d7bcf582a9d59b079a33"),
+			BLEBootloaderSeedRow(target: "thinknode_m6", slug: "thinknode_m6", softDevice: "6.1.1", model: "ThinkNodeM6", sha256: "d08db62a43e2070ba98808d4a69e396cea013818737b9f31649263b6ea7c97da"),
+			BLEBootloaderSeedRow(target: "tracker-t1000-e", slug: "t1000_e", softDevice: "7.3.0", model: "T1000-E", sha256: "9ca0eec0b420ad381c41eee4007eb7d505f4159f711566133062cbc946eedfcb"),
+			BLEBootloaderSeedRow(target: "seeed_wio_tracker_L1", slug: "wio_tracker_l1", softDevice: "7.3.0", model: "Wio Tracker L1", sha256: "54100a282acc6e7783bb8c36aa9fca8876a6218c57a65a7645384e64414325d4"),
+			BLEBootloaderSeedRow(target: "seeed_wio_tracker_L1_Pro_1W", slug: "wio_tracker_l1_pro_1w", softDevice: "7.3.0", model: "Wio Tracker L1 Pro 1W", sha256: "8f17b2dad79e861f600d8cc627781968de0c91acb4f1435f21debdd704b869f3"),
+			BLEBootloaderSeedRow(target: "seeed_solar_node", slug: "sensecap_solar_p1", softDevice: "7.3.0", model: "SenseCAP Solar Node P1", sha256: "3beb0338d74f954904b5ee6f0ba95d9a308056df3459449036c1f3858b6072dd"),
+			BLEBootloaderSeedRow(target: "seeed_mesh_tracker_X1", slug: "mesh_tracker_x1", softDevice: "7.3.0", model: "MeshTracker-X1", sha256: "aa7e2d7d5daade53c1cfd4239563dbaf636e9e3f5053c6c7870e164e2c538565"),
+			BLEBootloaderSeedRow(target: "muzi-base", slug: "muzi_base", softDevice: "6.1.1", model: "muzi Base", sha256: "5130041efdcfc1bac69c27bbdf161fa688c585cb5fe83f043f8c84ebb0c6e43f"),
+			BLEBootloaderSeedRow(target: "heltec-mesh-node-t096", slug: "heltec_t096", softDevice: "6.1.1", model: "Tracker", sha256: "e9747c5b29eb9999747be6981d66dd4c35e4437d0d0778fd40dacb67d374f81b"),
+			BLEBootloaderSeedRow(target: "heltec-mesh-node-t1", slug: "heltec_t1", softDevice: "6.1.1", model: "T1", sha256: "76eebab4e5a5cb8168097048dbfe4033ced6a91973d82d52d85a5911e1431155")
+		]
+		var result: [String: BLEBootloaderPackage] = [:]
+		for row in rows {
+			// Force-unwrap is safe: compile-time constants, each row pinned by the fixture tests.
+			let source = BLEBootloaderRow(slug: row.slug, softDevice: row.softDevice, bleModel: row.model, sha256: row.sha256)
+			result[row.target] = blePackage(source, releaseTag: bundledReleaseTag, base: bundledBase)!
+		}
+		return result
+	}()
+
+	private struct BLEBootloaderSeedRow {
+		let target: String
+		let slug: String
+		let softDevice: String
+		let model: String
+		let sha256: String
+	}
+
+	/// A Bluetooth bootloader package, or nil when any part of the row is unsafe or unknown.
+	/// File name and URL are derived the way Android's `bootloaderDfuZipFor` does:
+	/// `<slug>_bootloader-<tag>_s140_<softDevice>.zip` under the release base.
+	static func blePackage(_ row: BLEBootloaderRow, releaseTag: String, base: String) -> BLEBootloaderPackage? {
+		let model = row.bleModel.trimmingCharacters(in: .whitespacesAndNewlines)
+		guard let variant = NRF52FactoryErase.SoftDeviceVariant(rawValue: row.softDevice),
+			  !model.isEmpty,
+			  isLowercaseHexDigest(row.sha256),
+			  base.wholeMatch(of: bootloaderReleaseBase) != nil,
+			  BootloaderVersion(tag: releaseTag) != nil else { return nil }
+		let name = "\(row.slug)_bootloader-\(releaseTag)_s140_\(row.softDevice).zip"
+		guard name.wholeMatch(of: safeBootloaderZipFileName) != nil,
+			  let url = URL(string: "\(base)/\(name)") else { return nil }
+		return BLEBootloaderPackage(
+			image: MaintenanceUF2(url: url, fileName: name, sha256: row.sha256),
+			softDevice: variant,
+			bleModel: model,
+			version: releaseTag
+		)
+	}
+
 	// MARK: Live accessors (store-backed)
 
 	/// Release the currently-active images were audited against.
@@ -654,6 +779,11 @@ enum OTAFIXBootloader {
 	/// resolution anyway. The set is manifest-supplied now, so which products are
 	/// listed is an `api` data decision rather than one made here.
 	static var supportedTargets: Set<String> { MaintenanceUf2ManifestStore.shared.supportedTargets }
+
+	/// The Bluetooth bootloader package for a board, or nil when it can only be upgraded over USB.
+	static func blePackage(forTarget platformioTarget: String) -> BLEBootloaderPackage? {
+		MaintenanceUf2ManifestStore.shared.bleBootloaderPackage(forTarget: platformioTarget)
+	}
 
 	static func supportsTarget(_ platformioTarget: String) -> Bool {
 		supportedTargets.contains(platformioTarget.trimmingCharacters(in: .whitespacesAndNewlines))

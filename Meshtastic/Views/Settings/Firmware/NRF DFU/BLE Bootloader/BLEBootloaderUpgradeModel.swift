@@ -1,0 +1,457 @@
+//
+//  BLEBootloaderUpgradeModel.swift
+//  Meshtastic
+//
+//  Copyright(c) Garth Vander Houwen 12/3/26.
+//
+
+import Foundation
+import NordicDFU
+import OSLog
+
+/// What the Bluetooth bootloader upgrade installs: the bootloader package, then the firmware.
+struct BLEBootloaderJob: Identifiable {
+	let id = UUID()
+	let package: BLEBootloaderPackage
+	let firmware: FirmwareFile
+}
+
+/// Upgrades an nRF52 radio's bootloader over Bluetooth, then reinstalls its firmware, the way
+/// Meshtastic-Android does.
+///
+/// 1. Download and check both packages before the radio is touched: the SoftDevice + bootloader
+///    package against its pinned SHA-256 and its size split, and the firmware.
+/// 2. Restart the radio into its bootloader and find it: the radio's own identifier first, then
+///    a single unambiguous bootloader. Two candidates and it stops, rather than guess.
+/// 3. Read what the bootloader reports and refuse unless it is exactly the board and SoftDevice
+///    the package is for. This runs again before every bootloader write. Nothing has been
+///    written up to here, and a refused bootloader is sent back to its firmware.
+/// 4. Write the SoftDevice + bootloader. From the moment the bootloader session starts the
+///    radio's firmware may be gone, so every later failure resumes from where it stopped.
+/// 5. Wait for the new bootloader to install itself and come back, check it again, and write
+///    the firmware to it.
+@MainActor
+final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
+
+	enum Stage: Equatable {
+		case ready
+		case downloading
+		case findingBootloader
+		case writingBootloader
+		case installingBootloader
+		case writingFirmware
+		/// `reportedVersion` is set when the new bootloader reports a version other than the
+		/// package's, after the firmware went back on.
+		case done(reportedVersion: String?)
+		case failed(String)
+	}
+
+	/// Where a retry picks up. Once the bootloader write has started the radio may have no
+	/// firmware, and going back to the start would look for a radio that can't answer.
+	enum ResumePoint: Equatable {
+		case start
+		case writeBootloader
+		case writeFirmware
+	}
+
+	enum Timing {
+		/// Before looking for the bootloader after the restart.
+		static let rebootWait: Duration = .seconds(3)
+		static let scanWindow: TimeInterval = 10
+		static let findAttempts = 3
+		/// The bootloader copies itself into place before it advertises again.
+		static let swapFirstLook: Duration = .seconds(30)
+		static let swapTimeout: Duration = .seconds(360)
+		static let swapPause: Duration = .seconds(1)
+		static let connectionTimeout: TimeInterval = 25
+		/// How long a stop waits for NordicDFU to confirm it aborted.
+		static let abortTimeout: Duration = .seconds(10)
+	}
+
+	@Published private(set) var stage: Stage = .ready
+	@Published private(set) var progress: Double = 0
+	@Published private(set) var detail = ""
+	@Published private(set) var resumePoint: ResumePoint = .start
+	/// True once the bootloader session started: from then on the radio may have no firmware
+	/// until the update finishes.
+	@Published private(set) var firmwareMayBeGone = false
+	/// False after a refusal that a retry can't change, such as a bootloader for another board.
+	@Published private(set) var canRetry = true
+	/// The last failure for the update report: a class and an English reason, the same in
+	/// every language.
+	private(set) var lastFailure: (errorClass: String, message: String)?
+
+	let package: BLEBootloaderPackage
+	let firmware: FirmwareFile
+
+	private let link = BLEBootloaderLink()
+	private var bootloaderPackage: DFUFirmware?
+	private var firmwarePackage: DFUFirmware?
+	/// The radio while it runs its firmware, kept for a retry that starts over: by then the app
+	/// has let go of its connection.
+	private var radioIdentifier: UUID?
+	/// The bootloader the bootloader write went to, so the firmware goes to the same radio.
+	private var bootloaderIdentifier: UUID?
+	/// What the new bootloader reported once it came back, so a retry of the firmware step
+	/// doesn't wait out the install again.
+	private var newBootloader: BLEBootloaderIdentity?
+	private var controller: DFUServiceController?
+	private var session: CheckedContinuation<Void, Error>?
+	private var task: Task<Void, Never>?
+	private var isRunning = false
+	private var stopRequested = false
+	private var writingBootloaderSession = false
+	/// Activate was sent in the bootloader session: the radio installs the new bootloader
+	/// whatever the app hears next.
+	private var bootloaderActivated = false
+
+	init(package: BLEBootloaderPackage, firmware: FirmwareFile) {
+		self.package = package
+		self.firmware = firmware
+	}
+
+	var isUnderWay: Bool { isRunning }
+
+	// MARK: - Running
+
+	/// Starts, or resumes after a failure. `radioIdentifier` is the radio's Bluetooth identifier
+	/// while it runs its firmware; it is only used to restart it into its bootloader.
+	func run(radioIdentifier: UUID?, releaseRadio: @escaping () async -> Void) {
+		guard !isRunning else { return }
+		isRunning = true
+		stopRequested = false
+		self.radioIdentifier = radioIdentifier ?? self.radioIdentifier
+		stage = resumePoint == .start ? .downloading : .findingBootloader
+		task = Task {
+			defer { isRunning = false; task = nil }
+			do {
+				try await prepare()
+				switch resumePoint {
+				case .start:
+					await releaseRadio()
+					try await restartIntoBootloader()
+					try await writeBootloader()
+					try await writeFirmware()
+				case .writeBootloader:
+					try await writeBootloader()
+					try await writeFirmware()
+				case .writeFirmware:
+					try await writeFirmware()
+				}
+			} catch is CancellationError {
+				Logger.services.info("BLE bootloader: stopped")
+				lastFailure = ("Cancelled", "stopped")
+				stage = .failed(failureMessage(for: CancellationError()))
+			} catch {
+				Logger.services.error("BLE bootloader: failed: \(error.localizedDescription, privacy: .public)")
+				lastFailure = Self.report(error, firmwareMayBeGone: firmwareMayBeGone)
+				canRetry = !Self.isPermanent(error) || firmwareMayBeGone
+				stage = .failed(failureMessage(for: error))
+			}
+		}
+	}
+
+	/// Stops whatever is running. A NordicDFU write is aborted and the session ends only when
+	/// NordicDFU confirms it, or after a time limit, so a write can't carry on unseen.
+	func stop() {
+		stopRequested = true
+		task?.cancel()
+		guard session != nil else { return }
+		_ = controller?.abort()
+		Task { [weak self] in
+			try? await Task.sleep(for: Timing.abortTimeout)
+			self?.finishSession(.failure(CancellationError()))
+		}
+	}
+
+	// MARK: - Messages
+
+	/// Refusals a retry can't change.
+	private static func isPermanent(_ error: Error) -> Bool {
+		guard let refusal = error as? BLEBootloaderRefusal else { return false }
+		switch refusal {
+		case .mismatch, .modelUnknown, .packageNotBootloader, .packageSizesUnknown, .secureBootloader:
+			return true
+		case .ambiguous:
+			return false
+		}
+	}
+
+	/// What the update report says about a failure, in English.
+	private static func report(_ error: Error, firmwareMayBeGone: Bool) -> (errorClass: String, message: String) {
+		let stage = firmwareMayBeGone ? "after write started" : "nothing written"
+		switch error {
+		case let refusal as BLEBootloaderRefusal:
+			return ("BLEBootloaderRefusal", "\(refusal) (\(stage))")
+		case BLEBootloaderUpgradeError.transfer(let message):
+			return ("DFUError", "\(message) (\(stage))")
+		case let linkError as BLEBootloaderLink.LinkError:
+			return ("BLEBootloaderLink", "\(linkError) (\(stage))")
+		default:
+			return (FirmwareFlashAttempt.errorClass(of: error), "\(FirmwareFlashAttempt.reportableMessage(of: error)) (\(stage))")
+		}
+	}
+
+	private func failureMessage(for error: Error) -> String {
+		guard firmwareMayBeGone else {
+			if error is CancellationError {
+				return String(localized: "The update was stopped. Nothing was written.", comment: "Bluetooth bootloader upgrade status after the user stopped it before anything was written")
+			}
+			return error.localizedDescription
+		}
+		let reason: String
+		if error is CancellationError {
+			reason = String(localized: "The update was stopped.", comment: "Bluetooth bootloader upgrade status after the user stopped it")
+		} else if error is BLEBootloaderRefusal {
+			reason = String(localized: "The radio's bootloader couldn't be confirmed.", comment: "Bluetooth bootloader upgrade failure: the bootloader check failed after writing had started")
+		} else {
+			reason = error.localizedDescription
+		}
+		return String(
+			localized: "\(reason) The radio is waiting in its bootloader without firmware. Tap Try Again to finish, or install the firmware over USB.",
+			comment: "Bluetooth bootloader upgrade failure after something was written; the reason, then what to do"
+		)
+	}
+
+	// MARK: - Steps
+
+	/// Downloads and checks both packages. Each download happens once.
+	private func prepare() async throws {
+		if bootloaderPackage != nil, firmwarePackage != nil { return }
+		stage = .downloading
+		detail = String(localized: "Downloading the bootloader and firmware…", comment: "Bluetooth bootloader upgrade status while downloading")
+		if bootloaderPackage == nil {
+			let (data, response) = try await URLSession.shared.data(from: package.image.url)
+			if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+				throw URLError(.badServerResponse)
+			}
+			guard package.image.matches(data) else {
+				throw BLEBootloaderRefusal.packageNotBootloader
+			}
+			let parsed = try DFUFirmware(zipFile: data, type: .softdeviceBootloader)
+			try BLEBootloaderCheck.verifyPackage(
+				softDevice: parsed.size.softdevice,
+				bootloader: parsed.size.bootloader,
+				application: parsed.size.application,
+				parts: parsed.parts
+			)
+			bootloaderPackage = parsed
+		}
+		if firmwarePackage == nil {
+			if !FileManager.default.fileExists(atPath: firmware.localUrl.path) {
+				try await firmware.download()
+			}
+			firmwarePackage = try DFUFirmware(urlToZipFile: firmware.localUrl, type: .application)
+		}
+		try Task.checkCancellation()
+	}
+
+	/// Sends the radio into its bootloader.
+	private func restartIntoBootloader() async throws {
+		stage = .findingBootloader
+		detail = String(localized: "Restarting the radio into its bootloader…", comment: "Bluetooth bootloader upgrade status while the radio restarts into its bootloader")
+		try Task.checkCancellation()
+		if let radioIdentifier {
+			try await link.triggerBootloader(on: radioIdentifier)
+		}
+		try await Task.sleep(for: Timing.rebootWait)
+		resumePoint = .writeBootloader
+	}
+
+	/// The identifiers that can only be this radio, most likely first.
+	private var preferredIdentifiers: [UUID] {
+		[bootloaderIdentifier, radioIdentifier].compactMap { $0 }
+	}
+
+	/// Finds this radio's bootloader. Throws `.ambiguous` when two unknown bootloaders answer.
+	private func findBootloader() async throws -> BLEBootloaderLink.Found {
+		var ambiguous = false
+		for _ in 0..<Timing.findAttempts {
+			try Task.checkCancellation()
+			let seen = try await link.scanBootloaders(within: Timing.scanWindow, preferred: Set(preferredIdentifiers))
+			switch BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers) {
+			case .found(let found):
+				return found
+			case .secure:
+				throw BLEBootloaderRefusal.secureBootloader
+			case .ambiguous:
+				ambiguous = true
+			case .none:
+				break
+			}
+		}
+		throw ambiguous ? BLEBootloaderRefusal.ambiguous : BLEBootloaderLink.LinkError.notFound
+	}
+
+	/// Step 1 of 2: the SoftDevice and bootloader, to a bootloader checked just before.
+	private func writeBootloader() async throws {
+		guard let bootloaderPackage else { throw BLEBootloaderRefusal.packageNotBootloader }
+		stage = .findingBootloader
+		let found = try await findBootloader()
+		detail = String(localized: "Checking the bootloader…", comment: "Bluetooth bootloader upgrade status while reading what the bootloader reports")
+		let identity = try await link.readIdentity(of: found.identifier)
+		do {
+			try BLEBootloaderCheck.verify(identity, against: package)
+		} catch {
+			if !firmwareMayBeGone {
+				await link.resetBootloader(found.identifier)
+			}
+			throw error
+		}
+		if firmwareMayBeGone, identity.version?.description == package.version {
+			// An earlier try's bootloader write finished; only the firmware is left.
+			Logger.services.info("BLE bootloader: the new bootloader is already installed")
+			bootloaderIdentifier = found.identifier
+			newBootloader = identity
+			resumePoint = .writeFirmware
+			return
+		}
+		bootloaderIdentifier = found.identifier
+		stage = .writingBootloader
+		progress = 0
+		detail = String(localized: "Uploading the bootloader, step 1 of 2…", comment: "Bluetooth bootloader upgrade status while the bootloader is written")
+		writingBootloaderSession = true
+		bootloaderActivated = false
+		defer { writingBootloaderSession = false }
+		do {
+			try await runSession(bootloaderPackage, on: found.identifier)
+		} catch {
+			// Activate went out: the radio installs the bootloader anyway, and sending it again
+			// would write a second time. Carry on with the install wait on the next try.
+			if bootloaderActivated { resumePoint = .writeFirmware }
+			throw error
+		}
+		resumePoint = .writeFirmware
+	}
+
+	/// Waits for the new bootloader, checks it, then step 2 of 2: the firmware.
+	private func writeFirmware() async throws {
+		guard let firmwarePackage else { throw BLEBootloaderRefusal.packageNotBootloader }
+		stage = .installingBootloader
+		progress = 0
+		detail = String(localized: "Installing the bootloader. This takes a few minutes.", comment: "Bluetooth bootloader upgrade status while the radio installs its new bootloader")
+		let (target, identity) = try await awaitNewBootloader(firstLook: newBootloader == nil ? Timing.swapFirstLook : .zero)
+		newBootloader = identity
+		bootloaderIdentifier = target
+		stage = .writingFirmware
+		detail = String(localized: "Uploading the firmware, step 2 of 2…", comment: "Bluetooth bootloader upgrade status while the firmware is written")
+		try await runSession(firmwarePackage, on: target)
+		let reported = identity.version?.description
+		stage = .done(reportedVersion: reported == nil || reported == package.version ? nil : reported)
+		resumePoint = .start
+	}
+
+	/// After the bootloader write the radio copies its new bootloader into place and comes
+	/// back advertising. Looks for it until the time limit. The bootloader the write went to is
+	/// taken when it answers and checks out; any other has to check out and already report the
+	/// new version. A failed connection or read just means looking again.
+	private func awaitNewBootloader(firstLook: Duration) async throws -> (UUID, BLEBootloaderIdentity) {
+		try await Task.sleep(for: firstLook)
+		let deadline = ContinuousClock.now + Timing.swapTimeout
+		while ContinuousClock.now < deadline {
+			try Task.checkCancellation()
+			let seen = try await link.scanBootloaders(within: Timing.scanWindow, preferred: Set(preferredIdentifiers))
+			if case .found(let found) = BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers) {
+				do {
+					let identity = try await link.readIdentity(of: found.identifier)
+					try BLEBootloaderCheck.verify(identity, against: package)
+					let isWrittenRadio = preferredIdentifiers.contains(found.identifier)
+					if isWrittenRadio || identity.version?.description == package.version {
+						return (found.identifier, identity)
+					}
+					Logger.services.info("BLE bootloader: ignoring a bootloader that isn't this radio's")
+				} catch let error as BLEBootloaderLink.LinkError where error != .bluetoothUnavailable {
+					Logger.services.info("BLE bootloader: couldn't read the bootloader yet: \(error.localizedDescription, privacy: .public)")
+				} catch is BLEBootloaderRefusal where !preferredIdentifiers.contains(found.identifier) {
+					Logger.services.info("BLE bootloader: ignoring a bootloader for another board")
+				}
+			}
+			try await Task.sleep(for: Timing.swapPause)
+		}
+		throw BLEBootloaderLink.LinkError.notFound
+	}
+
+	/// One NordicDFU write to a radio already in its bootloader.
+	private func runSession(_ firmware: DFUFirmware, on target: UUID) async throws {
+		try Task.checkCancellation()
+		try await withTaskCancellationHandler {
+			try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+				session = continuation
+				let initiator = DFUServiceInitiator(queue: .main, delegateQueue: .main)
+				// The radio is in its bootloader, checked just before.
+				initiator.forceDfu = true
+				initiator.packetReceiptNotificationParameter = 8
+				initiator.connectionTimeout = Timing.connectionTimeout
+				initiator.delegate = self
+				initiator.progressDelegate = self
+				initiator.logger = self
+				controller = initiator.with(firmware: firmware).start(targetWithIdentifier: target)
+			}
+		} onCancel: {
+			Task { @MainActor [weak self] in self?.stop() }
+		}
+	}
+
+	private func finishSession(_ result: Result<Void, Error>) {
+		guard let session else { return }
+		self.session = nil
+		controller = nil
+		session.resume(with: result)
+	}
+}
+
+// MARK: - NordicDFU
+
+extension BLEBootloaderUpgradeModel: DFUServiceDelegate, DFUProgressDelegate, LoggerDelegate {
+	nonisolated func dfuStateDidChange(to state: DFUState) {
+		MainActor.assumeIsolated {
+			Logger.services.info("BLE bootloader: DFU state \(state.description, privacy: .public)")
+			switch state {
+			case .connecting, .connected:
+				// A stop before NordicDFU's own central was ready only set a flag it then cleared.
+				if stopRequested { _ = controller?.abort() }
+			case .starting:
+				// The bootloader prepares flash when it takes the start; the firmware may be
+				// gone from here on.
+				if writingBootloaderSession { firmwareMayBeGone = true }
+				if stopRequested { _ = controller?.abort() }
+			case .disconnecting:
+				if writingBootloaderSession { bootloaderActivated = true }
+			case .completed:
+				finishSession(.success(()))
+			case .aborted:
+				finishSession(.failure(CancellationError()))
+			default:
+				break
+			}
+		}
+	}
+
+	nonisolated func dfuError(_ error: DFUError, didOccurWithMessage message: String) {
+		MainActor.assumeIsolated {
+			Logger.services.error("BLE bootloader: DFU error \(message, privacy: .public)")
+			finishSession(.failure(BLEBootloaderUpgradeError.transfer(message)))
+		}
+	}
+
+	nonisolated func dfuProgressDidChange(for part: Int, outOf totalParts: Int, to progress: Int,
+	                                      currentSpeedBytesPerSecond: Double, avgSpeedBytesPerSecond: Double) {
+		MainActor.assumeIsolated {
+			self.progress = Double(progress) / 100
+		}
+	}
+
+	nonisolated func logWith(_ level: LogLevel, message: String) {
+		Logger.services.debug("BLE bootloader DFU: \(message, privacy: .public)")
+	}
+}
+
+enum BLEBootloaderUpgradeError: Error, LocalizedError {
+	case transfer(String)
+
+	var errorDescription: String? {
+		switch self {
+		case .transfer(let message): return message
+		}
+	}
+}

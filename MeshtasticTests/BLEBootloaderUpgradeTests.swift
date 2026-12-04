@@ -1,0 +1,205 @@
+//
+//  BLEBootloaderUpgradeTests.swift
+//  MeshtasticTests
+//
+//  Copyright(c) Garth Vander Houwen 12/3/26.
+//
+//  Pins the checks that stand between a downloaded SoftDevice + bootloader package and a radio:
+//  which package a board gets, what the bootloader must report before anything is written, and
+//  which packages are refused. A bootloader written to the wrong board can only be undone with a
+//  debug probe, so each refusal is tested.
+//
+
+import Foundation
+import Testing
+
+@testable import Meshtastic
+
+@Suite("Bluetooth bootloader packages")
+struct BLEBootloaderPackageTests {
+
+	private func payload(
+		tag: String = "2.6.1",
+		base: String? = nil,
+		bleRows: String
+	) -> String {
+		let base = base ?? "https://github.com/meshtastic/nRF52_Bootloader/releases/download/\(tag)"
+		return """
+		{ "manifestVersion": 1,
+		  "otafixReleaseTag": "\(tag)",
+		  "otafixBase": "\(base)",
+		  "otafixByBoardId": { "WisBlock-RAK4631-Board": { "otafixBoardSlug": "wiscore_rak4631_board", "sha256": "\(String(repeating: "ab", count: 32))" } },
+		  "otafixSupportedTargets": ["rak4631"],
+		  "otafixBleDfuByTarget": { \(bleRows) } }
+		"""
+	}
+
+	private func row(
+		_ target: String,
+		slug: String = "wiscore_rak4631_board",
+		softDevice: String = "6.1.1",
+		model: String = "WisBlock RAK4631",
+		sha256: String = String(repeating: "cd", count: 32)
+	) -> String {
+		"\"\(target)\": { \"otafixBoardSlug\": \"\(slug)\", \"softDevice\": \"\(softDevice)\", \"bleModel\": \"\(model)\", \"sha256\": \"\(sha256)\" }"
+	}
+
+	@Test("The bundled seed has the same 16 boards as the API, with their models and SoftDevices")
+	func bundledSeed() throws {
+		let packages = OTAFIXBootloader.bundledBLEPackages
+		#expect(packages.count == 16)
+		let rak = try #require(packages["rak4631"])
+		#expect(rak.bleModel == "WisBlock RAK4631")
+		#expect(rak.softDevice == .s140_6_1_1)
+		#expect(rak.image.fileName == "wiscore_rak4631_board_bootloader-2.6.1_s140_6.1.1.zip")
+		#expect(rak.image.url.absoluteString == "https://github.com/meshtastic/nRF52_Bootloader/releases/download/2.6.1/wiscore_rak4631_board_bootloader-2.6.1_s140_6.1.1.zip")
+		#expect(rak.image.sha256 == "1701b3610b774edf87e2a2630315fd50bddfac9fef4fcfc014ba9a1c2684464b")
+		let t1000 = try #require(packages["tracker-t1000-e"])
+		#expect(t1000.bleModel == "T1000-E")
+		#expect(t1000.softDevice.rawValue == "7.3.0")
+		// Boards OTAFIX supports over USB but without a Bluetooth package.
+		#expect(packages["seeed_wio_tracker_L1_eink"] == nil)
+		#expect(packages["seeed_xiao_nrf52840_kit"] == nil)
+	}
+
+	@Test("A fetched manifest replaces the packages, looked up by target in any case")
+	func fetchedPackages() throws {
+		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
+		#expect(store.apply(rawBytes: Data(payload(bleRows: row("seeed_wio_tracker_L1", slug: "wio_tracker_l1", softDevice: "7.3.0", model: "Wio Tracker L1")).utf8)))
+		let package = try #require(store.bleBootloaderPackage(forTarget: "SEEED_wio_tracker_l1"))
+		#expect(package.image.fileName == "wio_tracker_l1_bootloader-2.6.1_s140_7.3.0.zip")
+		#expect(package.version == "2.6.1")
+		#expect(store.bleBootloaderPackage(forTarget: "rak4631") == nil)
+	}
+
+	@Test("A manifest without Bluetooth packages offers none")
+	func manifestWithoutPackages() {
+		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
+		let withoutKey = payload(bleRows: "").replacingOccurrences(of: ",\n  \"otafixBleDfuByTarget\": {  }", with: "")
+		#expect(store.apply(rawBytes: Data(withoutKey.utf8)))
+		#expect(store.bleBootloaderPackage(forTarget: "rak4631") == nil)
+	}
+
+	@Test("Unsafe or unknown rows are dropped, and the rest of the manifest still applies")
+	func badRowsDropped() {
+		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
+		let rows = [
+			row("unknown-sd", softDevice: "5.0.0"),
+			row("bad-digest", sha256: "ABC"),
+			row("traversal", slug: "../evil"),
+			row("no-model", model: "  "),
+			row("good")
+		].joined(separator: ", ")
+		#expect(store.apply(rawBytes: Data(payload(bleRows: rows).utf8)))
+		#expect(store.bleBootloaderPackage(forTarget: "unknown-sd") == nil)
+		#expect(store.bleBootloaderPackage(forTarget: "bad-digest") == nil)
+		#expect(store.bleBootloaderPackage(forTarget: "traversal") == nil)
+		#expect(store.bleBootloaderPackage(forTarget: "no-model") == nil)
+		#expect(store.bleBootloaderPackage(forTarget: "good") != nil)
+	}
+
+	@Test("Packages only come from the bootloader releases, and only for a plain x.y.z release")
+	func baseAndTagLocked() {
+		let otherHost = MaintenanceUf2ManifestStore.isolatedForTesting()
+		#expect(otherHost.apply(rawBytes: Data(payload(base: "https://example.com/meshtastic/nRF52_Bootloader/releases/download/2.6.1", bleRows: row("rak4631")).utf8)))
+		#expect(otherHost.bleBootloaderPackage(forTarget: "rak4631") == nil)
+
+		let userinfo = MaintenanceUf2ManifestStore.isolatedForTesting()
+		#expect(userinfo.apply(rawBytes: Data(payload(base: "https://github.com@evil.com/meshtastic/nRF52_Bootloader/releases/download/2.6.1", bleRows: row("rak4631")).utf8)))
+		#expect(userinfo.bleBootloaderPackage(forTarget: "rak4631") == nil)
+
+		let suffixedTag = MaintenanceUf2ManifestStore.isolatedForTesting()
+		#expect(suffixedTag.apply(rawBytes: Data(payload(tag: "0.9.3-OTAFIX2.4", bleRows: row("rak4631")).utf8)))
+		#expect(suffixedTag.bleBootloaderPackage(forTarget: "rak4631") == nil)
+	}
+}
+
+@Suite("Bluetooth bootloader checks")
+struct BLEBootloaderCheckTests {
+
+	private let rak = OTAFIXBootloader.bundledBLEPackages["rak4631"]!
+
+	@Test("The SoftDevice and version are read from the firmware revision")
+	func parsesFirmwareRevision() {
+		let identity = BLEBootloaderIdentity(model: "WisBlock RAK4631\0\0", firmwareRevision: "0.9.2-OTAFIX2.5 s140 6.1.1 ")
+		#expect(identity.model == "WisBlock RAK4631")
+		#expect(identity.softDevice == "6.1.1")
+		#expect(identity.version == BootloaderVersion(major: 0, minor: 9, patch: 2))
+		#expect(BLEBootloaderIdentity(model: nil, firmwareRevision: "2.6.1 S140 7.3.0").softDevice == "7.3.0")
+		#expect(BLEBootloaderIdentity(model: nil, firmwareRevision: "2.6.1").softDevice == nil)
+		#expect(BLEBootloaderIdentity(model: "", firmwareRevision: nil).model == nil)
+	}
+
+	@Test("The bootloader that is exactly this board and SoftDevice passes")
+	func matchingBootloaderPasses() throws {
+		let identity = BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: "0.9.2 s140 6.1.1")
+		try BLEBootloaderCheck.verify(identity, against: rak)
+	}
+
+	@Test("Another board, another SoftDevice, a different case, or no answer is refused")
+	func mismatchesRefused() {
+		let cases: [BLEBootloaderIdentity] = [
+			BLEBootloaderIdentity(model: "T1000-E", firmwareRevision: "0.9.2 s140 6.1.1"),
+			BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: "0.9.2 s140 7.3.0"),
+			BLEBootloaderIdentity(model: "wisblock rak4631", firmwareRevision: "0.9.2 s140 6.1.1"),
+			BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: nil),
+			BLEBootloaderIdentity(model: nil, firmwareRevision: "0.9.2 s140 6.1.1")
+		]
+		for identity in cases {
+			#expect(throws: BLEBootloaderRefusal.self) {
+				try BLEBootloaderCheck.verify(identity, against: rak)
+			}
+		}
+	}
+
+	@Test("A package with a known SoftDevice and bootloader split passes")
+	func packageWithSizesPasses() throws {
+		try BLEBootloaderCheck.verifyPackage(softDevice: 151_016, bootloader: 39_000, application: 0, parts: 1)
+	}
+
+	@Test("A package without the split, with an application, or in two parts is refused")
+	func badPackagesRefused() {
+		#expect(throws: BLEBootloaderRefusal.packageSizesUnknown) {
+			try BLEBootloaderCheck.verifyPackage(softDevice: 190_015, bootloader: 1, application: 0, parts: 1)
+		}
+		#expect(throws: BLEBootloaderRefusal.packageNotBootloader) {
+			try BLEBootloaderCheck.verifyPackage(softDevice: 151_016, bootloader: 39_000, application: 200_000, parts: 1)
+		}
+		#expect(throws: BLEBootloaderRefusal.packageNotBootloader) {
+			try BLEBootloaderCheck.verifyPackage(softDevice: 151_016, bootloader: 39_000, application: 0, parts: 2)
+		}
+		#expect(throws: BLEBootloaderRefusal.packageNotBootloader) {
+			try BLEBootloaderCheck.verifyPackage(softDevice: 0, bootloader: 39_000, application: 0, parts: 1)
+		}
+	}
+
+	@Test("This radio's own bootloader wins over any other")
+	func choosesOwnRadio() {
+		let mine = UUID(), other = UUID()
+		let candidates = [found(other), found(mine)]
+		#expect(BLEBootloaderChoice.choose(from: candidates, preferred: [mine]) == .found(found(mine)))
+	}
+
+	@Test("A single unknown Legacy bootloader is taken; two are refused as ambiguous")
+	func singleOrAmbiguous() {
+		let one = found(UUID())
+		#expect(BLEBootloaderChoice.choose(from: [one], preferred: [UUID()]) == .found(one))
+		#expect(BLEBootloaderChoice.choose(from: [found(UUID()), found(UUID())], preferred: []) == .ambiguous)
+		#expect(BLEBootloaderChoice.choose(from: [], preferred: []) == BLEBootloaderChoice.none)
+	}
+
+	@Test("Other Secure DFU devices are ignored; this radio answering with Secure DFU is reported")
+	func secureHandling() {
+		let mine = UUID()
+		let stranger = found(UUID(), secure: true)
+		let legacy = found(UUID())
+		#expect(BLEBootloaderChoice.choose(from: [stranger, legacy], preferred: [mine]) == .found(legacy))
+		#expect(BLEBootloaderChoice.choose(from: [stranger], preferred: [mine]) == BLEBootloaderChoice.none)
+		let mineSecure = found(mine, secure: true)
+		#expect(BLEBootloaderChoice.choose(from: [mineSecure, legacy], preferred: [mine]) == .secure(mineSecure))
+	}
+
+	private func found(_ identifier: UUID, secure: Bool = false) -> BLEBootloaderLink.Found {
+		BLEBootloaderLink.Found(identifier: identifier, name: nil, isSecure: secure)
+	}
+}

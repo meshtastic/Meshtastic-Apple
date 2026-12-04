@@ -47,6 +47,15 @@
 <li>Tap <strong>Install Bootloader</strong>. The app downloads the image for your board, checks it against the checksum published for that board, and writes it to the drive. The radio installs the bootloader and reboots itself.</li>
 </ol>
 <p>If the drive is not a bootloader drive, the board is not one the bootloader supports, or the download does not match its checksum, nothing is written.</p>
+<h3 id="over-bluetooth">Over Bluetooth</h3>
+<p>When the app is connected to the radio over Bluetooth, the radio reports a bootloader older than the latest release, and there is a Bluetooth package for its board, the section also shows <strong>Upgrade Bootloader over Bluetooth</strong>. It needs no cable: the app installs the bootloader, then reinstalls the latest stable firmware, in about ten minutes. Unplug the radio's USB cable first; with a cable attached, the new bootloader waits on USB instead of Bluetooth.</p>
+<ol>
+<li>The app downloads the bootloader package and the firmware, and checks the package against its published checksum, before it touches the radio.</li>
+<li>It restarts the radio into its bootloader and reads which board and SoftDevice the bootloader reports. If either isn't exactly what the package was built for, nothing is written and the radio goes back to its firmware. A bootloader for the wrong board can only be fixed with a debug probe.</li>
+<li>It sends the new bootloader (step 1 of 2), waits a few minutes while the radio installs it, checks the new bootloader the same way, then sends the firmware (step 2 of 2).</li>
+</ol>
+<p>Once step 1 has started, the radio has no firmware until step 2 finishes. If something fails after that point, <strong>Try Again</strong> picks up where it stopped, without sending the bootloader again once it's installed. The radio can also be finished over USB from its bootloader drive.</p>
+<p>Boards without a Bluetooth package, and radios on firmware that doesn't report the bootloader version, use the USB steps above.</p>
 <p>The list of supported boards and the checksums it is verified against are refreshed from meshtastic.org in the background, so a newly supported board works without waiting for an app update. The app ships with a copy, so this screen still works offline.</p>
 <h2 id="factory-erase-nrf52">Factory Erase (nRF52)</h2>
 <p>Factory erase wipes an nRF52 radio from its bootloader drive — the owner, channels, identity keys, settings, Bluetooth bonds, and node database are permanently removed. Because it runs from the bootloader, it works on a radio whose firmware cannot boot, and it is the right way to wipe a radio before selling or handing it off.</p>

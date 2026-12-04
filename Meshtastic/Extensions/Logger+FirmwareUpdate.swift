@@ -17,6 +17,7 @@ enum FirmwareFlashMethod: String {
 	case nordicDFU = "nrf-dfu"
 	case uf2
 	case bootloader = "nrf-bootloader"
+	case bluetoothBootloader = "nrf-ble-bootloader"
 	case factoryErase = "nrf-factory-erase"
 }
 

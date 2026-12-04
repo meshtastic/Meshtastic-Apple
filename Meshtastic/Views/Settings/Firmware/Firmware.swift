@@ -186,6 +186,8 @@ private struct FirmwareContentView: View {
 	// For row-level install sheet
 	@State var rowInstallation: RowInstallation?
 	@State var showBootloaderUpgrade = false
+	/// The Bluetooth bootloader upgrade, captured when it opens so the sheet outlives the disconnect.
+	@State private var bleBootloaderJob: BLEBootloaderJob?
 	@State var showFactoryErase = false
 	@State private var isDownloadingUpdate = false
 	@State private var updateDownloadFailed = false
@@ -286,6 +288,13 @@ private struct FirmwareContentView: View {
 							Label("Upgrade Bootloader", systemImage: "memorychip")
 						}
 					}
+					if let job = bleBootloaderUpgrade {
+						Button {
+							bleBootloaderJob = job
+						} label: {
+							Label("Upgrade Bootloader over Bluetooth", systemImage: "dot.radiowaves.left.and.right")
+						}
+					}
 					Button(role: .destructive) {
 						showFactoryErase = true
 					} label: {
@@ -312,6 +321,12 @@ private struct FirmwareContentView: View {
 		.hostedSheet(isPresented: $showBootloaderUpgrade) {
 			BootloaderUpgradeView(platformioTarget: firmwareTarget)
 				.environment(\.firmwareUpdateRadio, maintenanceRadio)
+		}
+		.hostedSheet(item: $bleBootloaderJob) { job in
+			BLEBootloaderUpgradeView(package: job.package, firmware: job.firmware)
+				.environment(\.firmwareUpdateRadio, updateRadio(for: job.firmware.localUrl, channel: .stable))
+				// Runs for minutes and can't be backed out of partway; it stays in the app window.
+				.hostedWindowOnly()
 		}
 		.hostedSheet(isPresented: $showFactoryErase) {
 			FactoryEraseView()
@@ -564,6 +579,20 @@ private struct FirmwareContentView: View {
 	/// any Adafruit-family bootloader, so only the upgrade button carries this gate.
 	var showsBootloaderUpgrade: Bool {
 		OTAFIXBootloader.supportsTarget(firmwareTarget)
+	}
+
+	/// The over-the-air bootloader upgrade, when it can run: an nRF52 radio connected over
+	/// Bluetooth that reports a bootloader older than the latest release, a Bluetooth package for
+	/// its board, and the latest stable firmware to reinstall afterwards. A radio that reports no
+	/// bootloader version (firmware before 2.8.3) is only offered the USB upgrade.
+	var bleBootloaderUpgrade: BLEBootloaderJob? {
+		guard showsMaintenanceSection,
+			  accessoryManager.activeConnection?.connection is BLEConnection,
+			  let status = bootloaderStatus, status.latest != nil, !status.isUpToDate,
+			  let package = OTAFIXBootloader.blePackage(forTarget: firmwareTarget),
+			  let firmware = firmwareList.mostRecentFirmware(forReleaseType: .stable)
+				.first(where: { $0.firmwareType == .otaZip }) else { return nil }
+		return BLEBootloaderJob(package: package, firmware: firmware)
 	}
 
 	/// Whether a failed Bluetooth update should point at the Meshtastic bootloader: nRF52 boards

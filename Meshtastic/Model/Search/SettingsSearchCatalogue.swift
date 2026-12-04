@@ -346,6 +346,12 @@ enum SettingsSearchCatalogue {
 			destination: .firmwareUpdates,
 			screenTitle: String(localized: "Firmware Updates", comment: "Settings screen"),
 			listSection: .general,
+			label: String(localized: "Upgrade Bootloader over Bluetooth", comment: "Settings control"),
+			requiresConnection: false),
+		.init(
+			destination: .firmwareUpdates,
+			screenTitle: String(localized: "Firmware Updates", comment: "Settings screen"),
+			listSection: .general,
 			label: String(localized: "Factory Erase", comment: "Settings control"),
 			requiresConnection: false),
 

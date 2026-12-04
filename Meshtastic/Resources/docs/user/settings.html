@@ -94,7 +94,7 @@
 <p>When sharing channels, the share screen can also <strong>Print Label</strong> on a Niimbot D110 or B1 label printer: the channel QR, the channel's name, its region and preset, and whether scanning it adds or replaces channels, on a 12 mm die-cut label on the D110 or a 50 × 30 mm one on the B1. A set of several channels with their own keys can make a QR too dense to print at that size; the print sheet says so, and sharing fewer channels fixes it.</p>
 <p>When sharing channels, the share screen shows a QR code and link, and — on iPhones with NFC hardware (iOS 18 or later) — a <strong>Write to NFC Tag</strong> button. Hold a writable NFC tag near the top of your iPhone to save the channel link to it, replacing any content the tag already held; tapping that tag on another phone opens the same add-or-replace channels flow the QR code does.</p>
 <h3 id="security">Security</h3>
-<p>Configure PKI (Public Key Infrastructure) encryption for direct messages. Requires firmware 2.5+.</p>
+<p>Configure PKI (Public Key Infrastructure) encryption for direct messages. Requires firmware 2.5+. This section also holds the serial output and debug log streaming switches.</p>
 <h4 id="packet-authenticity">Packet Authenticity</h4>
 <p>Firmware that reports XEdDSA support can authenticate the sender of a mesh packet. <strong>Protection Level</strong> controls what the radio does with traffic it cannot authenticate:</p>
 <table>
@@ -140,7 +140,7 @@ everyone else's radio even when your own keeps it.</p>
 <h3 id="bluetooth">Bluetooth</h3>
 <p>BLE radio settings including PIN mode and power saving. Changes apply on next radio restart.</p>
 <h3 id="device">Device</h3>
-<p>Device role, serial output, debug log streaming, and node info broadcast interval.</p>
+<p>Device role, rebroadcast mode, node info broadcast interval, button and LED options, time zone, and GPIO pins. Serial output and debug log streaming are under <a href="#security">Security</a>.</p>
 <p>The <strong>Repeater</strong> role is deprecated and can no longer be selected for new configurations. If a node is still set to Repeater it is shown as &quot;Repeater (Deprecated)&quot; with a reminder to switch it to a Router-based role (Router or Router Late).</p>
 <h3 id="display">Display</h3>
 <p>Screen timeout, auto-carousel of screens, flip screen for alternate mounting orientations, and OLED contrast.</p>
