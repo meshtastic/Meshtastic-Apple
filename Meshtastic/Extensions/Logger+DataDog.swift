@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import os.log
 import DatadogRUM
 import DatadogLogs
@@ -98,9 +99,26 @@ struct DatadogLogger {
 	/// Kept after the radio disconnects, as Android does, and replaced by the next radio's
 	/// values. A firmware update disconnects the radio before it can fail, and its error
 	/// should still say what was being updated.
-	func setRadioContext(_ key: RadioContextKey, _ value: String?) {
+	func setRadioContext(_ key: RadioContextKey, _ value: String?, radio nodeNum: Int64) {
+		Self.switchRadio(to: nodeNum)
 		guard let value, !value.isEmpty else { return }
 		RUMMonitor.shared().addAttribute(forKey: key.rawValue, value: value)
+	}
+
+	/// The node number the attributes describe.
+	private static let radioNum = OSAllocatedUnfairLock<Int64?>(initialState: nil)
+
+	/// Drops the last radio's values when a different radio reports in, so one radio's model
+	/// is never paired with another's firmware. Reconnects to the same radio keep them.
+	private static func switchRadio(to nodeNum: Int64) {
+		let changed = radioNum.withLock { current in
+			defer { current = nodeNum }
+			return current != nil && current != nodeNum
+		}
+		guard changed else { return }
+		for key in RadioContextKey.allCases {
+			RUMMonitor.shared().removeAttribute(forKey: key.rawValue)
+		}
 	}
 
 	// MARK: - Methods for RUM actions
