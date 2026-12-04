@@ -203,3 +203,43 @@ struct BLEBootloaderCheckTests {
 		BLEBootloaderLink.Found(identifier: identifier, name: nil, isSecure: secure)
 	}
 }
+
+@Suite("Bluetooth bootloader firmware reinstall")
+struct BLEBootloaderReinstallTests {
+
+	private let files: [FirmwareFile]
+
+	init() throws {
+		let hardware = DeviceHardwareEntity()
+		hardware.platformioTarget = "tracker-t1000-e"
+		hardware.architecture = "nrf52840"
+		files = try [
+			("v2.7.26.54e0d8d", ReleaseType.stable),
+			("v2.8.2.d5f1619", .alpha),
+			("v2.8.3.65961e2", .alpha)
+		].flatMap { version, type in
+			let release = FirmwareReleaseEntity()
+			release.versionId = version
+			release.releaseType = type.rawValue
+			return try [
+				FirmwareFile(firmware: release, hardware: hardware, type: .otaZip),
+				FirmwareFile(firmware: release, hardware: hardware, type: .uf2)
+			]
+		}
+	}
+
+	@Test("The version the radio runs is reinstalled, alpha or stable")
+	func reinstallsRunningVersion() {
+		let alpha = BLEBootloaderReinstall.firmware(current: "2.8.2.d5f1619", files: files)
+		#expect(alpha?.versionId == "v2.8.2.d5f1619")
+		#expect(alpha?.firmwareType == .otaZip)
+		#expect(BLEBootloaderReinstall.firmware(current: "2.7.26", files: files)?.versionId == "v2.7.26.54e0d8d")
+	}
+
+	@Test("Without the running version, the newest newer release is used, never an older one")
+	func neverMovesBack() {
+		#expect(BLEBootloaderReinstall.firmware(current: "2.8.1.8e6a88d", files: files)?.versionId == "v2.8.3.65961e2")
+		#expect(BLEBootloaderReinstall.firmware(current: "2.9.0", files: files) == nil)
+		#expect(BLEBootloaderReinstall.firmware(current: nil, files: files) == nil)
+	}
+}

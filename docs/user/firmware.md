@@ -73,7 +73,7 @@ If the drive is not a bootloader drive, the board is not one the bootloader supp
 
 ### Over Bluetooth
 
-When the app is connected to the radio over Bluetooth, the radio reports a bootloader older than the latest release, and there is a Bluetooth package for its board, the section also shows **Upgrade Bootloader over Bluetooth**. It needs no cable: the app installs the bootloader, then reinstalls the latest stable firmware, in about ten minutes. Unplug the radio's USB cable first; with a cable attached, the new bootloader waits on USB instead of Bluetooth.
+When the app is connected to the radio over Bluetooth, the radio reports a bootloader older than the latest release, and there is a Bluetooth package for its board, the section also shows **Upgrade Bootloader over Bluetooth**. It needs no cable: the app installs the bootloader, then reinstalls the firmware version the radio was running, in about ten minutes. Unplug the radio's USB cable first; with a cable attached, the new bootloader waits on USB instead of Bluetooth.
 
 1. The app downloads the bootloader package and the firmware, and checks the package against its published checksum, before it touches the radio.
 2. It restarts the radio into its bootloader and reads which board and SoftDevice the bootloader reports. If either isn't exactly what the package was built for, nothing is written and the radio goes back to its firmware. A bootloader for the wrong board can only be fixed with a debug probe.
@@ -81,7 +81,7 @@ When the app is connected to the radio over Bluetooth, the radio reports a bootl
 
 Once step 1 has started, the radio has no firmware until step 2 finishes. If something fails after that point, **Try Again** picks up where it stopped, without sending the bootloader again once it's installed. The radio can also be finished over USB from its bootloader drive.
 
-Boards without a Bluetooth package, and radios on firmware that doesn't report the bootloader version, use the USB steps above.
+Boards without a Bluetooth package, and radios on firmware older than 2.8.3 (which doesn't report the bootloader version), use the USB steps above.
 
 The list of supported boards and the checksums it is verified against are refreshed from meshtastic.org in the background, so a newly supported board works without waiting for an app update. The app ships with a copy, so this screen still works offline.
 

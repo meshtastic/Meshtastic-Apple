@@ -16,6 +16,24 @@ struct BLEBootloaderJob: Identifiable {
 	let firmware: FirmwareFile
 }
 
+enum BLEBootloaderReinstall {
+	/// The firmware to put back after the bootloader: the version the radio runs now, from any
+	/// release channel. Failing that, the newest release that isn't older than it, so the radio is
+	/// never moved back from an alpha to an older stable. Nil when the radio's version is unknown
+	/// and there is nothing to compare against.
+	static func firmware(current: String?, files: [FirmwareFile]) -> FirmwareFile? {
+		let zips = files.filter { $0.firmwareType == .otaZip }
+		guard let current, !current.isEmpty else { return nil }
+		let running = FirmwareUpdateNotificationPolicy.normalizedVersion(current)
+		if let same = zips.first(where: { FirmwareUpdateNotificationPolicy.normalizedVersion($0.versionId) == running }) {
+			return same
+		}
+		return zips
+			.filter { !FirmwareUpdateNotificationPolicy.isUpdateAvailable(current: $0.versionId, latestStable: current) }
+			.max { FirmwareUpdateNotificationPolicy.isUpdateAvailable(current: $0.versionId, latestStable: $1.versionId) }
+	}
+}
+
 /// Upgrades an nRF52 radio's bootloader over Bluetooth, then reinstalls its firmware, the way
 /// Meshtastic-Android does.
 ///

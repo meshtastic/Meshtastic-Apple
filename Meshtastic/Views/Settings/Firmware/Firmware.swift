@@ -594,15 +594,16 @@ private struct FirmwareContentView: View {
 
 	/// The over-the-air bootloader upgrade, when it can run: an nRF52 radio connected over
 	/// Bluetooth that reports a bootloader older than the latest release, a Bluetooth package for
-	/// its board, and the latest stable firmware to reinstall afterwards. A radio that reports no
-	/// bootloader version (firmware before 2.8.3) is only offered the USB upgrade.
+	/// its board, and the firmware it runs now (or a newer release) to reinstall afterwards. A
+	/// radio that reports no bootloader version (firmware before 2.8.3) is only offered the USB
+	/// upgrade.
 	var bleBootloaderUpgrade: BLEBootloaderJob? {
 		guard showsMaintenanceSection,
 			  accessoryManager.activeConnection?.connection is BLEConnection,
 			  let status = bootloaderStatus, status.latest != nil, !status.isUpToDate,
 			  let package = OTAFIXBootloader.blePackage(forTarget: firmwareTarget),
-			  let firmware = firmwareList.mostRecentFirmware(forReleaseType: .stable)
-				.first(where: { $0.firmwareType == .otaZip }) else { return nil }
+			  let firmware = BLEBootloaderReinstall.firmware(current: node.metadata?.firmwareVersion, files: firmwareList.firmwareFiles)
+		else { return nil }
 		return BLEBootloaderJob(package: package, firmware: firmware)
 	}
 
