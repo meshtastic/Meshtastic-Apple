@@ -423,6 +423,9 @@
         }
       }
     },
+    "%@ (after %lld tries)" : {
+      "comment" : "Firmware update error after several tries; the error, then the number of tries"
+    },
     "%@ Current" : {
       "comment" : "Power tile and log column title. %@ is the channel's label, such as Solar or Channel 1.",
       "localizations" : {
@@ -5717,6 +5720,9 @@
           }
         }
       }
+    },
+    "Connecting (attempt %lld of %lld)…" : {
+      "comment" : "Firmware update status while looking for the radio again; the attempt number, then the number of attempts"
     },
     "Connecting to %@…" : {
       "comment" : "Label printing: connecting to a printer; the argument is the printer's name",

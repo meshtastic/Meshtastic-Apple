@@ -35,6 +35,28 @@ enum WifiOTABeacon {
 		if trimmed.hasPrefix("MeshtasticOTA") { return true }
 		return trimmed.range(of: #"^Meshtastic_[0-9A-Fa-f]{4}\s+\S{1,32}$"#, options: .regularExpression) != nil
 	}
+
+	/// The loader's name in a current-format broadcast, such as "Meshtastic_a1b2".
+	static func loaderName(in message: String) -> String? {
+		let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
+		guard trimmed.range(of: #"^Meshtastic_[0-9A-Fa-f]{4}\s"#, options: .regularExpression) != nil else { return nil }
+		return trimmed.split(whereSeparator: \.isWhitespace).first.map(String.init)
+	}
+
+	/// The name a radio's loader broadcasts: "Meshtastic_" and the last two bytes of its MAC
+	/// address, which are also the low 16 bits of its node number.
+	static func loaderName(forNodeNum nodeNum: Int64) -> String {
+		String(format: "Meshtastic_%04x", Int(nodeNum & 0xFFFF))
+	}
+
+	/// Whether a broadcast is from the radio being updated: sent from its own address, or
+	/// naming its loader. A broadcast with no name, from another address, could be any radio.
+	static func isFromRadio<Host: Equatable>(_ message: String, sender: Host, radioHost: Host, loaderName: String?) -> Bool {
+		guard matches(message) else { return false }
+		if sender == radioHost { return true }
+		guard let loaderName, let heard = self.loaderName(in: message) else { return false }
+		return heard.caseInsensitiveCompare(loaderName) == .orderedSame
+	}
 }
 
 /// Connecting to the loader failed, after this many tries.

@@ -34,6 +34,29 @@ struct WifiOTABeaconTests {
 		#expect(!WifiOTABeacon.matches(""))
 	}
 
+	@Test("The loader's name is the last two MAC bytes, the low 16 bits of the node number")
+	func loaderNameFromNodeNum() {
+		#expect(WifiOTABeacon.loaderName(forNodeNum: 0xAE02_4FD7) == "Meshtastic_4fd7")
+		#expect(WifiOTABeacon.loaderName(forNodeNum: 0x1234_000A) == "Meshtastic_000a")
+		#expect(WifiOTABeacon.loaderName(in: "Meshtastic_4FD7 2.7.15") == "Meshtastic_4FD7")
+		#expect(WifiOTABeacon.loaderName(in: "MeshtasticOTA 2.7.15") == nil)
+	}
+
+	@Test("A broadcast from the radio's own address is trusted")
+	func trustsOwnAddress() {
+		#expect(WifiOTABeacon.isFromRadio("Meshtastic_0000 2.7.15", sender: "10.0.0.5", radioHost: "10.0.0.5", loaderName: "Meshtastic_4fd7"))
+		#expect(WifiOTABeacon.isFromRadio("MeshtasticOTA", sender: "10.0.0.5", radioHost: "10.0.0.5", loaderName: nil))
+	}
+
+	@Test("A broadcast from another address is trusted only when it names this radio's loader")
+	func otherAddressNeedsTheName() {
+		#expect(WifiOTABeacon.isFromRadio("Meshtastic_4FD7 2.7.15", sender: "10.0.0.9", radioHost: "10.0.0.5", loaderName: "Meshtastic_4fd7"))
+		#expect(!WifiOTABeacon.isFromRadio("Meshtastic_1234 2.7.15", sender: "10.0.0.9", radioHost: "10.0.0.5", loaderName: "Meshtastic_4fd7"))
+		#expect(!WifiOTABeacon.isFromRadio("MeshtasticOTA", sender: "10.0.0.9", radioHost: "10.0.0.5", loaderName: "Meshtastic_4fd7"))
+		#expect(!WifiOTABeacon.isFromRadio("Meshtastic_4fd7 2.7.15", sender: "10.0.0.9", radioHost: "10.0.0.5", loaderName: nil))
+		#expect(!WifiOTABeacon.isFromRadio("hello", sender: "10.0.0.5", radioHost: "10.0.0.5", loaderName: nil))
+	}
+
 	@Test("A failed connection is tried again up to the limit, but not after the screen closes")
 	func retries() {
 		#expect(WifiOTARetry.shouldRetry(after: OTAError.timeout, attempt: 1))

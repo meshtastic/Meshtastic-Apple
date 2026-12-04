@@ -82,7 +82,11 @@ class ESP32WifiOTAViewModel: ObservableObject {
 		}
 	}
 	
-	func startUpdate(host: String? = nil, firmwareUrl: URL, password: String? = nil) async {
+	/// - Parameter loaderName: The name the radio's OTA loader broadcasts, "Meshtastic_" and
+	///   four hex digits of its MAC address. A broadcast from a different address than `host`
+	///   is only trusted when it carries this name, so another radio updating on the same
+	///   network can't receive this radio's firmware.
+	func startUpdate(host: String? = nil, firmwareUrl: URL, password: String? = nil, loaderName: String? = nil) async {
 		guard otaState == .idle || otaState == .error else { return }
 
 		// A hostname here would be resolved again. Every node answers Meshtastic.local,
@@ -102,7 +106,7 @@ class ESP32WifiOTAViewModel: ObservableObject {
 		lastReportableMessage = nil
 		statusMessage = "Starting..."
 		otaState = .waitingForConnection
-		var triesSuffix = ""
+		var connectAttempts = 1
 		
 		do {
 			let (firmwareData, fileHash) = try await Task.detached(priority: .userInitiated) {
@@ -121,11 +125,11 @@ class ESP32WifiOTAViewModel: ObservableObject {
 				let handoffEndpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(manualHost), port: port)
 				
 				statusMessage = "Waiting for device..."
-				loaderEndpoint = try await findLoader(handoff: handoffEndpoint)
+				loaderEndpoint = try await findLoader(handoff: handoffEndpoint, loaderName: loaderName)
 			} else {
 				statusMessage = "Scanning for device..."
 				Logger.services.info("[ESP OTA] Listening for UDP broadcast...")
-				loaderEndpoint = try await discoverDevice(within: connectionTimeout)
+				loaderEndpoint = try await discoverDevice(within: connectionTimeout) { _, _ in true }
 			}
 			
 			// 2. Upload Phase
@@ -135,7 +139,7 @@ class ESP32WifiOTAViewModel: ObservableObject {
 			do {
 				try await connectAndUpload(endpoint: loaderEndpoint, data: firmwareData, fileHash: fileHash)
 			} catch let failure as WifiOTAConnectFailure {
-				triesSuffix = failure.attempts > 1 ? " (after \(failure.attempts) tries)" : ""
+				connectAttempts = failure.attempts
 				throw failure.error
 			}
 			
@@ -149,10 +153,15 @@ class ESP32WifiOTAViewModel: ObservableObject {
 		} catch {
 			lastErrorClass = deviceRefusal != nil ? "DeviceRefusal" : FirmwareFlashAttempt.errorClass(of: error)
 			// The radio's own reason beats the timeout, which is only ever the symptom of it.
-			let reason = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription + triesSuffix
+			let shown = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription
+			let reason = connectAttempts > 1
+				? String(localized: "\(shown) (after \(connectAttempts) tries)", comment: "Firmware update error after several tries; the error, then the number of tries")
+				: shown
 			Logger.services.error("[ESP OTA] Error: \(reason, privacy: .public)")
 			errorMessage = reason
-			lastReportableMessage = deviceRefusal ?? lastDeviceNotice ?? FirmwareFlashAttempt.reportableMessage(of: error) + triesSuffix
+			// The report reads the same in every language.
+			let reportable = deviceRefusal ?? lastDeviceNotice ?? FirmwareFlashAttempt.reportableMessage(of: error)
+			lastReportableMessage = connectAttempts > 1 ? "\(reportable) (after \(connectAttempts) tries)" : reportable
 			statusMessage = deviceRefusal ?? "Failed"
 			otaState = .error
 		}
@@ -167,7 +176,10 @@ class ESP32WifiOTAViewModel: ObservableObject {
 		while true {
 			try Task.checkCancellation()
 			if attempt > 1 {
-				statusMessage = "Connecting (attempt \(attempt) of \(WifiOTATimings.connectAttempts))..."
+				statusMessage = String(
+					localized: "Connecting (attempt \(attempt) of \(WifiOTATimings.connectAttempts))…",
+					comment: "Firmware update status while looking for the radio again; the attempt number, then the number of attempts"
+				)
 			}
 			let connection = NWConnection(to: endpoint, using: .tcp)
 			do {
@@ -323,16 +335,23 @@ class ESP32WifiOTAViewModel: ObservableObject {
 	
 	/// Waits for the loader to answer at the address the radio had before the reboot, and at the
 	/// same time listens for the loader's broadcast. The broadcast wins if it comes first, which
-	/// covers a router that hands the radio a new address when it restarts.
-	private func findLoader(handoff endpoint: NWEndpoint) async throws -> NWEndpoint {
-		try await withThrowingTaskGroup(of: NWEndpoint?.self) { group in
+	/// covers a router that hands the radio a new address when it restarts. A broadcast from a
+	/// different address only counts when it names this radio's loader.
+	private func findLoader(handoff endpoint: NWEndpoint, loaderName: String?) async throws -> NWEndpoint {
+		guard case .hostPort(let handoffHost, _) = endpoint else {
+			try await waitForManualHostReboot(endpoint: endpoint)
+			return endpoint
+		}
+		return try await withThrowingTaskGroup(of: NWEndpoint?.self) { group in
 			group.addTask {
 				try await self.waitForManualHostReboot(endpoint: endpoint)
 				return endpoint
 			}
 			group.addTask {
 				// A listener that can't start, or hears nothing, leaves the address to answer.
-				try? await self.discoverDevice(within: self.connectionTimeout)
+				try? await self.discoverDevice(within: self.connectionTimeout) { sender, message in
+					WifiOTABeacon.isFromRadio(message, sender: sender, radioHost: handoffHost, loaderName: loaderName)
+				}
 			}
 			defer { group.cancelAll() }
 			while let found = try await group.next() {
@@ -372,7 +391,10 @@ class ESP32WifiOTAViewModel: ObservableObject {
 	
 	/// Listens for the loader's UDP broadcast and returns the loader's address on the update port.
 	/// Ends when the time is up or the task is cancelled.
-	private func discoverDevice(within seconds: TimeInterval) async throws -> NWEndpoint {
+	private func discoverDevice(
+		within seconds: TimeInterval,
+		accepting accept: @escaping @Sendable (NWEndpoint.Host, String) -> Bool
+	) async throws -> NWEndpoint {
 		let parameters = NWParameters.udp
 		parameters.allowLocalEndpointReuse = true
 		let listener = try NWListener(using: parameters, on: port)
@@ -402,7 +424,7 @@ class ESP32WifiOTAViewModel: ObservableObject {
 						guard let data, let message = String(data: data, encoding: .utf8),
 							  WifiOTABeacon.matches(message) else { return }
 						// The broadcast comes from an arbitrary port; the loader listens on the update port.
-						guard case .hostPort(let host, _) = newConnection.endpoint else { return }
+						guard case .hostPort(let host, _) = newConnection.endpoint, accept(host, message) else { return }
 						finish(.success(.hostPort(host: host, port: updatePort)))
 					}
 				}

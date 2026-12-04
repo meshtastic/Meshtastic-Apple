@@ -189,10 +189,10 @@
             "erase",
             "copy",
             "before",
-            "release",
-            "older"
+            "same",
+            "release"
         ],
-        "charCount": 13822
+        "charCount": 13967
     },
     {
         "id": "getting-started",
