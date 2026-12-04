@@ -49,10 +49,12 @@ struct AirQualityMetricsLog: View {
 					// Dynamic table column using SwiftUI Table requires TableColumnForEach which requires the target
 					// to be bumped to 17.4 -- Until that happens, the existing non-configurable table is used.
 					if showsWideTable {
-						Table(chartData) {
+						// Rows keyed by model id, as the chart's ForEach is (#2707): Xcode 27's type
+						// checker can give up here and claim TelemetryEntity isn't Identifiable.
+						Table(chartData.map(AirQualityTableRow.init)) {
 							TableColumnForEach(columnList.visible) { col in
-								TableColumn(col.name) { em in
-									col.body(em)
+								TableColumn(col.name) { row in
+									col.body(row.entity)
 								}
 							}
 						}
@@ -184,4 +186,10 @@ struct AirQualityMetricsLog: View {
 			.filter { ($0.time ?? Date.distantPast) >= oneWeekAgo }
 			.sorted { ($0.time ?? .distantPast) > ($1.time ?? .distantPast) }
 	}
+}
+
+/// A table row for one reading, identified by its model id.
+private struct AirQualityTableRow: Identifiable {
+	let entity: TelemetryEntity
+	var id: PersistentIdentifier { entity.persistentModelID }
 }
