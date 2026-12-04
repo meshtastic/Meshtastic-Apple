@@ -43,6 +43,8 @@ Radios that update from a USB drive (RP2040, and nRF52 radios installing a `.uf2
 
 **Details**, under the card, lists every step the update reported with its time. Include it when you report a problem.
 
+For an ESP32 update over Bluetooth, the app waits up to 5 seconds for the radio to confirm it is restarting into update mode, then looks for it in update mode. The radio can take a while to come back, so the app tries up to six times, about two to three minutes in all, before giving up. If it never finds the radio, **Try Again** reconnects to the radio first, since by then it has usually gone back to its normal firmware. Once it's connected, tap **Update** to send it into update mode again. If the app can't reconnect, the screen says so and **Try Again** tries the reconnect again.
+
 For ESP32 updates, the app waits for the radio's final verification response before showing success. If the radio reports an error or doesn't send the final success response, the update shows **The Update Didn't Finish** instead of treating the upload as complete.
 
 On an nRF52 radio still on its factory bootloader, or one older than 2.6.0, a Bluetooth update can fail to start: the radio restarts back into its old firmware without going into update mode. The firmware update is still tried first, since it's the less risky step, and firmware 2.8.3 and later tells the app which bootloader the radio has. If an update fails before any firmware has gone across and the bootloader isn't known to be current, the screen says the radio didn't go into update mode and offers **Update Bootloader**, which installs the Meshtastic bootloader over USB.
