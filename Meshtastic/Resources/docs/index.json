@@ -182,17 +182,17 @@
             "board",
             "radios",
             "from",
+            "uf2",
+            "release",
             "before",
+            "back",
             "without",
             "while",
-            "release",
             "older",
             "into",
-            "erase",
-            "copy",
-            "back"
+            "erase"
         ],
-        "charCount": 13889
+        "charCount": 14072
     },
     {
         "id": "getting-started",
@@ -816,7 +816,7 @@
             "page",
             "lookout"
         ],
-        "charCount": 19063
+        "charCount": 19111
     },
     {
         "id": "adding-features",

@@ -43,6 +43,8 @@ struct NRFDFUSheet: View {
 			isStartDisabled: !(accessoryManager.activeConnection?.connection is BLEConnection),
 			onStart: { startTask = Task { await startUpdate() } },
 			onRetry: {
+				// A Bluetooth retry replaces a USB download that hasn't finished.
+				cancelUSBDownload()
 				if dfuViewModel.canRetry {
 					accessoryManager.otaInProgress = true
 					accessoryManager.shouldAutomaticallyConnectToPreferredPeripheralAfterError = false
@@ -165,6 +167,8 @@ struct NRFDFUSheet: View {
 			}
 			do {
 				try await usbFirmware.download()
+				// A download can finish after Try Again cancelled it.
+				guard !Task.isCancelled else { return }
 				showUSBUpdate = true
 			} catch is CancellationError {
 				// The screen closed.
@@ -175,6 +179,12 @@ struct NRFDFUSheet: View {
 				usbError = String(localized: "Couldn't download the USB firmware. Check your internet connection and try again.", comment: "Shown under Update over USB Instead when the .uf2 firmware download fails")
 			}
 		}
+	}
+
+	private func cancelUSBDownload() {
+		usbDownloadTask?.cancel()
+		usbDownloadTask = nil
+		isPreparingUSB = false
 	}
 
 	/// Abort, then wait for the library to confirm before handing the radio back: restarting

@@ -285,7 +285,7 @@ struct FirmwareUpdateView: View {
 		case .failed where failureNotice != nil && onUpgradeBootloader != nil:
 			VStack(spacing: 10) {
 				upgradeBootloaderButton(prominent: true)
-				useUSBButton
+				useUSBButton(prominent: false)
 				Button(action: onRetry) {
 					Label {
 						Text("Try Again", comment: "Button that restarts a firmware update that failed")
@@ -312,8 +312,11 @@ struct FirmwareUpdateView: View {
 				}
 			}
 		case .failed:
+			// A radio that never went into update mode usually won't the next time either, so
+			// when the same release can go on over USB, that's the main action.
 			VStack(spacing: 10) {
-				Button(action: onRetry) {
+				useUSBButton(prominent: true)
+				let retry = Button(action: onRetry) {
 					Label {
 						Text("Try Again", comment: "Button that restarts a firmware update that failed")
 					} icon: {
@@ -321,10 +324,15 @@ struct FirmwareUpdateView: View {
 					}
 					.frame(maxWidth: .infinity)
 				}
-				.buttonStyle(.borderedProminent)
-				.tint(.accentFill)
 				.controlSize(.large)
-				useUSBButton
+				if onUseUSB == nil {
+					retry
+						.buttonStyle(.borderedProminent)
+						.tint(.accentFill)
+				} else {
+					retry
+						.buttonStyle(.bordered)
+				}
 			}
 		case .done:
 			Button(action: onDismiss) {
@@ -377,10 +385,10 @@ struct FirmwareUpdateView: View {
 
 	/// Installs the same firmware from the radio's USB drive instead of over Bluetooth.
 	@ViewBuilder
-	private var useUSBButton: some View {
+	private func useUSBButton(prominent: Bool) -> some View {
 		if let onUseUSB {
 			VStack(spacing: 6) {
-				Button(action: onUseUSB) {
+				let button = Button(action: onUseUSB) {
 					Label {
 						Text("Update over USB Instead", comment: "Button on a failed Bluetooth firmware update that installs the same firmware from the radio's USB drive")
 					} icon: {
@@ -392,9 +400,16 @@ struct FirmwareUpdateView: View {
 					}
 					.frame(maxWidth: .infinity)
 				}
-				.buttonStyle(.bordered)
 				.controlSize(.large)
 				.disabled(isPreparingUSB)
+				if prominent {
+					button
+						.buttonStyle(.borderedProminent)
+						.tint(.accentFill)
+				} else {
+					button
+						.buttonStyle(.bordered)
+				}
 				if let usbError {
 					Text(usbError)
 						.font(.footnote)
