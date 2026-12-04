@@ -3379,11 +3379,14 @@
         }
       }
     },
-    "Before anything is written, the app checks that the radio's bootloader is the board and SoftDevice this bootloader is for, and stops if it isn't." : {
+    "Before anything is written, the app checks that the radio's bootloader is the board and SoftDevice this bootloader is for, and stops if it isn't or if it already has this version." : {
       "comment" : "Note on the Bluetooth bootloader update screen"
     },
     "Bluetooth updates often fail on older bootloaders. Updating the bootloader over USB first makes this update much more likely to work." : {
       "comment" : "Firmware update screen warning before an update, when the radio's bootloader is older than 2.6.0"
+    },
+    "Bootloader Already Up to Date" : {
+      "comment" : "Bluetooth bootloader update screen title when the radio already had the latest bootloader"
     },
     "Bootloader Installed" : {
       "comment" : "Bootloader update screen title after the file is written",
@@ -16595,6 +16598,9 @@
           }
         }
       }
+    },
+    "This radio already has bootloader %@. Nothing was written, and the radio is restarting into its firmware." : {
+      "comment" : "Bluetooth bootloader update found the bootloader already current; the bootloader version"
     },
     "This radio takes the erase image for SoftDevice S140 %@. The firmware is removed too, so install firmware afterwards." : {
       "comment" : "Factory erase screen message for older bootloaders; the SoftDevice version",

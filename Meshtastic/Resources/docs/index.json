@@ -180,19 +180,19 @@
             "updates",
             "meshtastic",
             "into",
+            "before",
             "hardware",
             "from",
-            "before",
             "again",
             "usb",
+            "release",
             "radios",
             "nrf52",
             "without",
             "while",
-            "release",
-            "older"
+            "version"
         ],
-        "charCount": 16975
+        "charCount": 17106
     },
     {
         "id": "getting-started",

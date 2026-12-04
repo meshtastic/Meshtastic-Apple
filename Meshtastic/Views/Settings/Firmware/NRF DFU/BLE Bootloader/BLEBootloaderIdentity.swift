@@ -110,6 +110,13 @@ enum BLEBootloaderCheck {
 		}
 	}
 
+	/// Whether the bootloader already runs the package's release or a newer one. Only a
+	/// bootloader that reports a version counts.
+	static func isCurrent(_ identity: BLEBootloaderIdentity, for package: BLEBootloaderPackage) -> Bool {
+		guard let installed = identity.version, let latest = BootloaderVersion(tag: package.version) else { return false }
+		return installed >= latest
+	}
+
 	/// Refuses a package that isn't one SoftDevice + bootloader image with a known split.
 	/// NordicDFU reports a bootloader size of 1 when the package doesn't give the split, and a
 	/// Legacy bootloader would place the images wrongly with that.

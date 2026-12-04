@@ -42,7 +42,7 @@ struct BLEBootloaderUpgradeView: View {
 				case .downloading, .findingBootloader, .installingBootloader:
 					FirmwareUpdateProgressBar(progress: 0, isIndeterminate: true)
 						.accessibilityLabel(title)
-				case .ready, .done, .failed:
+				case .ready, .done, .alreadyCurrent, .failed:
 					EmptyView()
 				}
 			}
@@ -51,7 +51,7 @@ struct BLEBootloaderUpgradeView: View {
 				FirmwareUpdateNotes(notes: [
 					String(localized: "Unplug the radio's USB cable first. With a cable attached, the new bootloader waits on USB instead of Bluetooth.", comment: "Note on the Bluetooth bootloader update screen"),
 					String(localized: "It takes about ten minutes. Keep your phone near the radio and the app open until it finishes.", comment: "Note on the Bluetooth bootloader update screen"),
-					String(localized: "Before anything is written, the app checks that the radio's bootloader is the board and SoftDevice this bootloader is for, and stops if it isn't.", comment: "Note on the Bluetooth bootloader update screen")
+					String(localized: "Before anything is written, the app checks that the radio's bootloader is the board and SoftDevice this bootloader is for, and stops if it isn't or if it already has this version.", comment: "Note on the Bluetooth bootloader update screen")
 				])
 			}
 		}
@@ -82,6 +82,8 @@ struct BLEBootloaderUpgradeView: View {
 			switch stage {
 			case .done:
 				attempt?.succeeded()
+			case .alreadyCurrent(let version):
+				attempt?.notNeeded(reason: "bootloader \(version) already current")
 			case .failed:
 				let failure = model.lastFailure
 				if failure?.errorClass == "Cancelled" {
@@ -122,6 +124,8 @@ struct BLEBootloaderUpgradeView: View {
 			return String(localized: "Reinstalling the Firmware", comment: "Bluetooth bootloader update screen title while the firmware is written")
 		case .done:
 			return String(localized: "Bootloader Updated", comment: "Bluetooth bootloader update screen title when it finished")
+		case .alreadyCurrent:
+			return String(localized: "Bootloader Already Up to Date", comment: "Bluetooth bootloader update screen title when the radio already had the latest bootloader")
 		case .failed:
 			return String(localized: "The Bootloader Wasn't Updated", comment: "Bluetooth bootloader update screen title after a failure")
 		}
@@ -142,6 +146,11 @@ struct BLEBootloaderUpgradeView: View {
 				)
 			}
 			return String(localized: "The radio is restarting into its firmware. The app reconnects on its own.", comment: "Bluetooth bootloader update screen message when it finished")
+		case .alreadyCurrent(let version):
+			return String(
+				localized: "This radio already has bootloader \(version). Nothing was written, and the radio is restarting into its firmware.",
+				comment: "Bluetooth bootloader update found the bootloader already current; the bootloader version"
+			)
 		case .failed(let reason):
 			return reason
 		default:
@@ -184,7 +193,7 @@ struct BLEBootloaderUpgradeView: View {
 			.buttonStyle(.borderedProminent)
 			.tint(.accentFill)
 			.controlSize(.large)
-		case .done:
+		case .done, .alreadyCurrent:
 			Button {
 				dismiss()
 			} label: {

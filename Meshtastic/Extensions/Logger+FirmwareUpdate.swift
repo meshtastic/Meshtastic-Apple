@@ -33,8 +33,8 @@ enum FirmwareFlashChannel: String {
 /// - `flash_success` and `firmware_flash`, plus a "Firmware flash completed" log, when it
 ///   finishes,
 /// - `flash_error`, plus a "Firmware flash failed" log, when it fails or is cancelled.
-///   `error_kind` is `user_cancelled` or `flash_failed`, so cancels can be left out of
-///   failure rates.
+///   `error_kind` is `user_cancelled`, `flash_failed` or `not_needed`, so cancels and
+///   updates that turned out to be unnecessary can be left out of failure rates.
 ///
 /// Only the first outcome counts; a retry is a new attempt.
 @MainActor
@@ -93,6 +93,11 @@ final class FirmwareFlashAttempt {
 	/// The user stopped the update or closed the screen while it was running.
 	func cancelled(percentDone: Double) {
 		finish(kind: "user_cancelled", errorClass: "Cancelled", message: "", percentDone: percentDone)
+	}
+
+	/// Nothing needed writing: the radio already had what the update would install.
+	func notNeeded(reason: String) {
+		finish(kind: "not_needed", errorClass: "NotNeeded", message: reason, percentDone: 0)
 	}
 
 	private func finish(kind: String, errorClass: String, message: String, percentDone: Double) {

@@ -152,6 +152,16 @@ struct BLEBootloaderCheckTests {
 		}
 	}
 
+	@Test("A bootloader on the package's release or newer is current; older or unknown is not")
+	func currentBootloader() {
+		// The bundled packages are 2.6.2.
+		#expect(BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "2.6.2 s140 6.1.1"), for: rak))
+		#expect(BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "2.7.0 s140 6.1.1"), for: rak))
+		#expect(!BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "2.6.1 s140 6.1.1"), for: rak))
+		#expect(!BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "0.9.2-OTAFIX2.5 s140 6.1.1"), for: rak))
+		#expect(!BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: nil), for: rak))
+	}
+
 	@Test("A package with a known SoftDevice and bootloader split passes")
 	func packageWithSizesPasses() throws {
 		try BLEBootloaderCheck.verifyPackage(softDevice: 151_016, bootloader: 39_000, application: 0, parts: 1)

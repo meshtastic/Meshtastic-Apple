@@ -61,6 +61,9 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		/// `reportedVersion` is set when the new bootloader reports a version other than the
 		/// package's, after the firmware went back on.
 		case done(reportedVersion: String?)
+		/// The bootloader already reports this release or newer. Nothing was written and the
+		/// radio went back to its firmware.
+		case alreadyCurrent(String)
 		case failed(String)
 	}
 
@@ -148,11 +151,13 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 				case .start:
 					await releaseRadio()
 					try await restartIntoBootloader()
-					try await writeBootloader()
-					try await writeFirmware()
+					if try await writeBootloader() {
+						try await writeFirmware()
+					}
 				case .writeBootloader:
-					try await writeBootloader()
-					try await writeFirmware()
+					if try await writeBootloader() {
+						try await writeFirmware()
+					}
 				case .writeFirmware:
 					try await writeFirmware()
 				}
@@ -301,8 +306,9 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		throw ambiguous ? BLEBootloaderRefusal.ambiguous : BLEBootloaderLink.LinkError.notFound
 	}
 
-	/// Step 1 of 2: the SoftDevice and bootloader, to a bootloader checked just before.
-	private func writeBootloader() async throws {
+	/// Step 1 of 2: the SoftDevice and bootloader, to a bootloader checked just before. Returns
+	/// false when the bootloader is already current and nothing was written.
+	private func writeBootloader() async throws -> Bool {
 		guard let bootloaderPackage else { throw BLEBootloaderRefusal.packageNotBootloader }
 		stage = .findingBootloader
 		let found = try await findBootloader()
@@ -316,13 +322,21 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 			}
 			throw error
 		}
+		if !firmwareMayBeGone, BLEBootloaderCheck.isCurrent(identity, for: package), let version = identity.version {
+			// A radio whose firmware doesn't report its bootloader is only checked here.
+			Logger.services.info("BLE bootloader: bootloader \(version.description, privacy: .public) is already current")
+			await link.resetBootloader(found.identifier)
+			resumePoint = .start
+			stage = .alreadyCurrent(version.description)
+			return false
+		}
 		if firmwareMayBeGone, identity.version?.description == package.version {
 			// An earlier try's bootloader write finished; only the firmware is left.
 			Logger.services.info("BLE bootloader: the new bootloader is already installed")
 			bootloaderIdentifier = found.identifier
 			newBootloader = identity
 			resumePoint = .writeFirmware
-			return
+			return true
 		}
 		bootloaderIdentifier = found.identifier
 		stage = .writingBootloader
@@ -340,6 +354,7 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 			throw error
 		}
 		resumePoint = .writeFirmware
+		return true
 	}
 
 	/// Waits for the new bootloader, checks it, then step 2 of 2: the firmware.
