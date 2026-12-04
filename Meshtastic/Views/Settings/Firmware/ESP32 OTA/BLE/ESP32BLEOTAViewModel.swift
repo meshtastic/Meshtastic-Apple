@@ -53,11 +53,17 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 	/// What kind of error ended the last attempt, for the update report.
 	private(set) var lastErrorClass: String?
 
+	/// What the update report may say about the last error. The screen can show
+	/// `error.localizedDescription`, but a file error's description names the file,
+	/// which the report must not carry.
+	private(set) var lastReportableMessage: String?
+
 	func retry() {
 		self.transferProgress = 0
 		self.statusMessage = ""
 		self.deviceRefusal = nil
 		self.lastDeviceNotice = nil
+		self.lastReportableMessage = nil
 		self.otaStatus = .idle
 	}
 
@@ -68,6 +74,7 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 		case .refused(let explanation):
 			statusMessage = explanation
 			deviceRefusal = explanation
+			lastReportableMessage = explanation
 			otaStatus = .error
 		case .progress(let text):
 			statusMessage = text
@@ -81,6 +88,7 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 	func startOTA(binURL: URL, desiredPeripheral: UUID?) async {
 		deviceRefusal = nil
 		lastDeviceNotice = nil
+		lastReportableMessage = nil
 
 		do {
 			// --- 1. Connection Phase ---
@@ -254,6 +262,7 @@ final class ESP32BLEOTAViewModel: ObservableObject {
 			// The radio's own reason beats "the device never advertised in OTA mode", which is
 			// only ever the symptom of it.
 			self.statusMessage = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription
+			lastReportableMessage = deviceRefusal ?? lastDeviceNotice ?? FirmwareFlashAttempt.reportableMessage(of: error)
 			Logger.services.error("OTA Failed: \(self.statusMessage, privacy: .public)")
 		}
 

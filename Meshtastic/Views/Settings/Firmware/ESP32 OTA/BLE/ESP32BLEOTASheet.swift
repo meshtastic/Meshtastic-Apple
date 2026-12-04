@@ -81,7 +81,7 @@ struct ESP32BLEOTASheet: View {
 				attempt?.succeeded()
 			case .error:
 				let errorClass = ota.deviceRefusal != nil ? "DeviceRefusal" : (ota.lastErrorClass ?? "OTAError")
-				attempt?.failed(errorClass: errorClass, message: ota.statusMessage, percentDone: ota.transferProgress)
+				attempt?.failed(errorClass: errorClass, message: ota.lastReportableMessage ?? ota.statusMessage, percentDone: ota.transferProgress)
 			default:
 				break
 			}
@@ -178,7 +178,7 @@ struct ESP32BLEOTASheet: View {
 				releaseRadio()
 			} catch {
 				Logger.services.error("📡 [ESP32 BLE OTA] Failed: \(error.localizedDescription, privacy: .public)")
-				attempt?.failed(errorClass: FirmwareFlashAttempt.errorClass(of: error), message: error.localizedDescription, percentDone: 0)
+				attempt?.failed(errorClass: FirmwareFlashAttempt.errorClass(of: error), message: FirmwareFlashAttempt.reportableMessage(of: error), percentDone: 0)
 				releaseRadio()
 			}
 		}

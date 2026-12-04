@@ -79,7 +79,7 @@ struct ESP32WifiOTASheet: View {
 				attempt?.succeeded()
 			case .error:
 				let errorClass = ota.deviceRefusal != nil ? "DeviceRefusal" : (ota.lastErrorClass ?? "OTAError")
-				attempt?.failed(errorClass: errorClass, message: ota.errorMessage ?? ota.statusMessage, percentDone: ota.progress)
+				attempt?.failed(errorClass: errorClass, message: ota.lastReportableMessage ?? ota.statusMessage, percentDone: ota.progress)
 			default:
 				break
 			}
@@ -188,7 +188,7 @@ struct ESP32WifiOTASheet: View {
 				releaseRadio()
 			} catch {
 				Logger.services.error("📡 [ESP32 WiFi OTA] Failed: \(error.localizedDescription, privacy: .public)")
-				attempt?.failed(errorClass: FirmwareFlashAttempt.errorClass(of: error), message: error.localizedDescription, percentDone: 0)
+				attempt?.failed(errorClass: FirmwareFlashAttempt.errorClass(of: error), message: FirmwareFlashAttempt.reportableMessage(of: error), percentDone: 0)
 				releaseRadio()
 			}
 		}

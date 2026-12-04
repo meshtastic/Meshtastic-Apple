@@ -41,6 +41,7 @@ class ESP32WifiOTAViewModel: ObservableObject {
 		self.errorMessage = nil
 		self.deviceRefusal = nil
 		self.lastDeviceNotice = nil
+		self.lastReportableMessage = nil
 		self.otaState = .idle
 	}
 
@@ -49,10 +50,16 @@ class ESP32WifiOTAViewModel: ObservableObject {
 	/// What kind of error ended the last attempt, for the update report.
 	private(set) var lastErrorClass: String?
 
+	/// What the update report may say about the last error. The screen can show
+	/// `error.localizedDescription`, but a file error's description names the file,
+	/// which the report must not carry.
+	private(set) var lastReportableMessage: String?
+
 	func reportFailure(_ message: String) {
 		lastErrorClass = "SetupFailed"
 		errorMessage = message
 		statusMessage = message
+		lastReportableMessage = message
 		otaState = .error
 	}
 
@@ -64,6 +71,7 @@ class ESP32WifiOTAViewModel: ObservableObject {
 			statusMessage = explanation
 			errorMessage = explanation
 			deviceRefusal = explanation
+			lastReportableMessage = explanation
 			otaState = .error
 		case .progress(let text):
 			statusMessage = text
@@ -91,6 +99,7 @@ class ESP32WifiOTAViewModel: ObservableObject {
 		errorMessage = nil
 		deviceRefusal = nil
 		lastDeviceNotice = nil
+		lastReportableMessage = nil
 		statusMessage = "Starting..."
 		otaState = .waitingForConnection
 		
@@ -137,6 +146,7 @@ class ESP32WifiOTAViewModel: ObservableObject {
 			let reason = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription
 			Logger.services.error("[ESP OTA] Error: \(reason, privacy: .public)")
 			errorMessage = reason
+			lastReportableMessage = deviceRefusal ?? lastDeviceNotice ?? FirmwareFlashAttempt.reportableMessage(of: error)
 			statusMessage = deviceRefusal ?? "Failed"
 			otaState = .error
 		}

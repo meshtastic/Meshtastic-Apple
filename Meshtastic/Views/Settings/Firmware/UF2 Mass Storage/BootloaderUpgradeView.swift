@@ -248,6 +248,9 @@ struct BootloaderUpgradeView: View {
 			} catch is CancellationError {
 				// Dismissed mid-install; nothing was written.
 				attempt.cancelled(percentDone: 0)
+			} catch let urlError as URLError where urlError.code == .cancelled {
+				// Dismissed mid-download; nothing was written.
+				attempt.cancelled(percentDone: 0)
 			} catch {
 				// The error can carry the drive path — keep it out of public logs.
 				Logger.services.error("OTAFIX bootloader install failed: \(error.localizedDescription, privacy: .private)")

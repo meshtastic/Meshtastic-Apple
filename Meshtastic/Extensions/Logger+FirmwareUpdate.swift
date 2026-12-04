@@ -107,6 +107,12 @@ final class FirmwareFlashAttempt {
 		return "\(String(describing: type(of: error))) \(nsError.domain) \(nsError.code)"
 	}
 
+	/// A message that can be reported for an error. A Foundation file error names the file
+	/// it could not read, so it is reported by its class alone.
+	nonisolated static func reportableMessage(of error: Error) -> String {
+		(error as NSError).domain == NSCocoaErrorDomain ? "" : error.localizedDescription
+	}
+
 	private static let logger = DatadogLogs.Logger.create(
 		with: DatadogLogs.Logger.Configuration(name: "firmware-flash", remoteLogThreshold: .info)
 	)
