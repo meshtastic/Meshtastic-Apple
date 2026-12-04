@@ -162,7 +162,11 @@ struct ESP32WifiOTASheet: View {
 
 				// Begin the HTTP update
 				Logger.services.info("📡 [ESP32 WiFi OTA] Step 4: starting the transfer")
-				await ota.startUpdate(host: otaHost, firmwareUrl: self.binFileURL)
+				await ota.startUpdate(
+					host: otaHost,
+					firmwareUrl: self.binFileURL,
+					loaderName: WifiOTABeacon.loaderName(forNodeNum: deviceNum)
+				)
 				Logger.services.info("📡 [ESP32 WiFi OTA] Transfer returned, state \(ota.otaState.rawValue, privacy: .public) error \(ota.errorMessage ?? "none", privacy: .public)")
 
 				// Attempt to reconnect after update. The reconnect needs the gate open, but

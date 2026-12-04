@@ -9,6 +9,8 @@ nav_order: 0
 Recent user-facing changes from roughly the last 12 months. Newest at the top.
 
 <!-- INDEX_WHATS_NEW_START -->
+**Dec 2026** — [Firmware Updates](firmware.md) — ESP32 updates over Wi-Fi retry the connection to the radio instead of failing on the first refusal, and find the radio again if it comes back at a new address.
+
 **Dec 2026** — [Firmware Updates](firmware.md) — ESP32 Bluetooth updates keep looking for the radio for up to a few minutes after it restarts into update mode, and **Try Again** now reconnects to the radio first so the update can start over.
 
 **Dec 2026** — [Firmware Updates](firmware.md) — An nRF52 Bluetooth update that can't find the radio after it restarts into its bootloader now waits longer and tries again on its own, instead of failing.

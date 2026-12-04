@@ -179,20 +179,20 @@
             "connected",
             "into",
             "hardware",
+            "back",
             "nrf52",
             "board",
-            "back",
             "radios",
+            "from",
             "again",
             "while",
-            "from",
-            "without",
-            "erase",
-            "copy",
             "before",
-            "release"
+            "without",
+            "same",
+            "erase",
+            "copy"
         ],
-        "charCount": 14414
+        "charCount": 14886
     },
     {
         "id": "getting-started",
@@ -806,9 +806,9 @@
             "messages",
             "mesh",
             "from",
+            "updates",
             "set",
             "real",
-            "updates",
             "shows",
             "radios",
             "jun",
@@ -816,7 +816,7 @@
             "page",
             "lookout"
         ],
-        "charCount": 19301
+        "charCount": 19495
     },
     {
         "id": "adding-features",
