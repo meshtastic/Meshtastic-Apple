@@ -3379,9 +3379,6 @@
         }
       }
     },
-    "Before anything is written, the app checks that the radio's bootloader is the board and SoftDevice this bootloader is for, and stops if it isn't or if it already has this version." : {
-      "comment" : "Note on the Bluetooth bootloader update screen"
-    },
     "Bluetooth updates often fail on older bootloaders. Updating the bootloader over USB first makes this update much more likely to work." : {
       "comment" : "Firmware update screen warning before an update, when the radio's bootloader is older than 2.6.0"
     },
@@ -9431,8 +9428,8 @@
         }
       }
     },
-    "It takes about ten minutes. Keep your phone near the radio and the app open until it finishes." : {
-      "comment" : "Note on the Bluetooth bootloader update screen"
+    "It takes about ten minutes. Keep the app open and your phone nearby." : {
+      "comment" : "Bluetooth bootloader update screen, under Learn More"
     },
     "JOIN MY MESH" : {
       "comment" : "Printed channel label header, in capitals like HELLO MY NODE IS",
@@ -9789,6 +9786,9 @@
           }
         }
       }
+    },
+    "Learn More" : {
+      "comment" : "Disclosure on an update screen that shows what to know before starting"
     },
     "Lost the radio while checking its bootloader." : {
       "comment" : "Bluetooth bootloader upgrade lost the connection while reading the bootloader"
@@ -10151,6 +10151,9 @@
           }
         }
       }
+    },
+    "Nothing is written unless the bootloader matches this radio." : {
+      "comment" : "Bluetooth bootloader update screen, under Learn More"
     },
     "Older than %@" : {
       "comment" : "Firmware screen: the installed bootloader predates the first release that reports its version. The argument is that version, such as 2.6.0.",
@@ -16887,8 +16890,8 @@
     "Turn On PIN Pairing First" : {
       "comment" : "Firmware update screen notice before an update, when the radio's Bluetooth pairing is set to No PIN"
     },
-    "Unplug the radio's USB cable first. With a cable attached, the new bootloader waits on USB instead of Bluetooth." : {
-      "comment" : "Note on the Bluetooth bootloader update screen"
+    "Unplug the radio's USB cable first." : {
+      "comment" : "Bluetooth bootloader update screen, under Learn More"
     },
     "Unread Messages" : {
       "comment" : "Mesh Status widget reading",

@@ -69,18 +69,17 @@ struct BLEBootloaderUpgradeView: View {
 				case .downloading, .findingBootloader, .installingBootloader:
 					FirmwareUpdateProgressBar(progress: 0, isIndeterminate: true)
 						.accessibilityLabel(title)
+				case .ready where !isBlockedByPairing:
+					FirmwareUpdateLearnMore(notes: [
+						.init(symbol: "cable.connector.slash", text: String(localized: "Unplug the radio's USB cable first.", comment: "Bluetooth bootloader update screen, under Learn More")),
+						.init(symbol: "clock", text: String(localized: "It takes about ten minutes. Keep the app open and your phone nearby.", comment: "Bluetooth bootloader update screen, under Learn More")),
+						.init(symbol: "checkmark.shield", text: String(localized: "Nothing is written unless the bootloader matches this radio.", comment: "Bluetooth bootloader update screen, under Learn More"))
+					])
 				case .ready, .done, .alreadyCurrent, .failed:
 					EmptyView()
 				}
 			}
 			actions
-			if model.stage == .ready, !isBlockedByPairing {
-				FirmwareUpdateNotes(notes: [
-					String(localized: "Unplug the radio's USB cable first. With a cable attached, the new bootloader waits on USB instead of Bluetooth.", comment: "Note on the Bluetooth bootloader update screen"),
-					String(localized: "It takes about ten minutes. Keep your phone near the radio and the app open until it finishes.", comment: "Note on the Bluetooth bootloader update screen"),
-					String(localized: "Before anything is written, the app checks that the radio's bootloader is the board and SoftDevice this bootloader is for, and stops if it isn't or if it already has this version.", comment: "Note on the Bluetooth bootloader update screen")
-				])
-			}
 		}
 		.hostedConfirmation(
 			Text("Stop the update?", comment: "Title of the confirmation shown when closing an update in progress"),

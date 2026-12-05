@@ -149,6 +149,41 @@ struct FirmwareUpdateStep<Content: View>: View {
 }
 
 /// Small print under the steps.
+/// Instructions that would crowd the screen, kept inside the card behind "Learn More".
+struct FirmwareUpdateLearnMore: View {
+	struct Note: Identifiable {
+		let symbol: String
+		let text: String
+		var id: String { text }
+	}
+
+	let notes: [Note]
+	@State private var isExpanded = false
+
+	var body: some View {
+		DisclosureGroup(isExpanded: $isExpanded) {
+			VStack(alignment: .leading, spacing: 10) {
+				ForEach(notes) { note in
+					Label {
+						Text(note.text)
+							.fixedSize(horizontal: false, vertical: true)
+					} icon: {
+						Image(systemName: note.symbol)
+							.frame(width: 28)
+					}
+				}
+			}
+			.font(.subheadline)
+			.foregroundStyle(.secondary)
+			.frame(maxWidth: .infinity, alignment: .leading)
+			.padding(.top, 8)
+		} label: {
+			Text("Learn More", comment: "Disclosure on an update screen that shows what to know before starting")
+				.font(.subheadline)
+		}
+	}
+}
+
 struct FirmwareUpdateNotes: View {
 	let notes: [String]
 
