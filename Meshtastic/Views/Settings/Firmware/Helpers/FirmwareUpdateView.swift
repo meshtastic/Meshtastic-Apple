@@ -80,6 +80,12 @@ struct FirmwareUpdateCallout: Equatable {
 		message: String(localized: "Bluetooth updates often fail on older bootloaders. Updating the bootloader over USB first makes this update much more likely to work.", comment: "Firmware update screen warning before an update, when the radio's bootloader is older than 2.6.0")
 	)
 
+	/// Before an nRF52 update starts, when the radio's Bluetooth pairing is No PIN.
+	static let noPinPairing = FirmwareUpdateCallout(
+		title: String(localized: "Turn On PIN Pairing First", comment: "Firmware update screen notice before an update, when the radio's Bluetooth pairing is set to No PIN"),
+		message: String(localized: "This radio's Bluetooth pairing is set to No PIN. Bluetooth updates don't work that way: the radio restarts into update mode, but the update never starts. Set pairing to Random PIN or Fixed PIN, then update.", comment: "Firmware update screen notice before an update, when the radio's Bluetooth pairing is set to No PIN")
+	)
+
 	/// After an nRF52 update failed before any firmware went across.
 	static let didNotEnterUpdateMode = FirmwareUpdateCallout(
 		title: String(localized: "Your Radio Didn't Go Into Update Mode", comment: "Firmware update screen title when the radio restarted but never entered update mode"),
@@ -131,6 +137,9 @@ struct FirmwareUpdateView: View {
 	var isPreparingUSB = false
 	/// Why the USB firmware couldn't be downloaded.
 	var usbError: String?
+	/// When set, the update can't start until a radio setting changes: this opens that setting
+	/// in place of Update, and `readyNotice` says why.
+	var onOpenBluetoothSettings: (() -> Void)?
 
 	@State private var showChirpyGame = false
 	@State private var showStopConfirmation = false
@@ -297,6 +306,20 @@ struct FirmwareUpdateView: View {
 				.buttonStyle(.bordered)
 				.controlSize(.large)
 			}
+		case .ready where onOpenBluetoothSettings != nil:
+			Button {
+				onOpenBluetoothSettings?()
+			} label: {
+				Label {
+					Text("Open Bluetooth Settings", comment: "Button on the firmware update screen that opens the radio's Bluetooth settings when its pairing mode blocks the update")
+				} icon: {
+					Image(systemName: "gearshape")
+				}
+				.frame(maxWidth: .infinity)
+			}
+			.buttonStyle(.borderedProminent)
+			.tint(.accentFill)
+			.controlSize(.large)
 		case .ready:
 			VStack(spacing: 10) {
 				Button(action: onStart) {

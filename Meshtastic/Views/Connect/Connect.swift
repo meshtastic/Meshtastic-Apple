@@ -611,7 +611,11 @@ struct Connect: View {
 					firmwareToFlash: plan.file.localUrl,
 					bootloaderAdvice: plan.bootloaderAdvice,
 					platformioTarget: plan.firmwareTarget,
-					usbFirmware: plan.usbFirmware
+					usbFirmware: plan.usbFirmware,
+					onOpenBluetoothSettings: plan.blocksBluetoothUpdate ? {
+						router.selectedTab = .settings
+						router.settingsPath = [.bluetooth]
+					} : nil
 				)
 					.environment(\.firmwareUpdateRadio, plan.radio)
 					.trackScreen(.nordicDFUUpdate)
