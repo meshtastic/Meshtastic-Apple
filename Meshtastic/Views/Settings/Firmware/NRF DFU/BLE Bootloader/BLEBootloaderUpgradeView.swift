@@ -143,7 +143,7 @@ struct BLEBootloaderUpgradeView: View {
 		case .ready where isBlockedByPairing:
 			return FirmwareUpdateCallout.noPinPairing.title
 		case .ready:
-			return String(localized: "Upgrade the Bootloader over Bluetooth", comment: "Bluetooth bootloader update screen title before it starts")
+			return String(localized: "Upgrade the Bootloader over Bluetooth", comment: "The Bluetooth bootloader upgrade: its Maintenance button and its screen's title before it starts")
 		case .downloading:
 			return String(localized: "Downloading", comment: "Bluetooth bootloader update screen title while downloading")
 		case .findingBootloader:
