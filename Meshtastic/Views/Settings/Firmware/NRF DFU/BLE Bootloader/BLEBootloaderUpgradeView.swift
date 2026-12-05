@@ -144,6 +144,9 @@ struct BLEBootloaderUpgradeView: View {
 			return FirmwareUpdateCallout.noPinPairing.title
 		case .ready:
 			return String(localized: "Update Bootloader - Bluetooth", comment: "The Bluetooth bootloader upgrade: its Maintenance button and its screen's title before it starts")
+				// The same string as the Maintenance button, broken at the dash so the heading
+				// doesn't wrap with the dash starting a line.
+				.replacingOccurrences(of: " - ", with: "\n")
 		case .downloading:
 			return String(localized: "Downloading", comment: "Bluetooth bootloader update screen title while downloading")
 		case .findingBootloader:
@@ -221,7 +224,7 @@ struct BLEBootloaderUpgradeView: View {
 			.controlSize(.large)
 		case .ready:
 			Button(action: start) {
-				Text("Upgrade Bootloader", comment: "Button that starts the Bluetooth bootloader update")
+				Text("Update Bootloader", comment: "Button that opens the bootloader upgrade from the firmware update screen")
 					.frame(maxWidth: .infinity)
 			}
 			.buttonStyle(.borderedProminent)
