@@ -2730,6 +2730,9 @@
         }
       }
     },
+    "Alpha %@ is available." : {
+      "comment" : "Firmware Updates card when the radio runs an alpha and a newer alpha is out; the version"
+    },
     "Also: %@" : {
       "comment" : "Showcase model card: other devices drawn with the same model; the argument is a list of device names",
       "localizations" : {
@@ -9888,6 +9891,9 @@
         }
       }
     },
+    "Newer than the latest stable release" : {
+      "comment" : "Firmware Updates card when the radio runs a version newer than the latest stable that isn't in the release list"
+    },
     "No trace route with %lld or more hops yet" : {
       "comment" : "Trace Route widget, when no route has that many hops. The argument is the minimum.",
       "localizations" : {
@@ -12939,6 +12945,9 @@
           }
         }
       }
+    },
+    "Running a nightly build" : {
+      "comment" : "Firmware Updates card when the radio runs a nightly build"
     },
     "Save Firmware" : {
       "comment" : "Button that saves the firmware file onto the radio's USB drive",
@@ -17079,6 +17088,9 @@
           }
         }
       }
+    },
+    "Up to date with the latest alpha release" : {
+      "comment" : "Firmware Updates card when the radio runs the latest alpha release"
     },
     "Up to date with the latest stable release" : {
       "comment" : "Firmware Updates card when the radio runs the latest stable release or newer",

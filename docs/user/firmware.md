@@ -12,7 +12,7 @@ The app can check for and install Meshtastic firmware updates directly on your c
 
 1. Connect to your radio.
 2. Go to **Settings → Firmware Updates**.
-3. The card at the top shows your radio's picture and name and the firmware it's running. If a newer stable release is out, it says so and offers **Update**, which downloads it and opens the update screen. Otherwise it says the radio is up to date.
+3. The card at the top shows your radio's picture and name and the firmware it's running. If a newer stable release is out, it says so and offers **Update**, which downloads it and opens the update screen. A radio on an alpha release is compared with the newest alpha instead, and offered that. Otherwise the card says the radio is up to date, or that it runs a nightly build or a version newer than the latest stable.
 
 Opening the screen fetches the release list and the hardware catalog. Previously the list was only fetched at launch, so if that fetch failed the screen stayed empty until you pulled to refresh; now it fills in on its own. Refreshing the catalog means a board added since your build of the app shipped is recognized by its exact firmware target instead of falling back to another board that shares its hardware model.
 
