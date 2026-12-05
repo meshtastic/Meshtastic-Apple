@@ -9336,6 +9336,9 @@
     "Learn More" : {
       "comment" : "Disclosure on an update screen that shows what to know before starting"
     },
+    "Locations" : {
+      "comment" : "Where the Mac's file picker lists a radio's USB drive"
+    },
     "Lost the radio while checking its bootloader." : {
       "comment" : "Bluetooth bootloader upgrade lost the connection while reading the bootloader"
     },
@@ -9805,6 +9808,12 @@
         }
       }
     },
+    "On My iPad" : {
+      "comment" : "Where the iPad's file picker lists a radio's USB drive"
+    },
+    "On My iPhone" : {
+      "comment" : "Where the iPhone's file picker lists a radio's USB drive"
+    },
     "Open Bluetooth Settings" : {
       "comment" : "Button on the firmware update screen that opens the radio's Bluetooth settings when its pairing mode blocks the update"
     },
@@ -10074,11 +10083,11 @@
         }
       }
     },
-    "Pick the radio's drive, such as RAK4631." : {
-      "comment" : "Bootloader update step: choosing the radio's USB drive"
+    "Pick the radio's drive under %@. The app chooses the erase file from it." : {
+      "comment" : "Factory erase step: choosing the radio's USB drive; where the file picker lists the drive"
     },
-    "Pick the radio's drive. The app chooses the erase file from it." : {
-      "comment" : "Factory erase step: choosing the radio's USB drive"
+    "Pick the radio's drive, such as RAK4631, under %@." : {
+      "comment" : "Bootloader update step: choosing the radio's USB drive; where the file picker lists the drive"
     },
     "PIN" : {
       "comment" : "Printed connect label: short form of PIN included"
@@ -13626,8 +13635,8 @@
     "Supported Device" : {
       "comment" : "Under the radio's name on the Firmware Updates card: whether the hardware is actively supported"
     },
-    "Tap Save Firmware, pick the radio's drive and tap Save." : {
-      "comment" : "USB firmware update step: how to save the file onto the radio's drive"
+    "Tap Save Firmware, pick the radio's drive under %@ and tap Save." : {
+      "comment" : "USB firmware update step: how to save the file onto the radio's drive; where the file picker lists the drive"
     },
     "The app couldn't find the radio's bootloader." : {
       "comment" : "Bluetooth bootloader upgrade couldn't find the radio's bootloader"

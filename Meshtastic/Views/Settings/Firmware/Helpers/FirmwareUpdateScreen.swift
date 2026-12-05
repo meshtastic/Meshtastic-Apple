@@ -235,3 +235,17 @@ struct FirmwareUSBUpdateModeStep: View {
 		}
 	}
 }
+
+/// Where the file picker lists a radio's USB drive, as the picker names it.
+enum FirmwareDriveLocation {
+	static var name: String {
+		#if targetEnvironment(macCatalyst)
+		return String(localized: "Locations", comment: "Where the Mac's file picker lists a radio's USB drive")
+		#else
+		if UIDevice.current.userInterfaceIdiom == .pad {
+			return String(localized: "On My iPad", comment: "Where the iPad's file picker lists a radio's USB drive")
+		}
+		return String(localized: "On My iPhone", comment: "Where the iPhone's file picker lists a radio's USB drive")
+		#endif
+	}
+}
