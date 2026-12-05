@@ -21,9 +21,22 @@ struct BLEBootloaderUpgradeView: View {
 	/// starting. The upgrade isn't offered; this opens the Bluetooth settings after the sheet closes.
 	private let onOpenBluetoothSettings: (() -> Void)?
 
-	init(package: BLEBootloaderPackage, firmware: FirmwareFile, onOpenBluetoothSettings: (() -> Void)? = nil) {
+	/// The radio the package and firmware were chosen for.
+	private let nodeNum: Int64
+	/// Held so closing the sheet while it's still reaching the radio cancels the start.
+	@State private var startTask: Task<Void, Never>?
+
+	init(package: BLEBootloaderPackage, firmware: FirmwareFile, nodeNum: Int64, onOpenBluetoothSettings: (() -> Void)? = nil) {
 		_model = StateObject(wrappedValue: BLEBootloaderUpgradeModel(package: package, firmware: firmware))
+		self.nodeNum = nodeNum
 		self.onOpenBluetoothSettings = onOpenBluetoothSettings
+	}
+
+	/// The radio connected now is the one this upgrade was chosen for. A retry after the
+	/// restart doesn't need it: by then the app has let go of the radio.
+	private var isConnectedToTargetRadio: Bool {
+		guard let active = accessoryManager.activeConnection, active.connection is BLEConnection else { return false }
+		return active.device.num == nodeNum
 	}
 
 	/// A step failed after writing started: closing now gives up the only way to finish over
@@ -99,9 +112,12 @@ struct BLEBootloaderUpgradeView: View {
 			if model.firmwareMayBeGone {
 				Text("The radio has no firmware until this finishes. If you stop, it stays in its bootloader until you install firmware over USB.",
 					 comment: "Explains what happens when a Bluetooth bootloader update is stopped after writing started")
+			} else if model.restartSent {
+				Text("Nothing has been written. The app tries to send the radio back to its firmware; if it stays in update mode, turn it off and on.",
+					 comment: "Explains what happens when a Bluetooth bootloader update is stopped after the radio was restarted into its bootloader but before anything was written")
 			} else {
-				Text("The device stays in update mode until the update finishes or you power it off and on again.",
-					 comment: "Explains what happens to the device when an update is abandoned")
+				Text("Nothing has been sent to the radio yet.",
+					 comment: "Explains what happens when a Bluetooth bootloader update is stopped before the radio was touched")
 			}
 		}
 		.onChange(of: model.stage) { _, stage in
@@ -126,6 +142,8 @@ struct BLEBootloaderUpgradeView: View {
 			}
 		}
 		.onDisappear {
+			startTask?.cancel()
+			startTask = nil
 			if model.isUnderWay {
 				attempt?.cancelled(percentDone: model.progress)
 				model.stop()
@@ -190,6 +208,11 @@ struct BLEBootloaderUpgradeView: View {
 				)
 			}
 			return String(localized: "The radio is restarting into its firmware. The app reconnects on its own.", comment: "Bluetooth bootloader update screen message when it finished")
+		case .alreadyCurrent(let version) where !model.returnedToFirmware:
+			return String(
+				localized: "This radio already has bootloader \(version). Nothing was written. The app couldn't confirm the radio went back to its firmware; if it doesn't reconnect, turn it off and on.",
+				comment: "Bluetooth bootloader update found the bootloader already current, but the reset back to firmware wasn't confirmed; the bootloader version"
+			)
 		case .alreadyCurrent(let version):
 			return String(
 				localized: "This radio already has bootloader \(version). Nothing was written, and the radio is restarting into its firmware.",
@@ -230,7 +253,7 @@ struct BLEBootloaderUpgradeView: View {
 			.buttonStyle(.borderedProminent)
 			.tint(.accentFill)
 			.controlSize(.large)
-			.disabled(!(accessoryManager.activeConnection?.connection is BLEConnection))
+			.disabled(!isConnectedToTargetRadio)
 		case .failed where !model.canRetry:
 			Button {
 				dismiss()
@@ -270,12 +293,17 @@ struct BLEBootloaderUpgradeView: View {
 	// MARK: - Radio
 
 	private func start() {
+		// Only the radio the package and firmware were chosen for.
+		if model.resumePoint == .start, !isConnectedToTargetRadio { return }
 		attempt = FirmwareFlashAttempt(radio: radio, method: .bluetoothBootloader)
-		Task {
+		startTask = Task {
+			defer { startTask = nil }
 			var radioIdentifier: UUID?
 			if model.resumePoint == .start, let connection = accessoryManager.activeConnection?.connection as? BLEConnection {
 				radioIdentifier = await connection.peripheral.identifier
 			}
+			// Closed while reaching the radio: don't claim it or start an update nobody can see.
+			guard !Task.isCancelled else { return }
 			// Claim the radio: it leaves the app for its bootloader, and the Firmware screen must
 			// keep this sheet up through the disconnect.
 			accessoryManager.otaInProgress = true

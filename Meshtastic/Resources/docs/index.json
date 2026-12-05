@@ -174,16 +174,16 @@
             "usb",
             "shows",
             "mode",
+            "back",
             "tap",
             "connected",
             "board",
             "before",
-            "back",
+            "version",
             "updates",
             "release",
             "meshtastic",
             "into",
-            "version",
             "hardware",
             "from",
             "again",
@@ -192,7 +192,7 @@
             "without",
             "while"
         ],
-        "charCount": 17643
+        "charCount": 17735
     },
     {
         "id": "getting-started",

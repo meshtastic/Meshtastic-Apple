@@ -288,8 +288,12 @@ struct SettingsSearchCatalogueTests {
 			.debugLogs, .traceRoutes, .backupManagement, .coreDataBrowser,
 			.deviceLinks, .tools
 		]
+		// A control that only shows while a radio is connected, on an otherwise offline screen.
+		let needsRadio: Set<String> = [
+			String(localized: "Update Bootloader - Bluetooth", comment: "Settings control")
+		]
 		for entry in SettingsSearchCatalogue.entries where offlineScreens.contains(entry.destination) {
-			#expect(!entry.requiresConnection, "\(entry.id) is an app preference and should not require a radio")
+			#expect(entry.requiresConnection == needsRadio.contains(entry.label), "\(entry.id) is an app preference and should not require a radio")
 		}
 	}
 

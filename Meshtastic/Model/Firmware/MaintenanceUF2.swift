@@ -153,6 +153,16 @@ private struct MaintenanceUf2ManifestPayload: Decodable {
 		let sha256: String
 	}
 
+	/// One `otafixBleDfuByTarget` row that decodes to nil when it's malformed, so a bad row
+	/// drops that board's Bluetooth package and never the rest of the manifest.
+	struct LenientBleDfuAsset: Decodable {
+		let asset: BleDfuAsset?
+
+		init(from decoder: Decoder) throws {
+			asset = try? BleDfuAsset(from: decoder)
+		}
+	}
+
 	struct EraseSet: Decodable {
 		let nrf52: [String: EraseRow]?
 		let nrf52Bootloader: EraseRow?
@@ -168,7 +178,7 @@ private struct MaintenanceUf2ManifestPayload: Decodable {
 	let otafixSupportedTargets: [String]
 	let erase: EraseSet?
 	/// SoftDevice + bootloader DFU packages keyed by platformio target. Absent from older manifests.
-	let otafixBleDfuByTarget: [String: BleDfuAsset]?
+	let otafixBleDfuByTarget: [String: LenientBleDfuAsset]?
 
 	/// Builds the board-ID keyed image map, deriving each release asset's filename/URL from
 	/// `otafixBase` + `otafixReleaseTag` the same way Android's `otafixAsset()` does — the JSON
@@ -205,7 +215,8 @@ private struct MaintenanceUf2ManifestPayload: Decodable {
 	/// the bootloader releases is dropped: that board simply isn't offered the upgrade.
 	func bleBootloaderPackages() -> [String: BLEBootloaderPackage] {
 		var result: [String: BLEBootloaderPackage] = [:]
-		for (target, row) in otafixBleDfuByTarget ?? [:] {
+		for (target, entry) in otafixBleDfuByTarget ?? [:] {
+			guard let row = entry.asset else { continue }
 			let source = BLEBootloaderRow(slug: row.otafixBoardSlug, softDevice: row.softDevice, bleModel: row.bleModel, sha256: row.sha256)
 			guard let package = OTAFIXBootloader.blePackage(source, releaseTag: otafixReleaseTag, base: otafixBase) else { continue }
 			result[target] = package

@@ -80,6 +80,16 @@ struct BLEBootloaderPackageTests {
 		#expect(store.bleBootloaderPackage(forTarget: "rak4631") == nil)
 	}
 
+	@Test("A row missing a field drops only that board, and the rest of the manifest still applies")
+	func malformedRowDropped() {
+		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
+		let missingModel = "\"missing-model\": { \"otafixBoardSlug\": \"wiscore_rak4631_board\", \"softDevice\": \"6.1.1\", \"sha256\": \"\(String(repeating: "cd", count: 32))\" }"
+		let rows = [missingModel, row("good")].joined(separator: ", ")
+		#expect(store.apply(rawBytes: Data(payload(bleRows: rows).utf8)))
+		#expect(store.bleBootloaderPackage(forTarget: "missing-model") == nil)
+		#expect(store.bleBootloaderPackage(forTarget: "good") != nil)
+	}
+
 	@Test("Unsafe or unknown rows are dropped, and the rest of the manifest still applies")
 	func badRowsDropped() {
 		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
@@ -256,6 +266,14 @@ struct BLEBootloaderReinstallTests {
 		#expect(BLEBootloaderReinstall.firmware(current: "2.8.1.8e6a88d", files: files)?.versionId == "v2.8.2.d5f1619")
 		#expect(BLEBootloaderReinstall.firmware(current: "2.9.0", files: files) == nil)
 		#expect(BLEBootloaderReinstall.firmware(current: nil, files: files) == nil)
+	}
+
+	@Test("A file known to be missing on the server is never picked")
+	func skipsUnavailable() throws {
+		let missing = try #require(files.first { $0.versionId == "v2.7.26.54e0d8d" && $0.firmwareType == .otaZip })
+		missing.status = .unavailable
+		defer { missing.status = .notDownloaded }
+		#expect(BLEBootloaderReinstall.firmware(current: "2.7.26.54e0d8d", files: files)?.versionId != "v2.7.26.54e0d8d")
 	}
 
 	@Test("A nightly build is only used when it is the running version")

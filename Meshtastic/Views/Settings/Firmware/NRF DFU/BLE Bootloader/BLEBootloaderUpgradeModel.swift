@@ -14,6 +14,8 @@ struct BLEBootloaderJob: Identifiable {
 	let id = UUID()
 	let package: BLEBootloaderPackage
 	let firmware: FirmwareFile
+	/// The radio the package and firmware were chosen for. The upgrade only starts on it.
+	let nodeNum: Int64
 }
 
 enum BLEBootloaderReinstall {
@@ -23,7 +25,8 @@ enum BLEBootloaderReinstall {
 	/// than it has to. Nightly builds and imported files are only used when they are the running
 	/// version. Nil when the radio's version is unknown and there is nothing to compare against.
 	static func firmware(current: String?, files: [FirmwareFile]) -> FirmwareFile? {
-		let zips = files.filter { $0.firmwareType == .otaZip }
+		// A file already found missing on the server can't be put back.
+		let zips = files.filter { $0.firmwareType == .otaZip && $0.status != .unavailable }
 		guard let current, !current.isEmpty else { return nil }
 		let running = FirmwareUpdateNotificationPolicy.normalizedVersion(current)
 		if let same = zips.first(where: { FirmwareUpdateNotificationPolicy.normalizedVersion($0.versionId) == running }) {
@@ -99,6 +102,11 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 	@Published private(set) var progress: Double = 0
 	@Published private(set) var detail = ""
 	@Published private(set) var resumePoint: ResumePoint = .start
+	/// The restart into the bootloader went out and the radio hasn't been sent back since.
+	@Published private(set) var restartSent = false
+	/// False when the radio was found already current but the reset back to its firmware
+	/// didn't go out.
+	@Published private(set) var returnedToFirmware = true
 	/// True once the bootloader session started: from then on the radio may have no firmware
 	/// until the update finishes.
 	@Published private(set) var firmwareMayBeGone = false
@@ -123,8 +131,6 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 	private var checkedBootloader: UUID?
 	/// The one bootloader the last scan showed, taken as this radio's when nothing else answers.
 	private var seenBootloader: UUID?
-	/// The restart into the bootloader went out and the radio hasn't been sent back since.
-	private var restartSent = false
 	/// Sends an untouched radio back to its firmware after a stop or a failure. A retry waits for it.
 	private var returnTask: Task<Void, Never>?
 	/// What the new bootloader reported once it came back, so a retry of the firmware step
@@ -237,55 +243,6 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		}
 	}
 
-	// MARK: - Messages
-
-	/// Refusals a retry can't change.
-	private static func isPermanent(_ error: Error) -> Bool {
-		guard let refusal = error as? BLEBootloaderRefusal else { return false }
-		switch refusal {
-		case .mismatch, .modelUnknown, .packageNotBootloader, .packageSizesUnknown, .secureBootloader:
-			return true
-		case .ambiguous:
-			return false
-		}
-	}
-
-	/// What the update report says about a failure, in English.
-	private static func report(_ error: Error, firmwareMayBeGone: Bool) -> (errorClass: String, message: String) {
-		let stage = firmwareMayBeGone ? "after write started" : "nothing written"
-		switch error {
-		case let refusal as BLEBootloaderRefusal:
-			return ("BLEBootloaderRefusal", "\(refusal) (\(stage))")
-		case BLEBootloaderUpgradeError.transfer(let message):
-			return ("DFUError", "\(message) (\(stage))")
-		case let linkError as BLEBootloaderLink.LinkError:
-			return ("BLEBootloaderLink", "\(linkError) (\(stage))")
-		default:
-			return (FirmwareFlashAttempt.errorClass(of: error), "\(FirmwareFlashAttempt.reportableMessage(of: error)) (\(stage))")
-		}
-	}
-
-	private func failureMessage(for error: Error) -> String {
-		guard firmwareMayBeGone else {
-			if error is CancellationError {
-				return String(localized: "The update was stopped. Nothing was written.", comment: "Bluetooth bootloader upgrade status after the user stopped it before anything was written")
-			}
-			return error.localizedDescription
-		}
-		let reason: String
-		if error is CancellationError {
-			reason = String(localized: "The update was stopped.", comment: "Bluetooth bootloader upgrade status after the user stopped it")
-		} else if error is BLEBootloaderRefusal {
-			reason = String(localized: "The radio's bootloader couldn't be confirmed.", comment: "Bluetooth bootloader upgrade failure: the bootloader check failed after writing had started")
-		} else {
-			reason = error.localizedDescription
-		}
-		return String(
-			localized: "\(reason) The radio is waiting in its bootloader without firmware. Tap Try Again to finish, or install the firmware over USB.",
-			comment: "Bluetooth bootloader upgrade failure after something was written; the reason, then what to do"
-		)
-	}
-
 	// MARK: - Steps
 
 	/// Downloads and checks both packages. Each download happens once.
@@ -324,11 +281,12 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		stage = .findingBootloader
 		detail = String(localized: "Restarting the radio into its bootloader…", comment: "Bluetooth bootloader upgrade status while the radio restarts into its bootloader")
 		try Task.checkCancellation()
+		// Before the write is awaited: a stop while it's pending may come after the radio took
+		// it, and a reset sent to a radio still on its firmware is ignored there.
+		restartSent = true
 		if let radioIdentifier {
 			try await link.triggerBootloader(on: radioIdentifier)
 		}
-		// Before the wait, so a stop during it still sends the radio back.
-		restartSent = true
 		resumePoint = .writeBootloader
 		try await Task.sleep(for: Timing.rebootWait)
 	}
@@ -401,9 +359,14 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		if !firmwareMayBeGone, BLEBootloaderCheck.isCurrent(identity, for: package), let version = identity.version {
 			// A radio whose firmware doesn't report its bootloader is only checked here.
 			Logger.services.info("BLE bootloader: bootloader \(version.description, privacy: .public) is already current")
-			await link.resetBootloader(found.identifier)
-			restartSent = false
-			resumePoint = .start
+			returnedToFirmware = await link.resetBootloader(found.identifier)
+			if returnedToFirmware {
+				restartSent = false
+				resumePoint = .start
+			} else {
+				// Keep trying in the background; the screen says it wasn't confirmed.
+				returnUntouchedRadioToFirmware()
+			}
 			stage = .alreadyCurrent(version.description)
 			return false
 		}
@@ -469,8 +432,15 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 			let choice = BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers)
 			detail = choice == .ambiguous ? Self.severalBootloadersDetail : waitingDetail
 			switch choice {
-			case .found(let found):
-				let isWrittenRadio = preferredIdentifiers.contains(found.identifier)
+			case .found(let scanned):
+				var found = scanned
+				var isWrittenRadio = preferredIdentifiers.contains(found.identifier)
+				if !isWrittenRadio, let direct = await bootloaderByIdentifier() {
+					// The written radio answers at its own identifier: take it over a bootloader
+					// the app has never seen.
+					found = direct
+					isWrittenRadio = true
+				}
 				do {
 					let identity = try await link.readIdentity(of: found.identifier)
 					try BLEBootloaderCheck.verify(identity, against: package)
@@ -565,6 +535,57 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		self.session = nil
 		controller = nil
 		session.resume(with: result)
+	}
+}
+
+// MARK: - Messages
+
+extension BLEBootloaderUpgradeModel {
+	/// Refusals a retry can't change.
+	private static func isPermanent(_ error: Error) -> Bool {
+		guard let refusal = error as? BLEBootloaderRefusal else { return false }
+		switch refusal {
+		case .mismatch, .modelUnknown, .packageNotBootloader, .packageSizesUnknown, .secureBootloader:
+			return true
+		case .ambiguous:
+			return false
+		}
+	}
+
+	/// What the update report says about a failure, in English.
+	private static func report(_ error: Error, firmwareMayBeGone: Bool) -> (errorClass: String, message: String) {
+		let stage = firmwareMayBeGone ? "after write started" : "nothing written"
+		switch error {
+		case let refusal as BLEBootloaderRefusal:
+			return ("BLEBootloaderRefusal", "\(refusal) (\(stage))")
+		case BLEBootloaderUpgradeError.transfer(let message):
+			return ("DFUError", "\(message) (\(stage))")
+		case let linkError as BLEBootloaderLink.LinkError:
+			return ("BLEBootloaderLink", "\(linkError) (\(stage))")
+		default:
+			return (FirmwareFlashAttempt.errorClass(of: error), "\(FirmwareFlashAttempt.reportableMessage(of: error)) (\(stage))")
+		}
+	}
+
+	private func failureMessage(for error: Error) -> String {
+		guard firmwareMayBeGone else {
+			if error is CancellationError {
+				return String(localized: "The update was stopped. Nothing was written.", comment: "Bluetooth bootloader upgrade status after the user stopped it before anything was written")
+			}
+			return error.localizedDescription
+		}
+		let reason: String
+		if error is CancellationError {
+			reason = String(localized: "The update was stopped.", comment: "Bluetooth bootloader upgrade status after the user stopped it")
+		} else if error is BLEBootloaderRefusal {
+			reason = String(localized: "The radio's bootloader couldn't be confirmed.", comment: "Bluetooth bootloader upgrade failure: the bootloader check failed after writing had started")
+		} else {
+			reason = error.localizedDescription
+		}
+		return String(
+			localized: "\(reason) The radio is waiting in its bootloader without firmware. Tap Try Again to finish, or install the firmware over USB.",
+			comment: "Bluetooth bootloader upgrade failure after something was written; the reason, then what to do"
+		)
 	}
 }
 

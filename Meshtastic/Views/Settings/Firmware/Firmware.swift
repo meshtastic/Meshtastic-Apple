@@ -336,7 +336,7 @@ private struct FirmwareContentView: View {
 				.environment(\.firmwareUpdateRadio, maintenanceRadio)
 		}
 		.hostedSheet(item: $bleBootloaderJob) { job in
-			BLEBootloaderUpgradeView(package: job.package, firmware: job.firmware, onOpenBluetoothSettings: openBluetoothSettings)
+			BLEBootloaderUpgradeView(package: job.package, firmware: job.firmware, nodeNum: job.nodeNum, onOpenBluetoothSettings: openBluetoothSettings)
 				.environment(\.firmwareUpdateRadio, updateRadio(for: job.firmware.localUrl, channel: Self.flashChannel(of: job.firmware)))
 				// Runs for minutes and can't be backed out of partway; it stays in the app window.
 				.hostedWindowOnly()
@@ -678,7 +678,7 @@ private struct FirmwareContentView: View {
 			  let package = OTAFIXBootloader.blePackage(forTarget: firmwareTarget),
 			  let firmware = BLEBootloaderReinstall.firmware(current: node.metadata?.firmwareVersion, files: firmwareList.firmwareFiles)
 		else { return nil }
-		return BLEBootloaderJob(package: package, firmware: firmware)
+		return BLEBootloaderJob(package: package, firmware: firmware, nodeNum: node.num)
 	}
 
 	/// Whether a failed Bluetooth update should point at the Meshtastic bootloader: nRF52 boards

@@ -155,7 +155,16 @@ final class BLEBootloaderLink: NSObject {
 		do {
 			return try await withConnection(to: identifier, timeout: connectTimeout) { peripheral in
 				guard let controlPoint = try await self.legacyControlPoint(on: peripheral) else { return false }
-				try? await self.write(Data([0x06]), to: controlPoint, on: peripheral, timeout: 2)
+				do {
+					// The bootloader often drops the link as it resets, which counts as the
+					// write going through.
+					try await self.write(Data([0x06]), to: controlPoint, on: peripheral, timeout: 2)
+				} catch is CancellationError {
+					throw CancellationError()
+				} catch {
+					Logger.services.warning("BLE bootloader: the reset write wasn't confirmed: \(error.localizedDescription, privacy: .public)")
+					return false
+				}
 				Logger.services.info("BLE bootloader: sent the bootloader back to its firmware")
 				return true
 			}
@@ -206,7 +215,8 @@ final class BLEBootloaderLink: NSObject {
 			return peripheral
 		} catch {
 			// Core Bluetooth keeps trying otherwise, and a late connection would never be closed.
-			central.cancelPeripheralConnection(peripheral)
+			// Waits for the cancel to land, so its callback can't end the next connection's waits.
+			await disconnect(peripheral)
 			current = nil
 			throw error
 		}

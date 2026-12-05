@@ -14,8 +14,8 @@ import Foundation
 /// These do not — they are app preferences, tools and screens that exist only here —
 /// so they are read out of the views themselves rather than written twice.
 ///
-/// `requiresConnection` is false throughout: these work with no radio attached, which
-/// is most of why they are worth finding while disconnected.
+/// `requiresConnection` is false for nearly all of these: they work with no radio
+/// attached, which is most of why they are worth finding while disconnected.
 enum SettingsSearchCatalogue {
 
 	static let entries: [SettingsSearchEntry] = [
@@ -341,7 +341,7 @@ enum SettingsSearchCatalogue {
 			screenTitle: String(localized: "Firmware Updates", comment: "Settings screen"),
 			listSection: .general,
 			label: String(localized: "Update Bootloader - Bluetooth", comment: "Settings control"),
-			requiresConnection: false),
+			requiresConnection: true),
 		.init(
 			destination: .firmwareUpdates,
 			screenTitle: String(localized: "Firmware Updates", comment: "Settings screen"),

@@ -10088,6 +10088,12 @@
         }
       }
     },
+    "Nothing has been sent to the radio yet." : {
+      "comment" : "Explains what happens when a Bluetooth bootloader update is stopped before the radio was touched"
+    },
+    "Nothing has been written. The app tries to send the radio back to its firmware; if it stays in update mode, turn it off and on." : {
+      "comment" : "Explains what happens when a Bluetooth bootloader update is stopped after the radio was restarted into its bootloader but before anything was written"
+    },
     "Nothing is written unless the bootloader matches this radio." : {
       "comment" : "Bluetooth bootloader update screen, under Learn More"
     },
@@ -16567,6 +16573,9 @@
     },
     "This radio already has bootloader %@. Nothing was written, and the radio is restarting into its firmware." : {
       "comment" : "Bluetooth bootloader update found the bootloader already current; the bootloader version"
+    },
+    "This radio already has bootloader %@. Nothing was written. The app couldn't confirm the radio went back to its firmware; if it doesn't reconnect, turn it off and on." : {
+      "comment" : "Bluetooth bootloader update found the bootloader already current, but the reset back to firmware wasn't confirmed; the bootloader version"
     },
     "This radio takes the erase image for SoftDevice S140 %@. The firmware is removed too, so install firmware afterwards." : {
       "comment" : "Factory erase screen message for older bootloaders; the SoftDevice version",
