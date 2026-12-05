@@ -192,6 +192,8 @@ private struct FirmwareContentView: View {
 	/// The card's download, cancelled if the page closes before it finishes.
 	@State private var updateTask: Task<Void, Never>?
 	@State private var showsAdvanced = false
+	/// Opened from the update sheet when the radio's Bluetooth pairing blocks the update.
+	@State private var showBluetoothConfig = false
 
 	struct RowInstallation: Identifiable {
 		let type: FirmwareFile.FirmwareType
@@ -300,6 +302,11 @@ private struct FirmwareContentView: View {
 		}
 		.navigationTitle("Firmware Updates")
 		.navigationBarTitleDisplayMode(.inline)
+		// On this screen's own stack, so it also works from the firmware gate, where the
+		// Settings tab isn't reachable.
+		.navigationDestination(isPresented: $showBluetoothConfig) {
+			BluetoothConfig(node: node)
+		}
 		.onDisappear {
 			updateTask?.cancel()
 			updateTask = nil
@@ -322,18 +329,24 @@ private struct FirmwareContentView: View {
 			// and a second name would split its history in Error Tracking.
 			switch installation.type {
 			case .otaZip:
-				NRFDFUSheet(firmwareToFlash: installation.url, bootloaderAdvice: nrfBootloaderAdvice, platformioTarget: firmwareTarget)
-					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url))
+				NRFDFUSheet(
+					firmwareToFlash: installation.url,
+					bootloaderAdvice: nrfBootloaderAdvice,
+					platformioTarget: firmwareTarget,
+					usbFirmware: usbFirmware(matching: installation.url),
+					onOpenBluetoothSettings: openBluetoothSettings
+				)
+					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: selectedChannel))
 					.trackScreen(.nordicDFUUpdate)
 					// An update has to keep running and can't be backed out of mid-transfer, which a page
 					// on the cinema screen can't promise; it runs in the app window.
 					.hostedWindowOnly()
 			case .uf2:
 				UF2MassStorageView(fileURL: installation.url)
-					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url))
+					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: selectedChannel))
 			case .bin:
 				ESP32OTAIntroSheet(binFileURL: installation.url)
-					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url))
+					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: selectedChannel))
 					.trackScreen(.esp32Update)
 										.hostedWindowOnly()
 			}
@@ -341,6 +354,13 @@ private struct FirmwareContentView: View {
 	}
 	
 	// MARK: - Subviews
+
+	/// Set when the radio's Bluetooth pairing is No PIN, which keeps a Bluetooth update from
+	/// starting: the update sheet sends people to the Bluetooth settings instead.
+	private var openBluetoothSettings: (() -> Void)? {
+		guard NRFUpdateOffers.blocksBluetoothUpdate(pairingMode: node.bluetoothConfig?.mode) else { return nil }
+		return { showBluetoothConfig = true }
+	}
 
 	/// The radio's own name, falling back to the hardware's.
 	private var radioName: String {
@@ -444,15 +464,32 @@ private struct FirmwareContentView: View {
 
 	/// The radio as the update screen shows it: its picture, its own name, and the version
 	/// read from the firmware file's name.
-	private func updateRadio(for firmwareFile: URL) -> FirmwareUpdateRadio {
+	private func updateRadio(for firmwareFile: URL, channel: FirmwareFlashChannel) -> FirmwareUpdateRadio {
 		let longName = node.user?.longName ?? ""
 		return FirmwareUpdateRadio(
 			hardware: hardware,
 			pioEnv: node.myInfo?.pioEnv,
 			name: longName.isEmpty ? (hardware.displayName ?? "") : longName,
 			firmwareVersion: FirmwareFileVersion.version(in: firmwareFile.lastPathComponent),
-			firmwareBuild: FirmwareFileVersion.build(in: firmwareFile.lastPathComponent)
+			firmwareBuild: FirmwareFileVersion.build(in: firmwareFile.lastPathComponent),
+			firmwareChannel: channel
 		)
+	}
+
+	/// The `.uf2` build of the same release as a Bluetooth update file in the list.
+	private func usbFirmware(matching firmwareFile: URL) -> FirmwareFile? {
+		guard let file = firmwareList.firmwareFiles.first(where: { $0.localUrl == firmwareFile }) else { return nil }
+		return NRFUpdateOffers.usbFirmware(matching: file, in: firmwareList.firmwareFiles)
+	}
+
+	/// The channel of the firmware tab the user is on.
+	private var selectedChannel: FirmwareFlashChannel {
+		switch firmwareSelection {
+		case .stable: .stable
+		case .alpha: .alpha
+		case .nightly: .nightly
+		case .downloaded: .unknown
+		}
 	}
 	
 	@ViewBuilder
@@ -655,18 +692,18 @@ private struct FirmwareContentView: View {
 				if let locallyChosenFirmwareFile = self.locallyChosenFirmwareFile {
 					switch type {
 					case .otaZip:
-						NRFDFUSheet(firmwareToFlash: locallyChosenFirmwareFile, bootloaderAdvice: nrfBootloaderAdvice, platformioTarget: firmwareTarget)
-							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile))
+						NRFDFUSheet(firmwareToFlash: locallyChosenFirmwareFile, bootloaderAdvice: nrfBootloaderAdvice, platformioTarget: firmwareTarget, onOpenBluetoothSettings: openBluetoothSettings)
+							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile, channel: .local))
 							.trackScreen(.nordicDFUUpdate)
 							// An update has to keep running and can't be backed out of mid-transfer, which a page
 							// on the cinema screen can't promise; it runs in the app window.
 							.hostedWindowOnly()
 					case .uf2:
 						UF2MassStorageView(fileURL: locallyChosenFirmwareFile)
-							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile))
+							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile, channel: .local))
 					case .bin:
 						ESP32OTAIntroSheet(binFileURL: locallyChosenFirmwareFile)
-							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile))
+							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile, channel: .local))
 							.trackScreen(.esp32Update)
 														.hostedWindowOnly()
 					}

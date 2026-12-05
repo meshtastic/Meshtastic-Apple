@@ -551,9 +551,15 @@ public nonisolated struct AdminMessage: @unchecked Sendable {
   /// Request a single frame of the device's display framebuffer.
   /// The frame is delivered to the local client as FromRadio.display_frame
   /// chunks (see DisplayFrame in mesh.proto). There is no AdminMessage
-  /// response. Local connection only: a node receiving this over the mesh,
-  /// or a build without a display, ignores it. During active mirroring it
-  /// forces one frame on the next redraw even if the screen is unchanged.
+  /// response. With want_ack and a nonzero MeshPacket.id the device answers
+  /// with a routing ACK, or a NAK: BAD_REQUEST before want_config_id,
+  /// NOT_AUTHORIZED from a connection that has not passed client access
+  /// control, NO_RESPONSE when every connection slot is in use. A build with
+  /// encrypted storage drops an unauthorized request with no reply, so a
+  /// client must also time out. Local connection only: a node
+  /// receiving this over the mesh, or a build without mirroring, answers
+  /// NOT_AUTHORIZED. During active mirroring it forces one frame on the next
+  /// redraw even if the screen is unchanged.
   public var getDisplayFrameRequest: Bool {
     get {
       if case .getDisplayFrameRequest(let v)? = _storage._payloadVariant {return v}
@@ -567,9 +573,11 @@ public nonisolated struct AdminMessage: @unchecked Sendable {
   /// display. Unlike most bool verbs in this oneof, false is meaningful.
   /// While enabled, the device sends a DisplayFrame after each screen
   /// redraw that changed the framebuffer, as FromRadio.display_frame
-  /// chunks; the first frame arrives immediately and acts as the
-  /// acknowledgement. Local connection only (see get_display_frame_request)
-  /// and not persisted across reboot.
+  /// chunks; the first frame arrives immediately, except while display
+  /// redaction is active and the panel is asleep, when it arrives once the
+  /// panel wakes. Replies and the
+  /// local-only rule are as for get_display_frame_request. Not persisted
+  /// across reboot.
   public var setDisplayMirror: Bool {
     get {
       if case .setDisplayMirror(let v)? = _storage._payloadVariant {return v}
@@ -732,6 +740,18 @@ public nonisolated struct AdminMessage: @unchecked Sendable {
     set {_uniqueStorage()._payloadVariant = .lockdownAuth(newValue)}
   }
 
+  ///
+  /// Play the ringtone currently configured for ExternalNotification
+  /// once, so a client can preview a newly set ringtone or let the user
+  /// locate the node. Ignored on builds without RTTTL support.
+  public var playRingtoneRequest: Bool {
+    get {
+      if case .playRingtoneRequest(let v)? = _storage._payloadVariant {return v}
+      return false
+    }
+    set {_uniqueStorage()._payloadVariant = .playRingtoneRequest(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   ///
@@ -881,18 +901,26 @@ public nonisolated struct AdminMessage: @unchecked Sendable {
     /// Request a single frame of the device's display framebuffer.
     /// The frame is delivered to the local client as FromRadio.display_frame
     /// chunks (see DisplayFrame in mesh.proto). There is no AdminMessage
-    /// response. Local connection only: a node receiving this over the mesh,
-    /// or a build without a display, ignores it. During active mirroring it
-    /// forces one frame on the next redraw even if the screen is unchanged.
+    /// response. With want_ack and a nonzero MeshPacket.id the device answers
+    /// with a routing ACK, or a NAK: BAD_REQUEST before want_config_id,
+    /// NOT_AUTHORIZED from a connection that has not passed client access
+    /// control, NO_RESPONSE when every connection slot is in use. A build with
+    /// encrypted storage drops an unauthorized request with no reply, so a
+    /// client must also time out. Local connection only: a node
+    /// receiving this over the mesh, or a build without mirroring, answers
+    /// NOT_AUTHORIZED. During active mirroring it forces one frame on the next
+    /// redraw even if the screen is unchanged.
     case getDisplayFrameRequest(Bool)
     ///
     /// Enable (true) or disable (false) continuous mirroring of the device
     /// display. Unlike most bool verbs in this oneof, false is meaningful.
     /// While enabled, the device sends a DisplayFrame after each screen
     /// redraw that changed the framebuffer, as FromRadio.display_frame
-    /// chunks; the first frame arrives immediately and acts as the
-    /// acknowledgement. Local connection only (see get_display_frame_request)
-    /// and not persisted across reboot.
+    /// chunks; the first frame arrives immediately, except while display
+    /// redaction is active and the panel is asleep, when it arrives once the
+    /// panel wakes. Replies and the
+    /// local-only rule are as for get_display_frame_request. Not persisted
+    /// across reboot.
     case setDisplayMirror(Bool)
     ///
     /// Begins an edit transaction for config, module config, owner, and channel settings changes
@@ -950,6 +978,11 @@ public nonisolated struct AdminMessage: @unchecked Sendable {
     /// Replaces the earlier scheme that repurposed SecurityConfig.private_key
     /// to carry passphrase bytes; that hack is retired.
     case lockdownAuth(LockdownAuth)
+    ///
+    /// Play the ringtone currently configured for ExternalNotification
+    /// once, so a client can preview a newly set ringtone or let the user
+    /// locate the node. Ignored on builds without RTTTL support.
+    case playRingtoneRequest(Bool)
 
   }
 
@@ -1323,6 +1356,22 @@ public nonisolated struct LockdownAuth: Sendable {
   /// 0 = use firmware default (TOKEN_DEFAULT_BOOTS).
   /// On reboot the firmware decrements this; when it reaches 0 the
   /// device boots fully locked and requires a fresh passphrase.
+  ///
+  /// SECURITY: a non-zero count is what makes the device able to unlock
+  /// itself after a reboot, and it pays for that with a stored key. The
+  /// unlock token holds the data-encryption key wrapped under a key the
+  /// firmware derives from device identifiers alone - no passphrase. So
+  /// for as long as a token exists, anyone who can read the flash can
+  /// recover the DEK without knowing the passphrase, and at-rest
+  /// encryption protects the data only against a casual dump.
+  ///
+  /// This bounds exposure by reboot count; it does not eliminate it. 0 is
+  /// the sentinel for TOKEN_DEFAULT_BOOTS, not a request for zero boots,
+  /// so it selects a lenient default rather than the strictest setting;
+  /// 1 is the lowest, granting a single unlocked boot. No value of this
+  /// field requires a passphrase on every boot. Clients offering a
+  /// default should send an explicit count and present it as a
+  /// convenience trade-off.
   public var bootsRemaining: UInt32 = 0
 
   ///
@@ -2083,7 +2132,7 @@ nonisolated extension OTAMode: SwiftProtobuf._ProtoNameProviding {
 
 nonisolated extension AdminMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".AdminMessage"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}get_channel_request\0\u{3}get_channel_response\0\u{3}get_owner_request\0\u{3}get_owner_response\0\u{3}get_config_request\0\u{3}get_config_response\0\u{3}get_module_config_request\0\u{3}get_module_config_response\0\u{4}\u{2}get_canned_message_module_messages_request\0\u{3}get_canned_message_module_messages_response\0\u{3}get_device_metadata_request\0\u{3}get_device_metadata_response\0\u{3}get_ringtone_request\0\u{3}get_ringtone_response\0\u{3}get_device_connection_status_request\0\u{3}get_device_connection_status_response\0\u{3}set_ham_mode\0\u{3}get_node_remote_hardware_pins_request\0\u{3}get_node_remote_hardware_pins_response\0\u{3}enter_dfu_mode_request\0\u{3}delete_file_request\0\u{3}set_scale\0\u{3}backup_preferences\0\u{3}restore_preferences\0\u{3}remove_backup_preferences\0\u{3}send_input_event\0\u{4}\u{5}set_owner\0\u{3}set_channel\0\u{3}set_config\0\u{3}set_module_config\0\u{3}set_canned_message_module_messages\0\u{3}set_ringtone_message\0\u{3}remove_by_nodenum\0\u{3}set_favorite_node\0\u{3}remove_favorite_node\0\u{3}set_fixed_position\0\u{3}remove_fixed_position\0\u{3}set_time_only\0\u{3}get_ui_config_request\0\u{3}get_ui_config_response\0\u{3}store_ui_config\0\u{3}set_ignored_node\0\u{3}remove_ignored_node\0\u{3}toggle_muted_node\0\u{3}get_display_frame_request\0\u{3}set_display_mirror\0\u{4}\u{d}begin_edit_settings\0\u{3}commit_edit_settings\0\u{3}add_contact\0\u{3}key_verification\0\u{4}\u{1b}factory_reset_device\0\u{3}reboot_ota_seconds\0\u{3}exit_simulator\0\u{3}reboot_seconds\0\u{3}shutdown_seconds\0\u{3}factory_reset_config\0\u{3}nodedb_reset\0\u{3}session_passkey\0\u{3}ota_request\0\u{3}sensor_config\0\u{3}lockdown_auth\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}get_channel_request\0\u{3}get_channel_response\0\u{3}get_owner_request\0\u{3}get_owner_response\0\u{3}get_config_request\0\u{3}get_config_response\0\u{3}get_module_config_request\0\u{3}get_module_config_response\0\u{4}\u{2}get_canned_message_module_messages_request\0\u{3}get_canned_message_module_messages_response\0\u{3}get_device_metadata_request\0\u{3}get_device_metadata_response\0\u{3}get_ringtone_request\0\u{3}get_ringtone_response\0\u{3}get_device_connection_status_request\0\u{3}get_device_connection_status_response\0\u{3}set_ham_mode\0\u{3}get_node_remote_hardware_pins_request\0\u{3}get_node_remote_hardware_pins_response\0\u{3}enter_dfu_mode_request\0\u{3}delete_file_request\0\u{3}set_scale\0\u{3}backup_preferences\0\u{3}restore_preferences\0\u{3}remove_backup_preferences\0\u{3}send_input_event\0\u{4}\u{5}set_owner\0\u{3}set_channel\0\u{3}set_config\0\u{3}set_module_config\0\u{3}set_canned_message_module_messages\0\u{3}set_ringtone_message\0\u{3}remove_by_nodenum\0\u{3}set_favorite_node\0\u{3}remove_favorite_node\0\u{3}set_fixed_position\0\u{3}remove_fixed_position\0\u{3}set_time_only\0\u{3}get_ui_config_request\0\u{3}get_ui_config_response\0\u{3}store_ui_config\0\u{3}set_ignored_node\0\u{3}remove_ignored_node\0\u{3}toggle_muted_node\0\u{3}get_display_frame_request\0\u{3}set_display_mirror\0\u{4}\u{d}begin_edit_settings\0\u{3}commit_edit_settings\0\u{3}add_contact\0\u{3}key_verification\0\u{4}\u{1b}factory_reset_device\0\u{3}reboot_ota_seconds\0\u{3}exit_simulator\0\u{3}reboot_seconds\0\u{3}shutdown_seconds\0\u{3}factory_reset_config\0\u{3}nodedb_reset\0\u{3}session_passkey\0\u{3}ota_request\0\u{3}sensor_config\0\u{3}lockdown_auth\0\u{3}play_ringtone_request\0")
 
   fileprivate class _StorageClass {
     var _sessionPasskey: Data = Data()
@@ -2704,6 +2753,14 @@ nonisolated extension AdminMessage: SwiftProtobuf.Message, SwiftProtobuf._Messag
             _storage._payloadVariant = .lockdownAuth(v)
           }
         }()
+        case 105: try {
+          var v: Bool?
+          try decoder.decodeSingularBoolField(value: &v)
+          if let v = v {
+            if _storage._payloadVariant != nil {try decoder.handleConflictingOneOf()}
+            _storage._payloadVariant = .playRingtoneRequest(v)
+          }
+        }()
         default: break
         }
       }
@@ -2962,6 +3019,10 @@ nonisolated extension AdminMessage: SwiftProtobuf.Message, SwiftProtobuf._Messag
       case .lockdownAuth?: try {
         guard case .lockdownAuth(let v)? = _storage._payloadVariant else { preconditionFailure() }
         try visitor.visitSingularMessageField(value: v, fieldNumber: 104)
+      }()
+      case .playRingtoneRequest?: try {
+        guard case .playRingtoneRequest(let v)? = _storage._payloadVariant else { preconditionFailure() }
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 105)
       }()
       default: break
       }

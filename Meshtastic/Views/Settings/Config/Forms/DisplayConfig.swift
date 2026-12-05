@@ -58,7 +58,9 @@ struct DisplayConfig: View {
 			// carries a deprecated-since version. It still round-trips from the entity.
 			.init(F.compassNorthTop, "superseded by compass_orientation; only ever offered below the app's minimum firmware"),
 			.init(F.useLongNodeName, "not yet offered by this client; unlabelled upstream"),
-			.init(F.enableMessageBubbles, "not yet offered by this client; unlabelled upstream")
+			.init(F.enableMessageBubbles, "not yet offered by this client; unlabelled upstream"),
+			.init(F.bearingsViewRadar, "not yet offered by this client; no firmware release reads it yet"),
+			.init(F.radarFavoritesOnly, "not yet offered by this client; no firmware release reads it yet")
 		])
 	}
 

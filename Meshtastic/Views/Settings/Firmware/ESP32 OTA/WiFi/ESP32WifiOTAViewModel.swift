@@ -41,14 +41,25 @@ class ESP32WifiOTAViewModel: ObservableObject {
 		self.errorMessage = nil
 		self.deviceRefusal = nil
 		self.lastDeviceNotice = nil
+		self.lastReportableMessage = nil
 		self.otaState = .idle
 	}
 
 	/// End the update before any bytes are sent, and say why. The sheet shows
 	/// `statusMessage`, so the reason has to land there and not only in the log.
+	/// What kind of error ended the last attempt, for the update report.
+	private(set) var lastErrorClass: String?
+
+	/// What the update report may say about the last error. The screen can show
+	/// `error.localizedDescription`, but a file error's description names the file,
+	/// which the report must not carry.
+	private(set) var lastReportableMessage: String?
+
 	func reportFailure(_ message: String) {
+		lastErrorClass = "SetupFailed"
 		errorMessage = message
 		statusMessage = message
+		lastReportableMessage = message
 		otaState = .error
 	}
 
@@ -60,6 +71,7 @@ class ESP32WifiOTAViewModel: ObservableObject {
 			statusMessage = explanation
 			errorMessage = explanation
 			deviceRefusal = explanation
+			lastReportableMessage = explanation
 			otaState = .error
 		case .progress(let text):
 			statusMessage = text
@@ -70,7 +82,11 @@ class ESP32WifiOTAViewModel: ObservableObject {
 		}
 	}
 	
-	func startUpdate(host: String? = nil, firmwareUrl: URL, password: String? = nil) async {
+	/// - Parameter loaderName: The name the radio's OTA loader broadcasts, "Meshtastic_" and
+	///   four hex digits of its MAC address. A broadcast from a different address than `host`
+	///   is only trusted when it carries this name, so another radio updating on the same
+	///   network can't receive this radio's firmware.
+	func startUpdate(host: String? = nil, firmwareUrl: URL, password: String? = nil, loaderName: String? = nil) async {
 		guard otaState == .idle || otaState == .error else { return }
 
 		// A hostname here would be resolved again. Every node answers Meshtastic.local,
@@ -87,8 +103,10 @@ class ESP32WifiOTAViewModel: ObservableObject {
 		errorMessage = nil
 		deviceRefusal = nil
 		lastDeviceNotice = nil
+		lastReportableMessage = nil
 		statusMessage = "Starting..."
 		otaState = .waitingForConnection
+		var connectAttempts = 1
 		
 		do {
 			let (firmwareData, fileHash) = try await Task.detached(priority: .userInitiated) {
@@ -98,27 +116,32 @@ class ESP32WifiOTAViewModel: ObservableObject {
 				return (data, hash)
 			}.value
 			
-			let targetEndpoint: NWEndpoint
+			let loaderEndpoint: NWEndpoint
 			
 			// 1. Discovery / Connection Phase
 			if let manualHost = WifiOTAHandoffAddress.ipv4Literal(host) {
 				// The address was taken from the live socket before the reboot. Dial it as written.
 				Logger.services.info("[ESP OTA] Using manual host: \(manualHost, privacy: .private)")
-				targetEndpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(manualHost), port: port)
+				let handoffEndpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(manualHost), port: port)
 				
 				statusMessage = "Waiting for device..."
-				try await waitForManualHostReboot(endpoint: targetEndpoint)
+				loaderEndpoint = try await findLoader(handoff: handoffEndpoint, loaderName: loaderName)
 			} else {
 				statusMessage = "Scanning for device..."
 				Logger.services.info("[ESP OTA] Listening for UDP broadcast...")
-				targetEndpoint = try await discoverDevice()
+				loaderEndpoint = try await discoverDevice(within: connectionTimeout) { _, _ in true }
 			}
 			
 			// 2. Upload Phase
 			statusMessage = "Device ready. Negotiating..."
-			Logger.services.info("[ESP OTA] Device Ready at \(String(describing: targetEndpoint)). Starting Protocol.")
+			Logger.services.info("[ESP OTA] Device Ready at \(String(describing: loaderEndpoint)). Starting Protocol.")
 			
-			try await connectAndUpload(endpoint: targetEndpoint, data: firmwareData, fileHash: fileHash)
+			do {
+				try await connectAndUpload(endpoint: loaderEndpoint, data: firmwareData, fileHash: fileHash)
+			} catch let failure as WifiOTAConnectFailure {
+				connectAttempts = failure.attempts
+				throw failure.error
+			}
 			
 			// 3. Success
 			// Explicitly force progress to 1.0 to ensure Checkmark appears
@@ -128,10 +151,17 @@ class ESP32WifiOTAViewModel: ObservableObject {
 			Logger.services.info("[ESP OTA] Update Complete")
 			
 		} catch {
+			lastErrorClass = deviceRefusal != nil ? "DeviceRefusal" : FirmwareFlashAttempt.errorClass(of: error)
 			// The radio's own reason beats the timeout, which is only ever the symptom of it.
-			let reason = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription
+			let shown = deviceRefusal ?? lastDeviceNotice ?? error.localizedDescription
+			let reason = connectAttempts > 1
+				? String(localized: "\(shown) (after \(connectAttempts) tries)", comment: "Firmware update error after several tries; the error, then the number of tries")
+				: shown
 			Logger.services.error("[ESP OTA] Error: \(reason, privacy: .public)")
 			errorMessage = reason
+			// The report reads the same in every language.
+			let reportable = deviceRefusal ?? lastDeviceNotice ?? FirmwareFlashAttempt.reportableMessage(of: error)
+			lastReportableMessage = connectAttempts > 1 ? "\(reportable) (after \(connectAttempts) tries)" : reportable
 			statusMessage = deviceRefusal ?? "Failed"
 			otaState = .error
 		}
@@ -139,13 +169,42 @@ class ESP32WifiOTAViewModel: ObservableObject {
 	
 	// MARK: - TCP Protocol Logic
 	
+	/// Opens the TCP connection to the loader, trying again when it is refused, unreachable or
+	/// slow. The loader can still be starting its listener when the address first answers.
+	private func openConnection(to endpoint: NWEndpoint) async throws -> NWConnection {
+		var attempt = 1
+		while true {
+			try Task.checkCancellation()
+			if attempt > 1 {
+				statusMessage = String(
+					localized: "Connecting (attempt \(attempt) of \(WifiOTATimings.connectAttempts))…",
+					comment: "Firmware update status while looking for the radio again; the attempt number, then the number of attempts"
+				)
+			}
+			let connection = NWConnection(to: endpoint, using: .tcp)
+			do {
+				try await Self.waitForConnectionReady(connection, timeout: WifiOTATimings.connectTimeout)
+				return connection
+			} catch {
+				connection.cancel()
+				guard WifiOTARetry.shouldRetry(after: error, attempt: attempt) else {
+					throw WifiOTAConnectFailure(error: error, attempts: attempt)
+				}
+				Logger.services.warning("[ESP OTA] Connection try \(attempt) of \(WifiOTATimings.connectAttempts) failed: \(error.localizedDescription, privacy: .public)")
+				do {
+					try await Task.sleep(for: WifiOTATimings.retryDelay)
+				} catch {
+					throw WifiOTAConnectFailure(error: error, attempts: attempt)
+				}
+				attempt += 1
+			}
+		}
+	}
+
 	private func connectAndUpload(endpoint: NWEndpoint, data: Data, fileHash: String) async throws {
-		let connection = NWConnection(to: endpoint, using: .tcp)
-		let reader = AsyncLineReader(connection: connection)
-		
 		// 1. Establish TCP Connection
-		connection.start(queue: .global())
-		try await waitForConnectionReady(connection)
+		let connection = try await openConnection(to: endpoint)
+		let reader = AsyncLineReader(connection: connection)
 		
 		// 2. Prepare Command
 		let command = "OTA \(data.count) \(fileHash)\n"
@@ -274,6 +333,39 @@ class ESP32WifiOTAViewModel: ObservableObject {
 	
 	// MARK: - Helpers
 	
+	/// Waits for the loader to answer at the address the radio had before the reboot, and at the
+	/// same time listens for the loader's broadcast. The broadcast wins if it comes first, which
+	/// covers a router that hands the radio a new address when it restarts. A broadcast from a
+	/// different address only counts when it names this radio's loader.
+	private func findLoader(handoff endpoint: NWEndpoint, loaderName: String?) async throws -> NWEndpoint {
+		guard case .hostPort(let handoffHost, _) = endpoint else {
+			try await waitForManualHostReboot(endpoint: endpoint)
+			return endpoint
+		}
+		return try await withThrowingTaskGroup(of: NWEndpoint?.self) { group in
+			group.addTask {
+				try await self.waitForManualHostReboot(endpoint: endpoint)
+				return endpoint
+			}
+			group.addTask {
+				// A listener that can't start, or hears nothing, leaves the address to answer.
+				try? await self.discoverDevice(within: self.connectionTimeout) { sender, message in
+					WifiOTABeacon.isFromRadio(message, sender: sender, radioHost: handoffHost, loaderName: loaderName)
+				}
+			}
+			defer { group.cancelAll() }
+			while let found = try await group.next() {
+				if let found {
+					if found != endpoint {
+						Logger.services.info("[ESP OTA] The loader announced a different address than the radio had")
+					}
+					return found
+				}
+			}
+			throw OTAError.timeout
+		}
+	}
+
 	private func waitForManualHostReboot(endpoint: NWEndpoint) async throws {
 		let deadline = Date().addingTimeInterval(connectionTimeout)
 		while Date() < deadline {
@@ -284,64 +376,65 @@ class ESP32WifiOTAViewModel: ObservableObject {
 		throw OTAError.timeout
 	}
 	
+	/// Whether the loader accepts a connection yet. Bounded, so a connection that never leaves
+	/// preparing can't stall the wait.
 	private func probeTcpConnection(endpoint: NWEndpoint) async -> Bool {
 		let connection = NWConnection(to: endpoint, using: .tcp)
-		return await withCheckedContinuation { continuation in
-			var hasResumed = false
-			connection.stateUpdateHandler = { state in
-				if hasResumed { return }
-				switch state {
-				case .ready:
-					hasResumed = true
-					connection.cancel()
-					continuation.resume(returning: true)
-				case .failed, .waiting:
-					hasResumed = true
-					connection.cancel()
-					continuation.resume(returning: false)
-				default: break
-				}
-			}
-			connection.start(queue: .global())
+		defer { connection.cancel() }
+		do {
+			try await Self.waitForConnectionReady(connection, timeout: WifiOTATimings.probeTimeout)
+			return true
+		} catch {
+			return false
 		}
 	}
 	
-	private func discoverDevice() async throws -> NWEndpoint {
+	/// Listens for the loader's UDP broadcast and returns the loader's address on the update port.
+	/// Ends when the time is up or the task is cancelled.
+	private func discoverDevice(
+		within seconds: TimeInterval,
+		accepting accept: @escaping @Sendable (NWEndpoint.Host, String) -> Bool
+	) async throws -> NWEndpoint {
 		let parameters = NWParameters.udp
 		parameters.allowLocalEndpointReuse = true
 		let listener = try NWListener(using: parameters, on: port)
-		
-		return try await withCheckedThrowingContinuation { continuation in
-			let hasResumed = OSAllocatedUnfairLock(initialState: false)
-			listener.newConnectionHandler = { newConnection in
-				newConnection.start(queue: .global())
-				newConnection.receiveMessage { data, _, _, _ in
-					if let data = data, let message = String(data: data, encoding: .utf8) {
-						if message.hasPrefix("MeshtasticOTA") {
-							hasResumed.withLock { resumed in
-								if !resumed {
-									resumed = true
-									let endpoint = newConnection.endpoint
-									continuation.resume(returning: endpoint)
-									listener.cancel()
-								}
-							}
-						}
+		let updatePort = port
+		let slot = OSAllocatedUnfairLock<CheckedContinuation<NWEndpoint, Error>?>(initialState: nil)
+		let finish: @Sendable (Result<NWEndpoint, Error>) -> Void = { result in
+			let continuation = slot.withLock { state -> CheckedContinuation<NWEndpoint, Error>? in
+				defer { state = nil }
+				return state
+			}
+			guard let continuation else { return }
+			listener.cancel()
+			continuation.resume(with: result)
+		}
+
+		return try await withTaskCancellationHandler {
+			try await withCheckedThrowingContinuation { continuation in
+				slot.withLock { $0 = continuation }
+				if Task.isCancelled {
+					finish(.failure(CancellationError()))
+					return
+				}
+				listener.newConnectionHandler = { newConnection in
+					newConnection.start(queue: .global())
+					newConnection.receiveMessage { data, _, _, _ in
+						defer { newConnection.cancel() }
+						guard let data, let message = String(data: data, encoding: .utf8),
+							  WifiOTABeacon.matches(message) else { return }
+						// The broadcast comes from an arbitrary port; the loader listens on the update port.
+						guard case .hostPort(let host, _) = newConnection.endpoint, accept(host, message) else { return }
+						finish(.success(.hostPort(host: host, port: updatePort)))
 					}
-					newConnection.cancel()
+				}
+				listener.start(queue: .global())
+				DispatchQueue.global().asyncAfter(deadline: .now() + seconds) {
+					finish(.failure(OTAError.timeout))
 				}
 			}
-			listener.start(queue: .global())
-			Task {
-				try await Task.sleep(for: .seconds(connectionTimeout))
-				hasResumed.withLock { resumed in
-					if !resumed {
-						resumed = true
-						listener.cancel()
-						continuation.resume(throwing: OTAError.timeout)
-					}
-				}
-			}
+		} onCancel: {
+			finish(.failure(CancellationError()))
 		}
 	}
 	
@@ -349,24 +442,49 @@ class ESP32WifiOTAViewModel: ObservableObject {
 		await MainActor.run { block() }
 	}
 	
-	nonisolated private func waitForConnectionReady(_ connection: NWConnection) async throws {
-		try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-			var didResume = false
-			connection.stateUpdateHandler = { state in
-				if didResume { return }
-				switch state {
-				case .ready:
-					didResume = true
-					continuation.resume()
-				case .failed(let err):
-					didResume = true
-					continuation.resume(throwing: err)
-				case .cancelled:
-					didResume = true
-					continuation.resume(throwing: CancellationError())
-				default: break
+	/// Starts `connection` and waits for it to become ready. Ends on failure, on the time limit, or when the
+	/// task is cancelled, whatever the connection does. A connection the network stack keeps
+	/// retrying reports `.waiting` with its reason, such as connection refused, and that reason
+	/// is what a time-out reports.
+	nonisolated static func waitForConnectionReady(_ connection: NWConnection, timeout: TimeInterval) async throws {
+		let slot = OSAllocatedUnfairLock<CheckedContinuation<Void, Error>?>(initialState: nil)
+		let lastWaitingError = OSAllocatedUnfairLock<NWError?>(initialState: nil)
+		let finish: @Sendable (Result<Void, Error>) -> Void = { result in
+			let continuation = slot.withLock { state -> CheckedContinuation<Void, Error>? in
+				defer { state = nil }
+				return state
+			}
+			continuation?.resume(with: result)
+		}
+
+		try await withTaskCancellationHandler {
+			try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+				slot.withLock { $0 = continuation }
+				if Task.isCancelled {
+					finish(.failure(CancellationError()))
+					return
+				}
+				connection.stateUpdateHandler = { state in
+					switch state {
+					case .ready:
+						finish(.success(()))
+					case .failed(let error):
+						finish(.failure(error))
+					case .waiting(let error):
+						lastWaitingError.withLock { $0 = error }
+					case .cancelled:
+						finish(.failure(lastWaitingError.withLock { $0 } ?? OTAError.timeout))
+					default:
+						break
+					}
+				}
+				connection.start(queue: .global())
+				DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
+					finish(.failure(lastWaitingError.withLock { $0 } ?? OTAError.timeout))
 				}
 			}
+		} onCancel: {
+			finish(.failure(CancellationError()))
 		}
 	}
 	

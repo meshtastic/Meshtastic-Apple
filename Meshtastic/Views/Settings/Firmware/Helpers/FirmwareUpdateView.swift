@@ -55,6 +55,8 @@ struct FirmwareUpdateRadio {
 	let firmwareVersion: String?
 	/// The exact build going on, with its commit hash, for the Details log.
 	var firmwareBuild: String?
+	/// Which list the firmware came from, reported with the update's result.
+	var firmwareChannel: FirmwareFlashChannel = .unknown
 
 	/// The same radio with no firmware going on, for the bootloader and erase screens.
 	var withoutFirmware: FirmwareUpdateRadio {
@@ -71,6 +73,18 @@ extension EnvironmentValues {
 struct FirmwareUpdateCallout: Equatable {
 	let title: String
 	let message: String
+
+	/// Before an nRF52 update starts, when the radio reports a bootloader older than 2.6.0.
+	static let outdatedBootloader = FirmwareUpdateCallout(
+		title: String(localized: "This Radio's Bootloader Is Outdated", comment: "Firmware update screen warning before an update, when the radio's bootloader is older than 2.6.0"),
+		message: String(localized: "Bluetooth updates often fail on older bootloaders. Updating the bootloader over USB first makes this update much more likely to work.", comment: "Firmware update screen warning before an update, when the radio's bootloader is older than 2.6.0")
+	)
+
+	/// Before an nRF52 update starts, when the radio's Bluetooth pairing is No PIN.
+	static let noPinPairing = FirmwareUpdateCallout(
+		title: String(localized: "Turn On PIN Pairing First", comment: "Firmware update screen notice before an update, when the radio's Bluetooth pairing is set to No PIN"),
+		message: String(localized: "This radio's Bluetooth pairing is set to No PIN. Bluetooth updates don't work that way: the radio restarts into update mode, but the update never starts. Set pairing to Random PIN or Fixed PIN, then update.", comment: "Firmware update screen notice before an update, when the radio's Bluetooth pairing is set to No PIN")
+	)
 
 	/// After an nRF52 update failed before any firmware went across.
 	static let didNotEnterUpdateMode = FirmwareUpdateCallout(
@@ -114,6 +128,18 @@ struct FirmwareUpdateView: View {
 	var failureNotice: FirmwareUpdateCallout?
 	/// Opens the bootloader upgrade. When set, the failure callout offers it as the main action.
 	var onUpgradeBootloader: (() -> Void)?
+	/// A warning shown with the checklist before the update starts. With `onUpgradeBootloader`
+	/// set, the bootloader upgrade is offered next to Update.
+	var readyNotice: FirmwareUpdateCallout?
+	/// Offered after a failure: install the same firmware over USB instead.
+	var onUseUSB: (() -> Void)?
+	/// True while the USB firmware downloads.
+	var isPreparingUSB = false
+	/// Why the USB firmware couldn't be downloaded.
+	var usbError: String?
+	/// When set, the update can't start until a radio setting changes: this opens that setting
+	/// in place of Update, and `readyNotice` says why.
+	var onOpenBluetoothSettings: (() -> Void)?
 
 	@State private var showChirpyGame = false
 	@State private var showStopConfirmation = false
@@ -239,6 +265,21 @@ struct FirmwareUpdateView: View {
 				Image(systemName: "iphone")
 					.frame(width: 28)
 			}
+			if let readyNotice {
+				Label {
+					VStack(alignment: .leading, spacing: 2) {
+						Text(readyNotice.title)
+							.fontWeight(.semibold)
+							.foregroundStyle(.primary)
+						Text(readyNotice.message)
+					}
+				} icon: {
+					Image(systemName: "exclamationmark.triangle.fill")
+						.foregroundStyle(.orange)
+						.frame(width: 28)
+				}
+				.padding(.top, 4)
+			}
 		}
 		.font(.subheadline)
 		.foregroundStyle(.secondary)
@@ -252,7 +293,8 @@ struct FirmwareUpdateView: View {
 		switch stage {
 		case .failed where failureNotice != nil && onUpgradeBootloader != nil:
 			VStack(spacing: 10) {
-				upgradeBootloaderButton
+				upgradeBootloaderButton(prominent: true)
+				useUSBButton(prominent: false)
 				Button(action: onRetry) {
 					Label {
 						Text("Try Again", comment: "Button that restarts a firmware update that failed")
@@ -264,27 +306,57 @@ struct FirmwareUpdateView: View {
 				.buttonStyle(.bordered)
 				.controlSize(.large)
 			}
-		case .ready:
-			Button(action: onStart) {
-				Text("Update", comment: "Button that starts a firmware update")
-					.frame(maxWidth: .infinity)
-			}
-			.buttonStyle(.borderedProminent)
-			.tint(.accentFill)
-			.controlSize(.large)
-			.disabled(isStartDisabled)
-		case .failed:
-			Button(action: onRetry) {
+		case .ready where onOpenBluetoothSettings != nil:
+			Button {
+				onOpenBluetoothSettings?()
+			} label: {
 				Label {
-					Text("Try Again", comment: "Button that restarts a firmware update that failed")
+					Text("Open Bluetooth Settings", comment: "Button on the firmware update screen that opens the radio's Bluetooth settings when its pairing mode blocks the update")
 				} icon: {
-					Image(systemName: "arrow.clockwise")
+					Image(systemName: "gearshape")
 				}
 				.frame(maxWidth: .infinity)
 			}
 			.buttonStyle(.borderedProminent)
 			.tint(.accentFill)
 			.controlSize(.large)
+		case .ready:
+			VStack(spacing: 10) {
+				Button(action: onStart) {
+					Text("Update", comment: "Button that starts a firmware update")
+						.frame(maxWidth: .infinity)
+				}
+				.buttonStyle(.borderedProminent)
+				.tint(.accentFill)
+				.controlSize(.large)
+				.disabled(isStartDisabled)
+				if readyNotice != nil, onUpgradeBootloader != nil {
+					upgradeBootloaderButton(prominent: false)
+				}
+			}
+		case .failed:
+			// A radio that never went into update mode usually won't the next time either, so
+			// when the same release can go on over USB, that's the main action.
+			VStack(spacing: 10) {
+				useUSBButton(prominent: true)
+				let retry = Button(action: onRetry) {
+					Label {
+						Text("Try Again", comment: "Button that restarts a firmware update that failed")
+					} icon: {
+						Image(systemName: "arrow.clockwise")
+					}
+					.frame(maxWidth: .infinity)
+				}
+				.controlSize(.large)
+				if onUseUSB == nil {
+					retry
+						.buttonStyle(.borderedProminent)
+						.tint(.accentFill)
+				} else {
+					retry
+						.buttonStyle(.bordered)
+				}
+			}
 		case .done:
 			Button(action: onDismiss) {
 				Text("Done", comment: "Button that closes the firmware update screen after a successful update")
@@ -311,8 +383,9 @@ struct FirmwareUpdateView: View {
 		}
 	}
 
-	private var upgradeBootloaderButton: some View {
-		Button {
+	@ViewBuilder
+	private func upgradeBootloaderButton(prominent: Bool) -> some View {
+		let button = Button {
 			onUpgradeBootloader?()
 		} label: {
 			Label {
@@ -322,9 +395,52 @@ struct FirmwareUpdateView: View {
 			}
 			.frame(maxWidth: .infinity)
 		}
-		.buttonStyle(.borderedProminent)
-		.tint(.accentFill)
 		.controlSize(.large)
+		if prominent {
+			button
+				.buttonStyle(.borderedProminent)
+				.tint(.accentFill)
+		} else {
+			button
+				.buttonStyle(.bordered)
+		}
+	}
+
+	/// Installs the same firmware from the radio's USB drive instead of over Bluetooth.
+	@ViewBuilder
+	private func useUSBButton(prominent: Bool) -> some View {
+		if let onUseUSB {
+			VStack(spacing: 6) {
+				let button = Button(action: onUseUSB) {
+					Label {
+						Text("Update over USB Instead", comment: "Button on a failed Bluetooth firmware update that installs the same firmware from the radio's USB drive")
+					} icon: {
+						if isPreparingUSB {
+							ProgressView()
+						} else {
+							Image(systemName: "cable.connector")
+						}
+					}
+					.frame(maxWidth: .infinity)
+				}
+				.controlSize(.large)
+				.disabled(isPreparingUSB)
+				if prominent {
+					button
+						.buttonStyle(.borderedProminent)
+						.tint(.accentFill)
+				} else {
+					button
+						.buttonStyle(.bordered)
+				}
+				if let usbError {
+					Text(usbError)
+						.font(.footnote)
+						.foregroundStyle(.secondary)
+						.frame(maxWidth: .infinity, alignment: .leading)
+				}
+			}
+		}
 	}
 
 	// MARK: - Wording

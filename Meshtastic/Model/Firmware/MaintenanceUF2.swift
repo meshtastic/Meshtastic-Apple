@@ -507,7 +507,7 @@ enum OTAFIXBootloader {
 	// release assets. The API refresh can only replace it with a payload that passes
 	// structural validation.
 
-	static let bundledReleaseTag = "2.6.1"
+	static let bundledReleaseTag = "2.6.2"
 
 	private static let bundledBase =
 		"https://github.com/meshtastic/nRF52_Bootloader/releases/download/\(bundledReleaseTag)"
@@ -522,95 +522,95 @@ enum OTAFIXBootloader {
 	static let bundledImagesByBoardID: [String: MaintenanceUF2] = [
 		"HT-n5262": asset(
 			board: "heltec_t114",
-			sha256: "fa8e7efbccba744b1a4b3d4e91bffe88e41c105996b1808b84d6e24bf601f7d8"
+			sha256: "fc11216cf581055bffed37bbc9171a78c68ec3bc8b2303263b9131e91f17efbe"
 		),
 		"Heltec-T096-v1": asset(
 			board: "heltec_t096",
-			sha256: "527bc37852690686b6497e1065899148d8afcc2f8cdcd518f3f8dbd8f26584eb"
+			sha256: "4a3ae5b3846def2abee12e0849491f693a27c2e42f833d7ea502bb8863985029"
 		),
 		"Heltec-T1": asset(
 			board: "heltec_t1",
-			sha256: "407ae61720d6007d967a74e747ac31a1c96802d6effed811f9b4695f7ed49dce"
+			sha256: "338321e368e82ad8181531fe00044a0422adad2da4dca5e57019cc7768cb5fe0"
 		),
 		"MinewSemi-MX25LE01": asset(
 			board: "minewsemi_mx25le01",
-			sha256: "9a94b7d894b71c670cebd706d3a644ae4b5096c0e9289eb656d2d36e7298e84a"
+			sha256: "f0e0db1b0790a4834e6b096e43b4a89e1a5fe0fca522483d797e7aa33cc72018"
 		),
 		"TRACKER L1": asset(
 			board: "wio_tracker_l1",
-			sha256: "14328aa2af2ede884d99e89b7a446bdd922c9d1b69b0f6c265f4e1f1fe1d4bc2"
+			sha256: "d29c5f7028fca6b76f6df05036ad472cc21ff2a8b1c42ff097c28ff5d0e2c8c0"
 		),
 		"WisBlock-RAK3401-Board": asset(
 			board: "wiscore_rak3401",
-			sha256: "097de52d21f8b74a3a0faba1721655e801c532073880a4e00b71bed676bfef04"
+			sha256: "827fcd72150b69a5d117c4ae1c8cc82c9632aca282dd301e6383db3616144856"
 		),
 		"WisBlock-RAK4631-Board": asset(
 			board: "wiscore_rak4631_board",
-			sha256: "7df05403183a13bad75c216be956509566e427d84a5dbf157ab2f407ad76f61b"
+			sha256: "1b714899b3d1601f688eb8015bbc8a7f35f715223fbfc1ba1e21c620d2acc717"
 		),
 		"WisMesh-Tag": asset(
 			board: "wismesh_tag",
-			sha256: "0c5ae06d6672f4b9cfbcb7af92c58c13e7d51c872ab540b087297e1bd2a7d5fc"
+			sha256: "b6312ac6af3dd2c0a667c80f33b53c60a727bde069021cdb96b6c1bb1a74268d"
 		),
 		"muzi-Base-Board": asset(
 			board: "muzi_base",
-			sha256: "2d9b63183a14b13b20bfb43d2fff5ed33632dae769e5e31b6884927505b379e6"
+			sha256: "1efd1b9da11a497e5aa4651edf038ff7130037a5b2b3287e37292e8d66ae7bc2"
 		),
 		"nRF52840-MeshTracker-X1": asset(
 			board: "mesh_tracker_x1",
-			sha256: "1f42d23eb5b9f6152200e074c2be91a4b1e668de6da3090c8104874561ebf064"
+			sha256: "1e3207ab46f98ce16b808a9db2700f6d8e8d03042f6c1341c9fae976bae0dd6f"
 		),
 		"nRF52840-MeshTracker-X1-v1": asset(
 			board: "mesh_tracker_x1",
-			sha256: "1f42d23eb5b9f6152200e074c2be91a4b1e668de6da3090c8104874561ebf064"
+			sha256: "1e3207ab46f98ce16b808a9db2700f6d8e8d03042f6c1341c9fae976bae0dd6f"
 		),
 		"nRF52840-Meshtastic-Generic-S140v6": asset(
 			board: "meshtastic_6.1.1",
-			sha256: "20009bd55cde06f4d8f413eb83554db8182a5494a995ca4ff2856fddc4d25a20"
+			sha256: "3f66599d88a3793d3fb3ff463ec297f09c0599fe4b187c5e83d45c26c8ac681f"
 		),
 		"nRF52840-Meshtastic-Generic-S140v7": asset(
 			board: "meshtastic_7.3.0",
-			sha256: "28d926742b47342a7c87bcc3cbb27c7eeb0eec9b983fd979f86c06061b8a6f30"
+			sha256: "7b026161ad7533b0125bffca7a3e8d93356fd2aef36f044a98df61e7c2da3d2a"
 		),
 		"nRF52840-SeeedSenseCAPSolarP1-v1": asset(
 			board: "sensecap_solar_p1",
-			sha256: "74ad71fbdc532fc070bc786c1338c4b8adbc8ae3c0baa5a91ae51250b412d95f"
+			sha256: "4163063a1ad9f213c7234835e842c6686062a42c2bca26e429dedf3fb9fb654d"
 		),
 		"nRF52840-SeeedXiao-v1": asset(
 			board: "xiao_nrf52840_ble",
-			sha256: "2f6b164099ef0858a88d8f6432b70a76306cc6e6cd68788d62727a825f94f5ad"
+			sha256: "3ebd1cb9bb373de54c814d730e8048998cbe67f27ea7329082c5a32d000a4ee0"
 		),
 		"nRF52840-SeeedXiaoSense-v1": asset(
 			board: "xiao_nrf52840_ble_sense",
-			sha256: "188360565da4c2cab3f72de4508a9b8df21cfbe33ceda66c754d0f13ceacd292"
+			sha256: "441665fbe59aecd2e67f3742ccb29d9f5d49159be43548fee8cdd786aa01e9ad"
 		),
 		"nRF52840-T1000-E-v1": asset(
 			board: "t1000_e",
-			sha256: "54997a4fbd7b8560415e4fac54602d19abc23b717e92a405ba849f5db37b589c"
+			sha256: "9103af03dee887a25db8055e8753b5dfdb69de8b51158257c7d4d99b28b0c1cf"
 		),
 		"nRF52840-TEcho-v1": asset(
 			board: "lilygo_techo",
-			sha256: "e8b6f1387000636dc694c63eef3f4de93c8f1f3845f1138bc96b3c4921eb26a3"
+			sha256: "26476f6fe4db7d5febc668fddc0ccd2c1662c2f720bc755767dfb0aa8dcead3e"
 		),
 		"nRF52840-ThinkNode-M3-v1": asset(
 			board: "thinknode_m3",
-			sha256: "8123f035ee12803679db37b331e714d8ebd0a8af57c9546a2dd47ea8aec05773"
+			sha256: "600a9de3218d019b851a733b96405f9c9ea2337ec0979ec558ec82e6ecdd96ff"
 		),
 		"nRF52840-ThinkNodeM1-v1": asset(
 			board: "thinknode_m1",
-			sha256: "1e0c509b17689f3458676100201e277c74e18dd4bb47d44a738bb1e2a3dfc2c2"
+			sha256: "25835d9e2d8a611f627ff0603d697035dd3ce6a1754835aaf5864a9aca68bb0d"
 		),
 		"nRF52840-ThinkNodeM6-v1": asset(
 			board: "thinknode_m6",
-			sha256: "3fc3c5fcc0c7132e9e345477237aebc812e2e436e2daff006d2c0067b2df340d"
+			sha256: "95e87ed73d275662a487bbac2c2dff65cc0c66a931a01e773b9e70b821048880"
 		),
 		"nRF52840-WioTracker-L1-Pro-1W": asset(
 			board: "wio_tracker_l1_pro_1w",
-			sha256: "cc34b8d2177a3049e71b1ee84586dbc0ab7ecac58c7625e334fca6e750529a47"
+			sha256: "e33e4c8e27ebd0bd0430cb8ec1a139b936e7c6f9b20b4f11a9d527cec4c2e6fe"
 		),
 		"nRF52840-promicro": asset(
 			board: "promicro_nrf52840",
-			sha256: "d6d358cf84dc4ebd50e22d1ee505e5532d0c1b2b4a0de243d4f622a880d5a035"
+			sha256: "5992e99025c4375e7b3d56b154d67bcfb64188c7e92645835efabd3652d46516"
 		)
 	]
 

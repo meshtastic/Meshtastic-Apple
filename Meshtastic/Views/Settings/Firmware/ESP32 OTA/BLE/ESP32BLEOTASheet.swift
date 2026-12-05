@@ -14,9 +14,16 @@ struct ESP32BLEOTASheet: View {
 	@EnvironmentObject var accessoryManager: AccessoryManager
 	@Environment(\.dismiss) var dismiss
 	@Environment(\.modelContext) var context
+	@Environment(\.firmwareUpdateRadio) private var radio
 	@StateObject var ota = ESP32BLEOTAViewModel()
+	/// The update being reported to Datadog; a retry starts a new one.
+	@State private var attempt: FirmwareFlashAttempt?
 	
 	@State var rebootSuccessful = false
+	/// The radio as the app knew it before the reboot, so Try Again can reconnect to it.
+	@State private var otaDevice: Device?
+	/// The radio has to be reconnected before the next try, and hasn't been yet.
+	@State private var needsReconnect = false
 	
 	// The stuff we're updating, and the place we're updating it to
 	let binFileURL: URL
@@ -37,10 +44,14 @@ struct ESP32BLEOTASheet: View {
 			isStartDisabled: accessoryManager.activeDeviceNum == nil,
 			onStart: { startBLEProcess() },
 			onRetry: {
+				let mustRestartRadio = needsReconnect || (rebootSuccessful && !ota.reachedDevice)
 				var transaction = Transaction(animation: .none)
 				transaction.disablesAnimations = true
 				withTransaction(transaction) {
 					ota.retry()
+				}
+				if mustRestartRadio {
+					reconnectForRetry()
 				}
 			},
 			onDismiss: {
@@ -72,7 +83,20 @@ struct ESP32BLEOTASheet: View {
 			// re-send it, since by then the mesh connection is gone.
 			rebootSuccessful = false
 		}
+		.onChange(of: ota.otaStatus) { _, status in
+			switch status {
+			case .completed:
+				attempt?.succeeded()
+			case .error:
+				let errorClass = ota.deviceRefusal != nil ? "DeviceRefusal" : (ota.lastErrorClass ?? "OTAError")
+				attempt?.failed(errorClass: errorClass, message: ota.lastReportableMessage ?? ota.statusMessage, percentDone: ota.transferProgress)
+			default:
+				break
+			}
+		}
 		.onDisappear {
+			// Closed while the update was still going.
+			attempt?.cancelled(percentDone: ota.transferProgress)
 			Logger.services.info("📡 [ESP32 BLE OTA] Sheet dismissed (otaInProgress=\(accessoryManager.otaInProgress))")
 			otaTask?.cancel()
 			otaTask = nil
@@ -93,6 +117,53 @@ struct ESP32BLEOTASheet: View {
 	}
 	
 	// MARK: - Logic
+
+	/// The last try never reached the radio in update mode, and by now its OTA loader has
+	/// usually given up and booted back into the firmware. Sending the update again from
+	/// there needs the reboot command again, and that needs the radio connected, so reconnect
+	/// to it. The radio stays claimed for the update, which keeps this screen up; Update is
+	/// available again once the connection is back. If it can't reconnect, the screen fails
+	/// again with Try Again, which tries the reconnect again.
+	private func reconnectForRetry() {
+		rebootSuccessful = false
+		needsReconnect = true
+		guard let otaDevice else {
+			ota.reportReconnectFailure()
+			return
+		}
+		otaTask?.cancel()
+		otaTask = Task {
+			Logger.services.info("📡 [ESP32 BLE OTA] Reconnecting to the radio before trying again")
+			do {
+				try await accessoryManager.connect(to: otaDevice, retries: 5)
+				needsReconnect = false
+			} catch is CancellationError {
+				// The screen closed.
+			} catch {
+				Logger.services.error("📡 [ESP32 BLE OTA] Couldn't reconnect for another try: \(error.localizedDescription, privacy: .public)")
+				ota.reportReconnectFailure()
+			}
+		}
+	}
+
+	/// Waits for the radio to say it is restarting into update mode, or for the time limit.
+	/// Firmware that predates the confirmation says nothing, and then the update carries on
+	/// once the wait ends. A refusal is handled where notices arrive, which cancels this wait.
+	private static func awaitRebootConfirmation() async {
+		await withTaskGroup(of: Void.self) { group in
+			group.addTask {
+				for await notice in NotificationCenter.default.notifications(named: .otaDeviceNotice) {
+					guard let message = notice.object as? String else { continue }
+					if case .progress = OTARefusal.classify(message) { return }
+				}
+			}
+			group.addTask {
+				try? await Task.sleep(for: ESP32BLEOTATimings.rebootConfirmation)
+			}
+			await group.next()
+			group.cancelAll()
+		}
+	}
 	
 	private func startBLEProcess() {
 		// Safe unwrap of required data
@@ -101,7 +172,8 @@ struct ESP32BLEOTASheet: View {
 			  let user = connectedNode.user else {
 			return
 		}
-		
+		attempt = FirmwareFlashAttempt(radio: radio, method: .esp32Bluetooth)
+
 		otaTask = Task {
 			do {
 				if !rebootSuccessful {
@@ -122,14 +194,25 @@ struct ESP32BLEOTASheet: View {
 						return Data(digest)
 					}.value
 					
-					// 2. Send the reboot command via existing connection
+					// 2. Send the reboot command via existing connection. Listen for the radio's
+					// confirmation before sending, so a quick reply isn't missed.
+					otaDevice = accessoryManager.activeConnection?.device
+					let confirmation = Task { await Self.awaitRebootConfirmation() }
 					Logger.services.info("📡 [ESP32 BLE OTA] Step 2: sending reboot into OTA mode")
-					try await accessoryManager.sendRebootOta(fromUser: user, toUser: user, mode: .otaBle, otaHash: sha256Digest)
+					do {
+						try await accessoryManager.sendRebootOta(fromUser: user, toUser: user, mode: .otaBle, otaHash: sha256Digest)
+					} catch {
+						confirmation.cancel()
+						throw error
+					}
 					rebootSuccessful = true
-					Logger.services.info("📡 [ESP32 BLE OTA] Reboot command accepted")
-					
-					// Give some time for any final incoming notifications
-					try await Task.sleep(for: .seconds(1.0))
+					Logger.services.info("📡 [ESP32 BLE OTA] Reboot command accepted, waiting for the radio to confirm")
+					await withTaskCancellationHandler {
+						await confirmation.value
+					} onCancel: {
+						confirmation.cancel()
+					}
+					try Task.checkCancellation()
 
 					// 3. Disconnect app so the ViewModel can grab the new OTA-Mode advertisement
 					Logger.services.info("📡 [ESP32 BLE OTA] Step 3: disconnecting")
@@ -151,7 +234,7 @@ struct ESP32BLEOTASheet: View {
 				// sheet closes, not here: clearing the flag on completion lets the Firmware
 				// screen rebuild and dismiss the sheet before the result is read.
 				Logger.services.info("📡 [ESP32 BLE OTA] Step 4: starting the transfer")
-				await ota.startOTA(binURL: binFileURL, desiredPeripheral: peripheral?.identifier)
+				await ota.startOTA(binURL: binFileURL)
 				Logger.services.info("📡 [ESP32 BLE OTA] Transfer returned, status \(String(describing: ota.otaStatus), privacy: .public)")
 
 			} catch is CancellationError {
@@ -161,6 +244,7 @@ struct ESP32BLEOTASheet: View {
 				releaseRadio()
 			} catch {
 				Logger.services.error("📡 [ESP32 BLE OTA] Failed: \(error.localizedDescription, privacy: .public)")
+				attempt?.failed(errorClass: FirmwareFlashAttempt.errorClass(of: error), message: FirmwareFlashAttempt.reportableMessage(of: error), percentDone: 0)
 				releaseRadio()
 			}
 		}

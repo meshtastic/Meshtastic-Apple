@@ -13,7 +13,10 @@ struct ESP32WifiOTASheet: View {
 	@EnvironmentObject var accessoryManager: AccessoryManager
 	@Environment(\.dismiss) var dismiss
 	@Environment(\.modelContext) var context
+	@Environment(\.firmwareUpdateRadio) private var radio
 	@StateObject var ota = ESP32WifiOTAViewModel()
+	/// The update being reported to Datadog; a retry starts a new one.
+	@State private var attempt: FirmwareFlashAttempt?
 	
 	// The file we're updating, and the place we're updating it to
 	let binFileURL: URL
@@ -70,7 +73,20 @@ struct ESP32WifiOTASheet: View {
 			// must not re-send it, since by then the mesh connection is gone.
 			alreadyRebooted = false
 		}
+		.onChange(of: ota.otaState) { _, state in
+			switch state {
+			case .completed:
+				attempt?.succeeded()
+			case .error:
+				let errorClass = ota.deviceRefusal != nil ? "DeviceRefusal" : (ota.lastErrorClass ?? "OTAError")
+				attempt?.failed(errorClass: errorClass, message: ota.lastReportableMessage ?? ota.statusMessage, percentDone: ota.progress)
+			default:
+				break
+			}
+		}
 		.onDisappear {
+			// Closed while the update was still going.
+			attempt?.cancelled(percentDone: ota.progress)
 			Logger.services.info("📡 [ESP32 WiFi OTA] Sheet dismissed (otaInProgress=\(accessoryManager.otaInProgress))")
 			otaTask?.cancel()
 			otaTask = nil
@@ -98,7 +114,8 @@ struct ESP32WifiOTASheet: View {
 			  let user = connectedNode.user else {
 			return
 		}
-		
+		attempt = FirmwareFlashAttempt(radio: radio, method: .esp32WiFi)
+
 		otaTask = Task {
 			do {
 				// Read before Step 2. The reboot drops this socket, and the loader has no name to look up.
@@ -145,7 +162,11 @@ struct ESP32WifiOTASheet: View {
 
 				// Begin the HTTP update
 				Logger.services.info("📡 [ESP32 WiFi OTA] Step 4: starting the transfer")
-				await ota.startUpdate(host: otaHost, firmwareUrl: self.binFileURL)
+				await ota.startUpdate(
+					host: otaHost,
+					firmwareUrl: self.binFileURL,
+					loaderName: WifiOTABeacon.loaderName(forNodeNum: deviceNum)
+				)
 				Logger.services.info("📡 [ESP32 WiFi OTA] Transfer returned, state \(ota.otaState.rawValue, privacy: .public) error \(ota.errorMessage ?? "none", privacy: .public)")
 
 				// Attempt to reconnect after update. The reconnect needs the gate open, but
@@ -171,6 +192,7 @@ struct ESP32WifiOTASheet: View {
 				releaseRadio()
 			} catch {
 				Logger.services.error("📡 [ESP32 WiFi OTA] Failed: \(error.localizedDescription, privacy: .public)")
+				attempt?.failed(errorClass: FirmwareFlashAttempt.errorClass(of: error), message: FirmwareFlashAttempt.reportableMessage(of: error), percentDone: 0)
 				releaseRadio()
 			}
 		}

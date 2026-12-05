@@ -6,9 +6,11 @@
 //
 
 import Foundation
+import os
 import os.log
 import DatadogRUM
 import DatadogLogs
+import MeshtasticProtobufs
 import SwiftUI
 
 enum DataDogLoggableAction {
@@ -23,10 +25,26 @@ enum DataDogLoggableAction {
 	}
 }
 
-/// The radio facts carried on every RUM event.
+/// The radio facts carried on every RUM event. The keys and value formats match the Android
+/// app's, so one query covers both.
 enum RadioContextKey: String, CaseIterable {
-	case firmwareVersion
-	case hardwareModel
+	case firmwareVersion = "firmware_version"
+	case hardwareModel = "device_hardware"
+}
+
+extension HardwareModel {
+	/// The model as Android reports it to Datadog: the proto enum name, lowercased, with
+	/// dashes (`HELTEC_V3` becomes `heltec-v3`). Nil when the radio hasn't said.
+	var datadogName: String? {
+		guard self != .unset else { return nil }
+		var user = User()
+		user.hwModel = self
+		// SwiftProtobuf keeps enum proto names internal; text format is the public way to get one.
+		let text = user.textFormatString()
+		guard let name = text.split(separator: ":").last?.trimmingCharacters(in: .whitespacesAndNewlines),
+			  !name.isEmpty else { return nil }
+		return name.replacingOccurrences(of: "_", with: "-").lowercased()
+	}
 }
 
 struct DatadogLogger {
@@ -76,27 +94,28 @@ struct DatadogLogger {
 	// MARK: - Radio context
 
 	/// Facts about the radio the app is talking to, attached to every RUM event rather than
-	/// to one action.
+	/// to one action, so a crash, a hang or an error says which radio and firmware it was on.
 	///
-	/// These used to ride only on the `connect` action, which meant a crash, a hang or a view
-	/// carried no way to tell what the phone was connected to — the attributes existed on one
-	/// event per session and nowhere else. As global attributes they follow everything the SDK
-	/// reports until the radio goes away.
-	///
-	/// Set where each value becomes known rather than at the end of connect: the firmware
-	/// version arrives with the device metadata and the hardware model with the connected
-	/// node's info, and on a reconnect those can land after the connection is already up.
-	func setRadioContext(_ key: RadioContextKey, _ value: String?) {
-		guard let value, !value.isEmpty else {
-			RUMMonitor.shared().removeAttribute(forKey: key.rawValue)
-			return
-		}
+	/// Kept after the radio disconnects, as Android does, and replaced by the next radio's
+	/// values. A firmware update disconnects the radio before it can fail, and its error
+	/// should still say what was being updated.
+	func setRadioContext(_ key: RadioContextKey, _ value: String?, radio nodeNum: Int64) {
+		Self.switchRadio(to: nodeNum)
+		guard let value, !value.isEmpty else { return }
 		RUMMonitor.shared().addAttribute(forKey: key.rawValue, value: value)
 	}
 
-	/// Drops the radio facts when the link goes away, so the next session does not inherit
-	/// the last radio's version and model.
-	func clearRadioContext() {
+	/// The node number the attributes describe.
+	private static let radioNum = OSAllocatedUnfairLock<Int64?>(initialState: nil)
+
+	/// Drops the last radio's values when a different radio reports in, so one radio's model
+	/// is never paired with another's firmware. Reconnects to the same radio keep them.
+	private static func switchRadio(to nodeNum: Int64) {
+		let changed = radioNum.withLock { current in
+			defer { current = nodeNum }
+			return current != nil && current != nodeNum
+		}
+		guard changed else { return }
 		for key in RadioContextKey.allCases {
 			RUMMonitor.shared().removeAttribute(forKey: key.rawValue)
 		}

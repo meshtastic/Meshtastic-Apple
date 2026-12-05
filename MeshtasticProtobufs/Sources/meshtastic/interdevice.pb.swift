@@ -77,6 +77,12 @@ public nonisolated enum FileOperation: SwiftProtobuf.Enum, Swift.CaseIterable {
   case post // = 1
   case put // = 2
   case delete // = 3
+
+  /// Create a directory, parents included; OK when it already exists
+  case mkdir // = 4
+
+  /// Remove an empty directory; OK when it is already gone
+  case rmdir // = 5
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -89,6 +95,8 @@ public nonisolated enum FileOperation: SwiftProtobuf.Enum, Swift.CaseIterable {
     case 1: self = .post
     case 2: self = .put
     case 3: self = .delete
+    case 4: self = .mkdir
+    case 5: self = .rmdir
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -99,6 +107,8 @@ public nonisolated enum FileOperation: SwiftProtobuf.Enum, Swift.CaseIterable {
     case .post: return 1
     case .put: return 2
     case .delete: return 3
+    case .mkdir: return 4
+    case .rmdir: return 5
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -109,6 +119,8 @@ public nonisolated enum FileOperation: SwiftProtobuf.Enum, Swift.CaseIterable {
     .post,
     .put,
     .delete,
+    .mkdir,
+    .rmdir,
   ]
 
 }
@@ -133,8 +145,11 @@ public nonisolated enum FileStatus: SwiftProtobuf.Enum, Swift.CaseIterable {
   case fileOffsetConflict // = 5
   case fileIoError // = 6
 
-  /// path is a directory (GET) or not one (listing)
+  /// path is a directory (GET) or not one (listing, MKDIR, RMDIR)
   case fileNotAFile // = 7
+
+  /// RMDIR: the directory still has entries
+  case fileNotEmpty // = 8
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -151,6 +166,7 @@ public nonisolated enum FileStatus: SwiftProtobuf.Enum, Swift.CaseIterable {
     case 5: self = .fileOffsetConflict
     case 6: self = .fileIoError
     case 7: self = .fileNotAFile
+    case 8: self = .fileNotEmpty
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -165,6 +181,7 @@ public nonisolated enum FileStatus: SwiftProtobuf.Enum, Swift.CaseIterable {
     case .fileOffsetConflict: return 5
     case .fileIoError: return 6
     case .fileNotAFile: return 7
+    case .fileNotEmpty: return 8
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -179,6 +196,7 @@ public nonisolated enum FileStatus: SwiftProtobuf.Enum, Swift.CaseIterable {
     .fileOffsetConflict,
     .fileIoError,
     .fileNotAFile,
+    .fileNotEmpty,
   ]
 
 }
@@ -238,7 +256,7 @@ public nonisolated struct FileTransfer: Sendable {
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
-  /// File operation (GET, POST, PUT, DELETE)
+  /// File operation (GET, POST, PUT, DELETE, MKDIR, RMDIR)
   public var operation: FileOperation = .get
 
   /// Path of the file on the SD card
@@ -717,11 +735,11 @@ nonisolated extension InterdeviceVersion: SwiftProtobuf._ProtoNameProviding {
 }
 
 nonisolated extension FileOperation: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0GET\0\u{1}POST\0\u{1}PUT\0\u{1}DELETE\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0GET\0\u{1}POST\0\u{1}PUT\0\u{1}DELETE\0\u{1}MKDIR\0\u{1}RMDIR\0")
 }
 
 nonisolated extension FileStatus: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0FILE_UNSPECIFIED\0\u{1}FILE_OK\0\u{1}FILE_BUSY\0\u{1}FILE_NO_CARD\0\u{1}FILE_NOT_FOUND\0\u{1}FILE_OFFSET_CONFLICT\0\u{1}FILE_IO_ERROR\0\u{1}FILE_NOT_A_FILE\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0FILE_UNSPECIFIED\0\u{1}FILE_OK\0\u{1}FILE_BUSY\0\u{1}FILE_NO_CARD\0\u{1}FILE_NOT_FOUND\0\u{1}FILE_OFFSET_CONFLICT\0\u{1}FILE_IO_ERROR\0\u{1}FILE_NOT_A_FILE\0\u{1}FILE_NOT_EMPTY\0")
 }
 
 nonisolated extension SdCommand: SwiftProtobuf._ProtoNameProviding {
