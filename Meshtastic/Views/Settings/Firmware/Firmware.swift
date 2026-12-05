@@ -331,7 +331,7 @@ private struct FirmwareContentView: View {
 				.environment(\.firmwareUpdateRadio, maintenanceRadio)
 		}
 		.hostedSheet(item: $bleBootloaderJob) { job in
-			BLEBootloaderUpgradeView(package: job.package, firmware: job.firmware)
+			BLEBootloaderUpgradeView(package: job.package, firmware: job.firmware, onOpenBluetoothSettings: openBluetoothSettings)
 				.environment(\.firmwareUpdateRadio, updateRadio(for: job.firmware.localUrl, channel: .stable))
 				// Runs for minutes and can't be backed out of partway; it stays in the app window.
 				.hostedWindowOnly()

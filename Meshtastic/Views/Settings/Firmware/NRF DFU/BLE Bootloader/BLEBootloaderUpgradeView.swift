@@ -17,9 +17,18 @@ struct BLEBootloaderUpgradeView: View {
 	/// The update being reported to Datadog; a retry starts a new one.
 	@State private var attempt: FirmwareFlashAttempt?
 	@State private var showStopConfirmation = false
+	/// Set when the radio's Bluetooth pairing is No PIN, which keeps a Bluetooth update from
+	/// starting. The upgrade isn't offered; this opens the Bluetooth settings after the sheet closes.
+	private let onOpenBluetoothSettings: (() -> Void)?
 
-	init(package: BLEBootloaderPackage, firmware: FirmwareFile) {
+	init(package: BLEBootloaderPackage, firmware: FirmwareFile, onOpenBluetoothSettings: (() -> Void)? = nil) {
 		_model = StateObject(wrappedValue: BLEBootloaderUpgradeModel(package: package, firmware: firmware))
+		self.onOpenBluetoothSettings = onOpenBluetoothSettings
+	}
+
+	/// The upgrade hasn't started and the radio's pairing mode keeps it from working.
+	private var isBlockedByPairing: Bool {
+		model.stage == .ready && onOpenBluetoothSettings != nil
 	}
 
 	var body: some View {
@@ -47,7 +56,7 @@ struct BLEBootloaderUpgradeView: View {
 				}
 			}
 			actions
-			if model.stage == .ready {
+			if model.stage == .ready, !isBlockedByPairing {
 				FirmwareUpdateNotes(notes: [
 					String(localized: "Unplug the radio's USB cable first. With a cable attached, the new bootloader waits on USB instead of Bluetooth.", comment: "Note on the Bluetooth bootloader update screen"),
 					String(localized: "It takes about ten minutes. Keep your phone near the radio and the app open until it finishes.", comment: "Note on the Bluetooth bootloader update screen"),
@@ -110,6 +119,8 @@ struct BLEBootloaderUpgradeView: View {
 
 	private var title: String {
 		switch model.stage {
+		case .ready where isBlockedByPairing:
+			return FirmwareUpdateCallout.noPinPairing.title
 		case .ready:
 			return String(localized: "Upgrade the Bootloader over Bluetooth", comment: "Bluetooth bootloader update screen title before it starts")
 		case .downloading:
@@ -133,6 +144,8 @@ struct BLEBootloaderUpgradeView: View {
 
 	private var message: String {
 		switch model.stage {
+		case .ready where isBlockedByPairing:
+			return FirmwareUpdateCallout.noPinPairing.message
 		case .ready:
 			return String(
 				localized: "Installs Meshtastic nRF52 Bootloader \(model.package.version) for faster, more reliable Bluetooth updates, then reinstalls the firmware.",
@@ -163,6 +176,21 @@ struct BLEBootloaderUpgradeView: View {
 	@ViewBuilder
 	private var actions: some View {
 		switch model.stage {
+		case .ready where isBlockedByPairing:
+			Button {
+				dismiss()
+				onOpenBluetoothSettings?()
+			} label: {
+				Label {
+					Text("Open Bluetooth Settings", comment: "Button on the firmware update screen that opens the radio's Bluetooth settings when its pairing mode blocks the update")
+				} icon: {
+					Image(systemName: "gearshape")
+				}
+				.frame(maxWidth: .infinity)
+			}
+			.buttonStyle(.borderedProminent)
+			.tint(.accentFill)
+			.controlSize(.large)
 		case .ready:
 			Button(action: start) {
 				Text("Upgrade Bootloader", comment: "Button that starts the Bluetooth bootloader update")
