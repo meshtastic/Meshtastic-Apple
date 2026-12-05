@@ -55,6 +55,12 @@ struct BootloaderUpgradeView: View {
 				if phase == .installing {
 					FirmwareUpdateProgressBar(progress: 0, isIndeterminate: true)
 						.accessibilityLabel(cardTitle)
+				} else {
+					FirmwareUpdateLearnMore(notes: [
+						.init(symbol: "checkmark.shield", text: String(localized: "The download is checked against a known checksum before anything is written.", comment: "Note on the bootloader update screen")),
+						.init(symbol: "arrow.clockwise", text: String(localized: "After the file is written the radio installs the bootloader and restarts. Its drive disappears and comes back.", comment: "Note on the bootloader update screen")),
+						.init(symbol: "xmark.shield", text: String(localized: "If the board isn't recognized, nothing is written. A bootloader for the wrong board can't be fixed over USB.", comment: "Note on the bootloader update screen"))
+					])
 				}
 			}
 
@@ -94,12 +100,6 @@ struct BootloaderUpgradeView: View {
 				.controlSize(.large)
 				.disabled(!isResolved)
 			}
-
-			FirmwareUpdateNotes(notes: [
-				String(localized: "The download is checked against a known checksum before anything is written.", comment: "Note on the bootloader update screen"),
-				String(localized: "After the file is written the radio installs the bootloader and restarts. Its drive disappears and comes back.", comment: "Note on the bootloader update screen"),
-				String(localized: "If the board isn't recognized, nothing is written. A bootloader for the wrong board can't be fixed over USB.", comment: "Note on the bootloader update screen")
-			])
 		}
 		.fileImporter(
 			isPresented: $isPickingDrive,

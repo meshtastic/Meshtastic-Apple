@@ -184,23 +184,6 @@ struct FirmwareUpdateLearnMore: View {
 	}
 }
 
-struct FirmwareUpdateNotes: View {
-	let notes: [String]
-
-	var body: some View {
-		VStack(alignment: .leading, spacing: 6) {
-			ForEach(notes, id: \.self) { note in
-				Text(note)
-					.fixedSize(horizontal: false, vertical: true)
-			}
-		}
-		.font(.footnote)
-		.foregroundStyle(.secondary)
-		.frame(maxWidth: .infinity, alignment: .leading)
-		.padding(.horizontal, 4)
-	}
-}
-
 /// The USB screens' first step: get the radio into update mode, where it shows up as a drive.
 struct FirmwareUSBUpdateModeStep: View {
 	@EnvironmentObject private var accessoryManager: AccessoryManager

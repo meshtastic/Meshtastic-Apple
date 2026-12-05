@@ -63,6 +63,11 @@ struct FactoryEraseView: View {
 				if phase == .installing {
 					FirmwareUpdateProgressBar(progress: 0, isIndeterminate: true)
 						.accessibilityLabel(cardTitle)
+				} else {
+					FirmwareUpdateLearnMore(notes: [
+						.init(symbol: "checkmark.shield", text: String(localized: "The download is checked against a known checksum, and against what the drive reported, before anything is written.", comment: "Note on the factory erase screen")),
+						.init(symbol: "arrow.clockwise", text: String(localized: "After the file is written the radio erases itself. Its drive disappears and comes back a couple of seconds later.", comment: "Note on the factory erase screen"))
+					])
 				}
 			}
 
@@ -102,11 +107,6 @@ struct FactoryEraseView: View {
 				.controlSize(.large)
 				.disabled(!isResolved)
 			}
-
-			FirmwareUpdateNotes(notes: [
-				String(localized: "The download is checked against a known checksum, and against what the drive reported, before anything is written.", comment: "Note on the factory erase screen"),
-				String(localized: "After the file is written the radio erases itself. Its drive disappears and comes back a couple of seconds later.", comment: "Note on the factory erase screen")
-			])
 		}
 		.fileImporter(
 			isPresented: $isPickingDrive,
