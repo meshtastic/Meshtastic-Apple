@@ -75,11 +75,13 @@ struct SupportedHardwareBadge: View {
 		if let activelySupported = presentation?.activelySupported {
 			Label {
 				Text(activelySupported ? "Supported Device" : "Unsupported Device")
+					.font(.subheadline)
 			} icon: {
 				Image(systemName: activelySupported ? "checkmark.seal.fill" : "x.circle")
 					.foregroundStyle(activelySupported ? .green : .red)
 			}
-			.font(.subheadline)
+			// The seal keeps this size; only the text is a size larger.
+			.font(.caption)
 			.foregroundStyle(.secondary)
 		}
 	}
