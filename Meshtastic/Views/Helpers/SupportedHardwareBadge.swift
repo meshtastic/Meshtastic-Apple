@@ -74,12 +74,12 @@ struct SupportedHardwareBadge: View {
 	private var inlineBody: some View {
 		if let activelySupported = presentation?.activelySupported {
 			Label {
-				Text(activelySupported ? "Supported" : "Unsupported")
+				Text(activelySupported ? "Supported Device" : "Unsupported Device")
 			} icon: {
 				Image(systemName: activelySupported ? "checkmark.seal.fill" : "x.circle")
 					.foregroundStyle(activelySupported ? .green : .red)
 			}
-			.font(.caption)
+			.font(.subheadline)
 			.foregroundStyle(.secondary)
 		}
 	}

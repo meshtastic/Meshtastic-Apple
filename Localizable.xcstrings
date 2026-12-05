@@ -14139,6 +14139,9 @@
         }
       }
     },
+    "Supported Device" : {
+      "comment" : "Under the radio's name on the Firmware Updates card: whether the hardware is actively supported"
+    },
     "Tap Save Firmware, go back to Locations in the file picker, choose the radio's drive and tap Save." : {
       "comment" : "USB firmware update step: how to save the file onto the radio's drive",
       "localizations" : {
@@ -17091,6 +17094,9 @@
           }
         }
       }
+    },
+    "Unsupported Device" : {
+      "comment" : "Under the radio's name on the Firmware Updates card: whether the hardware is actively supported"
     },
     "Up to date with the latest alpha release" : {
       "comment" : "Firmware Updates card when the radio runs the latest alpha release"
