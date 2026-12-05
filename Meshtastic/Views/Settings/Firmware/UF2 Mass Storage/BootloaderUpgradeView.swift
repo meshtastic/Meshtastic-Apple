@@ -253,8 +253,7 @@ struct BootloaderUpgradeView: View {
 					attempt.failed(errorClass: "ChecksumMismatch", message: "downloaded image did not match its pinned checksum", percentDone: 0)
 					return
 				}
-				let destination = driveURL.appendingPathComponent(image.fileName)
-				try data.write(to: destination)
+				try await UF2DriveWrite.write(data, named: image.fileName, to: driveURL)
 				Logger.services.info("Wrote OTAFIX bootloader \(image.fileName, privacy: .public) to the device drive")
 				phase = .done(fileName: image.fileName)
 				// Written to the drive; the app can't see the radio take it.
