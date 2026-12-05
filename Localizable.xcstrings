@@ -9799,6 +9799,9 @@
         }
       }
     },
+    "More Info" : {
+      "comment" : "Disclosure at the bottom of the Firmware Updates card that shows the radio's build target, architecture and region"
+    },
     "More than one radio nearby is waiting in its bootloader, and the app can't tell which is yours. Nothing was written. Move away from the others and try again." : {
       "comment" : "Bluetooth bootloader upgrade stopped because several radios were in their bootloaders nearby"
     },

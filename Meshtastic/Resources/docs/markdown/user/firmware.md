@@ -18,7 +18,7 @@ Opening the screen fetches the release list and the hardware catalog. Previously
 
 Neither fetch is rate limited, because both are cached: opening the screen repeatedly is served from the cache or answered with an empty "not modified" reply rather than downloading the lists again.
 
-**Advanced**, under the card, opens to show the radio's PlatformIO target, processor architecture and intended LoRa region. A warning about the region shows under it even while it's closed.
+**More Info**, at the bottom of the card, opens to show the radio's PlatformIO target, processor architecture and intended LoRa region. A warning about the region shows under the card even while it's closed.
 
 Images for supported hardware ship with the app, so the picture appears even without an internet connection. A radio reporting a specialized firmware target with its own artwork gets that artwork; otherwise the app shows the base hardware image. If no image is available for your hardware, the screen leaves the picture out instead of showing an empty space.
 

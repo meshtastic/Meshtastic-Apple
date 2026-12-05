@@ -237,6 +237,20 @@ private struct FirmwareContentView: View {
 						SupportedHardwareBadge(hwModelId: hardware.hwModel, inline: true)
 					}
 					updateStatus
+					// Details for troubleshooting; the card already shows the name and version.
+					DisclosureGroup(isExpanded: $showsAdvanced) {
+						VStack(spacing: 8) {
+							LabeledContent("Platform IO", value: node.myInfo?.pioEnv ?? "Unknown".localized)
+							LabeledContent("Architecture", value: hardware.architecture ?? "Unknown".localized)
+							LabeledContent("Intended LoRa Region", value: intendedRegionLabel)
+						}
+						.font(.subheadline)
+						.padding(.top, 8)
+					} label: {
+						Text("More Info", comment: "Disclosure at the bottom of the Firmware Updates card that shows the radio's build target, architecture and region")
+							.font(.subheadline)
+					}
+					.padding(.horizontal, 8)
 				}
 				.padding(.vertical, 8)
 				.frame(maxWidth: .infinity)
@@ -244,17 +258,6 @@ private struct FirmwareContentView: View {
 				.listRowInsets(EdgeInsets(top: 11, leading: 12, bottom: 11, trailing: 12))
 				// Rounded rectangles, not the default capsule, to match the update screen.
 				.buttonBorderShape(.roundedRectangle(radius: 12))
-			}
-
-			Section {
-				// Details for troubleshooting; the card above already shows the name and version.
-				DisclosureGroup(isExpanded: $showsAdvanced) {
-					LabeledContent("Platform IO", value: node.myInfo?.pioEnv ?? "Unknown".localized)
-					LabeledContent("Architecture", value: hardware.architecture ?? "Unknown".localized)
-					LabeledContent("Intended LoRa Region", value: intendedRegionLabel)
-				} label: {
-					Text("Advanced")
-				}
 			} footer: {
 				if shouldShowRegionUnsetWarning {
 					Label("Set a LoRa region before installing firmware.", systemImage: "exclamationmark.triangle.fill")
