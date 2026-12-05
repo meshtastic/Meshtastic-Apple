@@ -2997,6 +2997,7 @@
         }
       }
     },
+    "Anyone who scans this label can pair with the radio. The PIN is only in the code, never printed as text." : {},
     "Applies to the next key" : {
       "localizations" : {
         "de" : {
@@ -5144,6 +5145,7 @@
         }
       }
     },
+    "Connect label preview for %@" : {},
     "Connect the radio with a USB cable. If it's connected to the app, tap the button. Otherwise press its reset button twice quickly. It shows up as a USB drive." : {
       "comment" : "Firmware USB screen step: how to put the radio in update mode",
       "localizations" : {
@@ -5815,6 +5817,9 @@
           }
         }
       }
+    },
+    "Connects over %@" : {
+      "comment" : "Printed connect label: how scanning connects, e.g. Connects over Bluetooth"
     },
     "Could not open the session (%@). The node must list your radio's public key as an admin key, and be in range." : {
       "localizations" : {
@@ -8239,6 +8244,9 @@
         }
       }
     },
+    "Ethernet" : {
+      "comment" : "Printed connect label: how scanning connects"
+    },
     "Evacuate" : {
       "comment" : "CO2 level of 30000 ppm or more",
       "localizations" : {
@@ -9051,6 +9059,7 @@
         }
       }
     },
+    "Include PIN" : {},
     "Install Bootloader" : {
       "comment" : "Button that writes the bootloader file onto the radio's drive",
       "localizations" : {
@@ -9585,6 +9594,7 @@
         }
       }
     },
+    "Label" : {},
     "Label Length" : {
       "comment" : "Label printing sheet: picker for 30 or 40 mm labels",
       "localizations" : {
@@ -9851,6 +9861,9 @@
           }
         }
       }
+    },
+    "Name Tag" : {
+      "comment" : "Label printing sheet: the contact name tag label"
     },
     "Name tag preview for %@" : {
       "comment" : "VoiceOver: preview of a name tag; the argument is the node's long name",
@@ -10476,6 +10489,12 @@
           }
         }
       }
+    },
+    "PIN" : {
+      "comment" : "Printed connect label: short form of PIN included"
+    },
+    "PIN included" : {
+      "comment" : "Printed connect label: the pairing PIN is in the QR"
     },
     "Packets Received" : {
       "comment" : "Mesh Status widget reading",
@@ -12984,6 +13003,9 @@
         }
       }
     },
+    "SCAN TO CONNECT" : {
+      "comment" : "Printed connect label header"
+    },
     "Save Firmware" : {
       "comment" : "Button that saves the firmware file onto the radio's USB drive",
       "localizations" : {
@@ -13161,6 +13183,9 @@
           }
         }
       }
+    },
+    "Scan to Connect" : {
+      "comment" : "Label printing sheet: the connect label, which connects to the radio when scanned"
     },
     "Searching the Maps" : {
       "comment" : "Cinema loading card: title while the downloaded maps are searched for summits, coastline or buildings",
@@ -16260,6 +16285,9 @@
         }
       }
     },
+    "The radio's address makes a QR too dense for this label." : {
+      "comment" : "Label printing: the connect label's QR is too big to print"
+    },
     "The radio restarts as soon as the file is written, so the file picker may say it couldn't save. That's expected." : {
       "comment" : "Note on the USB firmware update screen",
       "localizations" : {
@@ -17701,6 +17729,9 @@
           }
         }
       }
+    },
+    "Wi-Fi" : {
+      "comment" : "Printed connect label: how scanning connects"
     },
     "Wrote %@. The radio is installing the bootloader and restarts on its own." : {
       "comment" : "Bootloader update screen message after the file is written; the file name",

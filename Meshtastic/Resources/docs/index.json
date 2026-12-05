@@ -396,37 +396,37 @@
         "navOrder": 4,
         "keywords": [
             "node",
-            "nodes",
             "radio",
+            "nodes",
+            "name",
+            "device",
             "contact",
             "shows",
             "key",
-            "device",
-            "name",
             "from",
             "screen",
             "only",
             "firmware",
             "heard",
-            "public",
             "app",
+            "public",
             "one",
             "model",
             "list",
             "messages",
-            "mesh",
             "long",
+            "tag",
+            "mesh",
             "hardware",
+            "connected",
             "open",
             "direct",
             "detail",
+            "also",
             "under",
-            "tag",
-            "shown",
-            "row",
-            "connected"
+            "shown"
         ],
-        "charCount": 24564
+        "charCount": 25560
     },
     {
         "id": "settings",
@@ -785,8 +785,8 @@
         "section": "user",
         "navOrder": 0,
         "keywords": [
-            "nov",
             "radio",
+            "nov",
             "map",
             "cinema",
             "apple",
@@ -798,10 +798,10 @@
             "screen",
             "node",
             "new",
-            "update",
-            "now",
             "nodes",
             "bluetooth",
+            "update",
+            "now",
             "updates",
             "one",
             "messages",
@@ -814,9 +814,9 @@
             "jun",
             "channel",
             "page",
-            "lookout"
+            "opens"
         ],
-        "charCount": 19717
+        "charCount": 19925
     },
     {
         "id": "adding-features",

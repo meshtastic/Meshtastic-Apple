@@ -65,7 +65,9 @@ enum NameTagRenderer {
 	private static let bandPx = 22
 	private static let markPx = 18
 
-	static func image(for content: NameTagContent, lengthDots length: Int) -> CGImage? {
+	/// `header` replaces HELLO MY NODE IS in the band, and `footers` the node ID on the bottom
+	/// row (the first that fits at a readable size), for the connect label.
+	static func image(for content: NameTagContent, lengthDots length: Int, header: String? = nil, footers: [String] = []) -> CGImage? {
 		let across = headDots
 		guard let canvas = NameTagCanvas(width: length, height: across) else { return nil }
 		let e = edgePx
@@ -89,12 +91,15 @@ enum NameTagRenderer {
 		let x = endPx + qrWidth + 6
 		let width = length - x - endPx
 		let narrow = width < narrowPx
+		// The name tag's band starts at 40 mm. A connect label keeps its band at 30 mm too,
+		// since the band is what says scanning connects; the names shrink to fit under it.
+		let showsBand = !narrow || header != nil
 
 		let top: Int
-		if narrow {
+		if !showsBand {
 			top = e
 		} else {
-			canvas.band(in: CGRect(x: x, y: e, width: width, height: bandPx), text: String(localized: "HELLO MY NODE IS", comment: "Printed name tag header"), size: 21)
+			canvas.band(in: CGRect(x: x, y: e, width: width, height: bandPx), text: header ?? String(localized: "HELLO MY NODE IS", comment: "Printed name tag header"), size: 21)
 			top = e + bandPx
 		}
 
@@ -119,7 +124,7 @@ enum NameTagRenderer {
 			let flairWidth = Int(canvas.width(of: flair, size: flairSize))
 			let flairX = length - endPx - markWidth - 4 - flairWidth
 			canvas.draw(flair, x: x, yCenter: rowY - 1, size: flairSize, startingAt: flairX)
-			let (idText, idSize) = canvas.fit(nid, maxWidth: flairX - x - 4, size: 16)
+			let (idText, idSize) = canvas.fit(canvas.first(of: footers, fitting: flairX - x - 4) ?? nid, maxWidth: flairX - x - 4, size: 16)
 			canvas.draw(idText, x: x, yCenter: rowY, size: idSize)
 			let available = across - e - row - 2 - top
 			var lines: [String] = []
@@ -161,10 +166,14 @@ enum NameTagRenderer {
 		let big: Int, longMax: Int, wrappedBig: Int, wrappedLine: Int
 		let bigY: Int, longY: Int, wrappedBigY: Int, wrappedY: Int
 		let aloneMax: Int, aloneWrap: Int
-		if narrow {
+		if narrow && !showsBand {
 			(big, longMax, wrappedBig, wrappedLine) = (38, 20, 32, 16)
 			(bigY, longY, wrappedBigY, wrappedY) = (19, 50, 16, 40)
 			(aloneMax, aloneWrap) = (30, 24)
+		} else if narrow {
+			(big, longMax, wrappedBig, wrappedLine) = (26, 18, 22, 13)
+			(bigY, longY, wrappedBigY, wrappedY) = (14, 38, 11, 27)
+			(aloneMax, aloneWrap) = (24, 16)
 		} else {
 			(big, longMax, wrappedBig, wrappedLine) = (32, 18, 24, 13)
 			(bigY, longY, wrappedBigY, wrappedY) = (15, 40, 11, 27)
@@ -200,7 +209,7 @@ enum NameTagRenderer {
 		}
 
 		// The node ID is what people copy down, so it stays readable.
-		let (idText, idSize) = canvas.fit(nid, maxWidth: width - markWidth - 6, size: 16)
+		let (idText, idSize) = canvas.fit(canvas.first(of: footers, fitting: width - markWidth - 6) ?? nid, maxWidth: width - markWidth - 6, size: 16)
 		canvas.draw(idText, x: x, yCenter: idY, size: idSize)
 		return canvas.image()
 	}
@@ -222,9 +231,12 @@ enum NameTagRenderer {
 	/// labeltastic's render_card with a one-line band, so the QR can take the full height
 	/// under it: a black HELLO MY NODE IS band across the top with the mark in it, the QR on
 	/// the right, and the short name, long name and node ID on the left.
-	static func cardImage(for content: NameTagContent) -> CGImage? {
+	///
+	/// `header` replaces HELLO MY NODE IS, and `footers` adds a line under the node ID: the
+	/// first that fits at a readable size, for the connect label.
+	static func cardImage(for content: NameTagContent, header: String? = nil, footers: [String] = []) -> CGImage? {
 		guard let canvas = NameTagCanvas(width: cardWidth, height: cardHeight) else { return nil }
-		canvas.cardBand(String(localized: "HELLO MY NODE IS", comment: "Printed name tag header"))
+		canvas.cardBand(header ?? String(localized: "HELLO MY NODE IS", comment: "Printed name tag header"))
 		let qrX = cardWidth - cardMarginPx - cardQRPx
 		if let modules = qrModules(for: content, maxSide: cardQRPx, minModule: 3) {
 			canvas.drawQR(modules, x: qrX, y: cardBandPx + 4, side: cardQRPx)
@@ -234,17 +246,23 @@ enum NameTagRenderer {
 		let long = NameTagCanvas.clean(content.longName).isEmpty ? "?" : NameTagCanvas.clean(content.longName)
 		let cleanedShort = NameTagCanvas.clean(content.shortName)
 		let short = cleanedShort.isEmpty ? String(content.nodeID.suffix(4)) : cleanedShort
-		for (text, start, y) in [(short, 56, 92), (content.nodeID, 20, 212)] {
+		// With a footer, everything moves up a little to give it the bottom row.
+		let lift = footers.isEmpty ? 0 : 20
+		for (text, start, y) in [(short, footers.isEmpty ? 56 : 48, 92 - lift / 2), (content.nodeID, 20, 212 - lift - 4)] {
 			let (fitted, size) = canvas.fit(text, maxWidth: width, size: start, minSize: 12)
 			canvas.draw(fitted, x: x, yCenter: y, size: size)
 		}
 		// A long name too wide for one line at a readable size takes two before it's cut.
 		let (longText, longSize) = canvas.fit(long, maxWidth: width, size: 24, minSize: 12)
 		if longSize < 16, let (pair, size) = canvas.wrapTwo(long, width: width, start: 20, minSize: 13) {
-			canvas.draw(pair.0, x: x, yCenter: 157 - (size + 2) / 2, size: size)
-			canvas.draw(pair.1, x: x, yCenter: 157 + (size + 2) / 2, size: size)
+			canvas.draw(pair.0, x: x, yCenter: 157 - lift - (size + 2) / 2, size: size)
+			canvas.draw(pair.1, x: x, yCenter: 157 - lift + (size + 2) / 2, size: size)
 		} else {
-			canvas.draw(longText, x: x, yCenter: 160, size: longSize)
+			canvas.draw(longText, x: x, yCenter: 160 - lift, size: longSize)
+		}
+		if let line = canvas.first(of: footers, fitting: width, size: 15) {
+			let (fitted, size) = canvas.fit(line, maxWidth: width, size: 16, minSize: 11)
+			canvas.draw(fitted, x: x, yCenter: 214, size: size)
 		}
 		return canvas.image()
 	}
@@ -402,6 +420,12 @@ final class NameTagCanvas {
 	func drawCentered(_ text: String, centerX: Int, yCenter: Int, size: Int, gray: CGFloat = 0) {
 		let textWidth = width(of: text, size: size)
 		draw(text, x: centerX - Int((textWidth / 2).rounded()), yCenter: yCenter, size: size, gray: gray)
+	}
+
+	/// The first of the candidates, longest first, that fits at `size` or larger, else the
+	/// last, which is ellipsized when drawn. Nil when there are none.
+	func first(of candidates: [String], fitting maxWidth: Int, size: Int = 12) -> String? {
+		candidates.first { width(of: $0, size: size) <= CGFloat(maxWidth) } ?? candidates.last
 	}
 
 	/// Shrinks the size until the text fits; at the minimum size, ellipsizes it.
