@@ -37,6 +37,10 @@ final class DeviceMetadataEntity {
 	/// `DeviceMetadata.bootloader_version`, packed as `major << 16 | minor << 8 | patch`. Zero means
 	/// not reported: a non-nRF52 radio, or firmware older than the field. See `BootloaderVersion`.
 	var bootloaderVersion: Int64 = 0
+	/// `DeviceMetadata.ble_address`, the address the radio advertises on over Bluetooth, as
+	/// `AA:BB:CC:DD:EE:FF`. Empty on firmware older than the field and on radios without it.
+	/// iOS hides a peripheral's address, so this is how a connect label gets it.
+	var bleAddress: String = ""
 
 	var metadataNode: NodeInfoEntity?
 
@@ -65,6 +69,7 @@ final class DeviceMetadataEntity {
 		displayFormat = Int32(display.format.rawValue)
 		displayPanelClass = Int32(display.panelClass.rawValue)
 		bootloaderVersion = Int64(metadata.bootloaderVersion)
+		bleAddress = metadata.bleAddress
 		displayHasTouch = display.hasTouch_p
 
 		let lastDotIndex = metadata.firmwareVersion.lastIndex(of: ".")

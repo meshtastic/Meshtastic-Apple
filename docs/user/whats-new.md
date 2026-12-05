@@ -25,6 +25,8 @@ Recent user-facing changes from roughly the last 12 months. Newest at the top.
 **Month YYYY** — [Page title](relative/path.md) — One sentence describing what changed or why it matters.
 Show roughly the last 12 months of changes; archive entries older than a year by removing them.
 -->
+**Dec 2026** — [Nodes](nodes.md#print-a-contact-as-a-name-tag) — The connected radio can print a Scan to Connect label for its case: scanning it opens the connect prompt on another phone, with the pairing PIN when a Bluetooth radio uses a fixed one.
+
 **Dec 2026** — [Nodes](nodes.md#print-a-contact-as-a-name-tag) — Name tags and channel labels also print on a Niimbot B1, on 50 × 30 mm labels.
 
 **Nov 2026** — [Getting Started](getting-started.md#step-3-set-up-your-radio) — Once a radio has a region, the rows on the Connect screen and in Settings read **Edit Radio Settings** instead of **Set Up Radio**, and open the same steps.

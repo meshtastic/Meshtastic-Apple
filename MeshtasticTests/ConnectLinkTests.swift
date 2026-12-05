@@ -102,4 +102,43 @@ struct ConnectLinkTests {
 		let tcp = ConnectLink(address: .tcp(host: "10.0.0.5", port: 4403), pin: nil)
 		#expect(ContentView.connectLinkMessage(tcp).contains("10.0.0.5:4403"))
 	}
+
+	@Test func writtenLinksReadBack() throws {
+		let ble = ConnectLink(address: .bluetooth("AA:BB:CC:DD:EE:FF"), pin: "482915")
+		#expect(ble.urlString == "meshtastic://meshtastic/connections?address=xAA:BB:CC:DD:EE:FF&pin=482915")
+		let parsedBLE = try #require(link(ble.urlString))
+		#expect(parsedBLE.address == ble.address && parsedBLE.pin == "482915")
+		// A PIN never goes on a TCP link.
+		let tcp = ConnectLink(address: .tcp(host: "radio.local", port: 4403), pin: "482915")
+		#expect(tcp.urlString == "meshtastic://meshtastic/connections?address=tradio.local:4403")
+		#expect(try #require(link(tcp.urlString)).address == .tcp(host: "radio.local", port: 4403))
+	}
+
+	@Test func connectLabelSaysHowScanningConnects() {
+		let ble = ConnectLabelContent(
+			shortName: "2a80", longName: "Meshtastic 2a80", nodeID: "!ae024fd7",
+			link: ConnectLink(address: .bluetooth("AA:BB:CC:DD:EE:FF"), pin: "482915"), network: .bluetooth)
+		#expect(ble.transportLines(includingPIN: true).first == "Bluetooth · PIN included")
+		#expect(ble.transportLines(includingPIN: false) == ["Connects over Bluetooth", "Bluetooth"])
+		#expect(ble.compactFooters(includingPIN: true) == ["!ae024fd7 · Bluetooth · PIN", "Bluetooth · PIN"])
+		#expect(!ble.urlString(includingPIN: false).contains("pin="))
+		let tcp = ConnectLabelContent(
+			shortName: "2a80", longName: "Meshtastic 2a80", nodeID: "!ae024fd7",
+			link: ConnectLink(address: .tcp(host: "10.0.0.5", port: 4403), pin: nil), network: .ethernet)
+		#expect(tcp.transportLines(includingPIN: true) == ["Ethernet · 10.0.0.5", "Connects over Ethernet", "Ethernet"])
+		#expect(tcp.compactFooters(includingPIN: true).first == "!ae024fd7 · Ethernet")
+	}
+
+	@Test func connectLabelRefusesAQRTooDenseToScan() throws {
+		func label(host: String) -> ConnectLabelContent {
+			ConnectLabelContent(
+				shortName: "2a80", longName: "Meshtastic 2a80", nodeID: "!ae024fd7",
+				link: ConnectLink(address: .tcp(host: host, port: 4403), pin: nil), network: .wifi)
+		}
+		try label(host: "10.0.0.5").checkQRFits(side: NameTagRenderer.headDots, includingPIN: false)
+		let long = String(repeating: "a", count: 120) + ".local"
+		#expect(throws: ConnectLabelContent.Failure.self) {
+			try label(host: long).checkQRFits(side: NameTagRenderer.headDots, includingPIN: false)
+		}
+	}
 }
