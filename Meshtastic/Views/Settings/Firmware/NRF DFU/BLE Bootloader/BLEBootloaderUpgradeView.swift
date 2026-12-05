@@ -26,6 +26,20 @@ struct BLEBootloaderUpgradeView: View {
 		self.onOpenBluetoothSettings = onOpenBluetoothSettings
 	}
 
+	/// A step failed after writing started: closing now gives up the only way to finish over
+	/// Bluetooth, so it takes a second tap.
+	private var leavesRadioWithoutFirmware: Bool {
+		if case .failed = model.stage { return model.firmwareMayBeGone }
+		return false
+	}
+
+	/// The bootloader reports another version after the install: the firmware is back on, but
+	/// the upgrade didn't take.
+	private var bootloaderNotInstalled: String? {
+		if case .done(let reportedVersion) = model.stage { return reportedVersion }
+		return nil
+	}
+
 	/// The upgrade hasn't started and the radio's pairing mode keeps it from working.
 	private var isBlockedByPairing: Bool {
 		model.stage == .ready && onOpenBluetoothSettings != nil
@@ -35,7 +49,11 @@ struct BLEBootloaderUpgradeView: View {
 		FirmwareUpdateScreen(
 			title: Text("Bootloader Update", comment: "Title of the bootloader update screen"),
 			onClose: {
-				if model.isUnderWay {
+				if model.stage == .downloading {
+					// Nothing has been sent to the radio yet.
+					model.stop()
+					dismiss()
+				} else if model.isUnderWay || leavesRadioWithoutFirmware {
 					showStopConfirmation = true
 				} else {
 					dismiss()
@@ -89,8 +107,12 @@ struct BLEBootloaderUpgradeView: View {
 		}
 		.onChange(of: model.stage) { _, stage in
 			switch stage {
-			case .done:
-				attempt?.succeeded()
+			case .done(let reportedVersion):
+				if let reportedVersion {
+					attempt?.failed(errorClass: "BLEBootloaderNotInstalled", message: "bootloader reports \(reportedVersion) after install", percentDone: 1)
+				} else {
+					attempt?.succeeded()
+				}
 			case .alreadyCurrent(let version):
 				attempt?.notNeeded(reason: "bootloader \(version) already current")
 			case .failed:
@@ -133,6 +155,8 @@ struct BLEBootloaderUpgradeView: View {
 			return String(localized: "Installing the Bootloader", comment: "Bluetooth bootloader update screen title while the radio installs its new bootloader")
 		case .writingFirmware:
 			return String(localized: "Reinstalling the Firmware", comment: "Bluetooth bootloader update screen title while the firmware is written")
+		case .done where bootloaderNotInstalled != nil:
+			return String(localized: "The Bootloader Wasn't Updated", comment: "Bluetooth bootloader update screen title after a failure")
 		case .done:
 			return String(localized: "Bootloader Updated", comment: "Bluetooth bootloader update screen title when it finished")
 		case .alreadyCurrent:
@@ -142,14 +166,19 @@ struct BLEBootloaderUpgradeView: View {
 		}
 	}
 
+	/// The firmware that goes on after the bootloader, as people know it.
+	private var firmwareVersion: String {
+		FirmwareFileVersion.version(in: model.firmware.localUrl.lastPathComponent) ?? model.firmware.versionId
+	}
+
 	private var message: String {
 		switch model.stage {
 		case .ready where isBlockedByPairing:
 			return FirmwareUpdateCallout.noPinPairing.message
 		case .ready:
 			return String(
-				localized: "Installs Meshtastic nRF52 Bootloader \(model.package.version) for faster, more reliable Bluetooth updates, then reinstalls the firmware.",
-				comment: "Bluetooth bootloader update screen message before it starts; the bootloader version"
+				localized: "Installs Meshtastic nRF52 Bootloader \(model.package.version) for faster, more reliable Bluetooth updates, then installs firmware \(firmwareVersion).",
+				comment: "Bluetooth bootloader update screen message before it starts; the bootloader version, then the firmware version put on afterwards"
 			)
 		case .done(let reportedVersion):
 			if let reportedVersion {

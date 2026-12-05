@@ -18,9 +18,10 @@ struct BLEBootloaderJob: Identifiable {
 
 enum BLEBootloaderReinstall {
 	/// The firmware to put back after the bootloader: the version the radio runs now, from any
-	/// release channel. Failing that, the newest release that isn't older than it, so the radio is
-	/// never moved back from an alpha to an older stable. Nil when the radio's version is unknown
-	/// and there is nothing to compare against.
+	/// release channel. Failing that, the newest stable release that isn't older, and failing that
+	/// the nearest newer alpha, so the radio is never moved back and never jumps further ahead
+	/// than it has to. Nightly builds and imported files are only used when they are the running
+	/// version. Nil when the radio's version is unknown and there is nothing to compare against.
 	static func firmware(current: String?, files: [FirmwareFile]) -> FirmwareFile? {
 		let zips = files.filter { $0.firmwareType == .otaZip }
 		guard let current, !current.isEmpty else { return nil }
@@ -28,9 +29,12 @@ enum BLEBootloaderReinstall {
 		if let same = zips.first(where: { FirmwareUpdateNotificationPolicy.normalizedVersion($0.versionId) == running }) {
 			return same
 		}
-		return zips
-			.filter { !FirmwareUpdateNotificationPolicy.isUpdateAvailable(current: $0.versionId, latestStable: current) }
-			.max { FirmwareUpdateNotificationPolicy.isUpdateAvailable(current: $0.versionId, latestStable: $1.versionId) }
+		let notOlder = zips.filter { !FirmwareUpdateNotificationPolicy.isUpdateAvailable(current: $0.versionId, latestStable: current) }
+		let isOlder: (FirmwareFile, FirmwareFile) -> Bool = {
+			FirmwareUpdateNotificationPolicy.isUpdateAvailable(current: $0.versionId, latestStable: $1.versionId)
+		}
+		return notOlder.filter { $0.releaseType == .stable }.max(by: isOlder)
+			?? notOlder.filter { $0.releaseType == .alpha }.min(by: isOlder)
 	}
 }
 
@@ -79,6 +83,8 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		/// Before looking for the bootloader after the restart.
 		static let rebootWait: Duration = .seconds(3)
 		static let scanWindow: TimeInterval = 10
+		/// How long a check at one of the radio's own identifiers waits for a connection.
+		static let probeTimeout: TimeInterval = 4
 		static let findAttempts = 3
 		/// The bootloader copies itself into place before it advertises again.
 		static let swapFirstLook: Duration = .seconds(30)
@@ -113,6 +119,14 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 	private var radioIdentifier: UUID?
 	/// The bootloader the bootloader write went to, so the firmware goes to the same radio.
 	private var bootloaderIdentifier: UUID?
+	/// The bootloader last checked as this radio's board and SoftDevice, before anything was written.
+	private var checkedBootloader: UUID?
+	/// The one bootloader the last scan showed, taken as this radio's when nothing else answers.
+	private var seenBootloader: UUID?
+	/// The restart into the bootloader went out and the radio hasn't been sent back since.
+	private var restartSent = false
+	/// Sends an untouched radio back to its firmware after a stop or a failure. A retry waits for it.
+	private var returnTask: Task<Void, Never>?
 	/// What the new bootloader reported once it came back, so a retry of the firmware step
 	/// doesn't wait out the install again.
 	private var newBootloader: BLEBootloaderIdentity?
@@ -142,9 +156,13 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		isRunning = true
 		stopRequested = false
 		self.radioIdentifier = radioIdentifier ?? self.radioIdentifier
-		stage = resumePoint == .start ? .downloading : .findingBootloader
+		stage = resumePoint == .start && returnTask == nil ? .downloading : .findingBootloader
 		task = Task {
 			defer { isRunning = false; task = nil }
+			// The link does one thing at a time: let an earlier return to firmware finish. It
+			// also decides where this try picks up.
+			await returnTask?.value
+			returnTask = nil
 			do {
 				try await prepare()
 				switch resumePoint {
@@ -165,11 +183,43 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 				Logger.services.info("BLE bootloader: stopped")
 				lastFailure = ("Cancelled", "stopped")
 				stage = .failed(failureMessage(for: CancellationError()))
+				returnUntouchedRadioToFirmware()
 			} catch {
 				Logger.services.error("BLE bootloader: failed: \(error.localizedDescription, privacy: .public)")
 				lastFailure = Self.report(error, firmwareMayBeGone: firmwareMayBeGone)
 				canRetry = !Self.isPermanent(error) || firmwareMayBeGone
 				stage = .failed(failureMessage(for: error))
+				returnUntouchedRadioToFirmware()
+			}
+		}
+	}
+
+	/// After a stop or a failure before anything was written, the radio is still waiting in its
+	/// bootloader with its firmware intact. Sends it back, so the app gets its radio again without
+	/// waiting out the bootloader's own timeout. Runs outside the cancelled update task, whose
+	/// waits would all end at once. Best effort: a bootloader the app never found can't be reached.
+	private func returnUntouchedRadioToFirmware() {
+		guard !firmwareMayBeGone, restartSent else { return }
+		// Most likely first: a bootloader that passed the check, the one a scan showed, then the
+		// radio's own identifiers, where a bonded bootloader sits.
+		var targets: [UUID] = []
+		for identifier in [checkedBootloader, seenBootloader] + preferredIdentifiers.map(Optional.some) {
+			if let identifier, !targets.contains(identifier) { targets.append(identifier) }
+		}
+		checkedBootloader = nil
+		seenBootloader = nil
+		guard !targets.isEmpty else { return }
+		returnTask = Task { [weak self, link] in
+			// A connection the stop cut short is still closing; its late callbacks would end
+			// a new connection to the same radio.
+			try? await Task.sleep(for: .milliseconds(500))
+			for identifier in targets {
+				guard await link.resetBootloader(identifier, connectTimeout: Timing.probeTimeout) else { continue }
+				// The radio is on its firmware again: a retry starts from the top. Otherwise it
+				// may still be in its bootloader, and a retry goes straight to looking for it.
+				self?.restartSent = false
+				self?.resumePoint = .start
+				return
 			}
 		}
 	}
@@ -277,8 +327,10 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		if let radioIdentifier {
 			try await link.triggerBootloader(on: radioIdentifier)
 		}
-		try await Task.sleep(for: Timing.rebootWait)
+		// Before the wait, so a stop during it still sends the radio back.
+		restartSent = true
 		resumePoint = .writeBootloader
+		try await Task.sleep(for: Timing.rebootWait)
 	}
 
 	/// The identifiers that can only be this radio, most likely first.
@@ -292,26 +344,37 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		for _ in 0..<Timing.findAttempts {
 			try Task.checkCancellation()
 			let seen = try await link.scanBootloaders(within: Timing.scanWindow, preferred: Set(preferredIdentifiers))
-			switch BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers) {
-			case .found(let found):
+			let choice = BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers)
+			if case .found(let found) = choice, preferredIdentifiers.contains(found.identifier) {
 				return found
-			case .secure:
+			}
+			if case .secure = choice {
 				throw BLEBootloaderRefusal.secureBootloader
+			}
+			// A bootloader entered from a bonded phone is left out of scan results, so ask at the
+			// radio's own identifiers before taking a bootloader the app has never seen.
+			let probe = await probeRadioIdentifiers()
+			if let direct = probe.bootloader { return direct }
+			if probe.firmwareAnswered, let radioIdentifier {
+				// The restart didn't take: the radio still runs its firmware, so the firmware is
+				// there whatever an earlier try concluded, and any bootloader in range is another
+				// radio's. Ask again.
+				Logger.services.info("BLE bootloader: the radio is still running its firmware; sending the restart again")
+				firmwareMayBeGone = false
+				try await link.triggerBootloader(on: radioIdentifier)
+				try await Task.sleep(for: Timing.rebootWait)
+				continue
+			}
+			switch choice {
+			case .found(let found):
+				seenBootloader = found.identifier
+				return found
 			case .ambiguous:
 				Logger.services.warning("BLE bootloader: \(seen.filter { !$0.isSecure }.count) bootloaders in range and none is known to be this radio")
 				detail = Self.severalBootloadersDetail
 				ambiguous = true
-			case .none:
-				let probe = await probeRadioIdentifiers()
-				if let direct = probe.bootloader { return direct }
-				if probe.firmwareAnswered, !firmwareMayBeGone, let radioIdentifier {
-					// The restart didn't take: the radio still runs its firmware. Ask again.
-					Logger.services.info("BLE bootloader: the radio is still running its firmware; sending the restart again")
-					try await link.triggerBootloader(on: radioIdentifier)
-					try await Task.sleep(for: Timing.rebootWait)
-				} else {
-					Logger.services.info("BLE bootloader: no bootloader seen yet")
-				}
+			case .secure, .none:
+				Logger.services.info("BLE bootloader: no bootloader seen yet")
 			}
 		}
 		throw ambiguous ? BLEBootloaderRefusal.ambiguous : BLEBootloaderLink.LinkError.notFound
@@ -328,15 +391,18 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		do {
 			try BLEBootloaderCheck.verify(identity, against: package)
 		} catch {
-			if !firmwareMayBeGone {
-				await link.resetBootloader(found.identifier)
+			if !firmwareMayBeGone, await link.resetBootloader(found.identifier) {
+				restartSent = false
+				resumePoint = .start
 			}
 			throw error
 		}
+		checkedBootloader = found.identifier
 		if !firmwareMayBeGone, BLEBootloaderCheck.isCurrent(identity, for: package), let version = identity.version {
 			// A radio whose firmware doesn't report its bootloader is only checked here.
 			Logger.services.info("BLE bootloader: bootloader \(version.description, privacy: .public) is already current")
 			await link.resetBootloader(found.identifier)
+			restartSent = false
 			resumePoint = .start
 			stage = .alreadyCurrent(version.description)
 			return false
@@ -382,6 +448,7 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		try await runSession(firmwarePackage, on: target)
 		let reported = identity.version?.description
 		stage = .done(reportedVersion: reported == nil || reported == package.version ? nil : reported)
+		restartSent = false
 		resumePoint = .start
 	}
 
@@ -420,17 +487,18 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 			case .secure(let found):
 				Logger.services.info("BLE bootloader: this radio answered with Secure DFU (\(found.name ?? "unnamed", privacy: .public)); looking again")
 			case .none:
-				if let direct = await bootloaderByIdentifier() {
-					do {
-						let identity = try await link.readIdentity(of: direct.identifier)
-						try BLEBootloaderCheck.verify(identity, against: package)
-						Logger.services.info("BLE bootloader: found the new bootloader by connecting to it")
-						return (direct.identifier, identity)
-					} catch let error as BLEBootloaderLink.LinkError where error != .bluetoothUnavailable {
-						Logger.services.info("BLE bootloader: couldn't read the bootloader yet: \(error.localizedDescription, privacy: .public)")
-					}
-				}
 				Logger.services.info("BLE bootloader: no bootloader seen yet (\(seen.count) Secure DFU devices ignored)")
+			}
+			// Whatever the scan showed, this radio's bootloader may be one a scan can't see.
+			if let direct = await bootloaderByIdentifier() {
+				do {
+					let identity = try await link.readIdentity(of: direct.identifier)
+					try BLEBootloaderCheck.verify(identity, against: package)
+					Logger.services.info("BLE bootloader: found the new bootloader by connecting to it")
+					return (direct.identifier, identity)
+				} catch let error as BLEBootloaderLink.LinkError where error != .bluetoothUnavailable {
+					Logger.services.info("BLE bootloader: couldn't read the bootloader yet: \(error.localizedDescription, privacy: .public)")
+				}
 			}
 			try await Task.sleep(for: Timing.swapPause)
 		}
@@ -447,7 +515,9 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		var firmwareAnswered = false
 		for identifier in preferredIdentifiers {
 			guard !Task.isCancelled else { break }
-			guard let identity = try? await link.readIdentity(of: identifier) else { continue }
+			// A radio that is there connects well inside this; one that isn't shouldn't hold up
+			// a bootloader the scan has already found.
+			guard let identity = try? await link.readIdentity(of: identifier, connectTimeout: Timing.probeTimeout) else { continue }
 			if identity.softDevice != nil {
 				Logger.services.info("BLE bootloader: reached the bootloader by connecting to the radio's identifier")
 				return (BLEBootloaderLink.Found(identifier: identifier, name: nil, isSecure: false), false)

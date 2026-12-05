@@ -332,7 +332,7 @@ private struct FirmwareContentView: View {
 		}
 		.hostedSheet(item: $bleBootloaderJob) { job in
 			BLEBootloaderUpgradeView(package: job.package, firmware: job.firmware, onOpenBluetoothSettings: openBluetoothSettings)
-				.environment(\.firmwareUpdateRadio, updateRadio(for: job.firmware.localUrl, channel: .stable))
+				.environment(\.firmwareUpdateRadio, updateRadio(for: job.firmware.localUrl, channel: Self.flashChannel(of: job.firmware)))
 				// Runs for minutes and can't be backed out of partway; it stays in the app window.
 				.hostedWindowOnly()
 		}
@@ -480,6 +480,16 @@ private struct FirmwareContentView: View {
 
 	/// The radio as the update screen shows it: its picture, its own name, and the version
 	/// read from the firmware file's name.
+	/// The channel a firmware file is reported under.
+	private static func flashChannel(of file: FirmwareFile) -> FirmwareFlashChannel {
+		switch file.releaseType {
+		case .stable: return .stable
+		case .alpha: return .alpha
+		case .nightly: return .nightly
+		case .unlisted: return .local
+		}
+	}
+
 	private func updateRadio(for firmwareFile: URL, channel: FirmwareFlashChannel) -> FirmwareUpdateRadio {
 		let longName = node.user?.longName ?? ""
 		return FirmwareUpdateRadio(

@@ -246,10 +246,29 @@ struct BLEBootloaderReinstallTests {
 		#expect(BLEBootloaderReinstall.firmware(current: "2.7.26", files: files)?.versionId == "v2.7.26.54e0d8d")
 	}
 
-	@Test("Without the running version, the newest newer release is used, never an older one")
+	@Test("Without the running version, the newest stable that isn't older is used")
+	func prefersStable() {
+		#expect(BLEBootloaderReinstall.firmware(current: "2.7.15.567b8ea", files: files)?.versionId == "v2.7.26.54e0d8d")
+	}
+
+	@Test("With no stable to move to, the nearest newer alpha is used, never an older release")
 	func neverMovesBack() {
-		#expect(BLEBootloaderReinstall.firmware(current: "2.8.1.8e6a88d", files: files)?.versionId == "v2.8.3.65961e2")
+		#expect(BLEBootloaderReinstall.firmware(current: "2.8.1.8e6a88d", files: files)?.versionId == "v2.8.2.d5f1619")
 		#expect(BLEBootloaderReinstall.firmware(current: "2.9.0", files: files) == nil)
 		#expect(BLEBootloaderReinstall.firmware(current: nil, files: files) == nil)
+	}
+
+	@Test("A nightly build is only used when it is the running version")
+	func skipsNightly() throws {
+		let hardware = DeviceHardwareEntity()
+		hardware.platformioTarget = "tracker-t1000-e"
+		hardware.architecture = "nrf52840"
+		let release = FirmwareReleaseEntity()
+		release.versionId = "v2.8.4.aaaaaaa"
+		release.releaseType = ReleaseType.nightly.rawValue
+		let nightly = try FirmwareFile(firmware: release, hardware: hardware, type: .otaZip)
+		#expect(BLEBootloaderReinstall.firmware(current: "2.8.3.65961e2", files: files + [nightly])?.versionId == "v2.8.3.65961e2")
+		#expect(BLEBootloaderReinstall.firmware(current: "2.8.4.aaaaaaa", files: files + [nightly])?.versionId == "v2.8.4.aaaaaaa")
+		#expect(BLEBootloaderReinstall.firmware(current: "2.8.3.9999999", files: [nightly]) == nil)
 	}
 }

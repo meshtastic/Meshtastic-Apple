@@ -109,6 +109,11 @@ final class BLEBootloaderLink: NSObject {
 	func scanBootloaders(within timeout: TimeInterval, preferred: Set<UUID>) async throws -> [Found] {
 		try await waitUntilPoweredOn()
 		let seen = FoundList()
+		defer {
+			// Also on cancellation, or the scan would run on after a stop.
+			scanned = nil
+			if central.state == .poweredOn { central.stopScan() }
+		}
 		do {
 			try await wait(timeout, register: { finish in
 				self.scanned = { found in
@@ -122,14 +127,12 @@ final class BLEBootloaderLink: NSObject {
 		} catch LinkError.timeout {
 			// The window ended; whatever was seen is the answer.
 		}
-		scanned = nil
-		if central.state == .poweredOn { central.stopScan() }
 		return seen.items
 	}
 
 	/// Reads the bootloader's Device Information, then disconnects.
-	func readIdentity(of identifier: UUID) async throws -> BLEBootloaderIdentity {
-		try await withConnection(to: identifier, timeout: 15) { peripheral in
+	func readIdentity(of identifier: UUID, connectTimeout: TimeInterval = 15) async throws -> BLEBootloaderIdentity {
+		try await withConnection(to: identifier, timeout: connectTimeout) { peripheral in
 			try await self.discoverServices([Self.deviceInformation], on: peripheral)
 			guard let service = peripheral.services?.first(where: { $0.uuid == Self.deviceInformation }) else {
 				return BLEBootloaderIdentity(model: nil, firmwareRevision: nil)
@@ -146,15 +149,19 @@ final class BLEBootloaderLink: NSObject {
 	/// Sends a refused bootloader back to its firmware with a Legacy DFU reset. Nothing was
 	/// written, so the radio's firmware is intact. Best effort: a bootloader left waiting gives
 	/// up on its own after a few minutes.
-	func resetBootloader(_ identifier: UUID) async {
+	/// Returns whether the reset went out.
+	@discardableResult
+	func resetBootloader(_ identifier: UUID, connectTimeout: TimeInterval = 10) async -> Bool {
 		do {
-			try await withConnection(to: identifier, timeout: 10) { peripheral in
-				guard let controlPoint = try await self.legacyControlPoint(on: peripheral) else { return }
+			return try await withConnection(to: identifier, timeout: connectTimeout) { peripheral in
+				guard let controlPoint = try await self.legacyControlPoint(on: peripheral) else { return false }
 				try? await self.write(Data([0x06]), to: controlPoint, on: peripheral, timeout: 2)
-				Logger.services.info("BLE bootloader: sent the refused bootloader back to its firmware")
+				Logger.services.info("BLE bootloader: sent the bootloader back to its firmware")
+				return true
 			}
 		} catch {
 			Logger.services.warning("BLE bootloader: couldn't reset the bootloader: \(error.localizedDescription, privacy: .public)")
+			return false
 		}
 	}
 
@@ -208,12 +215,16 @@ final class BLEBootloaderLink: NSObject {
 	private func disconnect(_ peripheral: CBPeripheral) async {
 		defer { if current?.identifier == peripheral.identifier { current = nil } }
 		guard peripheral.state != .disconnected else { return }
-		_ = try? await wait(3, register: { finish in
-			self.disconnected[peripheral.identifier] = { finish(.success(())) }
-			self.central.cancelPeripheralConnection(peripheral)
-		}, clear: {
-			self.disconnected[peripheral.identifier] = nil
-		})
+		central.cancelPeripheralConnection(peripheral)
+		// In its own task, which a stop doesn't cancel: the next connection must not start until
+		// this one has closed, or its late disconnect would end that connection's waits.
+		await Task {
+			_ = try? await self.wait(3, register: { finish in
+				self.disconnected[peripheral.identifier] = { finish(.success(())) }
+			}, clear: {
+				self.disconnected[peripheral.identifier] = nil
+			})
+		}.value
 	}
 
 	// MARK: - Waits
@@ -290,8 +301,9 @@ final class BLEBootloaderLink: NSObject {
 		}, clear: { self.written = nil })
 	}
 
-	/// Reads a string characteristic. Nil when it's missing or doesn't answer in time; only a
-	/// cancellation is thrown.
+	/// Reads a string characteristic. Nil when it's missing or doesn't answer in time. A dropped
+	/// link, Bluetooth going away and a cancellation are thrown, so they aren't taken for a
+	/// bootloader that doesn't say what it is.
 	private func readString(_ uuid: CBUUID, in service: CBService, on peripheral: CBPeripheral) async throws -> String? {
 		guard let characteristic = service.characteristics?.first(where: { $0.uuid == uuid }) else { return nil }
 		do {
@@ -306,6 +318,10 @@ final class BLEBootloaderLink: NSObject {
 			return data.flatMap { String(data: $0, encoding: .utf8) }
 		} catch is CancellationError {
 			throw CancellationError()
+		} catch LinkError.disconnected {
+			throw LinkError.disconnected
+		} catch LinkError.bluetoothUnavailable {
+			throw LinkError.bluetoothUnavailable
 		} catch {
 			return nil
 		}
@@ -396,7 +412,9 @@ extension BLEBootloaderLink: CBCentralManagerDelegate, CBPeripheralDelegate {
 			// The firmware restarting into its bootloader drops the link before it answers the
 			// trigger; that write counts as sent.
 			written?(.success(())); written = nil
-			failPending(error ?? LinkError.disconnected)
+			// Always as a dropped link, whatever Core Bluetooth gave as the reason, so a read cut
+			// short isn't taken for a characteristic that didn't answer.
+			failPending(LinkError.disconnected)
 		}
 	}
 

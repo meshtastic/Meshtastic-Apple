@@ -9339,8 +9339,8 @@
     "Installing the bootloader. This takes about ten minutes." : {
       "comment" : "Bluetooth bootloader upgrade status while the radio installs its new bootloader"
     },
-    "Installs Meshtastic nRF52 Bootloader %@ for faster, more reliable Bluetooth updates, then reinstalls the firmware." : {
-      "comment" : "Bluetooth bootloader update screen message before it starts; the bootloader version"
+    "Installs Meshtastic nRF52 Bootloader %@ for faster, more reliable Bluetooth updates, then installs firmware %@." : {
+      "comment" : "Bluetooth bootloader update screen message before it starts; the bootloader version, then the firmware version put on afterwards"
     },
     "It restarted but didn't wait for the update. This usually means its bootloader needs updating. Update the bootloader over USB, then try again." : {
       "comment" : "Firmware update screen message when the radio restarted but never entered update mode",
