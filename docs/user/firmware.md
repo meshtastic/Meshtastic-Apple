@@ -83,7 +83,7 @@ Boards without a Bluetooth package use the USB steps below.
 
 1. Tap **Update Bootloader - USB** and follow the numbered steps. Connect the radio to this device with a USB cable and put it in update mode: tap **Restart Into Update Mode** if the app is connected to it, or double-press its reset button. The radio appears as a USB drive. On the T1000-E and MeshTracker X1, hold the button for about 3 seconds while the radio powers on.
 2. Tap **Choose Drive** and pick the radio's drive in the file picker. The app reads the drive's `INFO_UF2.TXT` file to identify the board, and the board on the drive decides which image is installed. A few boards ship a bootloader that reports another board's name, such as a Wio Tracker L1 Pro 1W reporting the plain L1. For those the app also uses the connected radio's model, so pick the drive of the radio you are connected to. The image's file name, shown before you install, names the board it was built for.
-3. Tap **Install Bootloader**. The app downloads the image for your board, checks it against the checksum published for that board, and writes it to the drive. The radio installs the bootloader and reboots itself.
+3. Tap **Install Bootloader**. The app downloads the image for your board, checks it against the checksum published for that board, and writes it to the drive. The radio installs the bootloader and reboots itself. The radio restarts as soon as it has the whole file, sometimes before this device finishes saving it, so when the drive goes away at the very end the app counts the file as written. A drive that goes away earlier, or is gone before the write starts, shows as a failure.
 
 If the drive is not a bootloader drive, the board is not one the bootloader supports, or the download does not match its checksum, nothing is written.
 
@@ -95,7 +95,7 @@ Factory erase wipes an nRF52 radio from its bootloader drive — the owner, chan
 
 1. Tap **Factory Erase** in the Maintenance section, connect the radio by USB, and put it in update mode: tap **Restart Into Update Mode**, or double-press its reset button if the app can't reach it.
 2. Tap **Choose Drive** and pick the radio's drive in the file picker. The app reads the drive's `INFO_UF2.TXT` to choose the erase file, so the wrong file can never be written.
-3. Tap **Erase This Radio** and confirm. The app downloads the file, checks it against its published checksum and against what the drive reported, and writes it to the drive. The radio erases itself.
+3. Tap **Erase This Radio** and confirm. The app downloads the file, checks it against its published checksum and against what the drive reported, and writes it to the drive. The radio erases itself, and a drive that goes away at the very end of the write counts as written in the same way.
 
 What happens next depends on the bootloader. A recent bootloader erases its own settings and keeps the installed firmware: the radio comes back as a bootloader drive for a few seconds, and unplugging it starts the firmware as a brand-new device. On older bootloaders only the SoftDevice and bootloader remain, so install firmware next from the Firmware Updates screen. Nothing is restored automatically either way.
 

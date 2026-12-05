@@ -168,15 +168,15 @@
             "app",
             "drive",
             "screen",
-            "bluetooth",
             "file",
+            "bluetooth",
+            "before",
+            "shows",
             "event",
             "back",
             "usb",
-            "shows",
             "mode",
             "board",
-            "before",
             "tap",
             "release",
             "connected",
@@ -192,7 +192,7 @@
             "without",
             "while"
         ],
-        "charCount": 18275
+        "charCount": 18636
     },
     {
         "id": "getting-started",
