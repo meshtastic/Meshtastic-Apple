@@ -94,15 +94,15 @@ enum BLEBootloaderRefusal: Error, Equatable, LocalizedError {
 }
 
 enum BLEBootloaderCheck {
-	/// Refuses unless the bootloader is exactly the board and SoftDevice the package was built
-	/// for. A bootloader for other hardware can only be undone with a debug probe, so a missing
-	/// answer refuses too.
+	/// Refuses unless the bootloader is the board and SoftDevice the package was built for, or
+	/// the stock bootloader that board ships with. A bootloader for other hardware can only be
+	/// undone with a debug probe, so a missing answer refuses too.
 	static func verify(_ identity: BLEBootloaderIdentity, against package: BLEBootloaderPackage) throws {
 		guard let model = identity.model else {
 			throw BLEBootloaderRefusal.modelUnknown(expected: package.bleModel)
 		}
 		let softDevice = identity.softDevice
-		guard model == package.bleModel, softDevice == package.softDevice.rawValue else {
+		guard package.acceptedModels.contains(model), softDevice == package.softDevice.rawValue else {
 			throw BLEBootloaderRefusal.mismatch(
 				reported: "\(model), SoftDevice \(softDevice ?? "?")",
 				expected: "\(package.bleModel), SoftDevice \(package.softDevice.rawValue)"
@@ -114,6 +114,8 @@ enum BLEBootloaderCheck {
 	/// bootloader that reports a version counts.
 	static func isCurrent(_ identity: BLEBootloaderIdentity, for package: BLEBootloaderPackage) -> Bool {
 		guard let installed = identity.version, let latest = BootloaderVersion(tag: package.version) else { return false }
+		// A board's stock bootloader is another board's build, whatever its version.
+		if let model = identity.model, model != package.bleModel { return false }
 		return installed >= latest
 	}
 

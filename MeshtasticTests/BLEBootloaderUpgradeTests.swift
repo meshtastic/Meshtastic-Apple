@@ -172,6 +172,24 @@ struct BLEBootloaderCheckTests {
 		#expect(!BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: nil), for: rak))
 	}
 
+	@Test("A WisMesh Tag on its stock RAK4631 bootloader takes the Tag's own build, and the RAK4631's package doesn't take a Tag's")
+	func wismeshTagStockBootloader() throws {
+		let tag = try #require(OTAFIXBootloader.bundledBLEPackages["rak_wismeshtag"])
+		let rak = try #require(OTAFIXBootloader.bundledBLEPackages["rak4631"])
+		let stock = BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: "2.6.2 s140 6.1.1")
+		let own = BLEBootloaderIdentity(model: "WisMesh Tag", firmwareRevision: "2.6.2 s140 6.1.1")
+		try BLEBootloaderCheck.verify(stock, against: tag)
+		try BLEBootloaderCheck.verify(own, against: tag)
+		#expect(throws: BLEBootloaderRefusal.self) { try BLEBootloaderCheck.verify(own, against: rak) }
+		// The SoftDevice still has to match.
+		#expect(throws: BLEBootloaderRefusal.self) {
+			try BLEBootloaderCheck.verify(BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: "2.6.2 s140 7.3.0"), against: tag)
+		}
+		// The stock build on the latest release still gets the Tag's own; the Tag's own is current.
+		#expect(!BLEBootloaderCheck.isCurrent(stock, for: tag))
+		#expect(BLEBootloaderCheck.isCurrent(own, for: tag))
+	}
+
 	@Test("A package with a known SoftDevice and bootloader split passes")
 	func packageWithSizesPasses() throws {
 		try BLEBootloaderCheck.verifyPackage(softDevice: 151_016, bootloader: 39_000, application: 0, parts: 1)

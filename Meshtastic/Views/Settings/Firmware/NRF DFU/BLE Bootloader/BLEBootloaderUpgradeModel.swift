@@ -370,7 +370,7 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 			stage = .alreadyCurrent(version.description)
 			return false
 		}
-		if firmwareMayBeGone, identity.version?.description == package.version {
+		if firmwareMayBeGone, identity.model == package.bleModel, identity.version?.description == package.version {
 			// An earlier try's bootloader write finished; only the firmware is left.
 			Logger.services.info("BLE bootloader: the new bootloader is already installed")
 			bootloaderIdentifier = found.identifier
