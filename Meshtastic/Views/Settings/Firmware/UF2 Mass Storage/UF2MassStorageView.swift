@@ -39,7 +39,7 @@ struct UF2MassStorageView: View {
 				number: 2,
 				title: String(localized: "Save the firmware onto the radio", comment: "USB firmware update step title")
 			) {
-				Text("Tap Save Firmware, go back to Locations in the file picker, choose the radio's drive and tap Save.",
+				Text("Tap Save Firmware, pick the radio's drive and tap Save.",
 					 comment: "USB firmware update step: how to save the file onto the radio's drive")
 					.foregroundStyle(.secondary)
 					.fixedSize(horizontal: false, vertical: true)

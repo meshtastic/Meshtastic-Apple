@@ -196,10 +196,15 @@ struct FirmwareUSBUpdateModeStep: View {
 			number: 1,
 			title: String(localized: "Put the radio in update mode", comment: "Firmware USB screen step title")
 		) {
-			Text("Connect the radio with a USB cable. If it's connected to the app, tap the button. Otherwise press its reset button twice quickly. It shows up as a USB drive.",
-				 comment: "Firmware USB screen step: how to put the radio in update mode")
-				.foregroundStyle(.secondary)
-				.fixedSize(horizontal: false, vertical: true)
+			Group {
+				if accessoryManager.activeDeviceNum != nil {
+					Text("Plug in the USB cable, then tap the button.", comment: "Firmware USB screen step, when the app is connected to the radio")
+				} else {
+					Text("Plug in the USB cable and press the radio's reset button twice.", comment: "Firmware USB screen step, when the app isn't connected to the radio")
+				}
+			}
+			.foregroundStyle(.secondary)
+			.fixedSize(horizontal: false, vertical: true)
 			Button {
 				restartIntoUpdateMode()
 			} label: {

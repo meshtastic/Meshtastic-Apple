@@ -77,7 +77,7 @@ struct FactoryEraseView: View {
 				number: 2,
 				title: String(localized: "Choose the radio's drive", comment: "Bootloader and factory erase step title")
 			) {
-				Text("Pick the radio's drive in the file picker. The app reads its bootloader from the drive to choose the right erase file, and never writes the wrong one.",
+				Text("Pick the radio's drive. The app chooses the erase file from it.",
 					 comment: "Factory erase step: choosing the radio's USB drive")
 					.foregroundStyle(.secondary)
 					.fixedSize(horizontal: false, vertical: true)

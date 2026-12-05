@@ -70,7 +70,7 @@ struct BootloaderUpgradeView: View {
 				number: 2,
 				title: String(localized: "Choose the radio's drive", comment: "Bootloader and factory erase step title")
 			) {
-				Text("Pick the radio's drive in the file picker, for example FTHR840BOOT or RAK4631. The app reads which board it is from the drive.",
+				Text("Pick the radio's drive, such as RAK4631.",
 					 comment: "Bootloader update step: choosing the radio's USB drive")
 					.foregroundStyle(.secondary)
 					.fixedSize(horizontal: false, vertical: true)
