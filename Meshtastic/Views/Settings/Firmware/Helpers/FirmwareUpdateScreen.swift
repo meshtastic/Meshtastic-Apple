@@ -77,7 +77,7 @@ struct FirmwareUpdateCard<Accessory: View>: View {
 		VStack(spacing: 16) {
 			if let radio {
 				FirmwareHeroImage(hardware: radio.hardware, pioEnv: radio.pioEnv)
-					.frame(maxHeight: 140)
+					.frame(maxHeight: 164)
 					.accessibilityHidden(true)
 				VStack(spacing: 4) {
 					Text(radio.name)

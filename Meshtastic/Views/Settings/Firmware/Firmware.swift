@@ -222,7 +222,7 @@ private struct FirmwareContentView: View {
 			Section {
 				VStack(spacing: 14) {
 					FirmwareHeroImage(hardware: hardware, pioEnv: node.myInfo?.pioEnv)
-						.frame(maxHeight: 160)
+						.frame(maxHeight: 164)
 						.accessibilityHidden(true)
 					VStack(spacing: 4) {
 						Text(radioName)
@@ -844,6 +844,8 @@ struct FirmwareHeroImage: View {
 	// One height for the image and its placeholder so the row doesn't jump when
 	// resolution finishes.
 	private static let heroHeight: CGFloat = 140
+	/// Room above and below the radio on its backdrop.
+	private static let backdropInset: CGFloat = 12
 
 	var body: some View {
 		Group {
@@ -853,12 +855,14 @@ struct FirmwareHeroImage: View {
 					.scaledToFit()
 					.cornerRadius(5)
 					.frame(maxWidth: .infinity, maxHeight: Self.heroHeight)
+					.padding(.vertical, Self.backdropInset)
+					.background { DeviceImageBackdrop() }
 			} else if !resolved {
 				// Placeholder prevents List jumpiness while loading. Once resolution has
 				// run and found nothing, render nothing so the row collapses instead of
 				// holding an image-sized hole in the layout.
 				Color.clear
-					.frame(height: Self.heroHeight)
+					.frame(height: Self.heroHeight + Self.backdropInset * 2)
 			}
 		}
 		.task(id: pioEnv) {

@@ -2463,95 +2463,6 @@
         }
       }
     },
-    "After the file is written the radio installs the bootloader and restarts. Its drive disappears and comes back." : {
-      "comment" : "Note on the bootloader update screen",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Nachdem die Datei geschrieben wurde, installiert das Funkgerät den Bootloader und startet neu. Sein Laufwerk verschwindet und erscheint wieder."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Después de escribir el archivo, la radio instala el gestor de arranque y se reinicia. Su unidad desaparece y vuelve a aparecer."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Une fois le fichier écrit, la radio installe le bootloader et redémarre. Son lecteur disparaît puis réapparaît."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Dopo la scrittura del file, la radio installa il bootloader e si riavvia. L’unità scompare e poi riappare."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ファイルの書き込み後、無線機はブートローダーをインストールして再起動します。ドライブは一度消えてから再び表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "파일이 기록되면 무선 장치가 부트로더를 설치하고 재시작합니다. 드라이브가 사라졌다가 다시 나타납니다."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Po zapisaniu pliku radio zainstaluje bootloader i uruchomi się ponownie. Jego dysk zniknie i pojawi się ponownie."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Depois que o arquivo é gravado, o rádio instala o bootloader e reinicia. A unidade dele desaparece e volta a aparecer."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "После записи файла радиостанция устанавливает загрузчик и перезапускается. Ее диск исчезает и появляется снова."
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Након што се фајл упише, радио инсталира покретач система (bootloader) и поново се покреће. Његов диск нестаје и поново се појављује."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Dosya yazıldıktan sonra telsiz önyükleyiciyi yükler ve yeniden başlar. Sürücüsü kaybolur ve yeniden görünür."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Після запису файлу радіостанція встановлює bootloader і перезапускається. Її диск зникає й з’являється знову."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "写入文件后，电台会安装引导程序并重启。其驱动器会消失然后重新出现。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "寫入檔案後，無線電會安裝開機載入程式並重新啟動。其磁碟機會消失後再次出現。"
-          }
-        }
-      }
-    },
     "Air" : {
       "comment" : "Short label for airtime in a small widget",
       "localizations" : {
@@ -5075,6 +4986,9 @@
       }
     },
     "Connect label preview for %@" : {},
+    "Connect the radio to this device with a USB cable." : {
+      "comment" : "USB bootloader update screen, under Learn More"
+    },
     "Connect the radio with a USB cable. If it's connected to the app, tap the button. Otherwise press its reset button twice quickly. It shows up as a USB drive." : {
       "comment" : "Firmware USB screen step: how to put the radio in update mode",
       "localizations" : {
@@ -8902,95 +8816,6 @@
         }
       }
     },
-    "If the board isn't recognized, nothing is written. A bootloader for the wrong board can't be fixed over USB." : {
-      "comment" : "Note on the bootloader update screen",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Wird das Board nicht erkannt, wird nichts geschrieben. Ein Bootloader für das falsche Board lässt sich nicht über USB reparieren."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Si no se reconoce la placa, no se escribe nada. Un gestor de arranque para la placa equivocada no se puede reparar por USB."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Si la carte n’est pas reconnue, rien n’est écrit. Un bootloader destiné à une autre carte ne peut pas être corrigé via USB."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Se la scheda non viene riconosciuta, non viene scritto nulla. Un bootloader per la scheda sbagliata non può essere corretto tramite USB."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ボードが認識されない場合、何も書き込まれません。誤ったボード用のブートローダーは、USB経由では修復できません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "보드를 인식하지 못하면 아무것도 쓰지 않습니다. 다른 보드용 부트로더가 설치되면 USB로 복구할 수 없습니다."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeśli płytka nie zostanie rozpoznana, nic nie zostanie zapisane. Bootloadera dla złej płytki nie da się naprawić przez USB."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Se a placa não for reconhecida, nada será gravado. Um bootloader para a placa errada não pode ser corrigido via USB."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Если плата не распознана, ничего не записывается. Загрузчик для другой платы невозможно исправить через USB."
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Ако плоча није препозната, ништа се не уписује. Покретач система (bootloader) за погрешну плочу не може да се поправи преко USB-а."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Kart tanınmazsa hiçbir şey yazılmaz. Yanlış kart için yazılmış bir önyükleyici USB üzerinden düzeltilemez."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Якщо плату не розпізнано, нічого не записується. Bootloader для неправильної плати не можна виправити через USB."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "如果无法识别主板，则不会写入任何内容。写入了错误主板的引导程序后，无法通过 USB 修复。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "若無法辨識主機板，將不會寫入任何內容。寫入錯誤主機板的開機載入程式後，無法透過USB修復。"
-          }
-        }
-      }
-    },
     "Include PIN" : {},
     "Install Bootloader" : {
       "comment" : "Button that writes the bootloader file onto the radio's drive",
@@ -9261,6 +9086,9 @@
     },
     "Installing the bootloader. This takes about ten minutes." : {
       "comment" : "Bluetooth bootloader upgrade status while the radio installs its new bootloader"
+    },
+    "Installs Meshtastic nRF52 Bootloader %@ for faster, more reliable Bluetooth updates, from the radio's USB drive." : {
+      "comment" : "USB bootloader update screen message before a drive is chosen; the bootloader version"
     },
     "Installs Meshtastic nRF52 Bootloader %@ for faster, more reliable Bluetooth updates, then installs firmware %@." : {
       "comment" : "Bluetooth bootloader update screen message before it starts; the bootloader version, then the firmware version put on afterwards"
@@ -14417,100 +14245,14 @@
     "The firmware is back on, but the bootloader reports %@ instead of %@." : {
       "comment" : "Bluetooth bootloader update finished, but the bootloader reports another version; the reported version, then the expected one"
     },
-    "The Meshtastic nRF52 Bootloader makes Bluetooth firmware updates faster and more reliable. It's installed from the radio's USB drive." : {
-      "comment" : "Bootloader update screen message before a drive is chosen",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Der Meshtastic-nRF52-Bootloader macht Firmware-Updates über Bluetooth schneller und zuverlässiger. Er wird über das USB-Laufwerk des Funkgeräts installiert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "El gestor de arranque Meshtastic nRF52 hace que las actualizaciones de firmware por Bluetooth sean más rápidas y fiables. Se instala desde la unidad USB de la radio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Le bootloader Meshtastic nRF52 rend les mises à jour du firmware par Bluetooth plus rapides et plus fiables. Il s’installe depuis le lecteur USB de la radio."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Il bootloader Meshtastic nRF52 rende gli aggiornamenti firmware via Bluetooth più rapidi e affidabili. Si installa dall’unità USB della radio."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Meshtastic nRF52ブートローダーを使用すると、Bluetoothによるファームウェアアップデートをより高速かつ確実に行えます。ブートローダーは無線機のUSBドライブからインストールします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Meshtastic nRF52 부트로더를 사용하면 Bluetooth 펌웨어 업데이트가 더 빠르고 안정적입니다. 부트로더는 무선 장치의 USB 드라이브에서 설치됩니다."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meshtastic nRF52 Bootloader sprawia, że aktualizacje firmware'u przez Bluetooth są szybsze i bardziej niezawodne. Instaluje się go z dysku USB radia."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "O bootloader Meshtastic nRF52 deixa as atualizações de firmware via Bluetooth mais rápidas e confiáveis. Ele é instalado pela unidade USB do rádio."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "С загрузчиком Meshtastic nRF52 обновление прошивки по Bluetooth проходит быстрее и надежнее. Он устанавливается с USB-диска радиостанции."
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Meshtastic nRF52 покретач система (bootloader) чини ажурирања фирмвера преко Bluetooth-а бржим и поузданијим. Инсталира се са USB диска радија."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Meshtastic nRF52 önyükleyicisi, Bluetooth aygıt yazılımı güncellemelerini daha hızlı ve daha güvenilir hâle getirir. Telsizin USB sürücüsünden yüklenir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "З Meshtastic nRF52 Bootloader оновлення прошивки через Bluetooth швидші й надійніші. Його встановлюють з USB-диска радіостанції."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Meshtastic nRF52 引导程序可让 Bluetooth 固件更新更快、更可靠。它通过电台的 USB 驱动器安装。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Meshtastic nRF52開機載入程式可讓Bluetooth韌體更新更快速、更可靠。開機載入程式會透過無線電的USB磁碟機安裝。"
-          }
-        }
-      }
-    },
     "The radio has no firmware until this finishes. If you stop, it stays in its bootloader until you install firmware over USB." : {
       "comment" : "Explains what happens when a Bluetooth bootloader update is stopped after writing started"
     },
     "The radio is restarting into its firmware. The app reconnects on its own." : {
       "comment" : "Bluetooth bootloader update screen message when it finished"
+    },
+    "The radio restarts once the file is written. Its drive disappears and comes back." : {
+      "comment" : "USB bootloader update screen, under Learn More"
     },
     "The Radio Wasn't Erased" : {
       "comment" : "Factory erase screen title after a failure",
@@ -14775,95 +14517,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "開機載入程式會清除其本身的設定。已安裝的韌體會保留，並作為全新設備啟動。"
-          }
-        }
-      }
-    },
-    "The download is checked against a known checksum before anything is written." : {
-      "comment" : "Note on the bootloader update screen",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Der Download wird vor dem Schreiben anhand einer bekannten Prüfsumme überprüft."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "La descarga se comprueba con una suma de comprobación conocida antes de escribir nada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Avant toute écriture, le fichier téléchargé est vérifié par rapport à une somme de contrôle connue."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Prima di scrivere qualsiasi dato, il file scaricato viene verificato rispetto a un checksum noto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "書き込みの前に、ダウンロードしたファイルを既知のチェックサムで検証します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "기록하기 전에 다운로드한 파일을 알려진 체크섬으로 확인합니다."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przed zapisaniem czegokolwiek pobrany plik jest sprawdzany ze znaną sumą kontrolną."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Antes de qualquer gravação, o download é verificado com uma soma de verificação conhecida."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Перед любой записью загруженный файл проверяется по известной контрольной сумме."
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Преузети фајл се проверава према познатом контролном збиру пре него што се било шта упише."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Hiçbir şey yazılmadan önce indirilen dosya bilinen bir sağlama toplamıyla doğrulanır."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Перед будь-яким записом завантажений файл перевіряється за відомою контрольною сумою."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "在写入任何内容之前，会根据已知校验和检查下载的文件。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "寫入任何內容前，會先以已知的檢查碼驗證下載的檔案。"
           }
         }
       }
@@ -17588,95 +17241,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "在電腦上更新此無線電"
-          }
-        }
-      }
-    },
-    "Update the Bootloader" : {
-      "comment" : "Bootloader update screen title before a drive is chosen",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Bootloader aktualisieren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Actualiza el gestor de arranque"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Mettre à jour le bootloader"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Aggiorna il bootloader"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ブートローダーのアップデート"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "부트로더 업데이트"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaktualizuj bootloader"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Atualizar o Bootloader"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Обновление загрузчика"
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Ажурирање покретача система"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Önyükleyiciyi Güncelleyin"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Оновлення bootloader"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "更新引导程序"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "更新開機載入程式"
           }
         }
       }

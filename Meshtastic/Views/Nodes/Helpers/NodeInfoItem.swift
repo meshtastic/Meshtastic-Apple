@@ -157,7 +157,10 @@ private struct NodeInfoHardwareSection: View {
 		if let deviceModelFile, #available(iOS 18.0, macCatalyst 18.0, *) {
 			DeviceModelView(modelName: deviceModelFile, deviceName: modelName, nodeNum: summary.nodeNum, liveScreen: liveScreen) { image }
 		} else {
+			// The same studio backdrop as the 3D model, so a dark radio doesn't vanish.
 			image
+				.padding(.vertical, 12)
+				.background { DeviceImageBackdrop() }
 		}
 	}
 
