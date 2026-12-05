@@ -99,6 +99,8 @@ struct FirmwareUpdatePlan: Identifiable {
 	let bootloaderAdvice: BootloaderAdvice?
 	/// The `.uf2` build of the same release, for nRF52 radios that can also update over USB.
 	var usbFirmware: FirmwareFile?
+	/// The radio's Bluetooth pairing is No PIN, which keeps a Bluetooth update from starting.
+	var blocksBluetoothUpdate = false
 
 	var id: URL { file.localUrl }
 
@@ -270,7 +272,9 @@ enum FirmwareUpdateNotifier {
 			bootloaderAdvice: bootloaderAdvice,
 			usbFirmware: architecture == .nrf52840
 				? NRFUpdateOffers.usbFirmware(matching: file, in: firmwareList.firmwareFiles)
-				: nil
+				: nil,
+			blocksBluetoothUpdate: architecture == .nrf52840
+				&& NRFUpdateOffers.blocksBluetoothUpdate(pairingMode: node.bluetoothConfig?.mode)
 		)
 	}
 

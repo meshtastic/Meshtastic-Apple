@@ -28,6 +28,9 @@ struct NRFDFUSheet: View {
 	/// The `.uf2` build of the same release, offered when the Bluetooth update fails before
 	/// any firmware goes across.
 	var usbFirmware: FirmwareFile?
+	/// Set when the radio's Bluetooth pairing keeps the update from working. The update isn't
+	/// offered; this opens the Bluetooth settings instead, after the sheet closes.
+	var onOpenBluetoothSettings: (() -> Void)?
 
 	@State private var showBootloaderUpgrade = false
 	@State private var showUSBUpdate = false
@@ -65,13 +68,20 @@ struct NRFDFUSheet: View {
 			// Only blame the bootloader when it isn't known to be current.
 			failureNotice: dfuViewModel.failedBeforeTransfer && bootloaderAdvice != nil ? .didNotEnterUpdateMode : nil,
 			onUpgradeBootloader: bootloaderAdvice != nil && platformioTarget != nil ? { showBootloaderUpgrade = true } : nil,
-			readyNotice: NRFUpdateOffers.warnsBeforeStart(advice: bootloaderAdvice) ? .outdatedBootloader : nil,
+			readyNotice: onOpenBluetoothSettings != nil ? .noPinPairing
+				: NRFUpdateOffers.warnsBeforeStart(advice: bootloaderAdvice) ? .outdatedBootloader : nil,
 			onUseUSB: NRFUpdateOffers.offersUSB(
 				failedBeforeTransfer: dfuViewModel.failedBeforeTransfer,
 				hasUSBFirmware: usbFirmware != nil
 			) ? { useUSB() } : nil,
 			isPreparingUSB: isPreparingUSB,
-			usbError: usbError
+			usbError: usbError,
+			onOpenBluetoothSettings: onOpenBluetoothSettings.map { open in
+				{
+					dismiss()
+					open()
+				}
+			}
 		)
 		.hostedSheet(isPresented: $showUSBUpdate) {
 			if let usbFirmware {

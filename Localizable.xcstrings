@@ -10208,6 +10208,9 @@
         }
       }
     },
+    "Open Bluetooth Settings" : {
+      "comment" : "Button on the firmware update screen that opens the radio's Bluetooth settings when its pairing mode blocks the update"
+    },
     "Open the Web Flasher" : {
       "comment" : "Button that opens flash.meshtastic.org when the phone can't update a radio",
       "localizations" : {
@@ -16613,6 +16616,9 @@
         }
       }
     },
+    "This radio's Bluetooth pairing is set to No PIN. Bluetooth updates don't work that way: the radio restarts into update mode, but the update never starts. Set pairing to Random PIN or Fixed PIN, then update." : {
+      "comment" : "Firmware update screen notice before an update, when the radio's Bluetooth pairing is set to No PIN"
+    },
     "This Radio's Bootloader Is Outdated" : {
       "comment" : "Firmware update screen warning before an update, when the radio's bootloader is older than 2.6.0"
     },
@@ -16793,6 +16799,9 @@
           }
         }
       }
+    },
+    "Turn On PIN Pairing First" : {
+      "comment" : "Firmware update screen notice before an update, when the radio's Bluetooth pairing is set to No PIN"
     },
     "Unread Messages" : {
       "comment" : "Mesh Status widget reading",

@@ -192,6 +192,8 @@ private struct FirmwareContentView: View {
 	/// The card's download, cancelled if the page closes before it finishes.
 	@State private var updateTask: Task<Void, Never>?
 	@State private var showsAdvanced = false
+	/// Opened from the update sheet when the radio's Bluetooth pairing blocks the update.
+	@State private var showBluetoothConfig = false
 
 	struct RowInstallation: Identifiable {
 		let type: FirmwareFile.FirmwareType
@@ -300,6 +302,11 @@ private struct FirmwareContentView: View {
 		}
 		.navigationTitle("Firmware Updates")
 		.navigationBarTitleDisplayMode(.inline)
+		// On this screen's own stack, so it also works from the firmware gate, where the
+		// Settings tab isn't reachable.
+		.navigationDestination(isPresented: $showBluetoothConfig) {
+			BluetoothConfig(node: node)
+		}
 		.onDisappear {
 			updateTask?.cancel()
 			updateTask = nil
@@ -326,7 +333,8 @@ private struct FirmwareContentView: View {
 					firmwareToFlash: installation.url,
 					bootloaderAdvice: nrfBootloaderAdvice,
 					platformioTarget: firmwareTarget,
-					usbFirmware: usbFirmware(matching: installation.url)
+					usbFirmware: usbFirmware(matching: installation.url),
+					onOpenBluetoothSettings: openBluetoothSettings
 				)
 					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: selectedChannel))
 					.trackScreen(.nordicDFUUpdate)
@@ -346,6 +354,13 @@ private struct FirmwareContentView: View {
 	}
 	
 	// MARK: - Subviews
+
+	/// Set when the radio's Bluetooth pairing is No PIN, which keeps a Bluetooth update from
+	/// starting: the update sheet sends people to the Bluetooth settings instead.
+	private var openBluetoothSettings: (() -> Void)? {
+		guard NRFUpdateOffers.blocksBluetoothUpdate(pairingMode: node.bluetoothConfig?.mode) else { return nil }
+		return { showBluetoothConfig = true }
+	}
 
 	/// The radio's own name, falling back to the hardware's.
 	private var radioName: String {
@@ -677,7 +692,7 @@ private struct FirmwareContentView: View {
 				if let locallyChosenFirmwareFile = self.locallyChosenFirmwareFile {
 					switch type {
 					case .otaZip:
-						NRFDFUSheet(firmwareToFlash: locallyChosenFirmwareFile, bootloaderAdvice: nrfBootloaderAdvice, platformioTarget: firmwareTarget)
+						NRFDFUSheet(firmwareToFlash: locallyChosenFirmwareFile, bootloaderAdvice: nrfBootloaderAdvice, platformioTarget: firmwareTarget, onOpenBluetoothSettings: openBluetoothSettings)
 							.environment(\.firmwareUpdateRadio, updateRadio(for: locallyChosenFirmwareFile, channel: .local))
 							.trackScreen(.nordicDFUUpdate)
 							// An update has to keep running and can't be backed out of mid-transfer, which a page

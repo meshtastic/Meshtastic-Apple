@@ -611,7 +611,11 @@ struct Connect: View {
 					firmwareToFlash: plan.file.localUrl,
 					bootloaderAdvice: plan.bootloaderAdvice,
 					platformioTarget: plan.firmwareTarget,
-					usbFirmware: plan.usbFirmware
+					usbFirmware: plan.usbFirmware,
+					onOpenBluetoothSettings: plan.blocksBluetoothUpdate ? {
+						router.selectedTab = .settings
+						router.settingsPath = [.bluetooth]
+					} : nil
 				)
 					.environment(\.firmwareUpdateRadio, plan.radio)
 					.trackScreen(.nordicDFUUpdate)
@@ -731,7 +735,7 @@ struct Connect: View {
 	/// the Firmware Updates page when there's no file the phone can install.
 	@MainActor
 	private func startFirmwareUpdate() async throws {
-		guard let plan = FirmwareUpdateNotifier.updatePlan(accessoryManager: accessoryManager) else {
+		guard var plan = FirmwareUpdateNotifier.updatePlan(accessoryManager: accessoryManager) else {
 			if let firmwareUpdateNotice {
 				openFirmwareUpdateDestination(firmwareUpdateNotice)
 			}
@@ -743,6 +747,11 @@ struct Connect: View {
 		// The download can outlast the connection. If the radio it was for is gone, or another
 		// radio is connected now, don't open the update for the wrong one.
 		guard accessoryManager.isConnected, accessoryManager.activeDeviceNum == plan.nodeNum else { return }
+		// The pairing mode can change while the file downloads; read it again for the sheet.
+		if plan.file.firmwareType == .otaZip {
+			let pairingMode = getNodeInfo(id: plan.nodeNum, context: accessoryManager.context)?.bluetoothConfig?.mode
+			plan.blocksBluetoothUpdate = NRFUpdateOffers.blocksBluetoothUpdate(pairingMode: pairingMode)
+		}
 		firmwareUpdatePlan = plan
 	}
 
