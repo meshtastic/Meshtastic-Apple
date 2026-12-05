@@ -17792,10 +17792,10 @@
         }
       }
     },
-    "Upgrade the Bootloader over Bluetooth" : {
+    "Upgrade the Bootloader - Bluetooth" : {
       "comment" : "The Bluetooth bootloader upgrade: its Maintenance button and its screen's title before it starts"
     },
-    "Upgrade the Bootloader over USB" : {
+    "Upgrade the Bootloader - USB" : {
       "comment" : "Firmware Updates: Maintenance button that upgrades the bootloader over USB"
     },
     "Uploading the bootloader, step 1 of 2…" : {

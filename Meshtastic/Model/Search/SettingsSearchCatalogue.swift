@@ -340,13 +340,13 @@ enum SettingsSearchCatalogue {
 			destination: .firmwareUpdates,
 			screenTitle: String(localized: "Firmware Updates", comment: "Settings screen"),
 			listSection: .general,
-			label: String(localized: "Upgrade the Bootloader over Bluetooth", comment: "Settings control"),
+			label: String(localized: "Upgrade the Bootloader - Bluetooth", comment: "Settings control"),
 			requiresConnection: false),
 		.init(
 			destination: .firmwareUpdates,
 			screenTitle: String(localized: "Firmware Updates", comment: "Settings screen"),
 			listSection: .general,
-			label: String(localized: "Upgrade the Bootloader over USB", comment: "Settings control"),
+			label: String(localized: "Upgrade the Bootloader - USB", comment: "Settings control"),
 			requiresConnection: false),
 		.init(
 			destination: .firmwareUpdates,
