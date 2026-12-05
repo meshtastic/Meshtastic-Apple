@@ -288,14 +288,14 @@ private struct FirmwareContentView: View {
 						Button {
 							bleBootloaderJob = job
 						} label: {
-							Label("Upgrade the Bootloader - Bluetooth", image: "custom.bluetooth")
+							Label("Update Bootloader - Bluetooth", image: "custom.bluetooth")
 						}
 					}
 					if showsBootloaderUpgrade && !(bootloaderStatus?.isUpToDate ?? false) {
 						Button {
 							showBootloaderUpgrade = true
 						} label: {
-							Label("Upgrade the Bootloader - USB", systemImage: "cable.connector")
+							Label("Update Bootloader - USB", systemImage: "cable.connector")
 						}
 					}
 					Button(role: .destructive) {

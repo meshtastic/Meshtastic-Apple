@@ -17433,6 +17433,12 @@
         }
       }
     },
+    "Update Bootloader - Bluetooth" : {
+      "comment" : "The Bluetooth bootloader upgrade: its Maintenance button and its screen's title before it starts"
+    },
+    "Update Bootloader - USB" : {
+      "comment" : "Firmware Updates: Maintenance button that upgrades the bootloader over USB"
+    },
     "Update Over USB" : {
       "comment" : "Title of the USB firmware update screen",
       "localizations" : {
@@ -17791,12 +17797,6 @@
           }
         }
       }
-    },
-    "Upgrade the Bootloader - Bluetooth" : {
-      "comment" : "The Bluetooth bootloader upgrade: its Maintenance button and its screen's title before it starts"
-    },
-    "Upgrade the Bootloader - USB" : {
-      "comment" : "Firmware Updates: Maintenance button that upgrades the bootloader over USB"
     },
     "Uploading the bootloader, step 1 of 2…" : {
       "comment" : "Bluetooth bootloader upgrade status while the bootloader is written"
