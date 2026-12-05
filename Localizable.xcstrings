@@ -13745,6 +13745,9 @@
     "The firmware is back on, but the bootloader reports %@ instead of %@." : {
       "comment" : "Bluetooth bootloader update finished, but the bootloader reports another version; the reported version, then the expected one"
     },
+    "The radio came back with its old bootloader, so the new one didn't install." : {
+      "comment" : "Bluetooth bootloader upgrade failure: after the bootloader was sent, the radio still reports the bootloader it had before"
+    },
     "The radio has no firmware until this finishes. If you stop, it stays in its bootloader until you install firmware over USB." : {
       "comment" : "Explains what happens when a Bluetooth bootloader update is stopped after writing started"
     },
