@@ -86,6 +86,13 @@ SCREENS: dict[str, tuple[str, str, str, bool, bool]] = {
 # Terms a user would search for that appear nowhere on the screen. Kept small and
 # deliberate: a label that already says what it is needs no synonyms, and ranking
 # weights a keyword below a label anyway.
+# Controls that only show while a radio is connected, on a screen that otherwise works
+# without one. Keyed by (destination, label) like EXTRA_KEYWORDS.
+NEEDS_RADIO: set[tuple[str, str]] = {
+    # The button only appears while the radio is connected over Bluetooth.
+    ("firmwareUpdates", "Update Bootloader - Bluetooth"),
+}
+
 EXTRA_KEYWORDS: dict[tuple[str, str], list[str]] = {
     ("channels", "Channels"): ["psk", "encryption", "key", "primary", "secondary"],
     ("localMeshDiscovery", "Local Mesh Discovery"): ["lan", "network", "wifi", "scan", "bonjour"],
@@ -196,8 +203,8 @@ def render() -> str:
         "/// These do not — they are app preferences, tools and screens that exist only here —",
         "/// so they are read out of the views themselves rather than written twice.",
         "///",
-        "/// `requiresConnection` is false throughout: these work with no radio attached, which",
-        "/// is most of why they are worth finding while disconnected.",
+        "/// `requiresConnection` is false for nearly all of these: they work with no radio",
+        "/// attached, which is most of why they are worth finding while disconnected.",
         "enum SettingsSearchCatalogue {",
         "",
         "\tstatic let entries: [SettingsSearchEntry] = [",
@@ -242,7 +249,8 @@ def render() -> str:
                 keywords = ", ".join(
                     f"String(localized: {swift_string(k)}, comment: \"Search keyword\")" for k in extra)
                 parts.append(f"keywords: [{keywords}]")
-            parts.append(f"requiresConnection: {str(needs_radio).lower()}")
+            control_needs_radio = needs_radio or (destination, item["label"]) in NEEDS_RADIO
+            parts.append(f"requiresConnection: {str(control_needs_radio).lower()}")
             if needs_dev:
                 parts.append("requiresDeveloperBuild: true")
             out.append("\t\t.init(")

@@ -73,14 +73,16 @@ struct SupportedHardwareBadge: View {
 	@ViewBuilder
 	private var inlineBody: some View {
 		if let activelySupported = presentation?.activelySupported {
-			Label {
-				Text(activelySupported ? "Supported" : "Unsupported")
-			} icon: {
+			// Not a Label: with the seal a size smaller than the text, a Label leaves a wide gap.
+			HStack(alignment: .center, spacing: 5) {
 				Image(systemName: activelySupported ? "checkmark.seal.fill" : "x.circle")
+					.font(.caption)
 					.foregroundStyle(activelySupported ? .green : .red)
+				Text(activelySupported ? "Supported Device" : "Unsupported Device")
+					.font(.subheadline)
 			}
-			.font(.caption)
 			.foregroundStyle(.secondary)
+			.accessibilityElement(children: .combine)
 		}
 	}
 }

@@ -186,6 +186,8 @@ private struct FirmwareContentView: View {
 	// For row-level install sheet
 	@State var rowInstallation: RowInstallation?
 	@State var showBootloaderUpgrade = false
+	/// The Bluetooth bootloader upgrade, captured when it opens so the sheet outlives the disconnect.
+	@State private var bleBootloaderJob: BLEBootloaderJob?
 	@State var showFactoryErase = false
 	@State private var isDownloadingUpdate = false
 	@State private var updateDownloadFailed = false
@@ -220,7 +222,7 @@ private struct FirmwareContentView: View {
 			Section {
 				VStack(spacing: 14) {
 					FirmwareHeroImage(hardware: hardware, pioEnv: node.myInfo?.pioEnv)
-						.frame(maxHeight: 160)
+						.frame(maxHeight: 164)
 						.accessibilityHidden(true)
 					VStack(spacing: 4) {
 						Text(radioName)
@@ -235,22 +237,27 @@ private struct FirmwareContentView: View {
 						SupportedHardwareBadge(hwModelId: hardware.hwModel, inline: true)
 					}
 					updateStatus
+					// Details for troubleshooting; the card already shows the name and version.
+					DisclosureGroup(isExpanded: $showsAdvanced) {
+						VStack(spacing: 8) {
+							LabeledContent("Platform IO", value: node.myInfo?.pioEnv ?? "Unknown".localized)
+							LabeledContent("Architecture", value: hardware.architecture ?? "Unknown".localized)
+							LabeledContent("Intended LoRa Region", value: intendedRegionLabel)
+						}
+						.font(.subheadline)
+						.padding(.top, 8)
+					} label: {
+						Text("More Info", comment: "Disclosure at the bottom of the Firmware Updates card that shows the radio's build target, architecture and region")
+							.font(.subheadline)
+					}
+					.padding(.horizontal, 8)
 				}
 				.padding(.vertical, 8)
 				.frame(maxWidth: .infinity)
+				// Narrower side margins than a list row's, so the status line has room to stay on one line.
+				.listRowInsets(EdgeInsets(top: 11, leading: 12, bottom: 11, trailing: 12))
 				// Rounded rectangles, not the default capsule, to match the update screen.
 				.buttonBorderShape(.roundedRectangle(radius: 12))
-			}
-
-			Section {
-				// Details for troubleshooting; the card above already shows the name and version.
-				DisclosureGroup(isExpanded: $showsAdvanced) {
-					LabeledContent("Platform IO", value: node.myInfo?.pioEnv ?? "Unknown".localized)
-					LabeledContent("Architecture", value: hardware.architecture ?? "Unknown".localized)
-					LabeledContent("Intended LoRa Region", value: intendedRegionLabel)
-				} label: {
-					Text("Advanced")
-				}
 			} footer: {
 				if shouldShowRegionUnsetWarning {
 					Label("Set a LoRa region before installing firmware.", systemImage: "exclamationmark.triangle.fill")
@@ -281,11 +288,19 @@ private struct FirmwareContentView: View {
 					if let bootloaderStatus {
 						bootloaderVersionRow(bootloaderStatus)
 					}
+					// Bluetooth first: most people update from their phone, with no computer or cable.
+					if let job = bleBootloaderUpgrade {
+						Button {
+							bleBootloaderJob = job
+						} label: {
+							Label("Update Bootloader - Bluetooth", image: "custom.bluetooth")
+						}
+					}
 					if showsBootloaderUpgrade && !(bootloaderStatus?.isUpToDate ?? false) {
 						Button {
 							showBootloaderUpgrade = true
 						} label: {
-							Label("Upgrade Bootloader", systemImage: "memorychip")
+							Label("Update Bootloader - USB", systemImage: "cable.connector")
 						}
 					}
 					Button(role: .destructive) {
@@ -296,7 +311,7 @@ private struct FirmwareContentView: View {
 				} header: {
 					Text("Maintenance")
 				} footer: {
-					Text("A newer bootloader makes Bluetooth updates more reliable. Factory erase wipes the radio and can bring back one that won't start.", comment: "Firmware Updates: footer under the Maintenance section")
+					Text("A newer bootloader makes Bluetooth updates faster and more reliable. Factory erase wipes the radio and can bring back one that won't start.", comment: "Firmware Updates: footer under the Maintenance section")
 				}
 			}
 		}
@@ -320,6 +335,12 @@ private struct FirmwareContentView: View {
 			BootloaderUpgradeView(platformioTarget: firmwareTarget)
 				.environment(\.firmwareUpdateRadio, maintenanceRadio)
 		}
+		.hostedSheet(item: $bleBootloaderJob) { job in
+			BLEBootloaderUpgradeView(package: job.package, firmware: job.firmware, nodeNum: job.nodeNum, onOpenBluetoothSettings: openBluetoothSettings)
+				.environment(\.firmwareUpdateRadio, updateRadio(for: job.firmware.localUrl, channel: Self.flashChannel(of: job.firmware)))
+				// Runs for minutes and can't be backed out of partway; it stays in the app window.
+				.hostedWindowOnly()
+		}
 		.hostedSheet(isPresented: $showFactoryErase) {
 			FactoryEraseView()
 				.environment(\.firmwareUpdateRadio, maintenanceRadio)
@@ -336,17 +357,17 @@ private struct FirmwareContentView: View {
 					usbFirmware: usbFirmware(matching: installation.url),
 					onOpenBluetoothSettings: openBluetoothSettings
 				)
-					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: selectedChannel))
+					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: flashChannel(forFileAt: installation.url)))
 					.trackScreen(.nordicDFUUpdate)
 					// An update has to keep running and can't be backed out of mid-transfer, which a page
 					// on the cinema screen can't promise; it runs in the app window.
 					.hostedWindowOnly()
 			case .uf2:
 				UF2MassStorageView(fileURL: installation.url)
-					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: selectedChannel))
+					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: flashChannel(forFileAt: installation.url)))
 			case .bin:
 				ESP32OTAIntroSheet(binFileURL: installation.url)
-					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: selectedChannel))
+					.environment(\.firmwareUpdateRadio, updateRadio(for: installation.url, channel: flashChannel(forFileAt: installation.url)))
 					.trackScreen(.esp32Update)
 										.hostedWindowOnly()
 			}
@@ -368,15 +389,16 @@ private struct FirmwareContentView: View {
 		return longName.isEmpty ? (hardware.displayName ?? "") : longName
 	}
 
-	/// The newest stable file this page would install with one tap: the Bluetooth DFU zip on
-	/// nRF52, the OTA bin on ESP32, the UF2 on RP2040.
-	private var latestStableFile: FirmwareFile? {
+	/// The newest file of a release type that this page would install with one tap: the
+	/// Bluetooth DFU zip on nRF52, the OTA bin on ESP32, the UF2 on RP2040.
+	private func latestFile(_ releaseType: ReleaseType) -> FirmwareFile? {
 		guard let architecture = hardware.architecture.flatMap({ Architecture(rawValue: $0) }) else { return nil }
 		let type = FirmwareUpdatePlan.phoneUpdateFileType(for: architecture) ?? .uf2
-		return firmwareList.mostRecentFirmware(forReleaseType: .stable).first { $0.firmwareType == type }
+		return firmwareList.mostRecentFirmware(forReleaseType: releaseType).first { $0.firmwareType == type }
 	}
 
-	/// The version the radio runs against the latest stable, with Update when it's behind.
+	/// The version the radio runs and where it stands against the listed releases, with Update
+	/// when a newer release of its kind is out.
 	@ViewBuilder
 	private var updateStatus: some View {
 		let current = node.metadata?.firmwareVersion
@@ -385,57 +407,92 @@ private struct FirmwareContentView: View {
 				.font(.subheadline)
 				.foregroundStyle(.secondary)
 		}
-		let isBehind = current.flatMap { current in
-			latestStableFile.map { FirmwareUpdateNotificationPolicy.isUpdateAvailable(current: current, latestStable: $0.versionId) }
-		} ?? false
-		if isBehind, let file = latestStableFile, file.status != .unavailable {
-			VStack(spacing: 10) {
-				Text("Stable \(FirmwareUpdateNotificationPolicy.normalizedVersion(file.versionId)) is available.", comment: "Firmware Updates card when the radio is behind the latest stable release; the version")
-					.font(.callout)
-					.multilineTextAlignment(.center)
-				if updateDownloadFailed {
-					Text("Couldn't download the firmware. Check your internet connection and try again.")
-						.font(.footnote)
-						.foregroundStyle(.red)
-						.multilineTextAlignment(.center)
-				}
-				Button {
-					guard updateTask == nil else { return }
-					updateTask = Task {
-						await installLatestStable(file)
-						updateTask = nil
-					}
-				} label: {
-					HStack(spacing: 6) {
-						if isDownloadingUpdate {
-							ProgressView()
-								.controlSize(.small)
-							Text("Downloading")
-						} else {
-							Text("Update")
-						}
-					}
-					.frame(maxWidth: .infinity)
-				}
-				.buttonStyle(.borderedProminent)
-				.tint(.accentFill)
-				.controlSize(.large)
-				.disabled(isDownloadingUpdate)
+		let standing = FirmwareReleaseStanding.standing(
+			current: current,
+			releases: firmwareList.firmwareFiles.map { .init(versionId: $0.versionId, type: $0.releaseType) }
+		)
+		switch standing {
+		case .stableAvailable(let version):
+			if let file = latestFile(.stable), file.status != .unavailable {
+				updateOffer(
+					Text("Stable \(version) is available.", comment: "Firmware Updates card when the radio is behind the latest stable release; the version"),
+					file: file
+				)
 			}
-			.padding(.top, 4)
-		} else if !isBehind, latestStableFile != nil, current?.isEmpty == false {
-			Label {
-				Text("Up to date with the latest stable release", comment: "Firmware Updates card when the radio runs the latest stable release or newer")
-			} icon: {
-				Image(systemName: "checkmark.circle.fill")
-					.foregroundStyle(.green)
+		case .alphaAvailable(let version):
+			if let file = latestFile(.alpha), file.status != .unavailable {
+				updateOffer(
+					Text("Alpha \(version) is available.", comment: "Firmware Updates card when the radio runs an alpha and a newer alpha is out; the version"),
+					file: file
+				)
 			}
-			.font(.callout)
+		case .latestStable:
+			statusLine(Text("Up to date with the latest stable release", comment: "Firmware Updates card when the radio runs the latest stable release"), upToDate: true)
+		case .latestAlpha:
+			statusLine(Text("Up to date with the latest alpha release", comment: "Firmware Updates card when the radio runs the latest alpha release"), upToDate: true)
+		case .nightly:
+			statusLine(Text("Running a nightly build", comment: "Firmware Updates card when the radio runs a nightly build"), upToDate: false)
+		case .unlisted:
+			statusLine(Text("Newer than the latest stable release", comment: "Firmware Updates card when the radio runs a version newer than the latest stable that isn't in the release list"), upToDate: false)
+		case nil:
+			EmptyView()
 		}
 	}
 
+	/// One status line under the version, at the version's text size so it fits the card on one
+	/// line. It wraps rather than cuts off when it doesn't.
+	private func statusLine(_ text: Text, upToDate: Bool) -> some View {
+		HStack(alignment: .firstTextBaseline, spacing: 6) {
+			Image(systemName: upToDate ? "checkmark.circle.fill" : "info.circle.fill")
+				.foregroundStyle(upToDate ? Color.green : Color.secondary)
+			text
+				.multilineTextAlignment(.center)
+				.fixedSize(horizontal: false, vertical: true)
+		}
+		.font(.subheadline)
+		.accessibilityElement(children: .combine)
+	}
+
+	/// A newer release of the radio's kind, with the button that downloads and installs it.
+	private func updateOffer(_ text: Text, file: FirmwareFile) -> some View {
+		VStack(spacing: 10) {
+			text
+				.font(.callout)
+				.multilineTextAlignment(.center)
+			if updateDownloadFailed {
+				Text("Couldn't download the firmware. Check your internet connection and try again.")
+					.font(.footnote)
+					.foregroundStyle(.red)
+					.multilineTextAlignment(.center)
+			}
+			Button {
+				guard updateTask == nil else { return }
+				updateTask = Task {
+					await installRelease(file)
+					updateTask = nil
+				}
+			} label: {
+				HStack(spacing: 6) {
+					if isDownloadingUpdate {
+						ProgressView()
+							.controlSize(.small)
+						Text("Downloading")
+					} else {
+						Text("Update")
+					}
+				}
+				.frame(maxWidth: .infinity)
+			}
+			.buttonStyle(.borderedProminent)
+			.tint(.accentFill)
+			.controlSize(.large)
+			.disabled(isDownloadingUpdate)
+		}
+		.padding(.top, 4)
+	}
+
 	/// Downloads the file if needed, then opens the update screen for it.
-	private func installLatestStable(_ file: FirmwareFile) async {
+	private func installRelease(_ file: FirmwareFile) async {
 		isDownloadingUpdate = true
 		updateDownloadFailed = false
 		defer { isDownloadingUpdate = false }
@@ -464,6 +521,22 @@ private struct FirmwareContentView: View {
 
 	/// The radio as the update screen shows it: its picture, its own name, and the version
 	/// read from the firmware file's name.
+	/// The channel of the listed file at `url`, which the card's Update button can take from a
+	/// tab other than the one showing. Falls back to the tab for a file that isn't listed.
+	private func flashChannel(forFileAt url: URL) -> FirmwareFlashChannel {
+		firmwareList.firmwareFiles.first { $0.localUrl == url }.map(Self.flashChannel(of:)) ?? selectedChannel
+	}
+
+	/// The channel a firmware file is reported under.
+	private static func flashChannel(of file: FirmwareFile) -> FirmwareFlashChannel {
+		switch file.releaseType {
+		case .stable: return .stable
+		case .alpha: return .alpha
+		case .nightly: return .nightly
+		case .unlisted: return .local
+		}
+	}
+
 	private func updateRadio(for firmwareFile: URL, channel: FirmwareFlashChannel) -> FirmwareUpdateRadio {
 		let longName = node.user?.longName ?? ""
 		return FirmwareUpdateRadio(
@@ -590,6 +663,22 @@ private struct FirmwareContentView: View {
 	/// any Adafruit-family bootloader, so only the upgrade button carries this gate.
 	var showsBootloaderUpgrade: Bool {
 		OTAFIXBootloader.supportsTarget(firmwareTarget)
+	}
+
+	/// The over-the-air bootloader upgrade, when it can run: an nRF52 radio connected over
+	/// Bluetooth whose bootloader isn't known to be current, a Bluetooth package for its board,
+	/// and the firmware it runs now (or a newer release) to reinstall afterwards. Firmware before
+	/// 2.8.3 doesn't report the bootloader version; then the upgrade reads it from the bootloader
+	/// itself and stops before writing if it's already current.
+	var bleBootloaderUpgrade: BLEBootloaderJob? {
+		let bootloaderMayBeOld = bootloaderStatus.map { $0.latest != nil && !$0.isUpToDate } ?? true
+		guard showsMaintenanceSection,
+			  accessoryManager.activeConnection?.connection is BLEConnection,
+			  bootloaderMayBeOld,
+			  let package = OTAFIXBootloader.blePackage(forTarget: firmwareTarget),
+			  let firmware = BLEBootloaderReinstall.firmware(current: node.metadata?.firmwareVersion, files: firmwareList.firmwareFiles)
+		else { return nil }
+		return BLEBootloaderJob(package: package, firmware: firmware, nodeNum: node.num)
 	}
 
 	/// Whether a failed Bluetooth update should point at the Meshtastic bootloader: nRF52 boards
@@ -755,6 +844,8 @@ struct FirmwareHeroImage: View {
 	// One height for the image and its placeholder so the row doesn't jump when
 	// resolution finishes.
 	private static let heroHeight: CGFloat = 140
+	/// Room above and below the radio on its backdrop.
+	private static let backdropInset: CGFloat = 12
 
 	var body: some View {
 		Group {
@@ -764,12 +855,14 @@ struct FirmwareHeroImage: View {
 					.scaledToFit()
 					.cornerRadius(5)
 					.frame(maxWidth: .infinity, maxHeight: Self.heroHeight)
+					.padding(.vertical, Self.backdropInset)
+					.background { DeviceImageBackdrop() }
 			} else if !resolved {
 				// Placeholder prevents List jumpiness while loading. Once resolution has
 				// run and found nothing, render nothing so the row collapses instead of
 				// holding an image-sized hole in the layout.
 				Color.clear
-					.frame(height: Self.heroHeight)
+					.frame(height: Self.heroHeight + Self.backdropInset * 2)
 			}
 		}
 		.task(id: pioEnv) {

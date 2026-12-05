@@ -38,6 +38,8 @@ struct RadioSetupIntroPage: View {
 					DeviceHardwareImage(hwId: hardwareModelId)
 						.frame(maxWidth: .infinity)
 						.frame(height: isCompact ? 96 : 140)
+						.padding(.vertical, 12)
+						.background { DeviceImageBackdrop() }
 						.accessibilityHidden(true)
 				}
 			}

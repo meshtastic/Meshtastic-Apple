@@ -77,7 +77,7 @@ struct FirmwareUpdateCard<Accessory: View>: View {
 		VStack(spacing: 16) {
 			if let radio {
 				FirmwareHeroImage(hardware: radio.hardware, pioEnv: radio.pioEnv)
-					.frame(maxHeight: 140)
+					.frame(maxHeight: 164)
 					.accessibilityHidden(true)
 				VStack(spacing: 4) {
 					Text(radio.name)
@@ -149,20 +149,38 @@ struct FirmwareUpdateStep<Content: View>: View {
 }
 
 /// Small print under the steps.
-struct FirmwareUpdateNotes: View {
-	let notes: [String]
+/// Instructions that would crowd the screen, kept inside the card behind "Learn More".
+struct FirmwareUpdateLearnMore: View {
+	struct Note: Identifiable {
+		let symbol: String
+		let text: String
+		var id: String { text }
+	}
+
+	let notes: [Note]
+	@State private var isExpanded = false
 
 	var body: some View {
-		VStack(alignment: .leading, spacing: 6) {
-			ForEach(notes, id: \.self) { note in
-				Text(note)
-					.fixedSize(horizontal: false, vertical: true)
+		DisclosureGroup(isExpanded: $isExpanded) {
+			VStack(alignment: .leading, spacing: 10) {
+				ForEach(notes) { note in
+					Label {
+						Text(note.text)
+							.fixedSize(horizontal: false, vertical: true)
+					} icon: {
+						Image(systemName: note.symbol)
+							.frame(width: 28)
+					}
+				}
 			}
+			.font(.subheadline)
+			.foregroundStyle(.secondary)
+			.frame(maxWidth: .infinity, alignment: .leading)
+			.padding(.top, 8)
+		} label: {
+			Text("Learn More", comment: "Disclosure on an update screen that shows what to know before starting")
+				.font(.subheadline)
 		}
-		.font(.footnote)
-		.foregroundStyle(.secondary)
-		.frame(maxWidth: .infinity, alignment: .leading)
-		.padding(.horizontal, 4)
 	}
 }
 
@@ -178,10 +196,15 @@ struct FirmwareUSBUpdateModeStep: View {
 			number: 1,
 			title: String(localized: "Put the radio in update mode", comment: "Firmware USB screen step title")
 		) {
-			Text("Connect the radio with a USB cable. If it's connected to the app, tap the button. Otherwise press its reset button twice quickly. It shows up as a USB drive.",
-				 comment: "Firmware USB screen step: how to put the radio in update mode")
-				.foregroundStyle(.secondary)
-				.fixedSize(horizontal: false, vertical: true)
+			Group {
+				if accessoryManager.activeDeviceNum != nil {
+					Text("Plug in the USB cable, then tap the button.", comment: "Firmware USB screen step, when the app is connected to the radio")
+				} else {
+					Text("Plug in the USB cable and press the radio's reset button twice.", comment: "Firmware USB screen step, when the app isn't connected to the radio")
+				}
+			}
+			.foregroundStyle(.secondary)
+			.fixedSize(horizontal: false, vertical: true)
 			Button {
 				restartIntoUpdateMode()
 			} label: {
@@ -210,5 +233,19 @@ struct FirmwareUSBUpdateModeStep: View {
 				Logger.mesh.error("Restart into update mode failed: \(error.localizedDescription, privacy: .public)")
 			}
 		}
+	}
+}
+
+/// Where the file picker lists a radio's USB drive, as the picker names it.
+enum FirmwareDriveLocation {
+	static var name: String {
+		#if targetEnvironment(macCatalyst)
+		return String(localized: "Locations", comment: "Where the Mac's file picker lists a radio's USB drive")
+		#else
+		if UIDevice.current.userInterfaceIdiom == .pad {
+			return String(localized: "On My iPad", comment: "Where the iPad's file picker lists a radio's USB drive")
+		}
+		return String(localized: "On My iPhone", comment: "Where the iPhone's file picker lists a radio's USB drive")
+		#endif
 	}
 }

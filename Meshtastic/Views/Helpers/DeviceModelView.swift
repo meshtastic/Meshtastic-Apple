@@ -450,8 +450,6 @@ struct DeviceModelRealityView: View {
 
 	#if os(visionOS)
 	@Environment(\.physicalMetrics) private var metrics
-	#else
-	@Environment(\.colorScheme) private var colorScheme
 	#endif
 
 	var body: some View {
@@ -497,25 +495,9 @@ struct DeviceModelRealityView: View {
 		.simultaneousGesture(zoomGesture)
 	}
 
-	/// Most radios are black, and vanish against a dark card. In dark mode, and always on Vision Pro
-	/// where the window's glass is dark, they stand on a soft gray, lighter in the middle like a
-	/// studio backdrop.
-	@ViewBuilder
+	/// The shared studio backdrop, so a 3D model and a picture of a radio sit on the same gray.
 	private var backdrop: some View {
-		#if os(visionOS)
-		let dark = true
-		#else
-		let dark = colorScheme == .dark
-		#endif
-		if dark {
-			RadialGradient(
-				colors: [Color(white: 0.52), Color(white: 0.30)],
-				center: .center,
-				startRadius: 0,
-				endRadius: 160
-			)
-			.clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-		}
+		DeviceImageBackdrop()
 	}
 
 	/// Horizontal drags spin the model; mostly-vertical drags are left alone so the list still

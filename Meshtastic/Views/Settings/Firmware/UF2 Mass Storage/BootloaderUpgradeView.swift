@@ -55,6 +55,12 @@ struct BootloaderUpgradeView: View {
 				if phase == .installing {
 					FirmwareUpdateProgressBar(progress: 0, isIndeterminate: true)
 						.accessibilityLabel(cardTitle)
+				} else {
+					FirmwareUpdateLearnMore(notes: [
+						.init(symbol: "cable.connector", text: String(localized: "Connect the radio to this device with a USB cable.", comment: "USB bootloader update screen, under Learn More")),
+						.init(symbol: "arrow.clockwise", text: String(localized: "The radio restarts once the file is written. Its drive disappears and comes back.", comment: "USB bootloader update screen, under Learn More")),
+						.init(symbol: "checkmark.shield", text: String(localized: "Nothing is written unless the bootloader matches this radio.", comment: "Bluetooth bootloader update screen, under Learn More"))
+					])
 				}
 			}
 
@@ -64,7 +70,7 @@ struct BootloaderUpgradeView: View {
 				number: 2,
 				title: String(localized: "Choose the radio's drive", comment: "Bootloader and factory erase step title")
 			) {
-				Text("Pick the radio's drive in the file picker, for example FTHR840BOOT or RAK4631. The app reads which board it is from the drive.",
+				Text("Pick the radio's drive, such as RAK4631, under \(FirmwareDriveLocation.name).",
 					 comment: "Bootloader update step: choosing the radio's USB drive")
 					.foregroundStyle(.secondary)
 					.fixedSize(horizontal: false, vertical: true)
@@ -94,12 +100,6 @@ struct BootloaderUpgradeView: View {
 				.controlSize(.large)
 				.disabled(!isResolved)
 			}
-
-			FirmwareUpdateNotes(notes: [
-				String(localized: "The download is checked against a known checksum before anything is written.", comment: "Note on the bootloader update screen"),
-				String(localized: "After the file is written the radio installs the bootloader and restarts. Its drive disappears and comes back.", comment: "Note on the bootloader update screen"),
-				String(localized: "If the board isn't recognized, nothing is written. A bootloader for the wrong board can't be fixed over USB.", comment: "Note on the bootloader update screen")
-			])
 		}
 		.fileImporter(
 			isPresented: $isPickingDrive,
@@ -123,7 +123,10 @@ struct BootloaderUpgradeView: View {
 	private var cardTitle: String {
 		switch phase {
 		case .idle:
-			return String(localized: "Update the Bootloader", comment: "Bootloader update screen title before a drive is chosen")
+			// The same string as the Maintenance button, broken at the dash as the Bluetooth
+			// upgrade's heading is.
+			return String(localized: "Update Bootloader - USB", comment: "Firmware Updates: Maintenance button that upgrades the bootloader over USB")
+				.replacingOccurrences(of: " - ", with: "\n")
 		case .resolved:
 			return String(localized: "Ready to Install", comment: "Bootloader update screen title once the board is recognized")
 		case .installing:
@@ -138,7 +141,10 @@ struct BootloaderUpgradeView: View {
 	private var cardMessage: String {
 		switch phase {
 		case .idle:
-			return String(localized: "The Meshtastic nRF52 Bootloader makes Bluetooth firmware updates faster and more reliable. It's installed from the radio's USB drive.", comment: "Bootloader update screen message before a drive is chosen")
+			return String(
+				localized: "Installs Meshtastic nRF52 Bootloader \(OTAFIXBootloader.releaseTag) for faster, more reliable Bluetooth updates, from the radio's USB drive.",
+				comment: "USB bootloader update screen message before a drive is chosen; the bootloader version"
+			)
 		case .resolved(let boardID, _):
 			return String(localized: "Recognized board \(boardID).", comment: "Bootloader update screen message once the board is recognized; the board ID")
 		case .installing:

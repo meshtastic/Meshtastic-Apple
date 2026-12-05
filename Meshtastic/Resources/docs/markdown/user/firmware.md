@@ -12,13 +12,13 @@ The app can check for and install Meshtastic firmware updates directly on your c
 
 1. Connect to your radio.
 2. Go to **Settings → Firmware Updates**.
-3. The card at the top shows your radio's picture and name and the firmware it's running. If a newer stable release is out, it says so and offers **Update**, which downloads it and opens the update screen. Otherwise it says the radio is up to date.
+3. The card at the top shows your radio's picture and name and the firmware it's running. If a newer stable release is out, it says so and offers **Update**, which downloads it and opens the update screen. A radio on an alpha release is compared with the newest alpha instead, and offered that. Otherwise the card says the radio is up to date, or that it runs a nightly build or a version newer than the latest stable.
 
 Opening the screen fetches the release list and the hardware catalog. Previously the list was only fetched at launch, so if that fetch failed the screen stayed empty until you pulled to refresh; now it fills in on its own. Refreshing the catalog means a board added since your build of the app shipped is recognized by its exact firmware target instead of falling back to another board that shares its hardware model.
 
 Neither fetch is rate limited, because both are cached: opening the screen repeatedly is served from the cache or answered with an empty "not modified" reply rather than downloading the lists again.
 
-**Advanced**, under the card, opens to show the radio's PlatformIO target, processor architecture and intended LoRa region. A warning about the region shows under it even while it's closed.
+**More Info**, at the bottom of the card, opens to show the radio's PlatformIO target, processor architecture and intended LoRa region. A warning about the region shows under the card even while it's closed.
 
 Images for supported hardware ship with the app, so the picture appears even without an internet connection. A radio reporting a specialized firmware target with its own artwork gets that artwork; otherwise the app shows the base hardware image. If no image is available for your hardware, the screen leaves the picture out instead of showing an empty space.
 
@@ -63,9 +63,25 @@ The screen offers the **Web Flasher** instead of an update when the phone can't 
 
 Radios with an nRF52 processor can install the [Meshtastic nRF52 Bootloader](https://github.com/meshtastic/nRF52_Bootloader) , which makes Bluetooth firmware updates faster and more reliable. When your connected radio supports it, a **Bootloader** section appears on the Firmware Updates screen.
 
-When the radio's firmware reports its bootloader version, the section shows it next to the latest release. A bootloader older than 2.6.0 shows as **Older than 2.6.0**, because releases before 2.6.0 all report the same number. When the radio already has the latest release, **Upgrade Bootloader** isn't shown. Radios on firmware that doesn't report the version show the section as before.
+When the radio's firmware reports its bootloader version, the section shows it next to the latest release. A bootloader older than 2.6.0 shows as **Older than 2.6.0**, because releases before 2.6.0 all report the same number. When the radio already has the latest release, neither upgrade button is shown. Radios on firmware that doesn't report the version show the section as before.
 
-1. Tap **Upgrade Bootloader** and follow the numbered steps. Connect the radio to this device with a USB cable and put it in update mode: tap **Restart Into Update Mode** if the app is connected to it, or double-press its reset button. The radio appears as a USB drive. On the T1000-E and MeshTracker X1, hold the button for about 3 seconds while the radio powers on.
+There are two ways to upgrade. **Update Bootloader - Bluetooth** comes first and needs only your phone. **Update Bootloader - USB** needs a cable, and a phone or tablet that can open the radio's drive.
+
+### Over Bluetooth
+
+When the app is connected to the radio over Bluetooth, there is a Bluetooth package for its board, and the radio's bootloader isn't already the latest release, the section shows **Update Bootloader - Bluetooth**. Firmware before 2.8.3 doesn't report the bootloader version, so those radios get the button too, and the app checks the version once the radio is in its bootloader. It needs no cable: the app installs the bootloader, then reinstalls the firmware version the radio was running, in about ten minutes. If that version is no longer listed, it installs the newest stable release that isn't older, or failing that the nearest newer alpha. It never moves the radio back to an older version, and the screen names the version before you start. Unplug the radio's USB cable first; with a cable attached, the new bootloader waits on USB instead of Bluetooth.
+
+1. The app downloads the bootloader package and the firmware, and checks the package against its published checksum, before it touches the radio.
+2. It restarts the radio into its bootloader and reads which board and SoftDevice the bootloader reports. If either isn't exactly what the package was built for, or the bootloader already has this release or a newer one, nothing is written and the radio goes back to its firmware. A bootloader for the wrong board can only be fixed with a debug probe.
+3. It sends the new bootloader (step 1 of 2), waits a few minutes while the radio installs it, checks the new bootloader the same way, then sends the firmware (step 2 of 2).
+
+Once step 1 has started, the radio has no firmware until step 2 finishes. If something fails after that point, **Try Again** picks up where it stopped, without sending the bootloader again once it's installed. The radio can also be finished over USB from its bootloader drive.
+
+Boards without a Bluetooth package use the USB steps below.
+
+### Over USB
+
+1. Tap **Update Bootloader - USB** and follow the numbered steps. Connect the radio to this device with a USB cable and put it in update mode: tap **Restart Into Update Mode** if the app is connected to it, or double-press its reset button. The radio appears as a USB drive. On the T1000-E and MeshTracker X1, hold the button for about 3 seconds while the radio powers on.
 2. Tap **Choose Drive** and pick the radio's drive in the file picker. The app reads the drive's `INFO_UF2.TXT` file to identify the board, and the board on the drive decides which image is installed. A few boards ship a bootloader that reports another board's name, such as a Wio Tracker L1 Pro 1W reporting the plain L1. For those the app also uses the connected radio's model, so pick the drive of the radio you are connected to. The image's file name, shown before you install, names the board it was built for.
 3. Tap **Install Bootloader**. The app downloads the image for your board, checks it against the checksum published for that board, and writes it to the drive. The radio installs the bootloader and reboots itself.
 
@@ -93,7 +109,7 @@ With the Meshtastic nRF52 Bootloader 2.6.0 and later, the radio's drive works li
 - **Interrupted copy.** If the cable is pulled mid-copy, the radio has no firmware. Plug it in again and copy the firmware once more.
 - **Idle.** A radio with firmware boots it after 6 minutes in DFU mode with no activity. A radio with no firmware keeps waiting.
 - **Single-button boards.** On the T1000-E and MeshTracker X1, eject the drive to leave DFU mode without copying a file.
-- **Last fault.** After a Bluetooth stack fault, the next time the radio shows as a drive its `INFO_UF2.TXT` has a `Last-Fault` line, once. **Upgrade Bootloader** and **Factory Erase** show it when you choose the drive, and the app log keeps it. Include it when you report a problem with the radio.
+- **Last fault.** After a Bluetooth stack fault, the next time the radio shows as a drive its `INFO_UF2.TXT` has a `Last-Fault` line, once. **Update Bootloader - USB** and **Factory Erase** show it when you choose the drive, and the app log keeps it. Include it when you report a problem with the radio.
 
 ## During the Transfer
 

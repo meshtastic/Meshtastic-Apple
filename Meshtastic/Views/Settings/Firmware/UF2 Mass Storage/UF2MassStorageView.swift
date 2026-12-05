@@ -26,7 +26,12 @@ struct UF2MassStorageView: View {
 			FirmwareUpdateCard(
 				title: String(localized: "Update Over USB", comment: "Title of the USB firmware update screen"),
 				message: String(localized: "The firmware goes on as a file you save onto the radio's USB drive.", comment: "Message on the USB firmware update screen")
-			)
+			) {
+				FirmwareUpdateLearnMore(notes: [
+					.init(symbol: "arrow.clockwise", text: String(localized: "The radio restarts as soon as the file is written, so the file picker may say it couldn't save. That's expected.", comment: "Note on the USB firmware update screen")),
+					.init(symbol: "doc", text: String(localized: "The file gets a random name so iOS doesn't reuse an old copy.", comment: "Note on the USB firmware update screen"))
+				])
+			}
 
 			FirmwareUSBUpdateModeStep()
 
@@ -34,7 +39,7 @@ struct UF2MassStorageView: View {
 				number: 2,
 				title: String(localized: "Save the firmware onto the radio", comment: "USB firmware update step title")
 			) {
-				Text("Tap Save Firmware, go back to Locations in the file picker, choose the radio's drive and tap Save.",
+				Text("Tap Save Firmware, pick the radio's drive under \(FirmwareDriveLocation.name) and tap Save.",
 					 comment: "USB firmware update step: how to save the file onto the radio's drive")
 					.foregroundStyle(.secondary)
 					.fixedSize(horizontal: false, vertical: true)
@@ -49,11 +54,6 @@ struct UF2MassStorageView: View {
 				.tint(.accentFill)
 				.controlSize(.large)
 			}
-
-			FirmwareUpdateNotes(notes: [
-				String(localized: "The radio restarts as soon as the file is written, so the file picker may say it couldn't save. That's expected.", comment: "Note on the USB firmware update screen"),
-				String(localized: "The file gets a random name so iOS doesn't reuse an old copy.", comment: "Note on the USB firmware update screen")
-			])
 		}
 		.fileExporter(
 			isPresented: $isExporting,
