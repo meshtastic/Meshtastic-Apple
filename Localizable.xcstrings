@@ -15362,6 +15362,12 @@
     "The radio's bootloader couldn't be confirmed." : {
       "comment" : "Bluetooth bootloader upgrade failure: the bootloader check failed after writing had started"
     },
+    "The radio's drive couldn't be read. Nothing was written. Choose its drive again." : {
+      "comment" : "USB bootloader update or factory erase: the radio's drive couldn't be read just before the file was written"
+    },
+    "The radio's drive isn't connected anymore. Nothing was written. Put the radio in update mode and choose its drive again." : {
+      "comment" : "USB bootloader update or factory erase: the radio's drive went away before the file could be written"
+    },
     "The Update Didn't Finish" : {
       "comment" : "Firmware update screen title after an update fails",
       "localizations" : {

@@ -289,8 +289,7 @@ struct FactoryEraseView: View {
 						return
 					}
 				}
-				let destination = driveURL.appendingPathComponent(image.fileName)
-				try data.write(to: destination)
+				try await UF2DriveWrite.write(data, named: image.fileName, to: driveURL)
 				Logger.services.info("Wrote factory erase image \(image.fileName, privacy: .public) to the device drive")
 				phase = .done(method)
 				// Written to the drive; the app can't see the radio take it.
