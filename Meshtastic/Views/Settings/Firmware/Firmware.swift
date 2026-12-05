@@ -439,20 +439,18 @@ private struct FirmwareContentView: View {
 		}
 	}
 
-	/// One status line under the version. On one line where it fits, a size smaller before it
-	/// wraps, so it uses the card's width.
+	/// One status line under the version, at the version's text size so it fits the card on one
+	/// line. It wraps rather than cuts off when it doesn't.
 	private func statusLine(_ text: Text, upToDate: Bool) -> some View {
-		let label = Label {
-			text
-		} icon: {
+		HStack(alignment: .firstTextBaseline, spacing: 6) {
 			Image(systemName: upToDate ? "checkmark.circle.fill" : "info.circle.fill")
 				.foregroundStyle(upToDate ? Color.green : Color.secondary)
+			text
+				.multilineTextAlignment(.center)
+				.fixedSize(horizontal: false, vertical: true)
 		}
-		return ViewThatFits(in: .horizontal) {
-			label.font(.callout).lineLimit(1)
-			label.font(.subheadline).lineLimit(1)
-			label.font(.callout).multilineTextAlignment(.center)
-		}
+		.font(.subheadline)
+		.accessibilityElement(children: .combine)
 	}
 
 	/// A newer release of the radio's kind, with the button that downloads and installs it.
