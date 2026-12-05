@@ -85,6 +85,8 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 	enum Timing {
 		/// Before looking for the bootloader after the restart.
 		static let rebootWait: Duration = .seconds(3)
+		/// Looks for radios already in their bootloaders before this one is restarted.
+		static let bystanderScan: TimeInterval = 3
 		static let scanWindow: TimeInterval = 10
 		/// How long a check at one of the radio's own identifiers waits for a connection.
 		static let probeTimeout: TimeInterval = 4
@@ -131,6 +133,8 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 	private var checkedBootloader: UUID?
 	/// The one bootloader the last scan showed, taken as this radio's when nothing else answers.
 	private var seenBootloader: UUID?
+	/// Bootloaders already advertising before this radio was restarted: other radios'.
+	private var bystanders: Set<UUID> = []
 	/// Sends an untouched radio back to its firmware after a stop or a failure. A retry waits for it.
 	private var returnTask: Task<Void, Never>?
 	/// What the new bootloader reported once it came back, so a retry of the firmware step
@@ -283,6 +287,15 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		try Task.checkCancellation()
 		// Before the write is awaited: a stop while it's pending may come after the radio took
 		// it, and a reset sent to a radio still on its firmware is ignored there.
+		if let radioIdentifier {
+			// The radio is on its firmware now, so any bootloader already advertising is another
+			// radio's. A Tag's stock bootloader reports the same board as a RAK4631's.
+			let before = try await link.scanBootloaders(within: Timing.bystanderScan, preferred: [])
+			bystanders = Set(before.map(\.identifier)).subtracting(preferredIdentifiers)
+			if !bystanders.isEmpty {
+				Logger.services.info("BLE bootloader: \(self.bystanders.count) other bootloaders already in range; they won't be taken")
+			}
+		}
 		restartSent = true
 		if let radioIdentifier {
 			try await link.triggerBootloader(on: radioIdentifier)
@@ -302,7 +315,7 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		for _ in 0..<Timing.findAttempts {
 			try Task.checkCancellation()
 			let seen = try await link.scanBootloaders(within: Timing.scanWindow, preferred: Set(preferredIdentifiers))
-			let choice = BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers)
+			let choice = BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers, bystanders: bystanders)
 			if case .found(let found) = choice, preferredIdentifiers.contains(found.identifier) {
 				return found
 			}
@@ -347,7 +360,7 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		detail = String(localized: "Checking the bootloader…", comment: "Bluetooth bootloader upgrade status while reading what the bootloader reports")
 		let identity = try await link.readIdentity(of: found.identifier)
 		do {
-			try BLEBootloaderCheck.verify(identity, against: package)
+			try BLEBootloaderCheck.verify(identity, against: package, acceptingStock: true)
 		} catch {
 			if !firmwareMayBeGone, await link.resetBootloader(found.identifier) {
 				restartSent = false
@@ -370,7 +383,7 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 			stage = .alreadyCurrent(version.description)
 			return false
 		}
-		if firmwareMayBeGone, identity.version?.description == package.version {
+		if firmwareMayBeGone, identity.model == package.bleModel, identity.version?.description == package.version {
 			// An earlier try's bootloader write finished; only the firmware is left.
 			Logger.services.info("BLE bootloader: the new bootloader is already installed")
 			bootloaderIdentifier = found.identifier
@@ -420,7 +433,8 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 	/// the way Meshtastic-Android does: it is the bootloader the write went to, or the only one in
 	/// range, and it has to report this board and SoftDevice. Its version isn't required to match:
 	/// a bootloader that didn't take still gets its firmware back, and the finished screen says
-	/// which version it reports. Two or more unknown bootloaders and none is taken. A failed
+	/// which version it reports. The radio back on the stock bootloader its board ships with
+	/// fails with `.notInstalled` instead. Two or more unknown bootloaders and none is taken. A failed
 	/// connection or read just means looking again.
 	private func awaitNewBootloader(firstLook: Duration) async throws -> (UUID, BLEBootloaderIdentity) {
 		let waitingDetail = detail
@@ -429,7 +443,7 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		while ContinuousClock.now < deadline {
 			try Task.checkCancellation()
 			let seen = try await link.scanBootloaders(within: Timing.scanWindow, preferred: Set(preferredIdentifiers))
-			let choice = BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers)
+			let choice = BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers, bystanders: bystanders)
 			detail = choice == .ambiguous ? Self.severalBootloadersDetail : waitingDetail
 			switch choice {
 			case .found(let scanned):
@@ -443,11 +457,15 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 				}
 				do {
 					let identity = try await link.readIdentity(of: found.identifier)
-					try BLEBootloaderCheck.verify(identity, against: package)
+					// Bystanders are already left out, so the one bootloader in range reporting the
+					// stock board is this radio back on the bootloader it had.
+					try checkNewBootloader(identity)
 					Logger.services.info("BLE bootloader: found the new bootloader (\(isWrittenRadio ? "same identifier" : "new identifier", privacy: .public))")
 					return (found.identifier, identity)
 				} catch let error as BLEBootloaderLink.LinkError where error != .bluetoothUnavailable {
 					Logger.services.info("BLE bootloader: couldn't read the bootloader yet: \(error.localizedDescription, privacy: .public)")
+				} catch BLEBootloaderRefusal.notInstalled {
+					throw BLEBootloaderRefusal.notInstalled
 				} catch is BLEBootloaderRefusal where !isWrittenRadio {
 					Logger.services.info("BLE bootloader: ignoring a bootloader for another board")
 				}
@@ -463,7 +481,7 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 			if let direct = await bootloaderByIdentifier() {
 				do {
 					let identity = try await link.readIdentity(of: direct.identifier)
-					try BLEBootloaderCheck.verify(identity, against: package)
+					try checkNewBootloader(identity)
 					Logger.services.info("BLE bootloader: found the new bootloader by connecting to it")
 					return (direct.identifier, identity)
 				} catch let error as BLEBootloaderLink.LinkError where error != .bluetoothUnavailable {
@@ -473,6 +491,18 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 			try await Task.sleep(for: Timing.swapPause)
 		}
 		throw BLEBootloaderLink.LinkError.notFound
+	}
+
+	/// The bootloader after the write has to be the package's own board. The radio back on its
+	/// stock bootloader means the write didn't take: a retry sends the bootloader again.
+	private func checkNewBootloader(_ identity: BLEBootloaderIdentity) throws {
+		if BLEBootloaderCheck.isStock(identity, for: package) {
+			Logger.services.warning("BLE bootloader: the radio came back on its stock bootloader")
+			newBootloader = nil
+			resumePoint = .writeBootloader
+			throw BLEBootloaderRefusal.notInstalled
+		}
+		try BLEBootloaderCheck.verify(identity, against: package)
 	}
 
 	/// A bootloader at one of this radio's own identifiers that a scan can't see. Entered from a
@@ -547,7 +577,7 @@ extension BLEBootloaderUpgradeModel {
 		switch refusal {
 		case .mismatch, .modelUnknown, .packageNotBootloader, .packageSizesUnknown, .secureBootloader:
 			return true
-		case .ambiguous:
+		case .ambiguous, .notInstalled:
 			return false
 		}
 	}
@@ -577,6 +607,8 @@ extension BLEBootloaderUpgradeModel {
 		let reason: String
 		if error is CancellationError {
 			reason = String(localized: "The update was stopped.", comment: "Bluetooth bootloader upgrade status after the user stopped it")
+		} else if let refusal = error as? BLEBootloaderRefusal, refusal == .notInstalled {
+			reason = refusal.localizedDescription
 		} else if error is BLEBootloaderRefusal {
 			reason = String(localized: "The radio's bootloader couldn't be confirmed.", comment: "Bluetooth bootloader upgrade failure: the bootloader check failed after writing had started")
 		} else {

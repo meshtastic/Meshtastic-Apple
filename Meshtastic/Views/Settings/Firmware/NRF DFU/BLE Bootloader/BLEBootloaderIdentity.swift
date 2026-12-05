@@ -61,6 +61,8 @@ enum BLEBootloaderRefusal: Error, Equatable, LocalizedError {
 	case secureBootloader
 	/// More than one bootloader answered and none is known to be this radio.
 	case ambiguous
+	/// After the bootloader write, the radio came back with the stock bootloader it had before.
+	case notInstalled
 
 	var errorDescription: String? {
 		switch self {
@@ -89,20 +91,27 @@ enum BLEBootloaderRefusal: Error, Equatable, LocalizedError {
 				localized: "More than one radio nearby is waiting in its bootloader, and the app can't tell which is yours. Nothing was written. Move away from the others and try again.",
 				comment: "Bluetooth bootloader upgrade stopped because several radios were in their bootloaders nearby"
 			)
+		case .notInstalled:
+			return String(
+				localized: "The radio came back with its old bootloader, so the new one didn't install.",
+				comment: "Bluetooth bootloader upgrade failure: after the bootloader was sent, the radio still reports the bootloader it had before"
+			)
 		}
 	}
 }
 
 enum BLEBootloaderCheck {
-	/// Refuses unless the bootloader is exactly the board and SoftDevice the package was built
-	/// for. A bootloader for other hardware can only be undone with a debug probe, so a missing
-	/// answer refuses too.
-	static func verify(_ identity: BLEBootloaderIdentity, against package: BLEBootloaderPackage) throws {
+	/// Refuses unless the bootloader is the board and SoftDevice the package was built for. With
+	/// `acceptingStock`, the stock bootloader that board ships with passes too: only before the
+	/// write, since after it the radio has to report the package's own board. A bootloader for
+	/// other hardware can only be undone with a debug probe, so a missing answer refuses too.
+	static func verify(_ identity: BLEBootloaderIdentity, against package: BLEBootloaderPackage, acceptingStock: Bool = false) throws {
 		guard let model = identity.model else {
 			throw BLEBootloaderRefusal.modelUnknown(expected: package.bleModel)
 		}
 		let softDevice = identity.softDevice
-		guard model == package.bleModel, softDevice == package.softDevice.rawValue else {
+		let models = acceptingStock ? package.acceptedModels : [package.bleModel]
+		guard models.contains(model), softDevice == package.softDevice.rawValue else {
 			throw BLEBootloaderRefusal.mismatch(
 				reported: "\(model), SoftDevice \(softDevice ?? "?")",
 				expected: "\(package.bleModel), SoftDevice \(package.softDevice.rawValue)"
@@ -110,10 +119,19 @@ enum BLEBootloaderCheck {
 		}
 	}
 
+	/// Whether the bootloader is the stock one the package's board ships with, rather than the
+	/// package's own build.
+	static func isStock(_ identity: BLEBootloaderIdentity, for package: BLEBootloaderPackage) -> Bool {
+		guard let model = identity.model, model != package.bleModel else { return false }
+		return package.acceptedModels.contains(model) && identity.softDevice == package.softDevice.rawValue
+	}
+
 	/// Whether the bootloader already runs the package's release or a newer one. Only a
 	/// bootloader that reports a version counts.
 	static func isCurrent(_ identity: BLEBootloaderIdentity, for package: BLEBootloaderPackage) -> Bool {
 		guard let installed = identity.version, let latest = BootloaderVersion(tag: package.version) else { return false }
+		// A board's stock bootloader is another board's build, whatever its version.
+		if let model = identity.model, model != package.bleModel { return false }
 		return installed >= latest
 	}
 
@@ -142,14 +160,15 @@ enum BLEBootloaderChoice: Equatable {
 	/// A bootloader at one of the radio's own identifiers wins. Failing that, a single Legacy
 	/// bootloader is taken, since the bootloader can come up at an identifier the app hasn't
 	/// seen. Two or more and there is no way to tell, so none is taken. Other Secure DFU devices
-	/// are ignored: plenty of Nordic devices advertise it.
-	static func choose(from candidates: [BLEBootloaderLink.Found], preferred: [UUID]) -> BLEBootloaderChoice {
+	/// are ignored: plenty of Nordic devices advertise it. `bystanders` were already in their
+	/// bootloaders before this radio was restarted, so they are never this radio's.
+	static func choose(from candidates: [BLEBootloaderLink.Found], preferred: [UUID], bystanders: Set<UUID> = []) -> BLEBootloaderChoice {
 		for identifier in preferred {
 			if let mine = candidates.first(where: { $0.identifier == identifier }) {
 				return mine.isSecure ? .secure(mine) : .found(mine)
 			}
 		}
-		let legacy = candidates.filter { !$0.isSecure }
+		let legacy = candidates.filter { !$0.isSecure && !bystanders.contains($0.identifier) }
 		switch legacy.count {
 		case 0: return .none
 		case 1: return .found(legacy[0])

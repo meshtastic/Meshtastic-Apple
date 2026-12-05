@@ -172,6 +172,32 @@ struct BLEBootloaderCheckTests {
 		#expect(!BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: nil), for: rak))
 	}
 
+	@Test("A WisMesh Tag on its stock RAK4631 bootloader takes the Tag's own build, and the RAK4631's package doesn't take a Tag's")
+	func wismeshTagStockBootloader() throws {
+		let tag = try #require(OTAFIXBootloader.bundledBLEPackages["rak_wismeshtag"])
+		let rak = try #require(OTAFIXBootloader.bundledBLEPackages["rak4631"])
+		let stock = BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: "2.6.2 s140 6.1.1")
+		let own = BLEBootloaderIdentity(model: "WisMesh Tag", firmwareRevision: "2.6.2 s140 6.1.1")
+		try BLEBootloaderCheck.verify(stock, against: tag, acceptingStock: true)
+		try BLEBootloaderCheck.verify(own, against: tag, acceptingStock: true)
+		try BLEBootloaderCheck.verify(own, against: tag)
+		#expect(throws: BLEBootloaderRefusal.self) { try BLEBootloaderCheck.verify(own, against: rak, acceptingStock: true) }
+		// After the write only the Tag's own build passes.
+		#expect(throws: BLEBootloaderRefusal.self) { try BLEBootloaderCheck.verify(stock, against: tag) }
+		#expect(BLEBootloaderCheck.isStock(stock, for: tag))
+		#expect(!BLEBootloaderCheck.isStock(own, for: tag))
+		#expect(!BLEBootloaderCheck.isStock(stock, for: rak))
+		// The SoftDevice still has to match.
+		let otherSoftDevice = BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: "2.6.2 s140 7.3.0")
+		#expect(throws: BLEBootloaderRefusal.self) {
+			try BLEBootloaderCheck.verify(otherSoftDevice, against: tag, acceptingStock: true)
+		}
+		#expect(!BLEBootloaderCheck.isStock(otherSoftDevice, for: tag))
+		// The stock build on the latest release still gets the Tag's own; the Tag's own is current.
+		#expect(!BLEBootloaderCheck.isCurrent(stock, for: tag))
+		#expect(BLEBootloaderCheck.isCurrent(own, for: tag))
+	}
+
 	@Test("A package with a known SoftDevice and bootloader split passes")
 	func packageWithSizesPasses() throws {
 		try BLEBootloaderCheck.verifyPackage(softDevice: 151_016, bootloader: 39_000, application: 0, parts: 1)
@@ -206,6 +232,17 @@ struct BLEBootloaderCheckTests {
 		#expect(BLEBootloaderChoice.choose(from: [one], preferred: [UUID()]) == .found(one))
 		#expect(BLEBootloaderChoice.choose(from: [found(UUID()), found(UUID())], preferred: []) == .ambiguous)
 		#expect(BLEBootloaderChoice.choose(from: [], preferred: []) == BLEBootloaderChoice.none)
+	}
+
+	@Test("A bootloader already advertising before the restart is never taken as this radio's")
+	func bystandersNeverTaken() {
+		let mine = UUID()
+		let bystander = found(UUID())
+		let newcomer = found(UUID())
+		#expect(BLEBootloaderChoice.choose(from: [bystander], preferred: [mine], bystanders: [bystander.identifier]) == BLEBootloaderChoice.none)
+		#expect(BLEBootloaderChoice.choose(from: [bystander, newcomer], preferred: [mine], bystanders: [bystander.identifier]) == .found(newcomer))
+		// This radio's own identifier still wins.
+		#expect(BLEBootloaderChoice.choose(from: [found(mine)], preferred: [mine], bystanders: [mine]) == .found(found(mine)))
 	}
 
 	@Test("Other Secure DFU devices are ignored; this radio answering with Secure DFU is reported")

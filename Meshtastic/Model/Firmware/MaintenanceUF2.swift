@@ -113,6 +113,12 @@ struct BLEBootloaderPackage: Sendable, Equatable {
 	let bleModel: String
 	/// The bootloader release this package installs.
 	let version: String
+
+	/// The models a bootloader may report before this package goes on: its own, and the stock
+	/// bootloader its board ships with when that is another board's build.
+	var acceptedModels: [String] {
+		[bleModel] + OTAFIXBootloader.stockBootloaderModels[bleModel, default: []]
+	}
 }
 
 private func isLowercaseHexDigest(_ value: String) -> Bool {
@@ -753,6 +759,13 @@ enum OTAFIXBootloader {
 	/// A Bluetooth bootloader package, or nil when any part of the row is unsafe or unknown.
 	/// File name and URL are derived the way Android's `bootloaderDfuZipFor` does:
 	/// `<slug>_bootloader-<tag>_s140_<softDevice>.zip` under the release base.
+	/// Boards that ship with another board's bootloader, keyed by the model of their own build.
+	/// A WisMesh Tag comes with the RAK4631 bootloader: the same RAK module and SoftDevice, with
+	/// the Tag's LEDs and button wired differently. The radio's firmware is what says it's a Tag.
+	static let stockBootloaderModels: [String: [String]] = [
+		"WisMesh Tag": ["WisBlock RAK4631"]
+	]
+
 	static func blePackage(_ row: BLEBootloaderRow, releaseTag: String, base: String) -> BLEBootloaderPackage? {
 		let model = row.bleModel.trimmingCharacters(in: .whitespacesAndNewlines)
 		guard let variant = NRF52FactoryErase.SoftDeviceVariant(rawValue: row.softDevice),
