@@ -19,6 +19,14 @@ struct NRFUpdateOffersTests {
 		#expect(!NRFUpdateOffers.warnsBeforeStart(advice: nil))
 	}
 
+	@Test("Only No PIN pairing blocks a Bluetooth update; an unknown mode doesn't")
+	func blocksNoPinPairing() {
+		#expect(NRFUpdateOffers.blocksBluetoothUpdate(pairingMode: Int32(BluetoothModes.noPin.rawValue)))
+		#expect(!NRFUpdateOffers.blocksBluetoothUpdate(pairingMode: Int32(BluetoothModes.randomPin.rawValue)))
+		#expect(!NRFUpdateOffers.blocksBluetoothUpdate(pairingMode: Int32(BluetoothModes.fixedPin.rawValue)))
+		#expect(!NRFUpdateOffers.blocksBluetoothUpdate(pairingMode: nil))
+	}
+
 	@Test("USB is offered only after a failure before any firmware went across, when a .uf2 exists")
 	func offersUSB() {
 		#expect(NRFUpdateOffers.offersUSB(failedBeforeTransfer: true, hasUSBFirmware: true))

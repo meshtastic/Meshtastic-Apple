@@ -9,6 +9,13 @@ import Foundation
 
 /// What the nRF52 update screen offers besides the Bluetooth update itself.
 enum NRFUpdateOffers {
+	/// A radio whose Bluetooth pairing is No PIN restarts into its bootloader, but the phone
+	/// can't get the update going on that connection, so the update isn't started. An unknown
+	/// pairing mode doesn't block.
+	static func blocksBluetoothUpdate(pairingMode: Int32?) -> Bool {
+		pairingMode == Int32(BluetoothModes.noPin.rawValue)
+	}
+
 	/// Warn before the update starts only when the radio reports a bootloader older than 2.6.0.
 	/// An unknown bootloader is every radio on firmware before 2.8.3, and warning all of them
 	/// before anything has gone wrong would be noise.

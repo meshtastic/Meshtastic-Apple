@@ -10241,6 +10241,9 @@
         }
       }
     },
+    "Open Bluetooth Settings" : {
+      "comment" : "Button on the firmware update screen that opens the radio's Bluetooth settings when its pairing mode blocks the update"
+    },
     "Open the Web Flasher" : {
       "comment" : "Button that opens flash.meshtastic.org when the phone can't update a radio",
       "localizations" : {
@@ -16694,6 +16697,9 @@
         }
       }
     },
+    "This radio's Bluetooth pairing is set to No PIN. Bluetooth updates don't work that way: the radio restarts into update mode, but the update never starts. Set pairing to Random PIN or Fixed PIN, then update." : {
+      "comment" : "Firmware update screen notice before an update, when the radio's Bluetooth pairing is set to No PIN"
+    },
     "This radio's bootloader can't take this package over Bluetooth. Nothing was written. Turn the radio off and on, then update the bootloader over USB instead." : {
       "comment" : "Bluetooth bootloader upgrade refused because the radio's bootloader uses Secure DFU"
     },
@@ -16877,6 +16883,9 @@
           }
         }
       }
+    },
+    "Turn On PIN Pairing First" : {
+      "comment" : "Firmware update screen notice before an update, when the radio's Bluetooth pairing is set to No PIN"
     },
     "Unplug the radio's USB cable first. With a cable attached, the new bootloader waits on USB instead of Bluetooth." : {
       "comment" : "Note on the Bluetooth bootloader update screen"
