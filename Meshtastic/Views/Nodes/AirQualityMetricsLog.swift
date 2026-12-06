@@ -196,15 +196,25 @@ struct AirQualityMetricsLog: View {
 	private func refreshMetrics() {
 		totalReadings = node.telemetryCount(ofType: metricsType, context: context)
 		let oneWeekAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date.distantPast
-		// The AQI also reads the 12 hours before the week, so the chart's first readings have one.
-		let aqiStart = Calendar.current.date(byAdding: .hour, value: -12, to: oneWeekAgo) ?? oneWeekAgo
-		let telemetries = node.safeTelemetries(ofType: metricsType)
-		aqiValues.update(from: telemetries.filter { ($0.time ?? Date.distantPast) >= aqiStart })
-		// Set after the AQI so this redraw shows it.
-		chartData = telemetries
+		let shown = node.safeTelemetries(ofType: metricsType)
 			.filter { ($0.time ?? Date.distantPast) >= oneWeekAgo }
 			.sorted { ($0.time ?? .distantPast) > ($1.time ?? .distantPast) }
+		// The oldest rows shown need the 12 hours before them for their AQI. The list is capped,
+		// so those readings are fetched on their own.
+		aqiValues.update(from: shown + airQualityHistory(before: shown.last?.time))
+		// Set after the AQI so this redraw shows it.
+		chartData = shown
 		populatedColumnIDs = columnList.populatedIDs(in: chartData)
+	}
+
+	/// Readings in the 12 hours before `oldest`, for the AQI of the oldest rows shown.
+	private func airQualityHistory(before oldest: Date?) -> [TelemetryEntity] {
+		guard let oldest, let start = Calendar.current.date(byAdding: .hour, value: -12, to: oldest) else { return [] }
+		var descriptor = FetchDescriptor<TelemetryEntity>(
+			predicate: TelemetryEntity.predicate(forNode: node.num, metricsType: metricsType, from: start, before: oldest)
+		)
+		descriptor.fetchLimit = 2000
+		return (try? context.fetch(descriptor)) ?? []
 	}
 }
 

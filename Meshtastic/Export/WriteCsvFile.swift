@@ -81,7 +81,7 @@ func telemetryToCsvFile<S: Sequence>(
 		// Create Air Quality Metrics Header (particulate matter, µg/m³)
 		csvString = "PM1.0 Std, PM2.5 Std, PM10 Std, PM1.0 Env, PM2.5 Env, PM10 Env, CO2, "
 		if aqi != nil {
-			csvString += "AQI (NowCast), "
+			csvString += "\("AQI".localized) (NowCast), "
 		}
 		csvString += "Timestamp".localized
 		for dm in telemetry where dm.metricsType == 3 {

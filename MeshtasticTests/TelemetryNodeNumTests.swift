@@ -74,6 +74,27 @@ struct TelemetryNodeNumTests {
 		try context.fetchCount(FetchDescriptor<TelemetryEntity>(predicate: predicate))
 	}
 
+	@Test func timeRangePredicateKeepsOnlyThatWindowInBothModes() async throws {
+		for complete in [true, false] {
+			try await withBackfill(complete: complete) {
+				let context = ModelContext(try makeContainer())
+				let node = makeNode(Self.connectedNode, in: context)
+				let end = Date(timeIntervalSince1970: 1_700_000_000)
+				let start = end.addingTimeInterval(-12 * 3600)
+				addRow(Self.connectedNode, type: 3, time: start, in: context)                      // first instant: in
+				addRow(Self.connectedNode, type: 3, time: end.addingTimeInterval(-60), in: context) // in
+				addRow(Self.connectedNode, type: 3, time: end, in: context)                        // end is excluded
+				addRow(Self.connectedNode, type: 3, time: start.addingTimeInterval(-60), in: context)
+				addRow(Self.connectedNode, type: 1, time: end.addingTimeInterval(-60), in: context) // other type
+				addLegacyRow(node, type: 3, time: end.addingTimeInterval(-120), in: context)
+				try context.save()
+				let predicate = TelemetryEntity.predicate(forNode: Self.connectedNode, metricsType: 3, from: start, before: end)
+				// Legacy rows only match before the backfill finishes.
+				#expect(try count(predicate, in: context) == (complete ? 2 : 3))
+			}
+		}
+	}
+
 	private func makeTelemetryPacket(from nodeNum: UInt32, _ fill: (inout Telemetry) -> Void) throws -> MeshPacket {
 		var telemetry = Telemetry()
 		fill(&telemetry)

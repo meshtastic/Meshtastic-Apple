@@ -127,7 +127,7 @@ enum EPAAirQuality {
 	/// is what `nowCastAQI(from:now:)` returns for the readings at or before that time, with `now`
 	/// set to that time, so early readings without two of the three latest hours are `nil`.
 	static func nowCastAQISeries(
-		_ readings: [(date: Date, pm25: Double)],
+		_ readings: [(date: Date, pm25: Double?)],
 		calendar: Calendar = .current
 	) -> [Int?] {
 		var result = [Int?](repeating: nil, count: readings.count)
@@ -146,12 +146,13 @@ enum EPAAirQuality {
 			var end = index
 			while end < order.count, readings[order[end]].date == date {
 				let reading = readings[order[end]]
-				if let start = calendar.dateInterval(of: .hour, for: reading.date)?.start {
+				// A reading without PM2.5 still gets a value, but adds nothing to the averages.
+				if let pm25 = reading.pm25, let start = calendar.dateInterval(of: .hour, for: reading.date)?.start {
 					if let last = hours.last, last.start == start {
-						hours[hours.count - 1].sum += reading.pm25
+						hours[hours.count - 1].sum += pm25
 						hours[hours.count - 1].count += 1
 					} else {
-						hours.append(HourSum(start: start, sum: reading.pm25, count: 1))
+						hours.append(HourSum(start: start, sum: pm25, count: 1))
 					}
 				}
 				end += 1
