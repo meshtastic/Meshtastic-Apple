@@ -86,6 +86,9 @@ struct NodeListItemCompact: View {
 				desc += ", battery \(battery)%"
 			}
 		}
+		if shouldShowTelemetry, let aqi = summary.airQualityAQI {
+			desc += ", " + NodeListRowSummary.airQualityAccessibilityText(aqi)
+		}
 		if !isDirectlyConnected, let (nodeCoord, myCoord) = cachedLocationData {
 			let metersAway = nodeCoord.distance(from: myCoord)
 			let formattedDistance = Self.distanceFormatter.string(fromMeters: metersAway)
@@ -161,6 +164,15 @@ struct NodeListItemCompact: View {
 		// Note: the status row's contribution is added by the caller via the resolved
 		// `statusMessage` value, so `node.statusMessageDisplay` is evaluated only once.
 		return lines
+	}
+
+	private func rebuildSummary() {
+		rowSummary = NodeListRowSummary(
+			node: node,
+			includeDeviceMetrics: shouldShowPower || shouldShowTelemetry,
+			includePosition: shouldShowTelemetry || (shouldShowLocation && connectedNode != node.num),
+			includeLogAvailability: shouldShowTelemetry
+		)
 	}
 
 	var body: some View {
@@ -333,6 +345,10 @@ struct NodeListItemCompact: View {
 								DefaultIconCompact(systemName: "signpost.right.and.left")
 							}
 						}
+						if shouldShowTelemetry, let aqi = summary.airQualityAQI {
+							Divider().frame(height: 15)
+							NodeRowAirQuality(aqi: aqi, font: .caption)
+						}
 					}
 					.padding(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 0))
 				}
@@ -350,13 +366,12 @@ struct NodeListItemCompact: View {
 				// The initial snapshot was just built synchronously; later task runs represent a
 				// last-heard or heard-on-current-LoRa change, or the row reappearing, and must refresh
 				// all snapshotted fields.
-				guard refreshGate.shouldRefresh() else { return }
-				rowSummary = NodeListRowSummary(
-					node: node,
-					includeDeviceMetrics: shouldShowPower || shouldShowTelemetry,
-					includePosition: needsLatestPosition,
-					includeLogAvailability: shouldShowTelemetry
-				)
+				if refreshGate.shouldRefresh() {
+					rebuildSummary()
+				}
+				// Nothing else rebuilds the row as time passes, so hide the AQI when it expires.
+				guard await NodeListRowSummary.sleepUntilAirQualityExpires(node) else { return }
+				rebuildSummary()
 			}
 			.accessibilityElement(children: .ignore)
 			.accessibilityLabel(accessibilityDescription(summary, cachedLocationData: cachedLocationData))

@@ -15,6 +15,11 @@ final class NodeInfoEntity {
 	var batteryLevel: Int32?
 	/// When `batteryLevel` was reported, so a replayed older reading can't replace a newer one.
 	var batteryLevelTime: Date?
+	/// NowCast PM2.5 AQI (0-500) for the node list row, kept here so rows don't read telemetry.
+	/// Written by `AirQualityAQIUpdater`; nil when there isn't enough recent history.
+	var airQualityAQI: Int32?
+	/// Time of the newest reading `airQualityAQI` was computed from.
+	var airQualityAQITime: Date?
 	var bleName: String?
 	var channel: Int32 = 0
 	var favorite: Bool = false

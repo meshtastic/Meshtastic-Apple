@@ -406,6 +406,8 @@ actor MeshPackets {
 	/// Nodes whose environment, power or air quality telemetry is waiting to be saved. The Telemetry widget's snapshot
 	/// reads on a context of its own, so it refreshes after the save, when the reading is there to read.
 	private var pendingTelemetryNodes: Set<Int64> = []
+	/// Nodes with a PM2.5 reading waiting to be saved. Their stored AQI is recomputed after the save.
+	private var pendingAirQualityNodes: Set<Int64> = []
 
 	func noteMessageChange() {
 		pendingMessageChange = true
@@ -442,6 +444,11 @@ actor MeshPackets {
 				let nodes = pendingTelemetryNodes
 				pendingTelemetryNodes = []
 				Task { @MainActor in WidgetDataBroker.shared.telemetryReadingsSaved(from: nodes) }
+			}
+			if !pendingAirQualityNodes.isEmpty {
+				let nodes = pendingAirQualityNodes
+				pendingAirQualityNodes = []
+				Task { @MainActor in AirQualityAQIUpdater.shared.schedule(nodes) }
 			}
 		} catch {
 			Logger.data.error("💥 [\(caller, privacy: .public)] Error saving: \(error.localizedDescription, privacy: .public)")
@@ -766,6 +773,13 @@ actor MeshPackets {
 	/// can `await` the mutation from outside the actor.
 	func replaceNotificationScheduler(_ scheduler: @escaping @MainActor @Sendable ([Notification]) -> Void) {
 		notificationScheduler = scheduler
+	}
+
+	/// Stores a node's recomputed air quality index, worked out off the main thread by
+	/// AirQualityAQIUpdater, and saves it with the next batch.
+	func storeAirQualityAQI(_ value: AirQualityAQIValue, nodeNum: Int64) {
+		guard !invalidated, AirQualityAQIUpdater.store(value, nodeNum: nodeNum, in: modelContext) else { return }
+		scheduleDebouncedSave()
 	}
 
 	/// Schedules a debounced save. Each call resets the 2-second timer. If packets
@@ -1882,6 +1896,9 @@ actor MeshPackets {
 			// Environment, power and air quality all show on the Telemetry widget.
 			if (1...3).contains(telemetry.metricsType) {
 				pendingTelemetryNodes.insert(packetFrom)
+			}
+			if telemetry.metricsType == 3 && telemetry.pm25Standard != nil {
+				pendingAirQualityNodes.insert(packetFrom)
 			}
 			scheduleDebouncedSave()
 			Logger.data.debug("📈 [TelemetryEntity] of type \(MetricsTypes(rawValue: Int(telemetry.metricsType))?.name ?? "Unknown Metrics Type", privacy: .public) buffered for Node: \(packet.from.toHex(), privacy: .public)")

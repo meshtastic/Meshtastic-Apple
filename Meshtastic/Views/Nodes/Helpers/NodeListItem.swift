@@ -31,15 +31,20 @@ struct NodeListRowRefreshGate {
 /// The row memoizes one of these snapshots in `@State` (see `NodeListItem.body`) and renders from
 /// it, so a re-evaluation after the model dies never touches the live object. Value types can't
 /// fault.
-/// What a node row watches to rebuild its snapshot: the last-heard time, and the radio's answer on
-/// whether it heard the node on the current LoRa settings, which can change without a new packet.
+/// What a node row watches to rebuild its snapshot: the last-heard time, the radio's answer on
+/// whether it heard the node on the current LoRa settings, which can change without a new packet,
+/// and the stored AQI, which is written a little after the packet that changes it.
 struct NodeRowRefreshKey: Equatable {
 	let lastHeard: Date?
 	let heardOnCurrentLora: Bool?
+	let airQualityAQI: Int32?
+	let airQualityAQITime: Date?
 
 	@MainActor init(_ node: NodeInfoEntity) {
 		lastHeard = node.lastHeard
 		heardOnCurrentLora = node.heardOnCurrentLora
+		airQualityAQI = node.airQualityAQI
+		airQualityAQITime = node.airQualityAQITime
 	}
 }
 
@@ -84,6 +89,40 @@ struct NodeListRowSummary {
 	let hasEnvironmentMetrics: Bool
 	let hasDetectionSensorMetrics: Bool
 	let hasTraceRoutes: Bool
+	/// The AQI to show, or nil when there's none or it has expired.
+	let airQualityAQI: Int?
+
+	/// When the stored AQI stops showing: the end of the clock hour after its newest reading.
+	/// The NowCast needs readings in 2 of the 3 most recent clock hours, so once the newest
+	/// reading is older than the previous hour the gauge drops it too.
+	static func airQualityExpiry(time: Date, calendar: Calendar = .current) -> Date {
+		let hourStart = calendar.dateInterval(of: .hour, for: time)?.start ?? time
+		return calendar.date(byAdding: .hour, value: 2, to: hourStart) ?? hourStart.addingTimeInterval(2 * 60 * 60)
+	}
+
+	/// The AQI the row shows: the stored value, clamped to the 0-500 scale, until it expires.
+	static func displayedAirQualityAQI(_ aqi: Int32?, time: Date?, now: Date = Date(), calendar: Calendar = .current) -> Int? {
+		guard let aqi, let time, now < airQualityExpiry(time: time, calendar: calendar) else { return nil }
+		return min(500, max(0, Int(aqi)))
+	}
+
+	/// Waits until the node's shown AQI expires. Returns false when there's nothing to wait
+	/// for, the task was cancelled, or the node is gone, so the caller only rebuilds when needed.
+	@MainActor static func sleepUntilAirQualityExpires(_ node: NodeInfoEntity) async -> Bool {
+		guard node.modelContext != nil, !node.isDeleted,
+			  displayedAirQualityAQI(node.airQualityAQI, time: node.airQualityAQITime) != nil,
+			  let time = node.airQualityAQITime else { return false }
+		let delay = airQualityExpiry(time: time).timeIntervalSinceNow
+		if delay > 0 {
+			do { try await Task.sleep(for: .seconds(delay)) } catch { return false }
+		}
+		return !Task.isCancelled && node.modelContext != nil && !node.isDeleted
+	}
+
+	/// VoiceOver text for the AQI, e.g. "Air quality index 92, Moderate".
+	static func airQualityAccessibilityText(_ aqi: Int) -> String {
+		String(format: "%@ %d, %@", "Air quality index".localized, aqi, Aqi.getAqi(for: aqi).description)
+	}
 
 	@MainActor init(
 		node: NodeInfoEntity,
@@ -128,6 +167,7 @@ struct NodeListRowSummary {
 		hasEnvironmentMetrics = includeLogAvailability ? node.hasEnvironmentMetrics : false
 		hasDetectionSensorMetrics = includeLogAvailability ? node.hasDetectionSensorMetrics : false
 		hasTraceRoutes = includeLogAvailability ? node.hasTraceRoutes : false
+		airQualityAQI = Self.displayedAirQualityAQI(node.airQualityAQI, time: node.airQualityAQITime)
 	}
 
 	/// The security glyph and color for the row — signing state on 2.8+, PKI locks below,
@@ -205,6 +245,9 @@ struct NodeListItem: View {
 			} else {
 				desc += ", " + String(format: "%@: %@", "Battery".localized, (Double(battery) / 100).formatted(.percent))
 			}
+		}
+		if let aqi = summary.airQualityAQI {
+			desc += ", " + NodeListRowSummary.airQualityAccessibilityText(aqi)
 		}
 		if !isDirectlyConnected, let (nodeCoord, myCoord) = cachedLocationData {
 			let metersAway = nodeCoord.distance(from: myCoord)
@@ -309,6 +352,10 @@ struct NodeListItem: View {
 						.padding(.trailing, 5)
 					if let batteryLevel = cachedBatteryLevel {
 						BatteryCompact(batteryLevel: batteryLevel, font: .caption, iconFont: .callout, color: .accentColor)
+							.padding(.trailing, 5)
+					}
+					if let aqi = summary.airQualityAQI {
+						NodeRowAirQuality(aqi: aqi, font: .caption)
 							.padding(.trailing, 5)
 					}
 				}
@@ -446,7 +493,11 @@ struct NodeListItem: View {
 			// The initial snapshot was just built synchronously; later task runs represent a
 			// last-heard or heard-on-current-LoRa change, or the row reappearing, and must refresh
 			// all snapshotted fields.
-			guard refreshGate.shouldRefresh() else { return }
+			if refreshGate.shouldRefresh() {
+				rowSummary = NodeListRowSummary(node: node)
+			}
+			// Nothing else rebuilds the row as time passes, so hide the AQI when it expires.
+			guard await NodeListRowSummary.sleepUntilAirQualityExpires(node) else { return }
 			rowSummary = NodeListRowSummary(node: node)
 		}
 		.accessibilityElement(children: .ignore)
@@ -490,6 +541,26 @@ struct NodeCardStatusRow: View {
 				.lineLimit(lineLimit)
 				.truncationMode(.tail)
 				.allowsTightening(true)
+		}
+	}
+}
+
+/// The node row's AQI: a small dot in the category color beside the number, which keeps the
+/// row's text color so it stays readable on every category.
+struct NodeRowAirQuality: View {
+	let aqi: Int
+	var font: Font = .caption
+
+	var body: some View {
+		HStack(spacing: 4) {
+			Circle()
+				.fill(Aqi.getAqi(for: aqi).color)
+				.frame(width: 8, height: 8)
+			Text("AQI \(aqi)")
+				.font(font)
+				.foregroundColor(.gray)
+				.lineLimit(1)
+				.fixedSize()
 		}
 	}
 }

@@ -398,14 +398,14 @@
             "node",
             "radio",
             "nodes",
+            "shows",
             "name",
             "device",
             "contact",
-            "shows",
             "key",
             "from",
-            "screen",
             "only",
+            "screen",
             "firmware",
             "heard",
             "app",
@@ -419,14 +419,14 @@
             "mesh",
             "hardware",
             "connected",
-            "open",
-            "direct",
-            "detail",
             "also",
             "under",
-            "shown"
+            "row",
+            "open",
+            "direct",
+            "detail"
         ],
-        "charCount": 25560
+        "charCount": 26249
     },
     {
         "id": "settings",
