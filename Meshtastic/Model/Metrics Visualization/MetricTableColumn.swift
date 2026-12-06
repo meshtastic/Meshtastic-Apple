@@ -39,8 +39,8 @@ class MetricsTableColumn: ObservableObject {
 	// Whether a reading has a value for this column, so a column no reading fills can be left out
 	let hasValueClosure: (TelemetryEntity) -> Bool
 
-	// Main initializer
-	init<Value, TableContent: View>(
+	// Main initializer, for a value read from a TelemetryEntity attribute
+	convenience init<Value, TableContent: View>(
 		id: String,
 		keyPath: KeyPath<TelemetryEntity, Value>,
 		name: String,
@@ -51,7 +51,31 @@ class MetricsTableColumn: ObservableObject {
 		visible: Bool = true,
 		@ViewBuilder tableBody: @escaping (MetricsTableColumn, Value) -> TableContent?
 	) {
-		// This works because TelemetryEntity is an @Model and conforms to PersistentModel
+		self.init(
+			id: id,
+			value: { $0[keyPath: keyPath] },
+			name: name,
+			abbreviatedName: abbreviatedName,
+			minWidth: minWidth,
+			maxWidth: maxWidth,
+			spacing: spacing,
+			visible: visible,
+			tableBody: tableBody
+		)
+	}
+
+	// For a value worked out from a reading rather than stored on it
+	init<Value, TableContent: View>(
+		id: String,
+		value: @escaping (TelemetryEntity) -> Value,
+		name: String,
+		abbreviatedName: String,
+		minWidth: CGFloat? = nil,
+		maxWidth: CGFloat? = nil,
+		spacing: CGFloat = 0.1,
+		visible: Bool = true,
+		@ViewBuilder tableBody: @escaping (MetricsTableColumn, Value) -> TableContent?
+	) {
 		self.id = id
 		self.name = name
 		self.abbreviatedName = abbreviatedName
@@ -60,10 +84,10 @@ class MetricsTableColumn: ObservableObject {
 		self.spacing = spacing
 		self.visible = visible
 		self.tableBodyClosure = { config, entity in
-			AnyView(tableBody(config, entity[keyPath: keyPath]))
+			AnyView(tableBody(config, value(entity)))
 		}
 		self.hasValueClosure = { entity in
-			!((entity[keyPath: keyPath] as? any OptionalValue)?.isNone ?? false)
+			!((value(entity) as? any OptionalValue)?.isNone ?? false)
 		}
 	}
 

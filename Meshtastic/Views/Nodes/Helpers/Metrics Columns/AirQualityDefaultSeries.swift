@@ -44,6 +44,11 @@ private func pmSeries(id: String, keyPath: KeyPath<TelemetryEntity, UInt32?>, na
 // This is the default configuration used by the AirQualityMetricsLog view for the chart
 extension MetricsSeriesList {
 	static var airQualityDefaultChartSeries: MetricsSeriesList {
+		airQualityDefaultChartSeries(aqi: AirQualityAQIValues())
+	}
+
+	/// `aqi` holds the NowCast AQI for each reading; the log shares it with the table columns.
+	static func airQualityDefaultChartSeries(aqi: AirQualityAQIValues) -> MetricsSeriesList {
 		MetricsSeriesList(persistenceKey: "airQuality", series: [
 			pmSeries(id: "pm25Standard", keyPath: \.pm25Standard, name: "PM2.5 (Standard)", abbreviatedName: "PM2.5",
 					 colors: [Color(UIColor.systemRed.darker(componentDelta: 0.4)), .red]),
@@ -57,6 +62,33 @@ extension MetricsSeriesList {
 					 colors: [Color(UIColor.systemYellow.darker(componentDelta: 0.4)), .yellow], visible: false),
 			pmSeries(id: "pm100Environmental", keyPath: \.pm100Environmental, name: "PM10 (Environmental)", abbreviatedName: "PM10 Env",
 					 colors: [Color(UIColor.systemIndigo.darker(componentDelta: 0.4)), .indigo], visible: false),
+			MetricsChartSeries(
+				id: "aqi",
+				value: { aqi.value(for: $0) },
+				name: "AQI (NowCast)",
+				abbreviatedName: "AQI",
+				// Its own chart: the index runs to 500 and isn't a concentration.
+				axis: .zeroBased("aqi"),
+				foregroundStyle: { _ in Color.gray },
+				chartBody: { series, _, time, value in
+					if let value {
+						LineMark(
+							x: .value("Time", time),
+							y: .value(series.abbreviatedName, value)
+						)
+						.interpolationMethod(.linear)
+						.foregroundStyle(by: .value("Series", series.abbreviatedName))
+						.lineStyle(series.strokeStyle)
+						.alignsMarkStylesWithPlotArea()
+						// Each reading is colored by its AQI category.
+						PointMark(
+							x: .value("Time", time),
+							y: .value(series.abbreviatedName, value)
+						)
+						.symbol(Circle())
+						.foregroundStyle(Aqi.getAqi(for: value).color)
+					}
+				}),
 			MetricsChartSeries(
 				id: "co2",
 				keyPath: \.co2,

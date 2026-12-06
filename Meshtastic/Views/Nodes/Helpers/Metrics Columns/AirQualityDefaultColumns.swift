@@ -35,6 +35,11 @@ private func pmColumn(id: String, keyPath: KeyPath<TelemetryEntity, UInt32?>, na
 // This is the default configuration used by the AirQualityMetricsLog view for the table
 extension MetricsColumnList {
 	static var airQualityDefaultColumns: MetricsColumnList {
+		airQualityDefaultColumns(aqi: AirQualityAQIValues())
+	}
+
+	/// `aqi` holds the NowCast AQI for each reading; the log shares it with the chart series.
+	static func airQualityDefaultColumns(aqi: AirQualityAQIValues) -> MetricsColumnList {
 		MetricsColumnList(persistenceKey: "airQuality", columns: [
 			pmColumn(id: "pm25Standard", keyPath: \.pm25Standard, name: "PM2.5 (Standard)", abbreviatedName: "PM2.5"),
 			pmColumn(id: "pm10Standard", keyPath: \.pm10Standard, name: "PM1.0 (Standard)", abbreviatedName: "PM1.0"),
@@ -42,6 +47,25 @@ extension MetricsColumnList {
 			pmColumn(id: "pm25Environmental", keyPath: \.pm25Environmental, name: "PM2.5 (Environmental)", abbreviatedName: "PM2.5 Env", visible: false),
 			pmColumn(id: "pm10Environmental", keyPath: \.pm10Environmental, name: "PM1.0 (Environmental)", abbreviatedName: "PM1.0 Env", visible: false),
 			pmColumn(id: "pm100Environmental", keyPath: \.pm100Environmental, name: "PM10 (Environmental)", abbreviatedName: "PM10 Env", visible: false),
+			MetricsTableColumn(
+				id: "aqi",
+				value: { aqi.value(for: $0) },
+				name: "AQI (NowCast)",
+				abbreviatedName: "AQI",
+				minWidth: 30, maxWidth: 60,
+				tableBody: { _, value in
+					if let value {
+						HStack(spacing: 4) {
+							Circle()
+								.fill(Aqi.getAqi(for: value).color)
+								.frame(width: 8, height: 8)
+								.accessibilityHidden(true)
+							Text(value.formatted(.number.grouping(.never)))
+						}
+					} else {
+						Text(verbatim: Constants.nilValueIndicator)
+					}
+				}),
 			MetricsTableColumn(
 				id: "co2",
 				keyPath: \.co2,

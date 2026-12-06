@@ -47,10 +47,39 @@ class MetricsChartSeries: ObservableObject {
 
 	// The Y axis this series is drawn against. Series that share an axis share a chart.
 	let axis: MetricsAxis
-	// Main initializer
-	init<Value, ChartBody: ChartContent, ForegroundStyle: ShapeStyle>(
+	// Main initializer, for a value read from a TelemetryEntity attribute
+	convenience init<Value, ChartBody: ChartContent, ForegroundStyle: ShapeStyle>(
 		id: String,
 		keyPath: KeyPath<TelemetryEntity, Value>,
+		name: String,
+		abbreviatedName: String,
+		unit: String? = nil,
+		axis: MetricsAxis? = nil,
+		conversion: ((Value) -> Value)? = nil,
+		visible: Bool = true,
+		strokeStyle: StrokeStyle = StrokeStyle(lineWidth: 4),
+		foregroundStyle: @escaping ((ClosedRange<Float>?) -> ForegroundStyle?) = { _ in nil },
+		@ChartContentBuilder chartBody: @escaping (MetricsChartSeries, ClosedRange<Float>?, Date, Value) -> ChartBody?
+	) {
+		self.init(
+			id: id,
+			value: { $0[keyPath: keyPath] },
+			name: name,
+			abbreviatedName: abbreviatedName,
+			unit: unit,
+			axis: axis,
+			conversion: conversion,
+			visible: visible,
+			strokeStyle: strokeStyle,
+			foregroundStyle: foregroundStyle,
+			chartBody: chartBody
+		)
+	}
+
+	// For a value worked out from a reading rather than stored on it
+	init<Value, ChartBody: ChartContent, ForegroundStyle: ShapeStyle>(
+		id: String,
+		value: @escaping (TelemetryEntity) -> Value,
 		name: String,
 		abbreviatedName: String,
 		unit: String? = nil,
@@ -77,7 +106,7 @@ class MetricsChartSeries: ObservableObject {
 		self.chartBodyClosure = { series, range, entity in
 			guard let time = entity.time else { return nil }
 			// The chart draws the converted value, so it uses the same units as the table.
-			let raw = entity[keyPath: keyPath]
+			let raw = value(entity)
 			let content = chartBody(series, range, time, conversion?(raw) ?? raw)
 			// Per-mark VoiceOver descriptors, applied centrally so every telemetry series
 			// (AirQuality + Environment charts) becomes navigable with consistent phrasing.
@@ -105,12 +134,12 @@ class MetricsChartSeries: ObservableObject {
 		}
 		self.valueClosure = { te in
 			if let conversion {
-				if let value = conversion(te[keyPath: keyPath]) as? (any Plottable) {
-					return value.floatValue ?? 0.0
+				if let plottable = conversion(value(te)) as? (any Plottable) {
+					return plottable.floatValue ?? 0.0
 				}
 			} else {
-				if let value = te[keyPath: keyPath] as? (any Plottable) {
-					return value.floatValue
+				if let plottable = value(te) as? (any Plottable) {
+					return plottable.floatValue
 				}
 			}
 			return nil

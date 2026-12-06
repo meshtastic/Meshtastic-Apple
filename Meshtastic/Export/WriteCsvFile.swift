@@ -20,7 +20,13 @@ private func csvNumber<T: BinaryInteger>(_ value: T?) -> String {
 	return value.formatted(IntegerFormatStyle<T>(locale: Locale(identifier: "en_US_POSIX")).grouping(.never))
 }
 
-func telemetryToCsvFile<S: Sequence>(telemetry: S, metricsType: Int) -> String where S.Element == TelemetryEntity {
+/// `aqi` gives the NowCast AQI for an air quality reading; when it's passed, the air quality
+/// export gets an AQI column.
+func telemetryToCsvFile<S: Sequence>(
+	telemetry: S,
+	metricsType: Int,
+	aqi: ((TelemetryEntity) -> Int?)? = nil
+) -> String where S.Element == TelemetryEntity {
 	var csvString: String = ""
 	if metricsType == 0 {
 		// Create Device Metrics Header
@@ -73,7 +79,11 @@ func telemetryToCsvFile<S: Sequence>(telemetry: S, metricsType: Int) -> String w
 		}
 	} else if metricsType == 3 {
 		// Create Air Quality Metrics Header (particulate matter, µg/m³)
-		csvString = "PM1.0 Std, PM2.5 Std, PM10 Std, PM1.0 Env, PM2.5 Env, PM10 Env, CO2, \("Timestamp".localized)"
+		csvString = "PM1.0 Std, PM2.5 Std, PM10 Std, PM1.0 Env, PM2.5 Env, PM10 Env, CO2, "
+		if aqi != nil {
+			csvString += "\("AQI".localized) (NowCast), "
+		}
+		csvString += "Timestamp".localized
 		for dm in telemetry where dm.metricsType == 3 {
 			csvString += "\n"
 			csvString += csvNumber(dm.pm10Standard)
@@ -90,6 +100,10 @@ func telemetryToCsvFile<S: Sequence>(telemetry: S, metricsType: Int) -> String w
 			csvString += ", "
 			csvString += csvNumber(dm.co2)
 			csvString += ", "
+			if let aqi {
+				csvString += csvNumber(aqi(dm))
+				csvString += ", "
+			}
 			csvString += dm.time?.formatted(date: .numeric, time: .shortened).replacing(",", with: "") ?? ""
 		}
 	} else if metricsType == 4 {

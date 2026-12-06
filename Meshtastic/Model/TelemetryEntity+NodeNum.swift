@@ -52,6 +52,21 @@ extension TelemetryEntity {
 		}
 	}
 
+	/// One metrics type for one node, timed from `start` up to but not including `end`.
+	static func predicate(forNode nodeNum: Int64, metricsType: Int32, from start: Date, before end: Date) -> Predicate<TelemetryEntity> {
+		guard nodeNum != 0 else { return noRows }
+		if TelemetryNodeNumBackfill.isComplete {
+			return #Predicate<TelemetryEntity> {
+				$0.nodeNum == nodeNum && $0.metricsType == metricsType
+					&& ($0.time.flatMap { $0 >= start && $0 < end } ?? false)
+			}
+		}
+		return #Predicate<TelemetryEntity> {
+			$0.metricsType == metricsType && ($0.nodeNum == nodeNum || $0.nodeTelemetry?.num == nodeNum)
+				&& ($0.time.flatMap { $0 >= start && $0 < end } ?? false)
+		}
+	}
+
 	/// All telemetry for any of `nodeNums`.
 	static func predicate(forNodes nodeNums: [Int64]) -> Predicate<TelemetryEntity> {
 		let nums = nodeNums.filter { $0 != 0 }

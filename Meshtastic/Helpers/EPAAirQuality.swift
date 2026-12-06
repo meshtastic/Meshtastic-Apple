@@ -123,6 +123,59 @@ enum EPAAirQuality {
 		return aqi(fromPM25: nowCast)
 	}
 
+	/// The NowCast AQI as of each reading's time, in the order the readings were given. Each value
+	/// is what `nowCastAQI(from:now:)` returns for the readings at or before that time, with `now`
+	/// set to that time, so early readings without two of the three latest hours are `nil`.
+	static func nowCastAQISeries(
+		_ readings: [(date: Date, pm25: Double?)],
+		calendar: Calendar = .current
+	) -> [Int?] {
+		var result = [Int?](repeating: nil, count: readings.count)
+		let order = readings.indices.sorted { readings[$0].date < readings[$1].date }
+		// Running sums per clock hour, oldest first.
+		struct HourSum {
+			let start: Date
+			var sum: Double
+			var count: Int
+		}
+		var hours: [HourSum] = []
+		var index = 0
+		while index < order.count {
+			let date = readings[order[index]].date
+			// Readings with the same time all count toward each other's value.
+			var end = index
+			while end < order.count, readings[order[end]].date == date {
+				let reading = readings[order[end]]
+				// A reading without PM2.5 still gets a value, but adds nothing to the averages.
+				if let pm25 = reading.pm25, let start = calendar.dateInterval(of: .hour, for: reading.date)?.start {
+					if let last = hours.last, last.start == start {
+						hours[hours.count - 1].sum += pm25
+						hours[hours.count - 1].count += 1
+					} else {
+						hours.append(HourSum(start: start, sum: pm25, count: 1))
+					}
+				}
+				end += 1
+			}
+
+			let currentHourStart = calendar.dateInterval(of: .hour, for: date)?.start ?? date
+			var hourly = [Double?](repeating: nil, count: 12)
+			for hour in hours.reversed() {
+				guard let hoursAgo = calendar.dateComponents([.hour], from: hour.start, to: currentHourStart).hour else { continue }
+				if hoursAgo >= 12 { break }
+				if hoursAgo >= 0 {
+					hourly[hoursAgo] = hour.sum / Double(hour.count)
+				}
+			}
+			let value = nowCastPM25(hourly: hourly).flatMap { aqi(fromPM25: $0) }
+			for position in index..<end {
+				result[order[position]] = value
+			}
+			index = end
+		}
+		return result
+	}
+
 	/// When the NowCast can next change without a new reading: the start of the next clock
 	/// hour, when every reading moves one hour further back.
 	static func nextHourBoundary(after now: Date, calendar: Calendar = .current) -> Date {
