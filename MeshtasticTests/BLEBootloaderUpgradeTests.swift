@@ -198,6 +198,24 @@ struct BLEBootloaderCheckTests {
 		#expect(BLEBootloaderCheck.isCurrent(own, for: tag))
 	}
 
+	@Test("A SenseCAP Solar Node P1 on its stock XIAO nRF52840 bootloader takes the Solar's own build")
+	func solarNodeStockBootloader() throws {
+		let solar = try #require(OTAFIXBootloader.bundledBLEPackages["seeed_solar_node"])
+		let stock = BLEBootloaderIdentity(model: "XIAO nRF52840", firmwareRevision: "0.9.2 s140 7.3.0")
+		try BLEBootloaderCheck.verify(stock, against: solar, acceptingStock: true)
+		#expect(BLEBootloaderCheck.isStock(stock, for: solar))
+		#expect(!BLEBootloaderCheck.isCurrent(stock, for: solar))
+		// After the write only the Solar's own build passes, and the SoftDevice still has to match.
+		#expect(throws: BLEBootloaderRefusal.self) { try BLEBootloaderCheck.verify(stock, against: solar) }
+		let otherSoftDevice = BLEBootloaderIdentity(model: "XIAO nRF52840", firmwareRevision: "0.9.2 s140 6.1.1")
+		#expect(throws: BLEBootloaderRefusal.self) {
+			try BLEBootloaderCheck.verify(otherSoftDevice, against: solar, acceptingStock: true)
+		}
+		// Other Seeed boards don't take the XIAO bootloader.
+		let l1 = try #require(OTAFIXBootloader.bundledBLEPackages["seeed_wio_tracker_L1"])
+		#expect(throws: BLEBootloaderRefusal.self) { try BLEBootloaderCheck.verify(stock, against: l1, acceptingStock: true) }
+	}
+
 	@Test("A package with a known SoftDevice and bootloader split passes")
 	func packageWithSizesPasses() throws {
 		try BLEBootloaderCheck.verifyPackage(softDevice: 151_016, bootloader: 39_000, application: 0, parts: 1)
