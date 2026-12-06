@@ -586,6 +586,14 @@ struct AqiGetAqiBoundaryTests {
 	@Test func getAqi_hazardous_high() {
 		#expect(Aqi.getAqi(for: 500) == .hazardous)
 	}
+
+	// Out-of-range values from the mesh clamp to the nearest band instead of trapping.
+	@Test func getAqi_outOfRangeClamps() {
+		#expect(Aqi.getAqi(for: -1) == .good)
+		#expect(Aqi.getAqi(for: Int.min) == .good)
+		#expect(Aqi.getAqi(for: 501) == .hazardous)
+		#expect(Aqi.getAqi(for: Int.max) == .hazardous)
+	}
 }
 
 @Suite("Aqi range property")
@@ -662,6 +670,12 @@ struct IaqGetIaqBoundaryTests {
 
 	@Test func getIaq_extremelyPolluted_high() {
 		#expect(Iaq.getIaq(for: 999) == .extremelyPolluted)
+	}
+
+	// IAQ is decoded from a uint32 into an Int32, so a negative value can arrive.
+	@Test func getIaq_negativeClampsToExcellent() {
+		#expect(Iaq.getIaq(for: -1) == .excellent)
+		#expect(Iaq.getIaq(for: Int(Int32.min)) == .excellent)
 	}
 }
 
