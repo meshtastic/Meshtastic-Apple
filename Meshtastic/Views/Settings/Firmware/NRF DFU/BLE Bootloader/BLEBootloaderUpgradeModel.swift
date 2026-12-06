@@ -457,12 +457,12 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 			try Task.checkCancellation()
 			let seen = try await link.scanBootloaders(within: Timing.scanWindow, preferred: Set(preferredIdentifiers))
 			let choice = BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers, bystanders: bystanders)
-			if choice == .ambiguous {
-				detail = Self.severalBootloadersDetail
-			} else if Self.showsUSBHint(after: ContinuousClock.now - started) {
-				detail = Self.usbHintDetail
-			} else {
-				detail = installingDetail
+			let late = Self.showsUSBHint(after: ContinuousClock.now - started)
+			switch (choice == .ambiguous, late) {
+			case (true, true): detail = Self.severalBootloadersDetail + "\n\n" + Self.usbHintDetail
+			case (true, false): detail = Self.severalBootloadersDetail
+			case (false, true): detail = Self.usbHintDetail
+			case (false, false): detail = installingDetail
 			}
 			switch choice {
 			case .found(let scanned):
@@ -675,7 +675,11 @@ extension BLEBootloaderUpgradeModel: DFUServiceDelegate, DFUProgressDelegate, Lo
 				if writingBootloaderSession { firmwareMayBeGone = true }
 				if stopRequested { _ = controller?.abort() }
 			case .disconnecting:
-				if writingBootloaderSession { bootloaderActivated = true }
+				// Activate went out: the install starts now, even if the session then fails.
+				if writingBootloaderSession {
+					bootloaderActivated = true
+					installWaitStarted = installWaitStarted ?? ContinuousClock.now
+				}
 			case .completed:
 				finishSession(.success(()))
 			case .aborted:
