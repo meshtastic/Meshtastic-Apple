@@ -175,4 +175,11 @@ enum EPAAirQuality {
 		}
 		return result
 	}
+
+	/// When the NowCast can next change without a new reading: the start of the next clock
+	/// hour, when every reading moves one hour further back.
+	static func nextHourBoundary(after now: Date, calendar: Calendar = .current) -> Date {
+		let hour = calendar.dateInterval(of: .hour, for: now)
+		return hour?.end ?? now.addingTimeInterval(3600)
+	}
 }

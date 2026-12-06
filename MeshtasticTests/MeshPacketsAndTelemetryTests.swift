@@ -474,6 +474,20 @@ struct EPAAirQualityTests {
 		// The 999 reading is outside the 12h window; NowCast of the constant 10 → AQI 53.
 		#expect(EPAAirQuality.nowCastAQI(from: readings, now: now, calendar: calendar) == 53)
 	}
+
+	@Test func gaugeIsRecheckedAtTheNextHourAndGoesAwayWhenReadingsAge() throws {
+		var calendar = Calendar(identifier: .gregorian)
+		calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+		let at1030 = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 10, minute: 30)))
+		let at1100 = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 11)))
+		#expect(EPAAirQuality.nextHourBoundary(after: at1030, calendar: calendar) == at1100)
+		#expect(EPAAirQuality.nextHourBoundary(after: at1100, calendar: calendar) == at1100.addingTimeInterval(3600))
+
+		// Readings at 09:10 and 10:10 qualify at 10:30; at 12:00 only one of the last three hours has one.
+		let readings = [(at1030.addingTimeInterval(-80 * 60), 10.0), (at1030.addingTimeInterval(-20 * 60), 10.0)]
+		#expect(EPAAirQuality.nowCastAQI(from: readings, now: at1030, calendar: calendar) == 53)
+		#expect(EPAAirQuality.nowCastAQI(from: readings, now: at1100.addingTimeInterval(3600), calendar: calendar) == nil)
+	}
 }
 
 // NowCast AQI as of each reading, for the Air Quality Metrics Log — issue #3177

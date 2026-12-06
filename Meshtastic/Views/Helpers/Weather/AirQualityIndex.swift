@@ -31,7 +31,7 @@ struct AirQualityIndex: View {
 				RoundedRectangle(cornerRadius: 10)
 					.fill(aqiEnum.color)
 					.frame(width: 125, height: 30)
-				Label("AQI \(aqi)", systemImage: aqi < 100 ? "aqi.low" : ((aqi > 100 && aqi < 201) ? "aqi.medium" : "aqi.high"))
+				Label("AQI \(aqi)", systemImage: Aqi.symbolName(for: aqi))
 					.padding(.leading, 4)
 			}
 		case .dot:
