@@ -398,10 +398,10 @@
             "node",
             "radio",
             "nodes",
+            "shows",
             "name",
             "device",
             "contact",
-            "shows",
             "key",
             "from",
             "screen",
@@ -416,17 +416,17 @@
             "messages",
             "long",
             "tag",
+            "open",
             "mesh",
             "hardware",
             "connected",
-            "open",
+            "also",
             "direct",
             "detail",
-            "also",
-            "under",
-            "shown"
+            "until",
+            "under"
         ],
-        "charCount": 25560
+        "charCount": 26211
     },
     {
         "id": "settings",

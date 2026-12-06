@@ -112,6 +112,14 @@ struct AqiTests {
 		#expect(Aqi.getAqi(for: 500) == .hazardous)
 	}
 
+	@Test func symbolName_boundaries() {
+		#expect(Aqi.symbolName(for: 99) == "aqi.low")
+		#expect(Aqi.symbolName(for: 100) == "aqi.low")
+		#expect(Aqi.symbolName(for: 101) == "aqi.medium")
+		#expect(Aqi.symbolName(for: 200) == "aqi.medium")
+		#expect(Aqi.symbolName(for: 201) == "aqi.high")
+	}
+
 	@Test func allCases_haveNonEmptyDescription() {
 		for aqi in Aqi.allCases {
 			#expect(!aqi.description.isEmpty)

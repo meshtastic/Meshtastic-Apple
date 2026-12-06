@@ -176,6 +176,17 @@ struct NodeDetail: View {
 							guard notification.object as? Int64 == nodeNum else { return }
 							refreshNodeSummary()
 						}
+						.task(id: latestAirQualityMetrics != nil) {
+							// The NowCast moves at each clock hour even with no new reading, so recompute it then.
+							guard latestAirQualityMetrics != nil else { return }
+							while !Task.isCancelled {
+								let now = Date()
+								let wait = EPAAirQuality.nextHourBoundary(after: now).timeIntervalSince(now) + 1
+								try? await Task.sleep(for: .seconds(wait))
+								guard !Task.isCancelled, node.modelContext != nil, !node.isDeleted else { return }
+								airQualityNowCastAQI = node.airQualityNowCastAQI
+							}
+						}
 						.contentMargins(.top, 0, for: .scrollContent)
 					.navigationTitle(String((currentUser?.displayLongName ?? "Unknown".localized).addingVariationSelectors))
 					.navigationBarTitleDisplayMode(.inline)
@@ -701,9 +712,10 @@ struct NodeDetail: View {
 		   metrics.pm25Standard != nil || metrics.pm10Standard != nil || metrics.pm100Standard != nil || metrics.co2 != nil {
 			Section("Air Quality") {
 				VStack {
-					// design#54: once ~12h of PM2.5 history exists, headline the NowCast-derived EPA AQI
-					// gauge above the raw particulate-matter readings (µg/m³). Without enough history the
-					// gauge is omitted and only the raw readings show — never a misleading instantaneous AQI.
+					// design#54: once PM2.5 readings exist in 2 of the last 3 hours, headline the NowCast-derived
+					// EPA AQI gauge above the raw particulate-matter readings (µg/m³). Without that the gauge is
+					// omitted and only the raw readings show — never a misleading instantaneous AQI. The value is
+					// recomputed on new readings and at the top of each hour, so it goes away as readings age.
 					if let aqi = airQualityNowCastAQI {
 						AirQualityIndex(aqi: aqi, displayMode: .gradient)
 							.padding(.vertical)
