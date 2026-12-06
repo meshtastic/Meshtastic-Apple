@@ -9,6 +9,8 @@ nav_order: 0
 Recent user-facing changes from roughly the last 12 months. Newest at the top.
 
 <!-- INDEX_WHATS_NEW_START -->
+**Dec 2026** — [Firmware Updates](firmware.md) — Firmware and bootloader downloads try again when the connection drops or times out, instead of failing the update.
+
 **Dec 2026** — [Firmware Updates](firmware.md#over-bluetooth) — Many nRF52 radios can upgrade to the Meshtastic bootloader over Bluetooth, no cable needed, with **Update Bootloader - Bluetooth**.
 
 **Dec 2026** — [Firmware Updates](firmware.md) — nRF52 updates warn about an outdated bootloader before starting, and a Bluetooth update that fails to start offers **Update over USB Instead** when the release has a `.uf2` build for the radio.

@@ -261,7 +261,7 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		stage = .downloading
 		detail = String(localized: "Downloading the bootloader and firmware…", comment: "Bluetooth bootloader upgrade status while downloading")
 		if bootloaderPackage == nil {
-			let (data, response) = try await URLSession.shared.data(from: package.image.url)
+			let (data, response) = try await FirmwareDownload.data(from: package.image.url)
 			if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
 				throw URLError(.badServerResponse)
 			}

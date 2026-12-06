@@ -260,7 +260,7 @@ struct FactoryEraseView: View {
 		let attempt = FirmwareFlashAttempt(radio: radio, method: .factoryErase, details: details)
 		installTask = Task {
 			do {
-				let (data, response) = try await URLSession.shared.data(from: image.url)
+				let (data, response) = try await FirmwareDownload.data(from: image.url)
 				if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
 					throw URLError(.badServerResponse)
 				}
