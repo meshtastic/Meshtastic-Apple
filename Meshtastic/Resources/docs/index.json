@@ -170,13 +170,13 @@
             "screen",
             "file",
             "bluetooth",
+            "board",
             "before",
             "shows",
             "event",
             "back",
             "usb",
             "mode",
-            "board",
             "tap",
             "release",
             "connected",
@@ -192,7 +192,7 @@
             "without",
             "while"
         ],
-        "charCount": 18636
+        "charCount": 18716
     },
     {
         "id": "getting-started",

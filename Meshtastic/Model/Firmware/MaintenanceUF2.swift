@@ -762,8 +762,11 @@ enum OTAFIXBootloader {
 	/// Boards that ship with another board's bootloader, keyed by the model of their own build.
 	/// A WisMesh Tag comes with the RAK4631 bootloader: the same RAK module and SoftDevice, with
 	/// the Tag's LEDs and button wired differently. The radio's firmware is what says it's a Tag.
+	/// A SenseCAP Solar Node P1 is built on a XIAO nRF52840 Plus and comes with Seeed's XIAO
+	/// bootloader, on the same SoftDevice.
 	static let stockBootloaderModels: [String: [String]] = [
-		"WisMesh Tag": ["WisBlock RAK4631"]
+		"WisMesh Tag": ["WisBlock RAK4631"],
+		"SenseCAP Solar Node P1": ["XIAO nRF52840"]
 	]
 
 	static func blePackage(_ row: BLEBootloaderRow, releaseTag: String, base: String) -> BLEBootloaderPackage? {
