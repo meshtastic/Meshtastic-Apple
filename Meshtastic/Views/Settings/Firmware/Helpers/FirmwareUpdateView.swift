@@ -86,6 +86,12 @@ struct FirmwareUpdateCallout: Equatable {
 		message: String(localized: "This radio's Bluetooth pairing is set to No PIN. Bluetooth updates don't work that way: the radio restarts into update mode, but the update never starts. Set pairing to Random PIN or Fixed PIN, then update.", comment: "Firmware update screen notice before an update, when the radio's Bluetooth pairing is set to No PIN")
 	)
 
+	/// Before an nRF52 update starts, on a device that can't run one over Bluetooth (Apple Vision Pro).
+	static let updateFromAnotherDevice = FirmwareUpdateCallout(
+		title: String(localized: "Update From an iPhone, iPad or Mac", comment: "Firmware update screen notice on Apple Vision Pro, which can't run a Bluetooth update for an nRF52 radio"),
+		message: String(localized: "Apple Vision Pro connects to radios without a PIN, and this radio can't take a Bluetooth update that way: it restarts into update mode, but the update never starts. Update it from an iPhone, iPad or Mac.", comment: "Firmware update screen notice on Apple Vision Pro, which can't run a Bluetooth update for an nRF52 radio")
+	)
+
 	/// After an nRF52 update failed before any firmware went across.
 	static let didNotEnterUpdateMode = FirmwareUpdateCallout(
 		title: String(localized: "Your Radio Didn't Go Into Update Mode", comment: "Firmware update screen title when the radio restarted but never entered update mode"),

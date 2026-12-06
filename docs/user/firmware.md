@@ -57,6 +57,8 @@ If a Bluetooth update of a release from the list fails before any firmware has g
 
 If an nRF52 Bluetooth update loses the radio partway, the app starts it over, up to three times. Bootloader 2.6.0 and later accept the fresh start. The same happens when the app can't find the radio after it restarts into its bootloader, for up to five minutes: the app looks again for the bootloader, which may have come up late, and if it doesn't answer, goes back to the radio's firmware, which restarts it into the bootloader again. If it still fails, **Try Again** goes back to the radio's bootloader if the app found it, and otherwise to the radio's firmware.
 
+On Apple Vision Pro, nRF52 radios can't be updated over Bluetooth, and **Update Bootloader - Bluetooth** isn't shown. Vision Pro only connects to radios without a PIN, and an nRF52 radio connected that way restarts into update mode but the update never starts. The update screen says to update from an iPhone, iPad or Mac instead. ESP32 updates work as usual.
+
 The screen offers the **Web Flasher** instead of an update when the phone can't do it: an ESP32 radio running firmware older than 2.7.18, or a radio the app isn't connected to over Bluetooth or Wi-Fi.
 
 **Do not close the app or move out of range during a firmware update.** Closing the update screen while it's running asks you to confirm, and the radio stays in update mode until an update finishes or you power it off and on again.
