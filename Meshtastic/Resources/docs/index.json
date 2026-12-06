@@ -424,9 +424,9 @@
             "connected",
             "until",
             "under",
-            "row"
+            "tap"
         ],
-        "charCount": 27354
+        "charCount": 27463
     },
     {
         "id": "settings",
@@ -590,8 +590,9 @@
         "section": "user",
         "navOrder": 8,
         "keywords": [
-            "telemetry",
+            "noise",
             "node",
+            "telemetry",
             "sensor",
             "quality",
             "air",
@@ -604,24 +605,24 @@
             "temperature",
             "sensors",
             "metrics",
+            "from",
             "device",
             "description",
+            "tap",
             "readings",
             "power",
             "nodes",
             "interval",
-            "from",
             "channel",
             "wind",
             "stats",
             "speed",
+            "shows",
+            "see",
             "reported",
-            "relative",
-            "often",
-            "noise",
-            "meshtastic"
+            "relative"
         ],
-        "charCount": 3875
+        "charCount": 4075
     },
     {
         "id": "traceroute",
@@ -1034,6 +1035,7 @@
             "update",
             "sign",
             "protobufs",
+            "page",
             "only",
             "local",
             "length",
@@ -1041,16 +1043,15 @@
             "code",
             "all",
             "after",
+            "add",
             "xcode",
             "signing",
             "org",
             "new",
             "ios",
-            "guard",
-            "from",
-            "documentation"
+            "guard"
         ],
-        "charCount": 6159
+        "charCount": 6418
     },
     {
         "id": "deep-links",

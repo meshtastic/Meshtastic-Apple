@@ -18,6 +18,7 @@ enum AqiDisplayMode: Int, CaseIterable, Identifiable {
 }
 
 struct AirQualityIndex: View {
+	@State var isLegendOpen = false
 	var aqi: Int
 	var displayMode: AqiDisplayMode = .pill
 	let gradient = Gradient(colors: [.green, .yellow, .orange, .red, .purple, .magenta])
@@ -25,55 +26,70 @@ struct AirQualityIndex: View {
 	var body: some View {
 
 		let aqiEnum = Aqi.getAqi(for: aqi)
-		switch displayMode {
-		case .pill:
-			ZStack(alignment: .leading) {
-				RoundedRectangle(cornerRadius: 10)
-					.fill(aqiEnum.color)
-					.frame(width: 125, height: 30)
-				Label("AQI \(aqi)", systemImage: Aqi.symbolName(for: aqi))
-					.padding(.leading, 4)
-			}
-		case .dot:
-			VStack {
-				HStack {
-					Text("\(aqi)")
-					Circle()
+		VStack {
+			switch displayMode {
+			case .pill:
+				ZStack(alignment: .leading) {
+					RoundedRectangle(cornerRadius: 10)
 						.fill(aqiEnum.color)
-						.frame(width: 10, height: 10)
+						.frame(width: 125, height: 30)
+					Label("AQI \(aqi)", systemImage: Aqi.symbolName(for: aqi))
+						.padding(.leading, 4)
 				}
-			}
-		case .text:
-			Text(aqiEnum.description)
-				.font(.caption)
-		case .gauge:
-			Gauge(value: Double(aqi), in: 0...500) {
-
-						Text("AQI")
-							.foregroundColor(aqiEnum.color)
-					} currentValueLabel: {
-						Text("\(Int(aqi))")
+			case .dot:
+				VStack {
+					HStack {
+						Text("\(aqi)")
+						Circle()
+							.fill(aqiEnum.color)
+							.frame(width: 10, height: 10)
 					}
-					.tint(gradient)
-					.gaugeStyle(.accessoryCircular)
-					.accessibilityLabel(String(localized: "Air quality index", comment: "VoiceOver: label for the air quality index gauge"))
-					.accessibilityValue(Text("AQI \(aqi), \(aqiEnum.description)"))
-		case .gradient:
-			HStack {
-				Gauge(value: Double(aqi), in: 0...500) {
-							Text("AQI")
-							.foregroundColor(aqiEnum.color)
-						} currentValueLabel: {
-							Text("AQI ")+Text("\(Int(aqi))")
-								.foregroundColor(.gray)
-						}
-						.tint(gradient)
-						.gaugeStyle(.accessoryLinear)
+				}
+			case .text:
 				Text(aqiEnum.description)
 					.font(.caption)
+			case .gauge:
+				Gauge(value: Double(aqi), in: 0...500) {
+
+							Text("AQI")
+								.foregroundColor(aqiEnum.color)
+						} currentValueLabel: {
+							Text("\(Int(aqi))")
+						}
+						.tint(gradient)
+						.gaugeStyle(.accessoryCircular)
+			case .gradient:
+				HStack {
+					Gauge(value: Double(aqi), in: 0...500) {
+								Text("AQI")
+								.foregroundColor(aqiEnum.color)
+							} currentValueLabel: {
+								Text("AQI ")+Text("\(Int(aqi))")
+									.foregroundColor(.gray)
+							}
+							.tint(gradient)
+							.gaugeStyle(.accessoryLinear)
+					Text(aqiEnum.description)
+						.font(.caption)
+				}
+				.padding([.leading, .trailing])
 			}
-			.padding([.leading, .trailing])
 		}
+		.contentShape(Rectangle())
+		.onTapGesture {
+			isLegendOpen.toggle()
+		}
+		.accessibilityElement(children: .combine)
+		.accessibilityLabel(String(localized: "Air quality index", comment: "VoiceOver: label for the air quality index gauge"))
+		.accessibilityValue(Text("AQI \(aqi), \(aqiEnum.description)") + Text(", ") + Text(isLegendOpen ? String(localized: "Legend shown") : String(localized: "Legend hidden")))
+		.accessibilityAddTraits(.isButton)
+		.accessibilityAction {
+			isLegendOpen.toggle()
+		}
+		.hostedPopover(isPresented: self.$isLegendOpen, arrowEdge: .bottom, content: {
+			AQIScale()
+				.presentationCompactAdaptation(.popover)
+		})
 	}
 }
 
