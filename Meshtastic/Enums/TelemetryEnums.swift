@@ -66,25 +66,16 @@ enum Aqi: Int, CaseIterable, Identifiable {
 		}
 	}
 
+	/// Clamps rather than traps: `value` comes from remote telemetry and is not range-checked.
 	static func getAqi(for value: Int) -> Aqi {
-		let aqi: Aqi
 		switch value {
-		case 0...50:
-			aqi = .good
-		case 51...100:
-			aqi = .moderate
-		case 101...150:
-			aqi = .sensitive
-		case 151...200:
-			aqi = .unhealthy
-		case 201...300:
-			aqi = .veryUnhealthy
-		case 301...500:
-			aqi = .hazardous
-		default:
-			fatalError("Invalid int value")
+		case ..<51: return .good
+		case 51...100: return .moderate
+		case 101...150: return .sensitive
+		case 151...200: return .unhealthy
+		case 201...300: return .veryUnhealthy
+		default: return .hazardous
 		}
-		return aqi
 	}
 }
 
