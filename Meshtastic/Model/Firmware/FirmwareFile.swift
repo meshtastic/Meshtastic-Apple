@@ -307,7 +307,7 @@ class FirmwareFile: ObservableObject, Hashable, Equatable {
 		for candidateRemoteUrl in remoteUrlCandidates {
 			try Task.checkCancellation()
 			do {
-				let (tempLocalUrl, response) = try await URLSession.shared.download(from: candidateRemoteUrl)
+				let (tempLocalUrl, response) = try await FirmwareDownload.download(from: candidateRemoteUrl)
 
 				if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
 					if httpResponse.statusCode == 404 {

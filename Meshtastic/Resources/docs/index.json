@@ -192,7 +192,7 @@
             "without",
             "while"
         ],
-        "charCount": 18957
+        "charCount": 19180
     },
     {
         "id": "getting-started",
@@ -796,13 +796,13 @@
             "settings",
             "app",
             "bluetooth",
+            "update",
             "screen",
             "node",
             "new",
-            "update",
             "nodes",
-            "now",
             "updates",
+            "now",
             "one",
             "messages",
             "mesh",
@@ -814,9 +814,9 @@
             "jun",
             "channel",
             "page",
-            "opens"
+            "out"
         ],
-        "charCount": 20087
+        "charCount": 20236
     },
     {
         "id": "adding-features",
