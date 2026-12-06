@@ -141,6 +141,23 @@ struct MetricsColumnListCollectionTests {
 		#expect(list.visible(populated: list.populatedIDs(in: readings)).map(\.id).contains("co2"))
 	}
 
+	@Test func lastShownColumnHasNoTrailingSpacing() {
+		// The last column in the list is left out, so the last one shown is "b".
+		let list = MetricsColumnList(columns: [makeColumn(id: "a"), makeColumn(id: "b"), makeColumn(id: "c")])
+		let shown = list.visible(populated: ["a", "b"])
+		let items = list.gridItems(for: shown)
+		#expect(items.count == 2)
+		#expect(items.first?.spacing == 0.1)
+		#expect(items.last?.spacing == 0)
+	}
+
+	@Test func aNonOptionalColumnAlwaysHasAValue() {
+		let column = MetricsTableColumn(id: "packets", keyPath: \TelemetryEntity.numPacketsTx, name: "packets", abbreviatedName: "packets") { _, _ in EmptyView() }
+		let readings = [TelemetryEntity(), TelemetryEntity()]
+		#expect(readings.allSatisfy { column.hasValue($0) })
+		#expect(MetricsColumnList(columns: [column]).populatedIDs(in: readings) == ["packets"])
+	}
+
 	@Test func toggleVisibility() {
 		let col = makeColumn(id: "a", visible: true)
 		let list = MetricsColumnList(columns: [col])
