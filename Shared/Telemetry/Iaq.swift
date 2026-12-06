@@ -73,26 +73,16 @@ enum Iaq: Int, CaseIterable, Identifiable {
 			return Range(351...500)
 		}
 	}
+	/// Clamps rather than traps: `value` comes from remote telemetry and is not range-checked.
 	static func getIaq(for value: Int) -> Iaq {
-		let iaq: Iaq
 		switch value {
-		case 0...50:
-			iaq = .excellent
-		case 51...100:
-			iaq = .good
-		case 101...150:
-			iaq = .lightlyPolluted
-		case 151...200:
-			iaq = .moderatelyPolluted
-		case 201...250:
-			iaq = .heavilyPolluted
-		case 251...350:
-			iaq = .severelyPolluted
-		case 351...:
-			iaq = .extremelyPolluted
-		default:
-			fatalError("Invalid int value")
+		case ..<51: return .excellent
+		case 51...100: return .good
+		case 101...150: return .lightlyPolluted
+		case 151...200: return .moderatelyPolluted
+		case 201...250: return .heavilyPolluted
+		case 251...350: return .severelyPolluted
+		default: return .extremelyPolluted
 		}
-		return iaq
 	}
 }
