@@ -16,6 +16,17 @@ enum NRFUpdateOffers {
 		pairingMode == Int32(BluetoothModes.noPin.rawValue)
 	}
 
+	/// Whether this device can run an nRF52 Bluetooth update at all. Apple Vision Pro only pairs
+	/// with radios without a PIN, and an nRF52 radio connected that way restarts into its
+	/// bootloader but the update never starts.
+	static var deviceCanRunBluetoothUpdate: Bool {
+		#if os(visionOS)
+		false
+		#else
+		true
+		#endif
+	}
+
 	/// Warn before the update starts only when the radio reports a bootloader older than 2.6.0.
 	/// An unknown bootloader is every radio on firmware before 2.8.3, and warning all of them
 	/// before anything has gone wrong would be noise.

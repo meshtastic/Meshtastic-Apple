@@ -665,7 +665,8 @@ private struct FirmwareContentView: View {
 		OTAFIXBootloader.supportsTarget(firmwareTarget)
 	}
 
-	/// The over-the-air bootloader upgrade, when it can run: an nRF52 radio connected over
+	/// The over-the-air bootloader upgrade, when it can run: not on Apple Vision Pro (see
+	/// `NRFUpdateOffers.deviceCanRunBluetoothUpdate`), and an nRF52 radio connected over
 	/// Bluetooth whose bootloader isn't known to be current, a Bluetooth package for its board,
 	/// and the firmware it runs now (or a newer release) to reinstall afterwards. Firmware before
 	/// 2.8.3 doesn't report the bootloader version; then the upgrade reads it from the bootloader
@@ -673,6 +674,7 @@ private struct FirmwareContentView: View {
 	var bleBootloaderUpgrade: BLEBootloaderJob? {
 		let bootloaderMayBeOld = bootloaderStatus.map { $0.latest != nil && !$0.isUpToDate } ?? true
 		guard showsMaintenanceSection,
+			  NRFUpdateOffers.deviceCanRunBluetoothUpdate,
 			  accessoryManager.activeConnection?.connection is BLEConnection,
 			  bootloaderMayBeOld,
 			  let package = OTAFIXBootloader.blePackage(forTarget: firmwareTarget),

@@ -27,6 +27,11 @@ struct NRFUpdateOffersTests {
 		#expect(!NRFUpdateOffers.blocksBluetoothUpdate(pairingMode: nil))
 	}
 
+	@Test("This device can run an nRF52 Bluetooth update (Apple Vision Pro can't)")
+	func deviceCanRunBluetoothUpdate() {
+		#expect(NRFUpdateOffers.deviceCanRunBluetoothUpdate)
+	}
+
 	@Test("USB is offered only after a failure before any firmware went across, when a .uf2 exists")
 	func offersUSB() {
 		#expect(NRFUpdateOffers.offersUSB(failedBeforeTransfer: true, hasUSBFirmware: true))

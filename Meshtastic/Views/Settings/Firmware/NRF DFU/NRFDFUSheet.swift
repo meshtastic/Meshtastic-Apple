@@ -43,7 +43,8 @@ struct NRFDFUSheet: View {
 			stage: stage,
 			progress: dfuViewModel.progress,
 			detail: dfuViewModel.statusMessage,
-			isStartDisabled: !(accessoryManager.activeConnection?.connection is BLEConnection),
+			isStartDisabled: !NRFUpdateOffers.deviceCanRunBluetoothUpdate
+				|| !(accessoryManager.activeConnection?.connection is BLEConnection),
 			onStart: { startTask = Task { await startUpdate() } },
 			onRetry: {
 				// A Bluetooth retry replaces a USB download that hasn't finished.
@@ -67,8 +68,10 @@ struct NRFDFUSheet: View {
 			},
 			// Only blame the bootloader when it isn't known to be current.
 			failureNotice: dfuViewModel.failedBeforeTransfer && bootloaderAdvice != nil ? .didNotEnterUpdateMode : nil,
-			onUpgradeBootloader: bootloaderAdvice != nil && platformioTarget != nil ? { showBootloaderUpgrade = true } : nil,
-			readyNotice: onOpenBluetoothSettings != nil ? .noPinPairing
+			onUpgradeBootloader: NRFUpdateOffers.deviceCanRunBluetoothUpdate && bootloaderAdvice != nil && platformioTarget != nil
+				? { showBootloaderUpgrade = true } : nil,
+			readyNotice: !NRFUpdateOffers.deviceCanRunBluetoothUpdate ? .updateFromAnotherDevice
+				: onOpenBluetoothSettings != nil ? .noPinPairing
 				: NRFUpdateOffers.warnsBeforeStart(advice: bootloaderAdvice) ? .outdatedBootloader : nil,
 			onUseUSB: NRFUpdateOffers.offersUSB(
 				failedBeforeTransfer: dfuViewModel.failedBeforeTransfer,
@@ -76,7 +79,10 @@ struct NRFDFUSheet: View {
 			) ? { useUSB() } : nil,
 			isPreparingUSB: isPreparingUSB,
 			usbError: usbError,
-			onOpenBluetoothSettings: onOpenBluetoothSettings.map { open in
+			// Changing the radio's pairing doesn't help on a device that can't run the update.
+			onOpenBluetoothSettings: onOpenBluetoothSettings.flatMap { open in
+				NRFUpdateOffers.deviceCanRunBluetoothUpdate ? open : nil
+			}.map { open in
 				{
 					dismiss()
 					open()
