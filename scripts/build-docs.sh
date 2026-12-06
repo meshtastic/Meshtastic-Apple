@@ -220,9 +220,21 @@ build_index_entry() {
     local char_count
     char_count="$(sed 's/<[^>]*>//g' "$html_file" | wc -c | tr -d ' ')"
 
-    # Build keyword JSON array
+    # Keywords from the page's front matter (`keywords: noise, snr`) come first and are always
+    # kept, so a term search depends on can't be pushed out of the 30 most frequent words.
+    local pinned_keywords
+    pinned_keywords="$(awk '/^---$/ && NR==1{in_fm=1;next} in_fm && /^---$/{exit} in_fm && /^keywords:/{sub(/^keywords:[ ]*/,""); print}' "$md_file" \
+        | tr ',' ' ' | tr '[:upper:]' '[:lower:]' | tr -s ' ' '\n')"
+
+    # Build keyword JSON array: pinned keywords, then the most frequent words, without repeats
     local keywords_json
-    keywords_json="$(extract_keywords "$html_file" | python3 -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')"
+    keywords_json="$( { echo "$pinned_keywords"; extract_keywords "$html_file"; } | python3 -c 'import json,sys
+words = []
+for line in sys.stdin:
+    word = line.strip()
+    if word and word not in words:
+        words.append(word)
+print(json.dumps(words))')"
 
     printf '{"id":"%s","title":"%s","section":"%s","navOrder":%s,"keywords":%s,"charCount":%s}' \
         "$stem" \

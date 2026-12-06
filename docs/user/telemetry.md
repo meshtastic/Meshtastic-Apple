@@ -2,6 +2,7 @@
 title: Telemetry & Sensors
 parent: User Guide
 nav_order: 8
+keywords: noise
 ---
 
 # Telemetry & Sensors

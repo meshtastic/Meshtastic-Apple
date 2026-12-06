@@ -590,6 +590,7 @@
         "section": "user",
         "navOrder": 8,
         "keywords": [
+            "noise",
             "node",
             "telemetry",
             "sensor",
@@ -1034,6 +1035,7 @@
             "update",
             "sign",
             "protobufs",
+            "page",
             "only",
             "local",
             "length",
@@ -1041,16 +1043,15 @@
             "code",
             "all",
             "after",
+            "add",
             "xcode",
             "signing",
             "org",
             "new",
             "ios",
-            "guard",
-            "from",
-            "documentation"
+            "guard"
         ],
-        "charCount": 6159
+        "charCount": 6418
     },
     {
         "id": "deep-links",
