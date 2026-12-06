@@ -97,6 +97,21 @@ struct FirmwareDownloadTests {
 		}
 	}
 
+	@Test func stoppingDuringTheWaitIsCancellation() async throws {
+		var tries = 0
+		await #expect(throws: CancellationError.self) {
+			_ = try await FirmwareDownload.withRetries(
+				url,
+				sleep: { _ in throw CancellationError() },
+				fetch: { () async throws -> (Int, URLResponse) in
+					tries += 1
+					throw URLError(.timedOut)
+				}
+			)
+		}
+		#expect(tries == 1)
+	}
+
 	@Test func whichFailuresAreTemporary() {
 		for status in [408, 429, 500, 503, 599] { #expect(FirmwareDownload.isTemporary(status: status)) }
 		for status in [200, 304, 403, 404, 410] { #expect(!FirmwareDownload.isTemporary(status: status)) }

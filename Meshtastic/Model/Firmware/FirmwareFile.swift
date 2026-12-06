@@ -325,6 +325,9 @@ class FirmwareFile: ObservableObject, Hashable, Equatable {
 				return
 			} catch let urlError as URLError where urlError.code == .cancelled {
 				throw urlError
+			} catch is CancellationError {
+				// Stopped while waiting to try again: not a failed download.
+				throw CancellationError()
 			} catch {
 				lastError = error
 			}
