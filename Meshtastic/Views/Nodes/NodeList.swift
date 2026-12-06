@@ -54,6 +54,12 @@ struct NodeList: View {
 		horizontalSizeClass == .regular && UIDevice.current.userInterfaceIdiom == .phone
 	}
 
+	/// True when a node's detail screen is pushed over the list (iPhone), so the list isn't
+	/// on screen. On iPad the list stays visible beside the detail column.
+	private var isListCoveredByDetail: Bool {
+		router.selectedNodeNum != nil && (horizontalSizeClass == .compact || prefersStackOverOverlaySidebar)
+	}
+
 	/// The stack's contents, expressed as the selected node so that everything which
 	/// drives the split view's detail column drives this too.
 	///
@@ -155,7 +161,8 @@ struct NodeList: View {
 			nodeForDisplayNameEdit: $nodeForDisplayNameEdit,
 			nodeForStatusMessageEdit: $nodeForStatusMessageEdit,
 			nodeListDensity: $nodeListDensity,
-			selectedNodeNum: $router.selectedNodeNum
+			selectedNodeNum: $router.selectedNodeNum,
+			isCoveredByDetail: isListCoveredByDetail
 		)
 		.hostedSheet(isPresented: $isEditingFilters) {
 			NodeListFilter(
@@ -324,6 +331,7 @@ private struct FilteredNodeList: View {
 	@Binding var nodeForStatusMessageEdit: NodeInfoEntity?
 	@Binding var nodeListDensity: NodeListDensity
 	@Binding var selectedNodeNum: Int64?
+	var isCoveredByDetail: Bool
 	var filters: NodeFilterParameters
 
 	init(
@@ -335,7 +343,8 @@ private struct FilteredNodeList: View {
 		nodeForDisplayNameEdit: Binding<NodeInfoEntity?>,
 		nodeForStatusMessageEdit: Binding<NodeInfoEntity?>,
 		nodeListDensity: Binding<NodeListDensity>,
-		selectedNodeNum: Binding<Int64?>
+		selectedNodeNum: Binding<Int64?>,
+		isCoveredByDetail: Bool
 	) {
 		self.filters = withFilters
 		self.connectedNode = connectedNode
@@ -346,6 +355,7 @@ private struct FilteredNodeList: View {
 		self._nodeForStatusMessageEdit = nodeForStatusMessageEdit
 		self._nodeListDensity = nodeListDensity
 		self._selectedNodeNum = selectedNodeNum
+		self.isCoveredByDetail = isCoveredByDetail
 	}
 
 	/// Fetch descriptor for the node set, built from this window's `filters` at fetch time so
@@ -483,7 +493,7 @@ private struct FilteredNodeList: View {
 			}
 		}
 		.navigationTitle(String.localizedStringWithFormat("Nodes (%@)".localized, String(displayedNodes.count)))
-		.task(id: router.selectedTab) {
+		.task(id: RefreshTrigger(tab: router.selectedTab, isCoveredByDetail: isCoveredByDetail)) {
 			// Recompute the displayed list on a gentle cadence instead of inside `body`.
 			// During live ingestion every packet writes to SwiftData; running displayNodes
 			// (a scan over the whole node set) per write pegged the main thread on reconnect
@@ -494,10 +504,13 @@ private struct FilteredNodeList: View {
 			// entries whose nodes have been deleted (cap evictions keep running during
 			// ingestion): the stale snapshot otherwise holds dead nodes for as long as the
 			// user stays away, and any row re-evaluation in that window hits them.
+			// The same applies while a node's detail is pushed over the list on iPhone: the
+			// scan competed with the detail screen for the main thread during a reconnect sync.
+			// Closing the detail re-fires this task, so the list catches up right away.
 			refreshDisplayedNodes()
 			while !Task.isCancelled {
 				try? await Task.sleep(for: .milliseconds(350))
-				if router.selectedTab == .nodes {
+				if router.selectedTab == .nodes && !isCoveredByDetail {
 					refreshDisplayedNodes()
 				} else {
 					purgeDeadDisplayedNodes()
@@ -509,10 +522,15 @@ private struct FilteredNodeList: View {
 	private func refreshDisplayedNodes() {
 		// Accessing any property on a ModelContext whose container was replaced can trap in SwiftData.
 		guard boundContainerGeneration == PersistenceController.shared.containerGeneration else { return }
-		guard router.selectedTab == .nodes else { return }
+		guard router.selectedTab == .nodes, !isCoveredByDetail else { return }
 		let allNodes = (try? context.fetch(makeNodeFetchDescriptor())) ?? []
 		replaceDisplayedNodesIfNeeded(with: displayNodes(from: allNodes, activeNodeNum: accessoryManager.activeDeviceNum))
 		router.updateNodeIndex(from: allNodes)
+	}
+
+	private struct RefreshTrigger: Equatable {
+		let tab: NavigationState.Tab
+		let isCoveredByDetail: Bool
 	}
 
 	/// Drops entries whose backing node has been deleted, without the full fetch/sort of a
