@@ -115,6 +115,32 @@ struct MetricsColumnListCollectionTests {
 		#expect(list.visible.count == 2)
 	}
 
+	@Test func columnsNoReadingFillsAreLeftOut() {
+		// A particulate sensor: PM2.5 readings, never CO2.
+		func column<Value>(_ id: String, _ keyPath: KeyPath<TelemetryEntity, Value>) -> MetricsTableColumn {
+			MetricsTableColumn(id: id, keyPath: keyPath, name: id, abbreviatedName: id) { _, _ in Text(verbatim: "") }
+		}
+		let list = MetricsColumnList(columns: [
+			column("pm25Standard", \.pm25Standard), column("co2", \.co2), column("time", \.time)
+		])
+		let readings = (0..<3).map { _ in
+			let row = TelemetryEntity()
+			row.pm25Standard = 12
+			row.time = .now
+			return row
+		}
+		let populated = list.populatedIDs(in: readings)
+		#expect(populated.contains("pm25Standard"))
+		#expect(populated.contains("time"))
+		#expect(!populated.contains("co2"))
+		let shown = list.visible(populated: populated).map(\.id)
+		#expect(shown == ["pm25Standard", "time"])
+		#expect(list.gridItems(for: list.visible(populated: populated)).count == 2)
+		// One reading with CO2 brings the column back.
+		readings[0].co2 = 450
+		#expect(list.visible(populated: list.populatedIDs(in: readings)).map(\.id).contains("co2"))
+	}
+
 	@Test func toggleVisibility() {
 		let col = makeColumn(id: "a", visible: true)
 		let list = MetricsColumnList(columns: [col])

@@ -30,6 +30,8 @@ struct AirQualityMetricsLog: View {
 	@State var isEditingColumnConfiguration = false
 	@State private var chartData: [TelemetryEntity] = []
 	@State private var totalReadings = 0
+	/// Columns some reading in `chartData` fills, so empty ones stay out of the table.
+	@State private var populatedColumnIDs: Set<String> = []
 
 	// AirQualityMetrics telemetry is stored with metricsType 3.
 	private let metricsType: Int32 = 3
@@ -48,11 +50,12 @@ struct AirQualityMetricsLog: View {
 
 					// Dynamic table column using SwiftUI Table requires TableColumnForEach which requires the target
 					// to be bumped to 17.4 -- Until that happens, the existing non-configurable table is used.
+					let tableColumns = columnList.visible(populated: populatedColumnIDs)
 					if showsWideTable {
 						// Rows keyed by model id, as the chart's ForEach is (#2707): Xcode 27's type
 						// checker can give up here and claim TelemetryEntity isn't Identifiable.
 						Table(chartData.map(AirQualityTableRow.init)) {
-							TableColumnForEach(columnList.visible) { col in
+							TableColumnForEach(tableColumns) { col in
 								TableColumn(col.name) { row in
 									col.body(row.entity)
 								}
@@ -60,9 +63,9 @@ struct AirQualityMetricsLog: View {
 						}
 					} else {
 						ScrollView {
-							LazyVGrid(columns: columnList.gridItems, alignment: .leading, spacing: 1, pinnedViews: [.sectionHeaders]) {
+							LazyVGrid(columns: columnList.gridItems(for: tableColumns), alignment: .leading, spacing: 1, pinnedViews: [.sectionHeaders]) {
 								GridRow {
-									ForEach(columnList.visible) { col in
+									ForEach(tableColumns) { col in
 										Text(col.abbreviatedName)
 											.font(.caption)
 											.fontWeight(.bold)
@@ -70,7 +73,7 @@ struct AirQualityMetricsLog: View {
 								}
 								ForEach(chartData) { em  in
 									GridRow {
-										ForEach(columnList.visible) { col in
+										ForEach(tableColumns) { col in
 											col.body(em)
 												.font(.caption)
 										}
@@ -185,6 +188,7 @@ struct AirQualityMetricsLog: View {
 		chartData = node.safeTelemetries(ofType: metricsType)
 			.filter { ($0.time ?? Date.distantPast) >= oneWeekAgo }
 			.sorted { ($0.time ?? .distantPast) > ($1.time ?? .distantPast) }
+		populatedColumnIDs = columnList.populatedIDs(in: chartData)
 	}
 }
 
