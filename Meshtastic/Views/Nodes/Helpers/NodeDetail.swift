@@ -701,9 +701,9 @@ struct NodeDetail: View {
 		   metrics.pm25Standard != nil || metrics.pm10Standard != nil || metrics.pm100Standard != nil || metrics.co2 != nil {
 			Section("Air Quality") {
 				VStack {
-					// design#54: once ~12h of PM2.5 history exists, headline the NowCast-derived EPA AQI
-					// gauge above the raw particulate-matter readings (µg/m³). Without enough history the
-					// gauge is omitted and only the raw readings show — never a misleading instantaneous AQI.
+					// design#54: once PM2.5 readings exist in 2 of the last 3 hours, headline the NowCast-derived
+					// EPA AQI gauge above the raw particulate-matter readings (µg/m³). Without that the gauge is
+					// omitted and only the raw readings show — never a misleading instantaneous AQI.
 					if let aqi = airQualityNowCastAQI {
 						AirQualityIndex(aqi: aqi, displayMode: .gradient)
 							.padding(.vertical)
