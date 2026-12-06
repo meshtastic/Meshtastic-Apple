@@ -32,6 +32,8 @@ struct EnvironmentMetricsLog: View {
 	/// Chart input only — the table and export use `chartData` in full.
 	@State private var chartPoints: [TelemetryEntity] = []
 	@State private var totalReadings = 0
+	/// Columns some reading in `chartData` fills, so empty ones stay out of the table.
+	@State private var populatedColumnIDs: Set<String> = []
 
 	var body: some View {
 		VStack {
@@ -45,11 +47,12 @@ struct EnvironmentMetricsLog: View {
 
 					// Dynamic table column using SwiftUI Table requires TableColumnForEach which requires the target
 					// to be bumped to 17.4 -- Until that happens, the existing non-configurable table is used.
+					let tableColumns = columnList.visible(populated: populatedColumnIDs)
 					if showsColumnGrid {
 						ScrollView {
-							LazyVGrid(columns: columnList.gridItems, alignment: .leading, spacing: 1, pinnedViews: [.sectionHeaders]) {
+							LazyVGrid(columns: columnList.gridItems(for: tableColumns), alignment: .leading, spacing: 1, pinnedViews: [.sectionHeaders]) {
 								GridRow {
-									ForEach(columnList.visible) { col in
+									ForEach(tableColumns) { col in
 										Text(col.abbreviatedName)
 											.font(.caption)
 											.fontWeight(.bold)
@@ -57,7 +60,7 @@ struct EnvironmentMetricsLog: View {
 								}
 								ForEach(chartData) { em  in
 									GridRow {
-										ForEach(columnList.visible) { col in
+										ForEach(tableColumns) { col in
 											col.body(em)
 												.font(.caption)
 										}
@@ -69,7 +72,7 @@ struct EnvironmentMetricsLog: View {
 						}
 					} else {
 						Table(chartData) {
-							TableColumnForEach(columnList.visible) { col in
+							TableColumnForEach(tableColumns) { col in
 								TableColumn(col.name) { em in
 									col.body(em)
 								}
@@ -180,6 +183,7 @@ struct EnvironmentMetricsLog: View {
 		chartData = node.safeTelemetries(ofType: 1)
 			.filter { ($0.time ?? Date.distantPast) >= oneWeekAgo }
 			.sorted { ($0.time ?? .distantPast) > ($1.time ?? .distantPast) }
+		populatedColumnIDs = columnList.populatedIDs(in: chartData)
 		// chartData is sorted newest-first for the table; the chart wants the visible
 		// window oldest-first, decimated AFTER the week filter so the mark budget is
 		// spent entirely on points the chart will draw.

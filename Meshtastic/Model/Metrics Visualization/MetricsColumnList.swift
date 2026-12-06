@@ -27,6 +27,18 @@ class MetricsColumnList: ObservableObject, RandomAccessCollection, RangeReplacea
 		return columns.filter { $0.visible }
 	}
 
+	/// Ids of the columns at least one of `data` has a value for. The chart leaves out a series
+	/// with no values; the table uses this to do the same, so a particulate sensor's log has no
+	/// CO2 column of dashes.
+	func populatedIDs(in data: [TelemetryEntity]) -> Set<String> {
+		Set(columns.filter { column in data.contains { column.hasValue($0) } }.map(\.id))
+	}
+
+	/// The visible columns that have a value in some reading.
+	func visible(populated: Set<String>) -> [MetricsTableColumn] {
+		visible.filter { populated.contains($0.id) }
+	}
+
 	func toggleVisibity(for column: MetricsTableColumn) {
 		if columns.contains(column) {
 			self.objectWillChange.send()
@@ -50,11 +62,14 @@ class MetricsColumnList: ObservableObject, RandomAccessCollection, RangeReplacea
 	}
 
 	var gridItems: [GridItem] {
+		gridItems(for: visible)
+	}
+
+	func gridItems(for columnsInChart: [MetricsTableColumn]) -> [GridItem] {
 		var returnValues: [GridItem] = []
-		let columnsInChart = self.visible
 		for i in 0..<columnsInChart.count {
 			let thisColumn = columnsInChart[i]
-			let spacing = (i == columns.count - 1) ? 0 : thisColumn.spacing
+			let spacing = (i == columnsInChart.count - 1) ? 0 : thisColumn.spacing
 			if let min = thisColumn.minWidth, let max = thisColumn.maxWidth {
 				returnValues.append(
 					GridItem(

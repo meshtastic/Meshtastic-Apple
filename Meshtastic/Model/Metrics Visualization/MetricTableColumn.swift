@@ -36,6 +36,9 @@ class MetricsTableColumn: ObservableObject {
 	// Closure to render the table cell
 	let tableBodyClosure: (MetricsTableColumn, TelemetryEntity) -> AnyView?
 
+	// Whether a reading has a value for this column, so a column no reading fills can be left out
+	let hasValueClosure: (TelemetryEntity) -> Bool
+
 	// Main initializer
 	init<Value, TableContent: View>(
 		id: String,
@@ -59,6 +62,9 @@ class MetricsTableColumn: ObservableObject {
 		self.tableBodyClosure = { config, entity in
 			AnyView(tableBody(config, entity[keyPath: keyPath]))
 		}
+		self.hasValueClosure = { entity in
+			!((entity[keyPath: keyPath] as? any OptionalValue)?.isNone ?? false)
+		}
 	}
 
 	var gridItemSize: GridItem.Size {
@@ -71,6 +77,19 @@ class MetricsTableColumn: ObservableObject {
 	func body(_ te: TelemetryEntity) -> AnyView? {
 		return tableBodyClosure(self, te)
 	}
+
+	func hasValue(_ te: TelemetryEntity) -> Bool {
+		hasValueClosure(te)
+	}
+}
+
+/// Lets a column read through any optional keypath to tell whether a reading left it out.
+private protocol OptionalValue {
+	var isNone: Bool { get }
+}
+
+extension Optional: OptionalValue {
+	fileprivate var isNone: Bool { self == nil }
 }
 
 extension MetricsTableColumn: Identifiable, Hashable {
