@@ -27,9 +27,67 @@ struct NRFUpdateOffersTests {
 		#expect(!NRFUpdateOffers.blocksBluetoothUpdate(pairingMode: nil))
 	}
 
-	@Test("This device can run an nRF52 Bluetooth update (Apple Vision Pro can't)")
-	func deviceCanRunBluetoothUpdate() {
-		#expect(NRFUpdateOffers.deviceCanRunBluetoothUpdate)
+	@Test("Apple Vision Pro can't run an nRF52 Bluetooth update; other devices can")
+	func bluetoothUpdateIsOffOnVisionOS() {
+		#expect(!NRFUpdateOffers.canRunBluetoothUpdate(onVisionOS: true))
+		#expect(NRFUpdateOffers.canRunBluetoothUpdate(onVisionOS: false))
+		#expect(NRFUpdateOffers.deviceCanRunBluetoothUpdate) // these tests run on iOS
+	}
+
+	@Test("On a device that can't run the update, the screen says to use another device and offers nothing else")
+	func readyStateOnVisionOS() {
+		for pairingBlocks in [false, true] {
+			for advice in [nil, BootloaderAdvice.outdated, .unknown] {
+				let state = NRFUpdateOffers.readyState(
+					deviceCanRunUpdate: false,
+					pairingBlocksUpdate: pairingBlocks,
+					connectedOverBluetooth: true,
+					bootloaderAdvice: advice,
+					canUpgradeBootloader: true
+				)
+				#expect(state == NRFUpdateOffers.ReadyState(
+					notice: .updateFromAnotherDevice,
+					canStart: false,
+					offersBluetoothSettings: false,
+					offersBootloaderUpgrade: false
+				))
+			}
+		}
+	}
+
+	@Test("Elsewhere, No PIN pairing and an old bootloader get their notices, and Update needs Bluetooth")
+	func readyStateElsewhere() {
+		let noPin = NRFUpdateOffers.readyState(
+			deviceCanRunUpdate: true, pairingBlocksUpdate: true, connectedOverBluetooth: true,
+			bootloaderAdvice: .outdated, canUpgradeBootloader: true
+		)
+		#expect(noPin.notice == .noPinPairing)
+		#expect(noPin.offersBluetoothSettings)
+		#expect(noPin.offersBootloaderUpgrade)
+
+		let oldBootloader = NRFUpdateOffers.readyState(
+			deviceCanRunUpdate: true, pairingBlocksUpdate: false, connectedOverBluetooth: true,
+			bootloaderAdvice: .outdated, canUpgradeBootloader: true
+		)
+		#expect(oldBootloader == NRFUpdateOffers.ReadyState(
+			notice: .outdatedBootloader, canStart: true, offersBluetoothSettings: false, offersBootloaderUpgrade: true
+		))
+
+		let plain = NRFUpdateOffers.readyState(
+			deviceCanRunUpdate: true, pairingBlocksUpdate: false, connectedOverBluetooth: false,
+			bootloaderAdvice: nil, canUpgradeBootloader: false
+		)
+		#expect(plain == NRFUpdateOffers.ReadyState(
+			notice: nil, canStart: false, offersBluetoothSettings: false, offersBootloaderUpgrade: false
+		))
+	}
+
+	@Test("Update Bootloader - Bluetooth isn't offered on a device that can't run it")
+	func bluetoothBootloaderUpgradeOffer() {
+		#expect(!NRFUpdateOffers.offersBluetoothBootloaderUpgrade(deviceCanRunUpdate: false, connectedOverBluetooth: true, bootloaderMayBeOld: true))
+		#expect(NRFUpdateOffers.offersBluetoothBootloaderUpgrade(deviceCanRunUpdate: true, connectedOverBluetooth: true, bootloaderMayBeOld: true))
+		#expect(!NRFUpdateOffers.offersBluetoothBootloaderUpgrade(deviceCanRunUpdate: true, connectedOverBluetooth: false, bootloaderMayBeOld: true))
+		#expect(!NRFUpdateOffers.offersBluetoothBootloaderUpgrade(deviceCanRunUpdate: true, connectedOverBluetooth: true, bootloaderMayBeOld: false))
 	}
 
 	@Test("USB is offered only after a failure before any firmware went across, when a .uf2 exists")

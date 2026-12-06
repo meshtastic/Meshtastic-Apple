@@ -674,9 +674,11 @@ private struct FirmwareContentView: View {
 	var bleBootloaderUpgrade: BLEBootloaderJob? {
 		let bootloaderMayBeOld = bootloaderStatus.map { $0.latest != nil && !$0.isUpToDate } ?? true
 		guard showsMaintenanceSection,
-			  NRFUpdateOffers.deviceCanRunBluetoothUpdate,
-			  accessoryManager.activeConnection?.connection is BLEConnection,
-			  bootloaderMayBeOld,
+			  NRFUpdateOffers.offersBluetoothBootloaderUpgrade(
+				deviceCanRunUpdate: NRFUpdateOffers.deviceCanRunBluetoothUpdate,
+				connectedOverBluetooth: accessoryManager.activeConnection?.connection is BLEConnection,
+				bootloaderMayBeOld: bootloaderMayBeOld
+			  ),
 			  let package = OTAFIXBootloader.blePackage(forTarget: firmwareTarget),
 			  let firmware = BLEBootloaderReinstall.firmware(current: node.metadata?.firmwareVersion, files: firmwareList.firmwareFiles)
 		else { return nil }

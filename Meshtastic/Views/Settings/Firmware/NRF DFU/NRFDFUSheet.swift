@@ -38,13 +38,22 @@ struct NRFDFUSheet: View {
 	@State private var usbError: String?
 	@State private var usbDownloadTask: Task<Void, Never>?
 
+	private var readyState: NRFUpdateOffers.ReadyState {
+		NRFUpdateOffers.readyState(
+			deviceCanRunUpdate: NRFUpdateOffers.deviceCanRunBluetoothUpdate,
+			pairingBlocksUpdate: onOpenBluetoothSettings != nil,
+			connectedOverBluetooth: accessoryManager.activeConnection?.connection is BLEConnection,
+			bootloaderAdvice: bootloaderAdvice,
+			canUpgradeBootloader: bootloaderAdvice != nil && platformioTarget != nil
+		)
+	}
+
 	var body: some View {
 		FirmwareUpdateView(
 			stage: stage,
 			progress: dfuViewModel.progress,
 			detail: dfuViewModel.statusMessage,
-			isStartDisabled: !NRFUpdateOffers.deviceCanRunBluetoothUpdate
-				|| !(accessoryManager.activeConnection?.connection is BLEConnection),
+			isStartDisabled: !readyState.canStart,
 			onStart: { startTask = Task { await startUpdate() } },
 			onRetry: {
 				// A Bluetooth retry replaces a USB download that hasn't finished.
@@ -68,21 +77,15 @@ struct NRFDFUSheet: View {
 			},
 			// Only blame the bootloader when it isn't known to be current.
 			failureNotice: dfuViewModel.failedBeforeTransfer && bootloaderAdvice != nil ? .didNotEnterUpdateMode : nil,
-			onUpgradeBootloader: NRFUpdateOffers.deviceCanRunBluetoothUpdate && bootloaderAdvice != nil && platformioTarget != nil
-				? { showBootloaderUpgrade = true } : nil,
-			readyNotice: !NRFUpdateOffers.deviceCanRunBluetoothUpdate ? .updateFromAnotherDevice
-				: onOpenBluetoothSettings != nil ? .noPinPairing
-				: NRFUpdateOffers.warnsBeforeStart(advice: bootloaderAdvice) ? .outdatedBootloader : nil,
+			onUpgradeBootloader: readyState.offersBootloaderUpgrade ? { showBootloaderUpgrade = true } : nil,
+			readyNotice: readyState.notice,
 			onUseUSB: NRFUpdateOffers.offersUSB(
 				failedBeforeTransfer: dfuViewModel.failedBeforeTransfer,
 				hasUSBFirmware: usbFirmware != nil
 			) ? { useUSB() } : nil,
 			isPreparingUSB: isPreparingUSB,
 			usbError: usbError,
-			// Changing the radio's pairing doesn't help on a device that can't run the update.
-			onOpenBluetoothSettings: onOpenBluetoothSettings.flatMap { open in
-				NRFUpdateOffers.deviceCanRunBluetoothUpdate ? open : nil
-			}.map { open in
+			onOpenBluetoothSettings: onOpenBluetoothSettings.flatMap { readyState.offersBluetoothSettings ? $0 : nil }.map { open in
 				{
 					dismiss()
 					open()
