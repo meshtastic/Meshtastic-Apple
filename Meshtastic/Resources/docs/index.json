@@ -404,8 +404,8 @@
             "contact",
             "key",
             "from",
-            "only",
             "screen",
+            "only",
             "firmware",
             "heard",
             "app",
@@ -416,17 +416,17 @@
             "messages",
             "long",
             "tag",
+            "open",
             "mesh",
             "hardware",
             "connected",
             "also",
-            "open",
             "direct",
             "detail",
             "until",
             "under"
         ],
-        "charCount": 26095
+        "charCount": 26211
     },
     {
         "id": "settings",
