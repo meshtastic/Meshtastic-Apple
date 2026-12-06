@@ -107791,6 +107791,9 @@
         }
       }
     },
+    "Air Quality Index (AQI)" : {
+      "comment" : "Title of the legend shown when the air quality index gauge is tapped"
+    },
     "Air Quality Metrics" : {
       "localizations" : {
         "de" : {

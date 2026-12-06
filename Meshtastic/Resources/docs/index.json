@@ -426,7 +426,7 @@
             "under",
             "row"
         ],
-        "charCount": 27354
+        "charCount": 27417
     },
     {
         "id": "settings",
@@ -590,8 +590,8 @@
         "section": "user",
         "navOrder": 8,
         "keywords": [
-            "telemetry",
             "node",
+            "telemetry",
             "sensor",
             "quality",
             "air",
@@ -604,24 +604,24 @@
             "temperature",
             "sensors",
             "metrics",
+            "from",
             "device",
             "description",
+            "tap",
             "readings",
             "power",
             "nodes",
             "interval",
-            "from",
             "channel",
             "wind",
             "stats",
             "speed",
+            "shows",
+            "see",
             "reported",
-            "relative",
-            "often",
-            "noise",
-            "meshtastic"
+            "relative"
         ],
-        "charCount": 3875
+        "charCount": 4075
     },
     {
         "id": "traceroute",

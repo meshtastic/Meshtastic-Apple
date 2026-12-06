@@ -185,6 +185,17 @@ struct IAQScaleSnapshotTests {
 	}
 }
 
+// MARK: - AQIScale Snapshot Tests
+
+@Suite("AQIScale Snapshots")
+struct AQIScaleSnapshotTests {
+
+	@Test("AQIScale view")
+	func aqiScale() async {
+		await assertViewSnapshot(of: AQIScale(), width: 300, named: "aqiScale", forDocs: true)
+	}
+}
+
 // MARK: - AirQualityIndex Snapshot Tests
 
 @Suite("AirQualityIndex Snapshots")
