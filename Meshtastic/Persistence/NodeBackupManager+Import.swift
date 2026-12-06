@@ -27,6 +27,8 @@ extension NodeBackupManager {
 			let dst = NodeInfoEntity()
 			dst.batteryLevel = src.batteryLevel
 			dst.batteryLevelTime = src.batteryLevelTime
+			dst.airQualityAQI = src.airQualityAQI
+			dst.airQualityAQIExpiry = src.airQualityAQIExpiry
 			dst.bleName = src.bleName
 			dst.channel = src.channel
 			dst.favorite = src.favorite

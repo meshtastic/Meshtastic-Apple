@@ -176,6 +176,27 @@ enum EPAAirQuality {
 		return result
 	}
 
+	/// When the NowCast from `readings` runs out if no new reading arrives: the first clock hour at
+	/// which they no longer cover 2 of the 3 most recent hours. Nil when there's no NowCast now.
+	/// Readings timed in a later hour than `now` are left out, as `nowCastAQI` leaves them out.
+	static func nowCastExpiry(
+		from readings: [(date: Date, pm25: Double)],
+		now: Date = Date(),
+		calendar: Calendar = .current
+	) -> Date? {
+		guard nowCastAQI(from: readings, now: now, calendar: calendar) != nil else { return nil }
+		let currentHour = calendar.dateInterval(of: .hour, for: now)
+		let currentHourEnd = currentHour?.end ?? now
+		let accepted = readings.filter { $0.date < currentHourEnd }
+		var boundary = currentHourEnd
+		// Three hours on, none of the three most recent hours can hold an accepted reading.
+		for _ in 0..<3 {
+			if nowCastAQI(from: accepted, now: boundary, calendar: calendar) == nil { return boundary }
+			boundary = nextHourBoundary(after: boundary, calendar: calendar)
+		}
+		return boundary
+	}
+
 	/// When the NowCast can next change without a new reading: the start of the next clock
 	/// hour, when every reading moves one hour further back.
 	static func nextHourBoundary(after now: Date, calendar: Calendar = .current) -> Date {
