@@ -86,6 +86,18 @@ enum Aqi: Int, CaseIterable, Identifiable {
 		}
 		return aqi
 	}
+
+	/// SF Symbol for the AQI pill: aqi.low up to 100, aqi.medium for 101–200, aqi.high above.
+	static func symbolName(for value: Int) -> String {
+		switch value {
+		case ...100:
+			return "aqi.low"
+		case 101...200:
+			return "aqi.medium"
+		default:
+			return "aqi.high"
+		}
+	}
 }
 
 // Default of 0 is Client

@@ -45,20 +45,25 @@ final class AirQualityAQIUpdater {
 		guard !persistence.isProvisionalPendingFirstUnlock,
 			  AccessoryManager.shared.appState?.isDatabaseResetting != true else { return }
 		let container = persistence.container
+		let generation = persistence.containerGeneration
 		// Detached so the 12-hour fetch runs off the main thread. Only the result goes to
 		// MeshPackets, which writes the node: background writes go through it.
 		Task.detached(priority: .utility) {
 			let worker = AirQualityAQIWorker(modelContainer: container)
 			guard let value = await worker.compute(nodeNum: nodeNum) else { return }
-			// Read on the main actor: the shared instance is built there, and may have been
-			// replaced while the fetch ran.
-			let packets = await MainActor.run { MeshPackets.shared }
-			await packets.storeAirQualityAQI(value, nodeNum: nodeNum)
+			// Read on the main actor: the shared instance is built there. A result worked out
+			// before a database reset is dropped, so it can't land on a node in the new store.
+			let packets = await MainActor.run { () -> MeshPackets? in
+				guard persistence.containerGeneration == generation,
+					  AccessoryManager.shared.appState?.isDatabaseResetting != true else { return nil }
+				return MeshPackets.shared
+			}
+			await packets?.storeAirQualityAQI(value, nodeNum: nodeNum)
 		}
 	}
 
-	/// The node's NowCast AQI from its last 12 hours of PM2.5 readings, with the time of the newest
-	/// reading, or a nil AQI when there isn't enough recent history. Nil when the readings can't be
+	/// The node's NowCast AQI from its last 12 hours of PM2.5 readings, with when it runs out if no
+	/// new reading arrives, or a nil AQI when there isn't enough recent history. Nil when the readings can't be
 	/// fetched. Only reads.
 	nonisolated static func compute(
 		nodeNum: Int64,
@@ -82,9 +87,8 @@ final class AirQualityAQIUpdater {
 			return (date: time, pm25: Double(pm25))
 		}
 		let aqi = EPAAirQuality.nowCastAQI(from: readings, now: now, calendar: calendar).map { Int32($0) }
-		// A reading timed ahead of our clock counts as now, so it can't keep the row showing it.
-		let time = aqi == nil ? nil : readings.map(\.date).max().map { min($0, now) }
-		return AirQualityAQIValue(aqi: aqi, time: time)
+		let expiry = aqi == nil ? nil : EPAAirQuality.nowCastExpiry(from: readings, now: now, calendar: calendar)
+		return AirQualityAQIValue(aqi: aqi, expiry: expiry)
 	}
 
 	/// Puts the value on the node in `context`. Returns whether anything changed; false when the
@@ -93,17 +97,17 @@ final class AirQualityAQIUpdater {
 		var nodeDescriptor = FetchDescriptor<NodeInfoEntity>(predicate: #Predicate { $0.num == nodeNum })
 		nodeDescriptor.fetchLimit = 1
 		guard let node = try? context.fetch(nodeDescriptor).first,
-			  node.airQualityAQI != value.aqi || node.airQualityAQITime != value.time else { return false }
+			  node.airQualityAQI != value.aqi || node.airQualityAQIExpiry != value.expiry else { return false }
 		node.airQualityAQI = value.aqi
-		node.airQualityAQITime = value.time
+		node.airQualityAQIExpiry = value.expiry
 		return true
 	}
 }
 
-/// A node's stored AQI and the time of the newest reading it came from.
+/// A node's stored AQI and when it runs out if no new reading arrives.
 struct AirQualityAQIValue: Sendable, Equatable {
 	let aqi: Int32?
-	let time: Date?
+	let expiry: Date?
 }
 
 @ModelActor

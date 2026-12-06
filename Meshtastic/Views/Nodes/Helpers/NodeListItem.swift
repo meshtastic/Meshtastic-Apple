@@ -38,13 +38,13 @@ struct NodeRowRefreshKey: Equatable {
 	let lastHeard: Date?
 	let heardOnCurrentLora: Bool?
 	let airQualityAQI: Int32?
-	let airQualityAQITime: Date?
+	let airQualityAQIExpiry: Date?
 
 	@MainActor init(_ node: NodeInfoEntity) {
 		lastHeard = node.lastHeard
 		heardOnCurrentLora = node.heardOnCurrentLora
 		airQualityAQI = node.airQualityAQI
-		airQualityAQITime = node.airQualityAQITime
+		airQualityAQIExpiry = node.airQualityAQIExpiry
 	}
 }
 
@@ -92,27 +92,19 @@ struct NodeListRowSummary {
 	/// The AQI to show, or nil when there's none or it has expired.
 	let airQualityAQI: Int?
 
-	/// When the stored AQI stops showing: the end of the clock hour after its newest reading.
-	/// The NowCast needs readings in 2 of the 3 most recent clock hours, so once the newest
-	/// reading is older than the previous hour the gauge drops it too.
-	static func airQualityExpiry(time: Date, calendar: Calendar = .current) -> Date {
-		let hourStart = calendar.dateInterval(of: .hour, for: time)?.start ?? time
-		return calendar.date(byAdding: .hour, value: 2, to: hourStart) ?? hourStart.addingTimeInterval(2 * 60 * 60)
-	}
-
 	/// The AQI the row shows: the stored value, clamped to the 0-500 scale, until it expires.
-	static func displayedAirQualityAQI(_ aqi: Int32?, time: Date?, now: Date = Date(), calendar: Calendar = .current) -> Int? {
-		guard let aqi, let time, now < airQualityExpiry(time: time, calendar: calendar) else { return nil }
+	static func displayedAirQualityAQI(_ aqi: Int32?, expiry: Date?, now: Date = Date()) -> Int? {
+		guard let aqi, let expiry, now < expiry else { return nil }
 		return min(500, max(0, Int(aqi)))
 	}
 
-	/// Waits until the node's shown AQI expires. Returns false when there's nothing to wait
-	/// for, the task was cancelled, or the node is gone, so the caller only rebuilds when needed.
+	/// Waits until the node's stored AQI expires, at once if it already has. Returns false when
+	/// there's no stored AQI, the task was cancelled, or the node is gone, so the caller only
+	/// rebuilds when needed.
 	@MainActor static func sleepUntilAirQualityExpires(_ node: NodeInfoEntity) async -> Bool {
 		guard node.modelContext != nil, !node.isDeleted,
-			  displayedAirQualityAQI(node.airQualityAQI, time: node.airQualityAQITime) != nil,
-			  let time = node.airQualityAQITime else { return false }
-		let delay = airQualityExpiry(time: time).timeIntervalSinceNow
+			  node.airQualityAQI != nil, let expiry = node.airQualityAQIExpiry else { return false }
+		let delay = expiry.timeIntervalSinceNow
 		if delay > 0 {
 			do { try await Task.sleep(for: .seconds(delay)) } catch { return false }
 		}
@@ -167,7 +159,7 @@ struct NodeListRowSummary {
 		hasEnvironmentMetrics = includeLogAvailability ? node.hasEnvironmentMetrics : false
 		hasDetectionSensorMetrics = includeLogAvailability ? node.hasDetectionSensorMetrics : false
 		hasTraceRoutes = includeLogAvailability ? node.hasTraceRoutes : false
-		airQualityAQI = Self.displayedAirQualityAQI(node.airQualityAQI, time: node.airQualityAQITime)
+		airQualityAQI = Self.displayedAirQualityAQI(node.airQualityAQI, expiry: node.airQualityAQIExpiry)
 	}
 
 	/// The security glyph and color for the row — signing state on 2.8+, PKI locks below,

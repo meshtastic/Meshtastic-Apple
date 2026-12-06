@@ -24,8 +24,19 @@ struct AirQualityMetricsLog: View {
 	@State var exportString = ""
 	@Bindable var node: NodeInfoEntity
 
-	@StateObject var columnList = MetricsColumnList.airQualityDefaultColumns
-	@StateObject var seriesList = MetricsSeriesList.airQualityDefaultChartSeries
+	@StateObject var columnList: MetricsColumnList
+	@StateObject var seriesList: MetricsSeriesList
+	/// NowCast AQI per reading, read by the AQI column and series. Kept from the first init along
+	/// with the two lists, so all three stay the same instance.
+	@State private var aqiValues: AirQualityAQIValues
+
+	init(node: NodeInfoEntity) {
+		let aqiValues = AirQualityAQIValues()
+		_node = Bindable(node)
+		_aqiValues = State(initialValue: aqiValues)
+		_columnList = StateObject(wrappedValue: .airQualityDefaultColumns(aqi: aqiValues))
+		_seriesList = StateObject(wrappedValue: .airQualityDefaultChartSeries(aqi: aqiValues))
+	}
 
 	@State var isEditingColumnConfiguration = false
 	@State private var chartData: [TelemetryEntity] = []
@@ -133,7 +144,7 @@ struct AirQualityMetricsLog: View {
 							}
 					}
 					Button {
-						exportString = telemetryToCsvFile(telemetry: chartData, metricsType: Int(metricsType))
+						exportString = telemetryToCsvFile(telemetry: chartData, metricsType: Int(metricsType), aqi: aqiValues.value(for:))
 						isExporting = true
 					} label: {
 						Label("Save", systemImage: "square.and.arrow.down")
@@ -185,10 +196,25 @@ struct AirQualityMetricsLog: View {
 	private func refreshMetrics() {
 		totalReadings = node.telemetryCount(ofType: metricsType, context: context)
 		let oneWeekAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date.distantPast
-		chartData = node.safeTelemetries(ofType: metricsType)
+		let shown = node.safeTelemetries(ofType: metricsType)
 			.filter { ($0.time ?? Date.distantPast) >= oneWeekAgo }
 			.sorted { ($0.time ?? .distantPast) > ($1.time ?? .distantPast) }
+		// The oldest rows shown need the 12 hours before them for their AQI. The list is capped,
+		// so those readings are fetched on their own.
+		aqiValues.update(from: shown + airQualityHistory(before: shown.last?.time))
+		// Set after the AQI so this redraw shows it.
+		chartData = shown
 		populatedColumnIDs = columnList.populatedIDs(in: chartData)
+	}
+
+	/// Readings in the 12 hours before `oldest`, for the AQI of the oldest rows shown.
+	private func airQualityHistory(before oldest: Date?) -> [TelemetryEntity] {
+		guard let oldest, let start = Calendar.current.date(byAdding: .hour, value: -12, to: oldest) else { return [] }
+		var descriptor = FetchDescriptor<TelemetryEntity>(
+			predicate: TelemetryEntity.predicate(forNode: node.num, metricsType: metricsType, from: start, before: oldest)
+		)
+		descriptor.fetchLimit = 2000
+		return (try? context.fetch(descriptor)) ?? []
 	}
 }
 

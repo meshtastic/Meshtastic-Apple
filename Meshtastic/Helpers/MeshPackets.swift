@@ -432,26 +432,36 @@ actor MeshPackets {
 			savesSinceEntityCapCheck = 0
 			enforceEntityCaps()
 		}
-		guard modelContext.hasChanges else { return }
+		guard modelContext.hasChanges else {
+			// Another handler saved the context directly, so the pending work is already committed.
+			dispatchSavedWork()
+			return
+		}
 		do {
 			try modelContext.save()
 			Logger.data.debug("💾 [\(caller, privacy: .public)] Saved pending changes")
-			if pendingMessageChange {
-				pendingMessageChange = false
-				postMessageChange()
-			}
-			if !pendingTelemetryNodes.isEmpty {
-				let nodes = pendingTelemetryNodes
-				pendingTelemetryNodes = []
-				Task { @MainActor in WidgetDataBroker.shared.telemetryReadingsSaved(from: nodes) }
-			}
-			if !pendingAirQualityNodes.isEmpty {
-				let nodes = pendingAirQualityNodes
-				pendingAirQualityNodes = []
-				Task { @MainActor in AirQualityAQIUpdater.shared.schedule(nodes) }
-			}
+			dispatchSavedWork()
 		} catch {
 			Logger.data.error("💥 [\(caller, privacy: .public)] Error saving: \(error.localizedDescription, privacy: .public)")
+		}
+	}
+
+	/// Hands off the work that waits for a save: the message notification, the Telemetry widget
+	/// refresh, and the stored AQI. Kept pending when a save fails, since the context still has changes.
+	private func dispatchSavedWork() {
+		if pendingMessageChange {
+			pendingMessageChange = false
+			postMessageChange()
+		}
+		if !pendingTelemetryNodes.isEmpty {
+			let nodes = pendingTelemetryNodes
+			pendingTelemetryNodes = []
+			Task { @MainActor in WidgetDataBroker.shared.telemetryReadingsSaved(from: nodes) }
+		}
+		if !pendingAirQualityNodes.isEmpty {
+			let nodes = pendingAirQualityNodes
+			pendingAirQualityNodes = []
+			Task { @MainActor in AirQualityAQIUpdater.shared.schedule(nodes) }
 		}
 	}
 

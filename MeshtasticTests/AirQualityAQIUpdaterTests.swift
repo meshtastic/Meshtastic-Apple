@@ -99,7 +99,8 @@ struct AirQualityAQIUpdaterTests {
 			let node = try #require(try storedNode(in: container))
 			let expected = try #require(EPAAirQuality.aqi(fromPM25: 35))
 			#expect(node.airQualityAQI == Int32(expected))
-			#expect(node.airQualityAQITime == now.addingTimeInterval(-20 * 60))
+			// Readings in hours 10, 9 and 8 still cover 2 of the last 3 hours at 11:00, not at 12:00.
+			#expect(node.airQualityAQIExpiry == calendar.date(from: DateComponents(year: 2026, month: 3, day: 1, hour: 12)))
 		}
 	}
 
@@ -125,7 +126,7 @@ struct AirQualityAQIUpdaterTests {
 			let seed = ModelContext(container)
 			let node = makeNode(in: seed)
 			node.airQualityAQI = 80
-			node.airQualityAQITime = now.addingTimeInterval(-5 * 60 * 60)
+			node.airQualityAQIExpiry = now.addingTimeInterval(-5 * 60 * 60)
 			// One reading five hours ago: not two of the three most recent hours.
 			addReading(pm25: 20, hoursAgo: 5, in: seed)
 			try seed.save()
@@ -134,7 +135,7 @@ struct AirQualityAQIUpdaterTests {
 
 			let stored = try #require(try storedNode(in: container))
 			#expect(stored.airQualityAQI == nil)
-			#expect(stored.airQualityAQITime == nil)
+			#expect(stored.airQualityAQIExpiry == nil)
 		}
 	}
 
@@ -154,36 +155,49 @@ struct AirQualityAQIUpdaterTests {
 		}
 	}
 
-	@Test func rowShowsTheAQIUntilTheGaugeWouldDropIt() {
-		// Newest reading at 9:05: the gauge's NowCast lasts through 10:59, since it needs 2 of
-		// the 3 most recent clock hours.
-		let reading = calendar.date(from: DateComponents(year: 2026, month: 3, day: 1, hour: 9, minute: 5))!
+	@Test func rowShowsTheAQIUntilItExpires() {
 		let expiry = calendar.date(from: DateComponents(year: 2026, month: 3, day: 1, hour: 11))!
-		#expect(NodeListRowSummary.airQualityExpiry(time: reading, calendar: calendar) == expiry)
-		#expect(NodeListRowSummary.displayedAirQualityAQI(92, time: reading, now: now, calendar: calendar) == 92)
-		#expect(NodeListRowSummary.displayedAirQualityAQI(92, time: reading, now: expiry.addingTimeInterval(-1), calendar: calendar) == 92)
-		#expect(NodeListRowSummary.displayedAirQualityAQI(92, time: reading, now: expiry, calendar: calendar) == nil)
-		#expect(NodeListRowSummary.displayedAirQualityAQI(92, time: nil, now: now, calendar: calendar) == nil)
-		#expect(NodeListRowSummary.displayedAirQualityAQI(nil, time: reading, now: now, calendar: calendar) == nil)
-		#expect(NodeListRowSummary.displayedAirQualityAQI(612, time: reading, now: now, calendar: calendar) == 500)
-		#expect(NodeListRowSummary.displayedAirQualityAQI(-4, time: reading, now: now, calendar: calendar) == 0)
+		#expect(NodeListRowSummary.displayedAirQualityAQI(92, expiry: expiry, now: now) == 92)
+		#expect(NodeListRowSummary.displayedAirQualityAQI(92, expiry: expiry, now: expiry.addingTimeInterval(-1)) == 92)
+		#expect(NodeListRowSummary.displayedAirQualityAQI(92, expiry: expiry, now: expiry) == nil)
+		#expect(NodeListRowSummary.displayedAirQualityAQI(92, expiry: nil, now: now) == nil)
+		#expect(NodeListRowSummary.displayedAirQualityAQI(nil, expiry: expiry, now: now) == nil)
+		#expect(NodeListRowSummary.displayedAirQualityAQI(612, expiry: expiry, now: now) == 500)
+		#expect(NodeListRowSummary.displayedAirQualityAQI(-4, expiry: expiry, now: now) == 0)
 	}
 
-	@Test func rowExpiryMatchesTheNowCast() {
-		// Readings every 15 minutes through 10:05, then silence: the NowCast and the row's
-		// expiry should give out at the same moment.
-		let start = calendar.date(from: DateComponents(year: 2026, month: 3, day: 1, hour: 8))!
-		let last = calendar.date(from: DateComponents(year: 2026, month: 3, day: 1, hour: 10, minute: 5))!
+	private func at(_ hour: Int, _ minute: Int = 0, day: Int = 1) -> Date {
+		calendar.date(from: DateComponents(year: 2026, month: 3, day: day, hour: hour, minute: minute))!
+	}
+
+	@Test func expiryMatchesTheNowCast() {
+		// Readings every 15 minutes from 8:00 through 10:05, then silence.
 		var readings: [(date: Date, pm25: Double)] = []
-		var date = start
-		while date <= last {
+		var date = at(8)
+		while date <= at(10, 5) {
 			readings.append((date: date, pm25: 30))
 			date = date.addingTimeInterval(15 * 60)
 		}
-		let newest = readings.last!.date
-		let expiry = NodeListRowSummary.airQualityExpiry(time: newest, calendar: calendar)
-		#expect(EPAAirQuality.nowCastAQI(from: readings, now: expiry.addingTimeInterval(-60), calendar: calendar) != nil)
-		#expect(EPAAirQuality.nowCastAQI(from: readings, now: expiry, calendar: calendar) == nil)
+		let expiry = EPAAirQuality.nowCastExpiry(from: readings, now: at(10, 30), calendar: calendar)
+		#expect(expiry == at(12))
+		#expect(EPAAirQuality.nowCastAQI(from: readings, now: at(11, 59), calendar: calendar) != nil)
+		#expect(EPAAirQuality.nowCastAQI(from: readings, now: at(12), calendar: calendar) == nil)
+	}
+
+	@Test func expiryFollowsAGapInTheReadings() {
+		// 8:10 and 10:10 qualify at 10:30, but at 11:00 they sit in hours 3 and 1 ago.
+		let readings = [(date: at(8, 10), pm25: 20.0), (date: at(10, 10), pm25: 20.0)]
+		#expect(EPAAirQuality.nowCastExpiry(from: readings, now: at(10, 30), calendar: calendar) == at(11))
+	}
+
+	@Test func aReadingDatedAheadDoesNotExtendTheExpiry() {
+		// 8:10 and 9:10 give 11:00; a reading dated tomorrow is left out, as the NowCast leaves it out.
+		let readings = [(date: at(8, 10), pm25: 20.0), (date: at(9, 10), pm25: 20.0), (date: at(10, day: 2), pm25: 20.0)]
+		#expect(EPAAirQuality.nowCastExpiry(from: readings, now: at(10, 30), calendar: calendar) == at(11))
+		// One later in the current hour still counts.
+		let sameHour = [(date: at(9, 10), pm25: 20.0), (date: at(10, 50), pm25: 20.0)]
+		#expect(EPAAirQuality.nowCastExpiry(from: sameHour, now: at(10, 30), calendar: calendar) == at(12))
+		#expect(EPAAirQuality.nowCastExpiry(from: [(date: at(10, 10), pm25: 20.0)], now: at(10, 30), calendar: calendar) == nil)
 	}
 
 	@Test func rowRefreshesWhenTheStoredAQIChanges() throws {
@@ -191,7 +205,7 @@ struct AirQualityAQIUpdaterTests {
 		let node = makeNode(in: ModelContext(container))
 		let before = NodeRowRefreshKey(node)
 		node.airQualityAQI = 42
-		node.airQualityAQITime = now
+		node.airQualityAQIExpiry = now
 		#expect(NodeRowRefreshKey(node) != before)
 	}
 

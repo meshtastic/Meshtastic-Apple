@@ -474,6 +474,130 @@ struct EPAAirQualityTests {
 		// The 999 reading is outside the 12h window; NowCast of the constant 10 → AQI 53.
 		#expect(EPAAirQuality.nowCastAQI(from: readings, now: now, calendar: calendar) == 53)
 	}
+
+	@Test func gaugeIsRecheckedAtTheNextHourAndGoesAwayWhenReadingsAge() throws {
+		var calendar = Calendar(identifier: .gregorian)
+		calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+		let at1030 = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 10, minute: 30)))
+		let at1100 = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 11)))
+		#expect(EPAAirQuality.nextHourBoundary(after: at1030, calendar: calendar) == at1100)
+		#expect(EPAAirQuality.nextHourBoundary(after: at1100, calendar: calendar) == at1100.addingTimeInterval(3600))
+
+		// Readings at 09:10 and 10:10 qualify at 10:30; at 12:00 only one of the last three hours has one.
+		let readings = [(at1030.addingTimeInterval(-80 * 60), 10.0), (at1030.addingTimeInterval(-20 * 60), 10.0)]
+		#expect(EPAAirQuality.nowCastAQI(from: readings, now: at1030, calendar: calendar) == 53)
+		#expect(EPAAirQuality.nowCastAQI(from: readings, now: at1100.addingTimeInterval(3600), calendar: calendar) == nil)
+	}
+}
+
+// NowCast AQI as of each reading, for the Air Quality Metrics Log — issue #3177
+@Suite("NowCast AQI series")
+struct NowCastAQISeriesTests {
+
+	private var calendar: Calendar {
+		var calendar = Calendar(identifier: .gregorian)
+		calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+		return calendar
+	}
+
+	private func time(hour: Int, minute: Int = 0, day: Int = 1) -> Date {
+		calendar.date(from: DateComponents(year: 2025, month: 6, day: day, hour: hour, minute: minute)) ?? Date()
+	}
+
+	/// What nowCastAQI gives for the readings at or before each reading's time.
+	private func expected(_ readings: [(date: Date, pm25: Double?)]) -> [Int?] {
+		readings.map { reading in
+			let earlier = readings.compactMap { other in other.pm25.map { (date: other.date, pm25: $0) } }
+				.filter { $0.date <= reading.date }
+			return EPAAirQuality.nowCastAQI(from: earlier, now: reading.date, calendar: calendar)
+		}
+	}
+
+	@Test func emptyInput() {
+		#expect(EPAAirQuality.nowCastAQISeries([], calendar: calendar).isEmpty)
+	}
+
+	@Test func matchesNowCastAQIAtEveryReading() {
+		// Uneven readings over 20 hours: several per hour, some hours skipped.
+		var readings: [(date: Date, pm25: Double?)] = []
+		var seed: UInt64 = 42
+		for hour in 0..<20 where hour % 5 != 3 {
+			for minute in stride(from: 5, to: 60, by: 20) {
+				seed = seed &* 6364136223846793005 &+ 1442695040888963407
+				readings.append((time(hour: hour, minute: minute), Double(seed >> 58) * 3))
+			}
+		}
+		let series = EPAAirQuality.nowCastAQISeries(readings, calendar: calendar)
+		#expect(series == expected(readings))
+		#expect(series.last == expected(readings).last)
+		#expect(series.contains { $0 != nil })
+	}
+
+	@Test func needsTwoOfTheThreeLatestHours() {
+		let readings: [(date: Date, pm25: Double?)] = [
+			(time(hour: 10, minute: 50), 10),
+			(time(hour: 11, minute: 5), 10),
+			(time(hour: 13, minute: 30), 10)
+		]
+		// 10:50 has one hour; 11:05 has 11 and 10; 13:30 has 13 and 11.
+		#expect(EPAAirQuality.nowCastAQISeries(readings, calendar: calendar) == [nil, 53, 53])
+
+		let later: [(date: Date, pm25: Double?)] = [
+			(time(hour: 10, minute: 50), 10),
+			(time(hour: 11, minute: 5), 10),
+			(time(hour: 14), 10)
+		]
+		// 14:00 has nothing at 13 or 12.
+		#expect(EPAAirQuality.nowCastAQISeries(later, calendar: calendar) == [nil, 53, nil])
+	}
+
+	@Test func gapOverTwelveHoursStartsOver() {
+		let readings: [(date: Date, pm25: Double?)] = [
+			(time(hour: 0), 300),
+			(time(hour: 1), 300),
+			(time(hour: 2), 300),
+			(time(hour: 15), 10),
+			(time(hour: 16), 10)
+		]
+		let series = EPAAirQuality.nowCastAQISeries(readings, calendar: calendar)
+		#expect(series == [nil, 449, 449, nil, 53])
+		#expect(series == expected(readings))
+	}
+
+	@Test func clampsToFiveHundred() {
+		let readings: [(date: Date, pm25: Double?)] = [
+			(time(hour: 8), 1_000),
+			(time(hour: 9), 1_000)
+		]
+		#expect(EPAAirQuality.nowCastAQISeries(readings, calendar: calendar) == [nil, 500])
+	}
+
+	@Test func keepsTheInputOrder() {
+		let ordered: [(date: Date, pm25: Double?)] = [
+			(time(hour: 6), 5),
+			(time(hour: 7), 20),
+			(time(hour: 8), 40),
+			(time(hour: 9), 80)
+		]
+		let shuffled = [ordered[2], ordered[0], ordered[3], ordered[1]]
+		let orderedSeries = EPAAirQuality.nowCastAQISeries(ordered, calendar: calendar)
+		let shuffledSeries = EPAAirQuality.nowCastAQISeries(shuffled, calendar: calendar)
+		#expect(shuffledSeries == [orderedSeries[2], orderedSeries[0], orderedSeries[3], orderedSeries[1]])
+		#expect(orderedSeries == expected(ordered))
+	}
+
+	@Test func aReadingWithoutPM25StillGetsAnAQI() throws {
+		var calendar = Calendar(identifier: .gregorian)
+		calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+		let base = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 10, minute: 50)))
+		// PM2.5 at 10:50 and 11:05, then a CO2-only reading at 11:30.
+		let readings: [(date: Date, pm25: Double?)] = [
+			(base, 10), (base.addingTimeInterval(15 * 60), 10), (base.addingTimeInterval(40 * 60), nil)
+		]
+		#expect(EPAAirQuality.nowCastAQISeries(readings, calendar: calendar) == [nil, 53, 53])
+		// With no PM2.5 history at all it stays blank.
+		#expect(EPAAirQuality.nowCastAQISeries([(date: base, pm25: nil)], calendar: calendar) == [nil])
+	}
 }
 
 // Air Quality (particulate matter) telemetry — issue #2040
@@ -533,6 +657,20 @@ struct AirQualityTelemetryExportTests {
 		let values = lines.last?.split(separator: ",", omittingEmptySubsequences: false)
 			.map { $0.trimmingCharacters(in: .whitespaces) }
 		#expect(values?[6] == "850")
+	}
+
+	@Test func csvWritesAqiWhenGiven() {
+		let telemetry = TelemetryEntity()
+		telemetry.metricsType = 3
+		telemetry.pm25Standard = 12
+
+		let lines = telemetryToCsvFile(telemetry: [telemetry], metricsType: 3, aqi: { _ in 57 }).split(separator: "\n")
+		#expect(lines.first?.contains("AQI (NowCast)") == true)
+		let values = lines.last?.split(separator: ",", omittingEmptySubsequences: false)
+			.map { $0.trimmingCharacters(in: .whitespaces) }
+		// 6 PM columns + CO2 + AQI + timestamp.
+		#expect(values?.count == 9)
+		#expect(values?[7] == "57")
 	}
 }
 
