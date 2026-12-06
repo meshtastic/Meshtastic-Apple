@@ -216,6 +216,17 @@ struct BLEBootloaderCheckTests {
 		#expect(throws: BLEBootloaderRefusal.self) { try BLEBootloaderCheck.verify(stock, against: l1, acceptingStock: true) }
 	}
 
+	@Test("The install wait runs about ten minutes and says the radio may be on USB once it is late")
+	@MainActor
+	func installWaitAndUSBHint() {
+		typealias Timing = BLEBootloaderUpgradeModel.Timing
+		#expect(Timing.swapFirstLook + Timing.swapTimeout == .seconds(600))
+		#expect(!BLEBootloaderUpgradeModel.showsUSBHint(after: .seconds(60)))
+		#expect(BLEBootloaderUpgradeModel.showsUSBHint(after: Timing.usbHintAfter))
+		// Shown well before the wait gives up, so there is time to unplug and restart the radio.
+		#expect(Timing.usbHintAfter < Timing.swapFirstLook + Timing.swapTimeout - .seconds(300))
+	}
+
 	@Test("A package with a known SoftDevice and bootloader split passes")
 	func packageWithSizesPasses() throws {
 		try BLEBootloaderCheck.verifyPackage(softDevice: 151_016, bootloader: 39_000, application: 0, parts: 1)

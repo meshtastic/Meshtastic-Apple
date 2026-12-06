@@ -21943,7 +21943,7 @@
       }
     },
     "Unplug the radio's USB cable first." : {
-      "comment" : "Bluetooth bootloader update screen, under Learn More",
+      "comment" : "Bluetooth bootloader update screen, before it starts",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -38869,6 +38869,9 @@
           }
         }
       }
+    },
+    "Still looking for the radio. If it's plugged into a computer, it's waiting there as a USB drive instead of over Bluetooth. Unplug the cable and restart the radio, and the app keeps looking. Or install the firmware over USB." : {
+      "comment" : "Bluetooth bootloader upgrade status when the new bootloader hasn't shown up after a few minutes; a radio plugged into a computer waits on USB instead"
     },
     "Stop Live Activity" : {
       "comment" : "Live Activity sheet: end the running Live Activity",
@@ -391922,6 +391925,9 @@
           }
         }
       }
+    },
+    "The app couldn't find the radio's new bootloader. If the radio is plugged into a computer, unplug the cable and restart the radio first." : {
+      "comment" : "Bluetooth bootloader upgrade failure: the new bootloader never showed up over Bluetooth after it was installed; a radio plugged into a computer waits on USB instead"
     },
     "The app issued these certificates for this install, and only the client set up from this install's data package can connect. Import a custom .p12 only if your TAK client needs a particular server certificate." : {
       "localizations" : {
