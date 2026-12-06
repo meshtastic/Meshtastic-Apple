@@ -93,7 +93,10 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		static let findAttempts = 3
 		/// The bootloader copies itself into place before it advertises again.
 		static let swapFirstLook: Duration = .seconds(30)
-		static let swapTimeout: Duration = .seconds(360)
+		/// With the first look, about the ten minutes the screen promises.
+		static let swapTimeout: Duration = .seconds(570)
+		/// After this long without the new bootloader, the screen says it may be waiting on USB.
+		static let usbHintAfter: Duration = .seconds(180)
 		static let swapPause: Duration = .seconds(1)
 		static let connectionTimeout: TimeInterval = 25
 		/// How long a stop waits for NordicDFU to confirm it aborted.
@@ -140,6 +143,9 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 	/// What the new bootloader reported once it came back, so a retry of the firmware step
 	/// doesn't wait out the install again.
 	private var newBootloader: BLEBootloaderIdentity?
+	/// When the wait for the new bootloader first began. Kept across retries, so the USB hint
+	/// and the first look count from the install, not from the latest try.
+	private var installWaitStarted: ContinuousClock.Instant?
 	private var controller: DFUServiceController?
 	private var session: CheckedContinuation<Void, Error>?
 	private var task: Task<Void, Never>?
@@ -397,6 +403,7 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		detail = String(localized: "Uploading the bootloader, step 1 of 2…", comment: "Bluetooth bootloader upgrade status while the bootloader is written")
 		writingBootloaderSession = true
 		bootloaderActivated = false
+		installWaitStarted = nil
 		defer { writingBootloaderSession = false }
 		do {
 			try await runSession(bootloaderPackage, on: found.identifier)
@@ -415,8 +422,14 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		guard let firmwarePackage else { throw BLEBootloaderRefusal.packageNotBootloader }
 		stage = .installingBootloader
 		progress = 0
-		detail = String(localized: "Installing the bootloader. This takes about ten minutes.", comment: "Bluetooth bootloader upgrade status while the radio installs its new bootloader")
-		let (target, identity) = try await awaitNewBootloader(firstLook: newBootloader == nil ? Timing.swapFirstLook : .zero)
+		let started = installWaitStarted ?? ContinuousClock.now
+		installWaitStarted = started
+		let elapsed = ContinuousClock.now - started
+		detail = Self.showsUSBHint(after: elapsed)
+			? Self.usbHintDetail
+			: String(localized: "Installing the bootloader. This takes about ten minutes.", comment: "Bluetooth bootloader upgrade status while the radio installs its new bootloader")
+		let firstLook = newBootloader == nil && elapsed < Timing.swapFirstLook ? Timing.swapFirstLook - elapsed : .zero
+		let (target, identity) = try await awaitNewBootloader(firstLook: firstLook, since: started)
 		newBootloader = identity
 		bootloaderIdentifier = target
 		stage = .writingFirmware
@@ -436,15 +449,21 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 	/// which version it reports. The radio back on the stock bootloader its board ships with
 	/// fails with `.notInstalled` instead. Two or more unknown bootloaders and none is taken. A failed
 	/// connection or read just means looking again.
-	private func awaitNewBootloader(firstLook: Duration) async throws -> (UUID, BLEBootloaderIdentity) {
-		let waitingDetail = detail
+	private func awaitNewBootloader(firstLook: Duration, since started: ContinuousClock.Instant) async throws -> (UUID, BLEBootloaderIdentity) {
+		let installingDetail = String(localized: "Installing the bootloader. This takes about ten minutes.", comment: "Bluetooth bootloader upgrade status while the radio installs its new bootloader")
 		try await Task.sleep(for: firstLook)
 		let deadline = ContinuousClock.now + Timing.swapTimeout
 		while ContinuousClock.now < deadline {
 			try Task.checkCancellation()
 			let seen = try await link.scanBootloaders(within: Timing.scanWindow, preferred: Set(preferredIdentifiers))
 			let choice = BLEBootloaderChoice.choose(from: seen, preferred: preferredIdentifiers, bystanders: bystanders)
-			detail = choice == .ambiguous ? Self.severalBootloadersDetail : waitingDetail
+			if choice == .ambiguous {
+				detail = Self.severalBootloadersDetail
+			} else if Self.showsUSBHint(after: ContinuousClock.now - started) {
+				detail = Self.usbHintDetail
+			} else {
+				detail = installingDetail
+			}
 			switch choice {
 			case .found(let scanned):
 				var found = scanned
@@ -531,14 +550,6 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 		await probeRadioIdentifiers().bootloader
 	}
 
-	/// Shown while more than one bootloader is in range and none is known to be this radio.
-	private static var severalBootloadersDetail: String {
-		String(
-			localized: "Several radios nearby are waiting in their bootloaders, and the app can't tell which one is yours. Turn the others off or move away from them. The app keeps looking.",
-			comment: "Bluetooth bootloader upgrade status while more than one radio nearby is in its bootloader"
-		)
-	}
-
 	/// One NordicDFU write to a radio already in its bootloader.
 	private func runSession(_ firmware: DFUFirmware, on target: UUID) async throws {
 		try Task.checkCancellation()
@@ -571,6 +582,28 @@ final class BLEBootloaderUpgradeModel: NSObject, ObservableObject {
 // MARK: - Messages
 
 extension BLEBootloaderUpgradeModel {
+	/// Whether the install wait has run long enough to suggest the radio is waiting on USB.
+	static func showsUSBHint(after elapsed: Duration) -> Bool {
+		elapsed >= Timing.usbHintAfter
+	}
+
+	/// Shown once the new bootloader is late. Plugged into a computer, a radio with no firmware
+	/// waits as a USB drive and doesn't advertise over Bluetooth until it restarts on battery.
+	static var usbHintDetail: String {
+		String(
+			localized: "Still looking for the radio. If it's plugged into a computer, it's waiting there as a USB drive instead of over Bluetooth. Unplug the cable and restart the radio, and the app keeps looking. Or install the firmware over USB.",
+			comment: "Bluetooth bootloader upgrade status when the new bootloader hasn't shown up after a few minutes; a radio plugged into a computer waits on USB instead"
+		)
+	}
+
+	/// Shown while more than one bootloader is in range and none is known to be this radio.
+	private static var severalBootloadersDetail: String {
+		String(
+			localized: "Several radios nearby are waiting in their bootloaders, and the app can't tell which one is yours. Turn the others off or move away from them. The app keeps looking.",
+			comment: "Bluetooth bootloader upgrade status while more than one radio nearby is in its bootloader"
+		)
+	}
+
 	/// Refusals a retry can't change.
 	private static func isPermanent(_ error: Error) -> Bool {
 		guard let refusal = error as? BLEBootloaderRefusal else { return false }
@@ -609,6 +642,11 @@ extension BLEBootloaderUpgradeModel {
 			reason = String(localized: "The update was stopped.", comment: "Bluetooth bootloader upgrade status after the user stopped it")
 		} else if let refusal = error as? BLEBootloaderRefusal, refusal == .notInstalled {
 			reason = refusal.localizedDescription
+		} else if resumePoint == .writeFirmware, let linkError = error as? BLEBootloaderLink.LinkError, linkError == .notFound {
+			reason = String(
+				localized: "The app couldn't find the radio's new bootloader. If the radio is plugged into a computer, unplug the cable and restart the radio first.",
+				comment: "Bluetooth bootloader upgrade failure: the new bootloader never showed up over Bluetooth after it was installed; a radio plugged into a computer waits on USB instead"
+			)
 		} else if error is BLEBootloaderRefusal {
 			reason = String(localized: "The radio's bootloader couldn't be confirmed.", comment: "Bluetooth bootloader upgrade failure: the bootloader check failed after writing had started")
 		} else {

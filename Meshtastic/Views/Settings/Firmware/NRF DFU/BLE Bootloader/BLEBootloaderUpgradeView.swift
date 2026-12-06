@@ -83,8 +83,17 @@ struct BLEBootloaderUpgradeView: View {
 					FirmwareUpdateProgressBar(progress: 0, isIndeterminate: true)
 						.accessibilityLabel(title)
 				case .ready where !isBlockedByPairing:
+					// Plugged into a computer, the new bootloader waits on USB and the update can't
+					// finish over Bluetooth, so this one isn't tucked under Learn More.
+					Label {
+						Text("Unplug the radio's USB cable first.", comment: "Bluetooth bootloader update screen, before it starts")
+							.fixedSize(horizontal: false, vertical: true)
+					} icon: {
+						Image(systemName: "cable.connector.slash")
+					}
+					.font(.subheadline.weight(.semibold))
+					.frame(maxWidth: .infinity, alignment: .leading)
 					FirmwareUpdateLearnMore(notes: [
-						.init(symbol: "cable.connector.slash", text: String(localized: "Unplug the radio's USB cable first.", comment: "Bluetooth bootloader update screen, under Learn More")),
 						.init(symbol: "clock", text: String(localized: "It takes about ten minutes. Keep the app open and your phone nearby.", comment: "Bluetooth bootloader update screen, under Learn More")),
 						.init(symbol: "checkmark.shield", text: String(localized: "Nothing is written unless the bootloader matches this radio.", comment: "Bluetooth bootloader update screen, under Learn More"))
 					])
