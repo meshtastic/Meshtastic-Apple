@@ -24,8 +24,19 @@ struct AirQualityMetricsLog: View {
 	@State var exportString = ""
 	@Bindable var node: NodeInfoEntity
 
-	@StateObject var columnList = MetricsColumnList.airQualityDefaultColumns
-	@StateObject var seriesList = MetricsSeriesList.airQualityDefaultChartSeries
+	@StateObject var columnList: MetricsColumnList
+	@StateObject var seriesList: MetricsSeriesList
+	/// NowCast AQI per reading, read by the AQI column and series. Kept from the first init along
+	/// with the two lists, so all three stay the same instance.
+	@State private var aqiValues: AirQualityAQIValues
+
+	init(node: NodeInfoEntity) {
+		let aqiValues = AirQualityAQIValues()
+		_node = Bindable(node)
+		_aqiValues = State(initialValue: aqiValues)
+		_columnList = StateObject(wrappedValue: .airQualityDefaultColumns(aqi: aqiValues))
+		_seriesList = StateObject(wrappedValue: .airQualityDefaultChartSeries(aqi: aqiValues))
+	}
 
 	@State var isEditingColumnConfiguration = false
 	@State private var chartData: [TelemetryEntity] = []
@@ -133,7 +144,7 @@ struct AirQualityMetricsLog: View {
 							}
 					}
 					Button {
-						exportString = telemetryToCsvFile(telemetry: chartData, metricsType: Int(metricsType))
+						exportString = telemetryToCsvFile(telemetry: chartData, metricsType: Int(metricsType), aqi: aqiValues.value(for:))
 						isExporting = true
 					} label: {
 						Label("Save", systemImage: "square.and.arrow.down")
@@ -185,7 +196,12 @@ struct AirQualityMetricsLog: View {
 	private func refreshMetrics() {
 		totalReadings = node.telemetryCount(ofType: metricsType, context: context)
 		let oneWeekAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date.distantPast
-		chartData = node.safeTelemetries(ofType: metricsType)
+		// The AQI also reads the 12 hours before the week, so the chart's first readings have one.
+		let aqiStart = Calendar.current.date(byAdding: .hour, value: -12, to: oneWeekAgo) ?? oneWeekAgo
+		let telemetries = node.safeTelemetries(ofType: metricsType)
+		aqiValues.update(from: telemetries.filter { ($0.time ?? Date.distantPast) >= aqiStart })
+		// Set after the AQI so this redraw shows it.
+		chartData = telemetries
 			.filter { ($0.time ?? Date.distantPast) >= oneWeekAgo }
 			.sorted { ($0.time ?? .distantPast) > ($1.time ?? .distantPast) }
 		populatedColumnIDs = columnList.populatedIDs(in: chartData)
