@@ -55,13 +55,8 @@ extension MetricsColumnList {
 				minWidth: 30, maxWidth: 60,
 				tableBody: { _, value in
 					if let value {
-						HStack(spacing: 4) {
-							Circle()
-								.fill(Aqi.getAqi(for: value).color)
-								.frame(width: 8, height: 8)
-								.accessibilityHidden(true)
-							Text(value.formatted(.number.grouping(.never)))
-						}
+						// Tapping it shows the AQI legend, as the IAQ column does.
+						AirQualityIndex(aqi: value, displayMode: .dot)
 					} else {
 						Text(verbatim: Constants.nilValueIndicator)
 					}
