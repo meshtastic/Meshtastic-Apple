@@ -73,7 +73,7 @@ struct NodeDetail: View {
 	@State private var deviceModelFullScreen: DeviceModelFullScreenRequest?
 	@State private var deviceModelInSpace: DeviceModelFullScreenRequest?
 	/// Pushed by a tap on the node's Telemetry widget.
-	@State private var showingEnvironmentLog = false
+	@State private var widgetLog: NodeMetricsLog?
 
 	init(node: NodeInfoEntity, nodeNum: Int64, showMapLink: Bool = true) {
 		self.node = node
@@ -190,13 +190,17 @@ struct NodeDetail: View {
 						.contentMargins(.top, 0, for: .scrollContent)
 					.navigationTitle(String((currentUser?.displayLongName ?? "Unknown".localized).addingVariationSelectors))
 					.navigationBarTitleDisplayMode(.inline)
-					.navigationDestination(isPresented: $showingEnvironmentLog) {
-						EnvironmentMetricsLog(node: node)
+					.navigationDestination(item: $widgetLog) { log in
+						switch log {
+						case .environment: EnvironmentMetricsLog(node: node)
+						case .airQuality: AirQualityMetricsLog(node: node)
+						case .power: PowerMetricsLog(node: node)
+						}
 					}
-					.onChange(of: router.environmentLogNodeNum, initial: true) { _, num in
-						guard num == nodeNum else { return }
-						router.environmentLogNodeNum = nil
-						showingEnvironmentLog = true
+					.onChange(of: router.metricsLogRequest, initial: true) { _, request in
+						guard let request, request.nodeNum == nodeNum else { return }
+						router.metricsLogRequest = nil
+						widgetLog = request.log
 					}
 					.id(displayNameRefresh)
 			}

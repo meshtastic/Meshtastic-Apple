@@ -101,17 +101,22 @@ class Router: ObservableObject {
 
 	/// The currently selected node in the NavigationSplitView detail pane.
 	@Published var selectedNodeNum: Int64? {
-		// A widget's request to open a node's Environment Metrics Log is for that node only:
+		// A widget's request to open a node's metrics log is for that node only:
 		// moving to another node, or to none, drops it, so a later visit opens plain details.
 		didSet {
-			if environmentLogNodeNum != nil, environmentLogNodeNum != selectedNodeNum {
-				environmentLogNodeNum = nil
+			if let metricsLogRequest, metricsLogRequest.nodeNum != selectedNodeNum {
+				self.metricsLogRequest = nil
 			}
 		}
 	}
-	/// A node whose Environment Metrics Log should open on top of its details, from the
-	/// Telemetry widget. Node details clears it once it has pushed the log.
-	@Published var environmentLogNodeNum: Int64?
+	/// A node metrics log to open on top of the node's details, from the Telemetry widget.
+	/// Node details clears it once it has pushed the log.
+	@Published var metricsLogRequest: MetricsLogRequest?
+
+	struct MetricsLogRequest: Equatable {
+		let nodeNum: Int64
+		let log: NodeMetricsLog
+	}
 
 	// MARK: Node Object ID Cache
 
@@ -250,15 +255,18 @@ class Router: ObservableObject {
 			.value
 			.flatMap(Int64.init)
 
-		let metrics = components.queryItems?.first(where: { $0.name == "metrics" })?.value
+		let log = components.queryItems?
+			.first(where: { $0.name == "metrics" })?
+			.value
+			.flatMap(NodeMetricsLog.init(rawValue:))
 
 		selectedTab = .nodes
 		if let nodeId {
 			selectedNodeNum = nodeId
-			environmentLogNodeNum = metrics == "environment" ? nodeId : nil
+			metricsLogRequest = log.map { MetricsLogRequest(nodeNum: nodeId, log: $0) }
 		} else {
 			selectedNodeNum = nil
-			environmentLogNodeNum = nil
+			metricsLogRequest = nil
 		}
 	}
 
@@ -275,7 +283,7 @@ class Router: ObservableObject {
 			messagesSection = nil
 		case .nodes:
 			selectedNodeNum = nil
-			environmentLogNodeNum = nil
+			metricsLogRequest = nil
 		case .map:
 			mapState = nil
 		case .settings:

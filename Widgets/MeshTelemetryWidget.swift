@@ -35,6 +35,16 @@ struct TelemetryEntry: TimelineEntry {
 
 	var isStale: Bool { telemetry?.isStale(at: date) ?? false }
 
+	/// Opens the log that charts every reading on the widget, or the node's details when
+	/// they come from more than one log.
+	var url: URL? {
+		guard let nodeNum = configured?.nodeNum else { return URL(string: "meshtastic:///nodes") }
+		guard let log = NodeMetricsLog.common(to: metrics) else {
+			return URL(string: "meshtastic:///nodes?nodenum=\(nodeNum)")
+		}
+		return URL(string: "meshtastic:///nodes?nodenum=\(nodeNum)&metrics=\(log.rawValue)")
+	}
+
 	func pageCount(pageSize: Int) -> Int {
 		TelemetryWidgetPage.pageCount(for: metrics.count, pageSize: pageSize)
 	}
@@ -92,8 +102,7 @@ struct MeshTelemetryWidget: Widget {
 		AppIntentConfiguration(kind: TelemetryWidgetPage.kind, intent: TelemetryWidgetIntent.self, provider: TelemetryProvider()) { entry in
 			TelemetryWidgetFamilyReader(entry: entry)
 				.containerBackground(Color(UIColor.systemBackground), for: .widget)
-				.widgetURL(entry.configured?.nodeNum.flatMap { URL(string: "meshtastic:///nodes?nodenum=\($0)&metrics=environment") }
-					?? URL(string: "meshtastic:///nodes"))
+				.widgetURL(entry.url)
 		}
 		.configurationDisplayName("Telemetry")
 		.description("Environment, air quality and power readings from a node you pick.")
