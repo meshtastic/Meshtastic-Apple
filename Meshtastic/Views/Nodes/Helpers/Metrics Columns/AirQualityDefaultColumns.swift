@@ -94,13 +94,8 @@ extension MetricsColumnList {
 				minWidth: 30, maxWidth: 60,
 				tableBody: { _, voc in
 					if let voc {
-						HStack(spacing: 4) {
-							Circle()
-								.fill(VocLevel.level(for: voc).color)
-								.frame(width: 8, height: 8)
-								.accessibilityHidden(true)
-							Text(voc.formatted(.number.precision(.fractionLength(0))))
-						}
+						// Tapping it shows the VOC legend, as the AQI and IAQ columns do.
+						VocIndexReading(index: voc, style: .dot)
 					} else {
 						Text(verbatim: Constants.nilValueIndicator)
 					}

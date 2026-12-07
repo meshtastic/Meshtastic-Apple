@@ -735,9 +735,7 @@ struct NodeDetail: View {
 							Co2CompactWidget(ppm: co2)
 						}
 						if let voc = metrics.vocIndex {
-							let level = VocLevel.level(for: voc)
-							ReadingCompactWidget(systemImage: "aqi.medium", title: "VOC", value: voc.formatted(.number.precision(.fractionLength(0))),
-												  detail: level.description, valueColor: level.color)
+							VocIndexReading(index: voc)
 						}
 						if let nox = metrics.noxIndex {
 							ReadingCompactWidget(systemImage: "aqi.medium", title: "NOx", value: nox.formatted(.number.precision(.fractionLength(0))))

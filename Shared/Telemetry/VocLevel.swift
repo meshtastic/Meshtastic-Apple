@@ -36,6 +36,15 @@ enum VocLevel: Int, CaseIterable, Identifiable {
 		}
 	}
 
+	/// The index range the band covers, as numbers only.
+	var range: String {
+		switch self {
+		case .normal: "0–150"
+		case .elevated: "151–300"
+		case .high: "301–500"
+		}
+	}
+
 	static func level(for index: Float) -> VocLevel {
 		switch index.rounded() {
 		case ...150: .normal

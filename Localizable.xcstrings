@@ -12,6 +12,9 @@
       },
       "shouldTranslate" : false
     },
+    "100 is the average the sensor has learned for its surroundings; higher means more VOCs than usual." : {
+      "comment" : "Footnote under the VOC Index legend"
+    },
     "\t%@" : {
       "localizations" : {
         "da" : {
@@ -23421,6 +23424,12 @@
           }
         }
       }
+    },
+    "VOC Index" : {
+      "comment" : "Title of the VOC Index legend"
+    },
+    "VOC index" : {
+      "comment" : "VoiceOver: label for a VOC index reading"
     },
     "Wi-Fi" : {
       "comment" : "Printed connect label: how scanning connects",
