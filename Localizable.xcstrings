@@ -8329,6 +8329,9 @@
         }
       }
     },
+    "Elevated" : {
+      "comment" : "VOC index from 151 to 300"
+    },
     "Elevation for the hills and valleys" : {
       "comment" : "Spatial map loading card: what the terrain download is for",
       "localizations" : {
@@ -9968,6 +9971,9 @@
           }
         }
       }
+    },
+    "High" : {
+      "comment" : "VOC index above 300"
     },
     "Include PIN" : {
       "localizations" : {
@@ -12113,6 +12119,9 @@
           }
         }
       }
+    },
+    "Normal" : {
+      "comment" : "VOC index of 150 or less"
     },
     "Nothing has been sent to the radio yet." : {
       "comment" : "Explains what happens when a Bluetooth bootloader update is stopped before the radio was touched",

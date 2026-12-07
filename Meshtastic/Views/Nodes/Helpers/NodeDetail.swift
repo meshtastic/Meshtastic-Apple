@@ -709,7 +709,8 @@ struct NodeDetail: View {
 	@ViewBuilder
 	private var airQualitySection: some View {
 		if let metrics = latestAirQualityMetrics,
-		   metrics.pm25Standard != nil || metrics.pm10Standard != nil || metrics.pm100Standard != nil || metrics.co2 != nil {
+		   metrics.pm25Standard != nil || metrics.pm10Standard != nil || metrics.pm100Standard != nil || metrics.co2 != nil
+		   || metrics.vocIndex != nil || metrics.noxIndex != nil {
 			Section("Air Quality") {
 				VStack {
 					// design#54: once PM2.5 readings exist in 2 of the last 3 hours, headline the NowCast-derived
@@ -732,6 +733,14 @@ struct NodeDetail: View {
 						}
 						if let co2 = metrics.co2 {
 							Co2CompactWidget(ppm: co2)
+						}
+						if let voc = metrics.vocIndex {
+							let level = VocLevel.level(for: voc)
+							ReadingCompactWidget(systemImage: "aqi.medium", title: "VOC", value: voc.formatted(.number.precision(.fractionLength(0))),
+												  detail: level.description, valueColor: level.color)
+						}
+						if let nox = metrics.noxIndex {
+							ReadingCompactWidget(systemImage: "aqi.medium", title: "NOx", value: nox.formatted(.number.precision(.fractionLength(0))))
 						}
 					}
 					.padding(.bottom)

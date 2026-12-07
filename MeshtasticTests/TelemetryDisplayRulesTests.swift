@@ -116,6 +116,17 @@ struct TelemetryDisplayRulesTests {
 		#expect(Co2Level.level(for: ppm) == level)
 	}
 
+	@Test("VOC index bands match the device screen", arguments: [
+		(Float(100), VocLevel.normal),
+		(Float(150), VocLevel.normal),
+		(Float(151), VocLevel.elevated),
+		(Float(300), VocLevel.elevated),
+		(Float(301), VocLevel.high)
+	])
+	func vocBands(index: Float, level: VocLevel) {
+		#expect(VocLevel.level(for: index) == level)
+	}
+
 	// MARK: - Power channels
 
 	@Test("A blank power channel label falls back to Channel N")

@@ -1844,6 +1844,9 @@ actor MeshPackets {
 				telemetry.pm25Environmental = telemetryMessage.airQualityMetrics.hasPm25Environmental.then(telemetryMessage.airQualityMetrics.pm25Environmental)
 				telemetry.pm100Environmental = telemetryMessage.airQualityMetrics.hasPm100Environmental.then(telemetryMessage.airQualityMetrics.pm100Environmental)
 				telemetry.co2 = telemetryMessage.airQualityMetrics.hasCo2.then(telemetryMessage.airQualityMetrics.co2)
+				let airQuality = telemetryMessage.airQualityMetrics
+				telemetry.vocIndex = (airQuality.hasPmVocIdx && airQuality.pmVocIdx.isFinite).then(airQuality.pmVocIdx)
+				telemetry.noxIndex = (airQuality.hasPmNoxIdx && airQuality.pmNoxIdx.isFinite).then(airQuality.pmNoxIdx)
 				telemetry.metricsType = 3
 			} else if telemetryMessage.variant == Telemetry.OneOf_Variant.hostMetrics(telemetryMessage.hostMetrics) {
 				// Host Metrics, from Linux meshtasticd nodes

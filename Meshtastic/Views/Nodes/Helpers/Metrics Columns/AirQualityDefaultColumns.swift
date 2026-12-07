@@ -86,6 +86,35 @@ extension MetricsColumnList {
 					}
 				}),
 
+			MetricsTableColumn(
+				id: "vocIndex",
+				keyPath: \.vocIndex,
+				name: "VOC Index",
+				abbreviatedName: "VOC",
+				minWidth: 30, maxWidth: 60,
+				tableBody: { _, voc in
+					if let voc {
+						HStack(spacing: 4) {
+							Circle()
+								.fill(VocLevel.level(for: voc).color)
+								.frame(width: 8, height: 8)
+								.accessibilityHidden(true)
+							Text(voc.formatted(.number.precision(.fractionLength(0))))
+						}
+					} else {
+						Text(verbatim: Constants.nilValueIndicator)
+					}
+				}),
+			MetricsTableColumn(
+				id: "noxIndex",
+				keyPath: \.noxIndex,
+				name: "NOx Index",
+				abbreviatedName: "NOx",
+				minWidth: 30, maxWidth: 60,
+				tableBody: { _, nox in
+					Text(nox.map { $0.formatted(.number.precision(.fractionLength(0))) } ?? Constants.nilValueIndicator)
+				}),
+
 			// Timestamp Series Configuration -- for use in table only
 			MetricsTableColumn(
 				id: "time",

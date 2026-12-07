@@ -79,7 +79,7 @@ func telemetryToCsvFile<S: Sequence>(
 		}
 	} else if metricsType == 3 {
 		// Create Air Quality Metrics Header (particulate matter, µg/m³)
-		csvString = "PM1.0 Std, PM2.5 Std, PM10 Std, PM1.0 Env, PM2.5 Env, PM10 Env, CO2, "
+		csvString = "PM1.0 Std, PM2.5 Std, PM10 Std, PM1.0 Env, PM2.5 Env, PM10 Env, CO2, VOC Index, NOx Index, "
 		if aqi != nil {
 			csvString += "\("AQI".localized) (NowCast), "
 		}
@@ -99,6 +99,10 @@ func telemetryToCsvFile<S: Sequence>(
 			csvString += csvNumber(dm.pm100Environmental)
 			csvString += ", "
 			csvString += csvNumber(dm.co2)
+			csvString += ", "
+			csvString += csvNumber(dm.vocIndex)
+			csvString += ", "
+			csvString += csvNumber(dm.noxIndex)
 			csvString += ", "
 			if let aqi {
 				csvString += csvNumber(aqi(dm))
