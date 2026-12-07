@@ -408,6 +408,7 @@ final class TAKConfigEntity {
 final class TelemetryConfigEntity {
 	var airQualityEnabled: Bool = false
 	var airQualityInterval: Int32 = 0
+	var airQualityScreenEnabled: Bool = false
 	var deviceTelemetryEnabled: Bool = false
 	var deviceUpdateInterval: Int32 = 0
 	var environmentDisplayFahrenheit: Bool = false

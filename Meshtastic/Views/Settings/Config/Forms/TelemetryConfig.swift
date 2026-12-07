@@ -20,6 +20,7 @@ extension ModuleConfig.TelemetryConfig: ConfigFormMessage {
 		environmentDisplayFahrenheit = entity.environmentDisplayFahrenheit
 		airQualityEnabled = entity.airQualityEnabled
 		airQualityInterval = UInt32(truncatingIfNeeded: entity.airQualityInterval)
+		airQualityScreenEnabled = entity.airQualityScreenEnabled
 		powerMeasurementEnabled = entity.powerMeasurementEnabled
 		powerUpdateInterval = UInt32(truncatingIfNeeded: entity.powerUpdateInterval)
 		powerScreenEnabled = entity.powerScreenEnabled
@@ -56,7 +57,8 @@ struct TelemetryConfig: View {
 			]),
 			.init(title: String(localized: "Air Quality Sensor Options", comment: "Settings section"), fields: [
 				.init(F.airQualityEnabled, symbol: "aqi.medium"),
-				.init(F.airQualityInterval, shownWhen: .isTrue(F.airQualityEnabled), control: .interval(.broadcastShort))
+				.init(F.airQualityInterval, shownWhen: .isTrue(F.airQualityEnabled), control: .interval(.broadcastShort)),
+				.init(F.airQualityScreenEnabled, symbol: "display", shownWhen: .isTrue(F.airQualityEnabled))
 			]),
 			.init(title: String(localized: "Power Sensor Options", comment: "Settings section"), fields: [
 				.init(F.powerMeasurementEnabled, symbol: "bolt"),
@@ -66,8 +68,7 @@ struct TelemetryConfig: View {
 		], omitted: [
 			.init(F.healthMeasurementEnabled, "not yet offered by this client; unlabelled upstream"),
 			.init(F.healthUpdateInterval, "not yet offered by this client; unlabelled upstream"),
-			.init(F.healthScreenEnabled, "not yet offered by this client; unlabelled upstream"),
-			.init(F.airQualityScreenEnabled, "not yet offered by this client; unlabelled upstream")
+			.init(F.healthScreenEnabled, "not yet offered by this client; unlabelled upstream")
 		])
 	}
 

@@ -108,6 +108,17 @@ struct ConfigFormOverlayTests {
 				"the north-up toggle should be listed as omitted, with its reason")
 	}
 
+	@Test("Telemetry offers the air quality screen toggle and keeps it when saving")
+	func telemetryOffersAirQualityScreen() {
+		typealias F = ModuleConfig.TelemetryConfig.Fields
+		let overlay = TelemetryConfig.overlay()
+		#expect(overlay.rowID(for: F.airQualityScreenEnabled.identity) != nil)
+		#expect(!overlay.omits(F.airQualityScreenEnabled.identity))
+		let entity = TelemetryConfigEntity()
+		entity.airQualityScreenEnabled = true
+		#expect(ModuleConfig.TelemetryConfig(entity: entity).airQualityScreenEnabled)
+	}
+
 	@Test("Position's flag toggles nest on the bit they depend on")
 	func positionFlagsNest() throws {
 		typealias F = Config.PositionConfig.Fields

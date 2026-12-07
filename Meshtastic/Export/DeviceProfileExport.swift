@@ -251,6 +251,7 @@ extension TelemetryConfigEntity {
 		config.environmentDisplayFahrenheit = environmentDisplayFahrenheit
 		config.airQualityEnabled = airQualityEnabled
 		config.airQualityInterval = UInt32(truncatingIfNeeded: airQualityInterval)
+		config.airQualityScreenEnabled = airQualityScreenEnabled
 		config.powerMeasurementEnabled = powerMeasurementEnabled
 		config.powerUpdateInterval = UInt32(truncatingIfNeeded: powerUpdateInterval)
 		config.powerScreenEnabled = powerScreenEnabled
