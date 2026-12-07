@@ -62,6 +62,19 @@ struct TelemetrySnapshot: Codable, Equatable {
 	}
 }
 
+/// A node's metrics log, named as the `metrics` value of a `meshtastic:///nodes` link.
+enum NodeMetricsLog: String {
+	case environment
+	case airQuality
+	case power
+
+	/// The log for a set of readings when they all belong to one, otherwise nil.
+	static func common(to metrics: [TelemetryMetric]) -> NodeMetricsLog? {
+		let logs = Set(metrics.map(\.log))
+		return logs.count == 1 ? logs.first : nil
+	}
+}
+
 /// A metric the Telemetry widget can show, in the order design#179 lists
 /// them. The order is also the default: until someone picks, the widget shows
 /// the first ones the node reports.
@@ -87,6 +100,14 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 	case power3Voltage, power3Current, power4Voltage, power4Current
 	case power5Voltage, power5Current, power6Voltage, power6Current
 	case power7Voltage, power7Current, power8Voltage, power8Current
+
+	/// The node log that charts this reading.
+	var log: NodeMetricsLog {
+		switch self {
+		case .pm10, .pm25, .pm100, .co2: .airQuality
+		default: powerChannel == nil ? .environment : .power
+		}
+	}
 
 	/// The power channel, counting from zero, and whether this is its voltage.
 	var powerChannel: (index: Int, isVoltage: Bool)? {

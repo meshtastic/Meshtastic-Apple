@@ -35,6 +35,16 @@ struct TelemetryEntry: TimelineEntry {
 
 	var isStale: Bool { telemetry?.isStale(at: date) ?? false }
 
+	/// Opens the log that charts every reading on screen, or the node's details when they
+	/// come from more than one log.
+	func url(showing shown: [TelemetryMetric]) -> URL? {
+		guard let nodeNum = configured?.nodeNum else { return URL(string: "meshtastic:///nodes") }
+		guard let log = NodeMetricsLog.common(to: shown) else {
+			return URL(string: "meshtastic:///nodes?nodenum=\(nodeNum)")
+		}
+		return URL(string: "meshtastic:///nodes?nodenum=\(nodeNum)&metrics=\(log.rawValue)")
+	}
+
 	func pageCount(pageSize: Int) -> Int {
 		TelemetryWidgetPage.pageCount(for: metrics.count, pageSize: pageSize)
 	}
@@ -92,8 +102,6 @@ struct MeshTelemetryWidget: Widget {
 		AppIntentConfiguration(kind: TelemetryWidgetPage.kind, intent: TelemetryWidgetIntent.self, provider: TelemetryProvider()) { entry in
 			TelemetryWidgetFamilyReader(entry: entry)
 				.containerBackground(Color(UIColor.systemBackground), for: .widget)
-				.widgetURL(entry.configured?.nodeNum.flatMap { URL(string: "meshtastic:///nodes?nodenum=\($0)&metrics=environment") }
-					?? URL(string: "meshtastic:///nodes"))
 		}
 		.configurationDisplayName("Telemetry")
 		.description("Environment, air quality and power readings from a node you pick.")
@@ -126,7 +134,8 @@ private struct TelemetryWidgetFamilyReader: View {
 	let entry: TelemetryEntry
 
 	var body: some View {
-		TelemetryWidgetView(entry: entry, family: family)
+		let view = TelemetryWidgetView(entry: entry, family: family)
+		view.widgetURL(entry.url(showing: view.shownMetrics))
 	}
 }
 
@@ -179,31 +188,44 @@ struct TelemetryWidgetView: View {
 		}
 	}
 
+	/// The readings on screen: the small and medium sizes' first few, or the current page.
+	var shownMetrics: [TelemetryMetric] {
+		switch family {
+		case .systemSmall:
+			Array(entry.metrics.prefix(entry.smallReadings))
+		case .systemMedium:
+			Array(entry.metrics.prefix(4))
+		default:
+			isExtraLarge || pageCount > 1
+				? TelemetryWidgetPage.metrics(entry.metrics, page: page, pageSize: pageSize)
+				: entry.metrics
+		}
+	}
+
 	@ViewBuilder
 	private func tiles(_ telemetry: TelemetrySnapshot) -> some View {
+		let metrics = shownMetrics
 		if isExtraLargePortrait {
 			if pageCount > 1 {
 				// Pages keep three rows, so the last page's tiles stay the size of the first's.
-				grid(TelemetryWidgetPage.metrics(entry.metrics, page: page, pageSize: pageSize), columns: 2, rows: 3, evenEdges: true, telemetry: telemetry)
+				grid(metrics, columns: 2, rows: 3, evenEdges: true, telemetry: telemetry)
 			} else {
-				bestFitGrid(entry.metrics, telemetry: telemetry)
+				bestFitGrid(metrics, telemetry: telemetry)
 			}
 		} else {
 			switch family {
-			case .systemSmall:
-				bestFitGrid(Array(entry.metrics.prefix(entry.smallReadings)), telemetry: telemetry)
-			case .systemMedium:
-				bestFitGrid(Array(entry.metrics.prefix(4)), telemetry: telemetry)
+			case .systemSmall, .systemMedium:
+				bestFitGrid(metrics, telemetry: telemetry)
 			#if os(visionOS)
 			case .systemExtraLarge:
-				grid(TelemetryWidgetPage.metrics(entry.metrics, page: page, pageSize: pageSize), columns: 4, telemetry: telemetry)
+				grid(metrics, columns: 4, telemetry: telemetry)
 			#endif
 			default:
 				if pageCount > 1 {
 					// Pages keep two rows, so a short last page keeps its tiles' size.
-					grid(TelemetryWidgetPage.metrics(entry.metrics, page: page, pageSize: pageSize), columns: 2, rows: 2, evenEdges: true, telemetry: telemetry)
+					grid(metrics, columns: 2, rows: 2, evenEdges: true, telemetry: telemetry)
 				} else {
-					bestFitGrid(entry.metrics, telemetry: telemetry)
+					bestFitGrid(metrics, telemetry: telemetry)
 				}
 			}
 		}

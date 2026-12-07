@@ -64,7 +64,30 @@ struct NodeNavigationTests {
 		let url = try #require(URL(string: "meshtastic:///nodes?nodenum=42&metrics=environment"))
 		await router.route(url: url)
 		#expect(await router.selectedNodeNum == 42)
-		#expect(await router.environmentLogNodeNum == 42)
+		#expect(await router.metricsLogRequest == .init(nodeNum: 42, log: .environment))
+	}
+
+	@Test(arguments: [("airQuality", NodeMetricsLog.airQuality), ("power", .power)])
+	func deepLinkAsksForTheNamedLog(value: String, log: NodeMetricsLog) async throws {
+		let router = await Router()
+		let url = try #require(URL(string: "meshtastic:///nodes?nodenum=42&metrics=\(value)"))
+		await router.route(url: url)
+		#expect(await router.metricsLogRequest == .init(nodeNum: 42, log: log))
+	}
+
+	@Test func deepLinkWithUnknownMetricsOpensDetails() async throws {
+		let router = await Router()
+		let url = try #require(URL(string: "meshtastic:///nodes?nodenum=42&metrics=bogus"))
+		await router.route(url: url)
+		#expect(await router.selectedNodeNum == 42)
+		#expect(await router.metricsLogRequest == .init(nodeNum: 42, log: nil))
+	}
+
+	@Test func deepLinkWithoutMetricsAsksForDetails() async throws {
+		let router = await Router()
+		let url = try #require(URL(string: "meshtastic:///nodes?nodenum=42"))
+		await router.route(url: url)
+		#expect(await router.metricsLogRequest == .init(nodeNum: 42, log: nil))
 	}
 
 	@Test func selectingAnotherNodeDropsTheLogRequest() async throws {
@@ -72,7 +95,22 @@ struct NodeNavigationTests {
 		let url = try #require(URL(string: "meshtastic:///nodes?nodenum=42&metrics=environment"))
 		await router.route(url: url)
 		await router.navigateToNodeDetail(nodeNum: 7)
-		#expect(await router.environmentLogNodeNum == nil)
+		#expect(await router.metricsLogRequest == nil)
+	}
+
+	// MARK: - Telemetry widget's log
+
+	@Test func readingsFromOneLogPickThatLog() {
+		#expect(NodeMetricsLog.common(to: [.pm10, .pm25, .pm100]) == .airQuality)
+		#expect(NodeMetricsLog.common(to: [.co2]) == .airQuality)
+		#expect(NodeMetricsLog.common(to: [.temperature, .iaq, .wind]) == .environment)
+		#expect(NodeMetricsLog.common(to: [.power1Voltage, .power3Current]) == .power)
+	}
+
+	@Test func readingsFromSeveralLogsPickNone() {
+		#expect(NodeMetricsLog.common(to: [.temperature, .pm25]) == nil)
+		#expect(NodeMetricsLog.common(to: [.power1Voltage, .relativeHumidity]) == nil)
+		#expect(NodeMetricsLog.common(to: []) == nil)
 	}
 
 	@Test func deepLinkNodesWithoutNodeNum() async throws {
