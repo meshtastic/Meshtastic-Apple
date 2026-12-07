@@ -142,12 +142,14 @@ struct DeviceProfileExportTests {
 		entity.deviceTelemetryEnabled = true
 		entity.environmentMeasurementEnabled = true
 		entity.environmentUpdateInterval = 1800
+		entity.airQualityScreenEnabled = true
 
 		let proto = entity.protoConfig
 		#expect(proto.deviceUpdateInterval == 900)
 		#expect(proto.deviceTelemetryEnabled == true)
 		#expect(proto.environmentMeasurementEnabled == true)
 		#expect(proto.environmentUpdateInterval == 1800)
+		#expect(proto.airQualityScreenEnabled == true)
 	}
 
 	@Test("MQTTConfig maps the nested map report settings")
