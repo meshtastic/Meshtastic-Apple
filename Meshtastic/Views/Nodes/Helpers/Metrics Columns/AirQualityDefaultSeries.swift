@@ -158,6 +158,14 @@ extension MetricsSeriesList {
 						.foregroundStyle(by: .value("Series", series.abbreviatedName))
 						.lineStyle(series.strokeStyle)
 						.alignsMarkStylesWithPlotArea()
+						// A point for each reading, so a single reading still shows. NOx has no bands
+						// to color it by, so it takes the series color.
+						PointMark(
+							x: .value("Time", time),
+							y: .value(series.abbreviatedName, nox)
+						)
+						.symbol(Circle())
+						.foregroundStyle(by: .value("Series", series.abbreviatedName))
 					}
 				})
 		])

@@ -48,7 +48,7 @@ struct VocIndexReading: View {
 	@State private var isLegendOpen = false
 
 	private var level: VocLevel { VocLevel.level(for: index) }
-	private var value: String { index.formatted(.number.precision(.fractionLength(0))) }
+	private var value: String { VocLevel.roundedIndex(index).formatted(.number.precision(.fractionLength(0))) }
 
 	var body: some View {
 		Group {

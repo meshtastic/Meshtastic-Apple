@@ -45,8 +45,14 @@ enum VocLevel: Int, CaseIterable, Identifiable {
 		}
 	}
 
+	/// The index as a whole number, rounded half away from zero. The band and the number shown
+	/// both use it, so 150.5 reads 151 and Elevated rather than 150 and Elevated.
+	static func roundedIndex(_ index: Float) -> Float {
+		index.rounded(.toNearestOrAwayFromZero)
+	}
+
 	static func level(for index: Float) -> VocLevel {
-		switch index.rounded() {
+		switch roundedIndex(index) {
 		case ...150: .normal
 		case ...300: .elevated
 		default: .high
