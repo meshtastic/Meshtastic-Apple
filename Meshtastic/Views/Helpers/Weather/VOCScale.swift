@@ -31,8 +31,9 @@ struct VOCScale: View {
 				.font(.caption)
 				.foregroundStyle(.secondary)
 				.fixedSize(horizontal: false, vertical: true)
-				.frame(maxWidth: 260, alignment: .leading)
 		}
+		// A set width lets the popover measure the wrapped footnote's height instead of clipping it.
+		.frame(width: 280, alignment: .leading)
 		.padding()
 	}
 }
