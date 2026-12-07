@@ -636,8 +636,8 @@ struct AirQualityTelemetryExportTests {
 		let values = csv.split(separator: "\n").last?.split(separator: ",", omittingEmptySubsequences: false)
 			.map { $0.trimmingCharacters(in: .whitespaces) }
 
-		// Row = 6 PM columns + CO2 + timestamp. pm25Standard is the 2nd field; every other column is blank.
-		#expect(values?.count == 8)
+		// Row = 6 PM columns + CO2 + VOC + NOx + timestamp. pm25Standard is the 2nd field; every other column is blank.
+		#expect(values?.count == 10)
 		#expect(values?[1] == "12")
 		#expect(values?[0] == "")
 		#expect(values?[2] == "")
@@ -645,6 +645,22 @@ struct AirQualityTelemetryExportTests {
 		#expect(values?[4] == "")
 		#expect(values?[5] == "")
 		#expect(values?[6] == "")
+		#expect(values?[7] == "")
+		#expect(values?[8] == "")
+	}
+
+	@Test func csvWritesVocAndNoxAfterCo2() {
+		let telemetry = TelemetryEntity()
+		telemetry.metricsType = 3
+		telemetry.vocIndex = 112
+		telemetry.noxIndex = 3
+
+		let lines = telemetryToCsvFile(telemetry: [telemetry], metricsType: 3).split(separator: "\n")
+		#expect(lines.first?.contains("CO2, VOC Index, NOx Index,") == true)
+		let values = lines.last?.split(separator: ",", omittingEmptySubsequences: false)
+			.map { $0.trimmingCharacters(in: .whitespaces) }
+		#expect(values?[7] == "112")
+		#expect(values?[8] == "3")
 	}
 
 	@Test func csvWritesCo2AfterParticulateMatter() {
@@ -668,9 +684,9 @@ struct AirQualityTelemetryExportTests {
 		#expect(lines.first?.contains("AQI (NowCast)") == true)
 		let values = lines.last?.split(separator: ",", omittingEmptySubsequences: false)
 			.map { $0.trimmingCharacters(in: .whitespaces) }
-		// 6 PM columns + CO2 + AQI + timestamp.
-		#expect(values?.count == 9)
-		#expect(values?[7] == "57")
+		// 6 PM columns + CO2 + VOC + NOx + AQI + timestamp.
+		#expect(values?.count == 11)
+		#expect(values?[9] == "57")
 	}
 }
 

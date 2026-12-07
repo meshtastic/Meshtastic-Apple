@@ -415,6 +415,7 @@
             "list",
             "long",
             "also",
+            "tap",
             "readings",
             "open",
             "messages",
@@ -423,10 +424,9 @@
             "hardware",
             "connected",
             "until",
-            "under",
-            "tap"
+            "under"
         ],
-        "charCount": 27463
+        "charCount": 28192
     },
     {
         "id": "settings",
@@ -622,7 +622,7 @@
             "reported",
             "relative"
         ],
-        "charCount": 4075
+        "charCount": 4094
     },
     {
         "id": "traceroute",

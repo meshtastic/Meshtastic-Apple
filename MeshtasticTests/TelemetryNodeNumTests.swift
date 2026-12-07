@@ -190,6 +190,7 @@ struct TelemetryNodeNumTests {
 				var airQuality = AirQualityMetrics()
 				airQuality.pm25Standard = 12
 				airQuality.co2 = 1_240
+				airQuality.pmVocIdx = 230
 				$0.airQualityMetrics = airQuality
 			},
 			connectedNode: Self.connectedNode
@@ -200,6 +201,8 @@ struct TelemetryNodeNumTests {
 		#expect(row.metricsType == 3)
 		#expect(row.pm25Standard == 12)
 		#expect(row.co2 == 1_240)
+		#expect(row.vocIndex == 230)
+		#expect(row.noxIndex == nil)
 	}
 
 	@Test("Power channels 4 to 8 are stored, and a missing half stays nil")

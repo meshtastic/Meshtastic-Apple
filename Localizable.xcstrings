@@ -12,6 +12,9 @@
       },
       "shouldTranslate" : false
     },
+    "100 is the average the sensor has learned for its surroundings; higher means more VOCs than usual." : {
+      "comment" : "Footnote under the VOC Index legend"
+    },
     "\t%@" : {
       "localizations" : {
         "da" : {
@@ -8329,6 +8332,9 @@
         }
       }
     },
+    "Elevated" : {
+      "comment" : "VOC index from 151 to 300"
+    },
     "Elevation for the hills and valleys" : {
       "comment" : "Spatial map loading card: what the terrain download is for",
       "localizations" : {
@@ -9968,6 +9974,9 @@
           }
         }
       }
+    },
+    "High" : {
+      "comment" : "VOC index above 300"
     },
     "Include PIN" : {
       "localizations" : {
@@ -12113,6 +12122,9 @@
           }
         }
       }
+    },
+    "Normal" : {
+      "comment" : "VOC index of 150 or less"
     },
     "Nothing has been sent to the radio yet." : {
       "comment" : "Explains what happens when a Bluetooth bootloader update is stopped before the radio was touched",
@@ -23412,6 +23424,12 @@
           }
         }
       }
+    },
+    "VOC Index" : {
+      "comment" : "Title of the VOC Index legend"
+    },
+    "VOC index" : {
+      "comment" : "VoiceOver: label for a VOC index reading"
     },
     "Wi-Fi" : {
       "comment" : "Printed connect label: how scanning connects",

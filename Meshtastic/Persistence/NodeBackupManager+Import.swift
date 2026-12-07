@@ -244,6 +244,8 @@ extension NodeBackupManager {
 			dst.pm25Environmental = src.pm25Environmental
 			dst.pm25Standard = src.pm25Standard
 			dst.co2 = src.co2
+			dst.vocIndex = src.vocIndex
+			dst.noxIndex = src.noxIndex
 			dst.pm100Environmental = src.pm100Environmental
 			dst.pm100Standard = src.pm100Standard
 			dst.powerCh1Current = src.powerCh1Current

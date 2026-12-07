@@ -115,6 +115,58 @@ extension MetricsSeriesList {
 						.symbol(Circle())
 						.foregroundStyle(Co2Level.level(for: co2).color)
 					}
+				}),
+			MetricsChartSeries(
+				id: "vocIndex",
+				keyPath: \.vocIndex,
+				name: "VOC Index",
+				abbreviatedName: "VOC",
+				axis: .zeroBased("gasIndex"),
+				foregroundStyle: { _ in Color.teal },
+				chartBody: { series, _, time, voc in
+					if let voc {
+						LineMark(
+							x: .value("Time", time),
+							y: .value(series.abbreviatedName, voc)
+						)
+						.interpolationMethod(.linear)
+						.foregroundStyle(by: .value("Series", series.abbreviatedName))
+						.lineStyle(series.strokeStyle)
+						.alignsMarkStylesWithPlotArea()
+						PointMark(
+							x: .value("Time", time),
+							y: .value(series.abbreviatedName, voc)
+						)
+						.symbol(Circle())
+						.foregroundStyle(VocLevel.level(for: voc).color)
+					}
+				}),
+			MetricsChartSeries(
+				id: "noxIndex",
+				keyPath: \.noxIndex,
+				name: "NOx Index",
+				abbreviatedName: "NOx",
+				axis: .zeroBased("gasIndex"),
+				foregroundStyle: { _ in Color.brown },
+				chartBody: { series, _, time, nox in
+					if let nox {
+						LineMark(
+							x: .value("Time", time),
+							y: .value(series.abbreviatedName, nox)
+						)
+						.interpolationMethod(.linear)
+						.foregroundStyle(by: .value("Series", series.abbreviatedName))
+						.lineStyle(series.strokeStyle)
+						.alignsMarkStylesWithPlotArea()
+						// A point for each reading, so a single reading still shows. NOx has no bands
+						// to color it by, so it takes the series color.
+						PointMark(
+							x: .value("Time", time),
+							y: .value(series.abbreviatedName, nox)
+						)
+						.symbol(Circle())
+						.foregroundStyle(by: .value("Series", series.abbreviatedName))
+					}
 				})
 		])
 	}

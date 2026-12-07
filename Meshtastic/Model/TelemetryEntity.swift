@@ -81,6 +81,9 @@ final class TelemetryEntity {
 	var pm100Environmental: UInt32?
 	/// CO2 in ppm, from the same AirQualityMetrics variant (design#53).
 	var co2: UInt32?
+	/// Sensirion VOC and NOx indices (1-500), from the same AirQualityMetrics variant.
+	var vocIndex: Float?
+	var noxIndex: Float?
 
 	// MARK: - Host Metrics
 	// From Linux meshtasticd nodes (metricsType 5). The host's uptime goes in `uptimeSeconds`.
