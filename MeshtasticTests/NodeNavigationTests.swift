@@ -80,7 +80,14 @@ struct NodeNavigationTests {
 		let url = try #require(URL(string: "meshtastic:///nodes?nodenum=42&metrics=bogus"))
 		await router.route(url: url)
 		#expect(await router.selectedNodeNum == 42)
-		#expect(await router.metricsLogRequest == nil)
+		#expect(await router.metricsLogRequest == .init(nodeNum: 42, log: nil))
+	}
+
+	@Test func deepLinkWithoutMetricsAsksForDetails() async throws {
+		let router = await Router()
+		let url = try #require(URL(string: "meshtastic:///nodes?nodenum=42"))
+		await router.route(url: url)
+		#expect(await router.metricsLogRequest == .init(nodeNum: 42, log: nil))
 	}
 
 	@Test func selectingAnotherNodeDropsTheLogRequest() async throws {

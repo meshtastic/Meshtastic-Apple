@@ -109,13 +109,14 @@ class Router: ObservableObject {
 			}
 		}
 	}
-	/// A node metrics log to open on top of the node's details, from the Telemetry widget.
-	/// Node details clears it once it has pushed the log.
+	/// What a node link asks node details to show: a metrics log on top, from the Telemetry
+	/// widget, or with no log the details themselves, closing a log already open for that
+	/// node. Node details clears it once it has acted on it.
 	@Published var metricsLogRequest: MetricsLogRequest?
 
 	struct MetricsLogRequest: Equatable {
 		let nodeNum: Int64
-		let log: NodeMetricsLog
+		let log: NodeMetricsLog?
 	}
 
 	// MARK: Node Object ID Cache
@@ -263,7 +264,7 @@ class Router: ObservableObject {
 		selectedTab = .nodes
 		if let nodeId {
 			selectedNodeNum = nodeId
-			metricsLogRequest = log.map { MetricsLogRequest(nodeNum: nodeId, log: $0) }
+			metricsLogRequest = MetricsLogRequest(nodeNum: nodeId, log: log)
 		} else {
 			selectedNodeNum = nil
 			metricsLogRequest = nil

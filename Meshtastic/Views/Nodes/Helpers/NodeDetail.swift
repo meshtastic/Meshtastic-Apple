@@ -72,7 +72,7 @@ struct NodeDetail: View {
 	@State private var showingShareContactQR = false
 	@State private var deviceModelFullScreen: DeviceModelFullScreenRequest?
 	@State private var deviceModelInSpace: DeviceModelFullScreenRequest?
-	/// Pushed by a tap on the node's Telemetry widget.
+	/// Pushed by a tap on the node's Telemetry widget; a link to the plain details closes it.
 	@State private var widgetLog: NodeMetricsLog?
 
 	init(node: NodeInfoEntity, nodeNum: Int64, showMapLink: Bool = true) {
