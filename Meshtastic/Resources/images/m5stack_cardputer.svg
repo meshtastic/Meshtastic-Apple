@@ -193,7 +193,7 @@
     <text
        class="cls-16" fill="#1d1d1b"
        transform="matrix(1.15,0,0,1,266.93,564.34)"
-       id="text17">GNSS</text>
+       id="text17" font-size="14.69px" font-family="MyriadPro-Bold, Myriad Pro" font-weight="700">GNSS</text>
     <path
        class="cls-17" fill="#fff"
        d="m 406.13,553.67 h 2.21 v 8.42 h 5.1 l -0.25,1.82 h -7.06 z"
@@ -2491,7 +2491,7 @@
     <text
        class="cls-40"
        transform="translate(146.07,737.8)"
-       id="text560">`</text>
+       id="text560" fill="#1d1d1b" font-size="20.91px" font-family="MyriadPro-Regular, Myriad Pro">`</text>
     <path
        class="cls-32" fill="#1d1d1b"
        d="m 207.15,765 -2.58,-10.13 h 2.34 c 1,4.66 1.38,6.72 1.5,7.84 v 0 c 0.39,-1.87 1.37,-5.39 2,-7.84 h 2 c 0.52,1.94 1.55,5.88 1.88,7.73 v 0 c 0.34,-2.23 1.34,-6.15 1.69,-7.73 h 2.13 L 215.31,765 H 213 c -0.54,-2.24 -1.43,-5.51 -1.79,-7.25 v 0 c -0.37,1.8 -1.28,5.21 -1.82,7.25 z"
@@ -2854,38 +2854,38 @@
     <path
        class="cls-42" stroke-width="0.95px"
        d="m 490.24,99.83 c -0.82,-0.46 -0.75,-2 -0.75,-2 0,-3.44 8,-6.22 17.88,-6.22 9.88,0 17.88,2.78 17.88,6.22 0,0 0,1.6 -0.74,2"
-       id="path632" />
+       id="path632"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <path
        class="cls-42" stroke-width="0.95px"
        d="m 489.49,101.61 c 0,-3.44 8,-6.22 17.88,-6.22 9.88,0 17.88,2.78 17.88,6.22"
-       id="path633" />
+       id="path633"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <path
        class="cls-42" stroke-width="0.95px"
        d="m 490.51,105.84 c -1,-0.4 -1,-1.12 -1,-1.12 0,-3.44 8,-6.22 17.88,-6.22 9.88,0 17.88,2.78 17.88,6.22 0,0 -0.08,1.75 -1,1.71"
-       id="path634" />
+       id="path634"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <path
        class="cls-42" stroke-width="0.95px"
        d="m 489.49,108.51 c 0,-3.44 8,-6.22 17.88,-6.22 9.88,0 17.88,2.78 17.88,6.22"
-       id="path635" />
+       id="path635"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <line
        class="cls-42" stroke-width="0.95px"
        x1="490.51001"
        y1="99.529999"
        x2="490.51001"
        y2="95.769997"
-       id="line635" />
+       id="line635"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <polyline
        class="cls-42" stroke-width="0.95px"
        points="490.51 102.64 490.51 105.83 490.51 106.42 490.51 106.44"
-       id="polyline635" />
+       id="polyline635"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <polyline
        class="cls-42" stroke-width="0.95px"
        points="524.52 106.75 524.52 106.73 524.52 106.38 524.52 102.95"
-       id="polyline636" />
+       id="polyline636"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <polyline
        class="cls-42" stroke-width="0.95px"
        points="524.52 99.84 524.52 99.81 524.52 96.03"
-       id="polyline637" />
+       id="polyline637"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <polyline
        class="cls-41" fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"
        points="142.52 568.48 142.52 584.69 566.12 584.69 566.12 568.48"
@@ -2893,7 +2893,7 @@
     <polyline
        class="cls-43" stroke-width="0.75px"
        points="218.23 568.48 218.23 551.54 491.16 551.54 491.16 568.48"
-       id="polyline639" />
+       id="polyline639"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <path
        class="cls-41" fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"
        d="m 142.52,584.69 -15.34,8.31 -4.91,6 v 95 l 4,14.31 V 873.2 a 19.22,19.22 0 0 0 19.22,19.21 H 562.06 A 19.22,19.22 0 0 0 581.28,873.2 V 708.34 L 587.94,694 v -14.42 l -3.67,-5.13 v -46.2 l 3.67,-5.78 v -22.78 l -5.66,-6.61 -16.16,-8.39"
@@ -3003,14 +3003,14 @@
     <polygon
        class="cls-44" stroke-width="0.99px"
        points="446.17,608.7 446.17,694.03 450.99,697.84 566.03,697.84 570.79,693.02 570.79,609.76 567.23,605.06 450.37,604.9 "
-       id="polygon649" />
+       id="polygon649"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <line
        class="cls-44" stroke-width="0.99px"
        x1="142.52"
        y1="576.58002"
        x2="566.12"
        y2="576.58002"
-       id="line650" />
+       id="line650"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <path
        class="cls-41" fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"
        d="m 574.66,666.56 h 4.47 a 1.34,1.34 0 0 0 0,-2.68 h -4.47"
@@ -3092,7 +3092,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect660" />
+       id="rect660"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="169.37"
@@ -3100,7 +3100,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect661" />
+       id="rect661"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="201"
@@ -3108,7 +3108,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect662" />
+       id="rect662"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="232.63"
@@ -3116,7 +3116,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect663" />
+       id="rect663"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="264.26001"
@@ -3124,7 +3124,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect664" />
+       id="rect664"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="295.89001"
@@ -3132,7 +3132,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect665" />
+       id="rect665"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="327.51999"
@@ -3140,7 +3140,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect666" />
+       id="rect666"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="359.14999"
@@ -3148,7 +3148,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect667" />
+       id="rect667"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="390.78"
@@ -3156,7 +3156,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect668" />
+       id="rect668"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="422.41"
@@ -3164,7 +3164,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect669" />
+       id="rect669"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="454.04001"
@@ -3172,7 +3172,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect670" />
+       id="rect670"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="485.67001"
@@ -3180,7 +3180,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect671" />
+       id="rect671"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="517.29999"
@@ -3188,7 +3188,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect672" />
+       id="rect672"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="548.92999"
@@ -3196,7 +3196,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect673" />
+       id="rect673"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="137.74001"
@@ -3204,7 +3204,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect674" />
+       id="rect674"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="169.37"
@@ -3212,7 +3212,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect675" />
+       id="rect675"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="201"
@@ -3220,7 +3220,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect676" />
+       id="rect676"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="232.63"
@@ -3228,7 +3228,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect677" />
+       id="rect677"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="264.26001"
@@ -3236,7 +3236,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect678" />
+       id="rect678"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="295.89001"
@@ -3244,7 +3244,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect679" />
+       id="rect679"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="327.51999"
@@ -3252,7 +3252,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect680" />
+       id="rect680"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="359.14999"
@@ -3260,7 +3260,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect681" />
+       id="rect681"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="390.78"
@@ -3268,7 +3268,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect682" />
+       id="rect682"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="422.41"
@@ -3276,7 +3276,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect683" />
+       id="rect683"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="454.04001"
@@ -3284,7 +3284,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect684" />
+       id="rect684"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="485.67001"
@@ -3292,7 +3292,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect685" />
+       id="rect685"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="517.29999"
@@ -3300,7 +3300,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect686" />
+       id="rect686"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="548.92999"
@@ -3308,7 +3308,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect687" />
+       id="rect687"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="137.74001"
@@ -3316,7 +3316,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect688" />
+       id="rect688"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="169.37"
@@ -3324,7 +3324,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect689" />
+       id="rect689"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="201"
@@ -3332,7 +3332,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect690" />
+       id="rect690"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="232.63"
@@ -3340,7 +3340,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect691" />
+       id="rect691"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="264.26001"
@@ -3348,7 +3348,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect692" />
+       id="rect692"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="295.89001"
@@ -3356,7 +3356,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect693" />
+       id="rect693"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="327.51999"
@@ -3364,7 +3364,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect694" />
+       id="rect694"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="359.14999"
@@ -3372,7 +3372,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect695" />
+       id="rect695"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="390.78"
@@ -3380,7 +3380,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect696" />
+       id="rect696"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="422.41"
@@ -3388,7 +3388,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect697" />
+       id="rect697"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="454.04001"
@@ -3396,7 +3396,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect698" />
+       id="rect698"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="485.67001"
@@ -3404,7 +3404,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect699" />
+       id="rect699"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="517.29999"
@@ -3412,7 +3412,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect700" />
+       id="rect700"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="548.92999"
@@ -3420,7 +3420,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect701" />
+       id="rect701"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="137.74001"
@@ -3428,7 +3428,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect702" />
+       id="rect702"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="169.37"
@@ -3436,7 +3436,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect703" />
+       id="rect703"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="201"
@@ -3444,7 +3444,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect704" />
+       id="rect704"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="232.63"
@@ -3452,7 +3452,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect705" />
+       id="rect705"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="264.26001"
@@ -3460,7 +3460,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect706" />
+       id="rect706"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="295.89001"
@@ -3468,7 +3468,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect707" />
+       id="rect707"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="327.51999"
@@ -3476,7 +3476,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect708" />
+       id="rect708"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="359.14999"
@@ -3484,7 +3484,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect709" />
+       id="rect709"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="390.78"
@@ -3492,7 +3492,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect710" />
+       id="rect710"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="422.41"
@@ -3500,7 +3500,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect711" />
+       id="rect711"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="454.04001"
@@ -3508,7 +3508,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect712" />
+       id="rect712"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="485.67001"
@@ -3516,7 +3516,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect713" />
+       id="rect713"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="517.29999"
@@ -3524,7 +3524,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect714" />
+       id="rect714"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-45" stroke-width="1px"
        x="548.92999"
@@ -3532,7 +3532,7 @@
        width="20.610001"
        height="11.81"
        rx="5.52"
-       id="rect715" />
+       id="rect715"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-41" fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"
        x="234.00999"
@@ -3563,7 +3563,7 @@
        y1="551.53998"
        x2="355.10999"
        y2="568.46997"
-       id="line718" />
+       id="line718"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <path
        class="cls-32" fill="#1d1d1b"
        d="M 507.59,59.13 A 17.92,17.92 0 0 1 525.5,77 v 20.8 a 3.17,3.17 0 0 1 -0.65,2.07 2.91,2.91 0 0 1 0.65,1.73 v 0 3.11 a 2.44,2.44 0 0 1 -0.73,1.79 v 0.15 a 2.93,2.93 0 0 1 0.73,1.84 V 248 l 2.65,70.62 1.6,120.05 a 2.8,2.8 0 0 1 -0.56,1.73 l -0.8,1.08 c 1.8,0.28 1.81,0.55 1.81,0.76 v 51.62 a 1,1 0 0 1 -1,1 h -0.59 v 6.1 c 3.49,0.08 3.51,0.17 3.51,0.42 v 24.9 c 0,0.49 -1,0.89 -2.67,1.21 v 0 H 532 a 5,5 0 0 1 1.29,0.17 l 25.3,6.73 a 10.36,10.36 0 0 1 6.26,4.68 v 0 a 6.77,6.77 0 0 1 1.52,4.28 v 41.19 l 16,8.32 0.07,0.06 5.67,6.61 a 0.27,0.27 0 0 1 0.06,0.17 v 22.78 a 0.31,0.31 0 0 1 0,0.13 l -3.64,5.71 v 46.06 l 3.63,5.06 a 0.28,0.28 0 0 1 0,0.15 V 694 a 0.18,0.18 0 0 1 0,0.1 l -6.64,14.26 v 164.8 a 19.49,19.49 0 0 1 -19.47,19.47 H 145.52 A 19.49,19.49 0 0 1 126.05,873.16 V 708.37 l -4,-14.28 V 599 a 0.27,0.27 0 0 1 0,-0.15 l 4.92,-6 0.07,-0.06 15.21,-8.26 v -41.19 a 6.83,6.83 0 0 1 1,-3.49 7.12,7.12 0 0 1 1.41,-1.68 18.4,18.4 0 0 1 7.16,-4.72 l 14.09,-5.08 a 15.29,15.29 0 0 1 5.2,-0.9 h 314.35 v 0 c -1.66,-0.32 -2.67,-0.72 -2.67,-1.21 v -24.9 c 0,-0.26 0,-0.35 3.77,-0.43 v -6.09 H 486 a 1,1 0 0 1 -1,-1 V 442.2 c 0,-0.19 0,-0.43 1.42,-0.69 l -0.85,-1.15 a 2.86,2.86 0 0 1 -0.56,-1.73 l 1.6,-120 2.63,-70.63 v -139.5 0 a 3.17,3.17 0 0 1 1,-2.15 V 106 a 1.54,1.54 0 0 1 -1,-1.26 v 0 -3.11 0 a 2.86,2.86 0 0 1 0.66,-1.73 3,3 0 0 1 -0.66,-2 V 77 a 17.92,17.92 0 0 1 17.91,-17.91 h 0.44 m 0,-1 h -0.44 A 18.93,18.93 0 0 0 488.24,77 v 20.85 a 4.62,4.62 0 0 0 0.45,2.06 3.51,3.51 0 0 0 -0.45,1.69 v 3.12 a 2.35,2.35 0 0 0 0.74,1.6 3.83,3.83 0 0 0 -0.74,2.16 V 248 l -2.65,70.61 -1.59,120.01 a 3.86,3.86 0 0 0 0.76,2.34 v 0 a 1.33,1.33 0 0 0 -0.77,1.23 v 51.62 a 2,2 0 0 0 1.58,2 v 4.16 c -3,0.07 -3.77,0.2 -3.77,1.4 v 24.9 a 1.64,1.64 0 0 0 0,0.23 H 171.1 a 16.42,16.42 0 0 0 -5.54,1 l -14.09,5.08 a 19.37,19.37 0 0 0 -7.52,5 8.14,8.14 0 0 0 -1.57,1.88 7.84,7.84 0 0 0 -1.11,4 v 40.6 l -14.69,8 h -0.07 a 2.59,2.59 0 0 0 -0.23,0.19 l -0.06,0.07 -4.92,6 a 1.29,1.29 0 0 0 -0.28,0.78 v 95.09 a 0.86,0.86 0 0 0 0,0.28 l 4,14.14 v 164.58 a 20.49,20.49 0 0 0 20.47,20.47 h 416.57 a 20.49,20.49 0 0 0 20.47,-20.47 V 708.62 l 6.53,-14 a 1.17,1.17 0 0 0 0.13,-0.56 v -14.48 a 1.28,1.28 0 0 0 -0.18,-0.66 v -0.07 L 585.52,674 v -45.39 l 3.48,-5.47 a 0.41,0.41 0 0 0 0,-0.09 1.27,1.27 0 0 0 0.14,-0.58 v -22.78 a 1.29,1.29 0 0 0 -0.28,-0.79 l -5.69,-6.64 h -0.05 a 2.59,2.59 0 0 0 -0.23,-0.19 h -0.09 l -15.48,-8 v -40.73 a 7.81,7.81 0 0 0 -1.67,-4.82 11.38,11.38 0 0 0 -6.85,-5.11 l -25.3,-6.73 a 3.41,3.41 0 0 0 -0.46,-0.1 1.27,1.27 0 0 0 0,-0.34 v -24.9 c 0,-1.18 -0.77,-1.32 -3.51,-1.39 v -4.17 a 2,2 0 0 0 1.58,-2 V 442.2 a 1.46,1.46 0 0 0 -1.1,-1.39 3.78,3.78 0 0 0 0.65,-2.19 l -1.6,-120 -2.65,-70.64 V 108.5 a 3.73,3.73 0 0 0 -0.52,-1.85 4.28,4.28 0 0 0 0.52,-1.87 v -3.17 a 3.55,3.55 0 0 0 -0.45,-1.7 4.81,4.81 0 0 0 0.45,-2.11 V 77 A 18.93,18.93 0 0 0 507.5,58.09 Z"

@@ -107,7 +107,7 @@
        y="428.25"
        width="340.13"
        height="155.95"
-       id="rect9" />
+       id="rect9"  fill="none" stroke="#b7b6b6" stroke-miterlimit="10"/>
     <rect
        class="cls-7" fill="#333433"
        x="747.12"
@@ -895,15 +895,15 @@
     <path
        class="cls-18" stroke="#1d1d1b"
        d="m 783.21,445.34 v 230.73 a 90.33,90.33 0 0 1 -16.64,52.23 l -12.37,17.46 a 90.33,90.33 0 0 1 -73.69,38.09 H 312.85 A 65.93,65.93 0 0 1 246.91,717.92 V 445.34 a 46.14,46.14 0 0 1 46.14,-46.14 h 444 a 46.14,46.14 0 0 1 46.16,46.14 z"
-       id="path163" />
+       id="path163"  fill="none" stroke-miterlimit="10" stroke-width="1.94px"/>
     <path
        class="cls-18" stroke="#1d1d1b"
        d="m 714.47,398.89 5,-129.39 c 0.19,-4.47 0.58,-8.94 1.17,-13.38 l 12.58,-93.84 a 8.72,8.72 0 0 1 8.65,-7.56 h 25.86 a 8.73,8.73 0 0 1 8.7,8.15 l 6.22,94.9 a 144.62,144.62 0 0 1 0.22,14.87 l -5.67,149.91"
-       id="path164" />
+       id="path164"  fill="none" stroke-miterlimit="10" stroke-width="1.94px"/>
     <path
        class="cls-18" stroke="#1d1d1b"
        d="M 270.74,405 V 167.73 a 8.72,8.72 0 0 1 8.71,-8.71 h 38.64 a 8.71,8.71 0 0 1 8.69,8.71 V 399.2"
-       id="path165" />
+       id="path165"  fill="none" stroke-miterlimit="10" stroke-width="1.94px"/>
     <rect
        class="cls-18" stroke="#1d1d1b"
        x="278.34"
@@ -911,7 +911,7 @@
        width="8.5900002"
        height="37.990002"
        rx="1.36"
-       id="rect165" />
+       id="rect165"  fill="none" stroke-miterlimit="10" stroke-width="1.94px"/>
     <rect
        class="cls-18" stroke="#1d1d1b"
        x="312.01999"
@@ -919,7 +919,7 @@
        width="8.5900002"
        height="37.990002"
        rx="1.36"
-       id="rect166" />
+       id="rect166"  fill="none" stroke-miterlimit="10" stroke-width="1.94px"/>
     <rect
        class="cls-18" stroke="#1d1d1b"
        x="278.34"
@@ -927,7 +927,7 @@
        width="8.5900002"
        height="37.990002"
        rx="1.36"
-       id="rect167" />
+       id="rect167"  fill="none" stroke-miterlimit="10" stroke-width="1.94px"/>
     <rect
        class="cls-18" stroke="#1d1d1b"
        x="312.01999"
@@ -935,14 +935,14 @@
        width="8.5900002"
        height="37.990002"
        rx="1.36"
-       id="rect168" />
+       id="rect168"  fill="none" stroke-miterlimit="10" stroke-width="1.94px"/>
     <rect
        class="cls-18" stroke="#1d1d1b"
        x="285.76999"
        y="162.36"
        width="25.719999"
        height="9.1999998"
-       id="rect169" />
+       id="rect169"  fill="none" stroke-miterlimit="10" stroke-width="1.94px"/>
     <rect
        class="cls-18" stroke="#1d1d1b"
        x="345.92001"
@@ -950,7 +950,7 @@
        width="340.13"
        height="155.95"
        id="rect170"
-       style="fill:#000000" />
+       style="fill:#000000"  stroke-miterlimit="10" stroke-width="1.94px"/>
     <rect
        class="cls-18" stroke="#1d1d1b"
        x="747.12"
@@ -958,18 +958,18 @@
        width="18.82"
        height="89.07"
        rx="2.79"
-       id="rect171" />
+       id="rect171"  fill="none" stroke-miterlimit="10" stroke-width="1.94px"/>
     <ellipse
        class="cls-19" stroke-width="1.98px"
        cx="513.10999"
        cy="765.08002"
        rx="50.290001"
        ry="13.81"
-       id="ellipse171" />
+       id="ellipse171"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <path
        class="cls-19" stroke-width="1.98px"
        d="m 311.26,737.68 -3.9,10.44 a 5.17,5.17 0 0 1 -6.49,3.06 c -9.51,-3.16 -17.08,-8.57 -21.13,-14.68 a 5.12,5.12 0 0 1 3.53,-7.88 54.46,54.46 0 0 1 7.44,-0.5 51.61,51.61 0 0 1 17.5,2.93 5.14,5.14 0 0 1 3.05,6.63 z"
-       id="path171" />
+       id="path171"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="291.57999"
@@ -977,7 +977,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,291.5775,641.47465)"
-       id="ellipse172" />
+       id="ellipse172"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="340.39999"
@@ -985,7 +985,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,340.40033,634.02157)"
-       id="ellipse173" />
+       id="ellipse173"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="390.04999"
@@ -993,7 +993,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,390.05655,629.06329)"
-       id="ellipse174" />
+       id="ellipse174"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="438.88"
@@ -1001,7 +1001,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,438.88027,624.91984)"
-       id="ellipse175" />
+       id="ellipse175"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="487.42999"
@@ -1009,7 +1009,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,487.42377,623.26247)"
-       id="ellipse176" />
+       id="ellipse176"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="291.57999"
@@ -1017,7 +1017,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,291.57203,692.66691)"
-       id="ellipse177" />
+       id="ellipse177"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="340.39999"
@@ -1025,7 +1025,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,340.40193,685.2309)"
-       id="ellipse178" />
+       id="ellipse178"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="390.04999"
@@ -1033,7 +1033,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,390.05108,680.25555)"
-       id="ellipse179" />
+       id="ellipse179"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="438.88"
@@ -1041,7 +1041,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,438.88187,676.12918)"
-       id="ellipse180" />
+       id="ellipse180"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="487.42999"
@@ -1049,7 +1049,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,487.42537,674.4718)"
-       id="ellipse181" />
+       id="ellipse181"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="343.20999"
@@ -1057,7 +1057,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,343.21597,735.62529)"
-       id="ellipse182" />
+       id="ellipse182"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="390.04999"
@@ -1065,7 +1065,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,390.04865,727.61656)"
-       id="ellipse183" />
+       id="ellipse183"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="438.88"
@@ -1073,7 +1073,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,438.88445,723.47811)"
-       id="ellipse184" />
+       id="ellipse184"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="487.42999"
@@ -1081,7 +1081,7 @@
        rx="14.9"
        ry="22.690001"
        transform="rotate(-45,487.42794,721.82074)"
-       id="ellipse185" />
+       id="ellipse185"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="734.63"
@@ -1089,7 +1089,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,734.63698,641.4734)"
-       id="ellipse186" />
+       id="ellipse186"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="685.81"
@@ -1097,7 +1097,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,685.80909,634.01857)"
-       id="ellipse187" />
+       id="ellipse187"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="636.15997"
@@ -1105,7 +1105,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,636.15727,629.06503)"
-       id="ellipse188" />
+       id="ellipse188"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="587.33002"
@@ -1113,7 +1113,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,587.33027,624.91984)"
-       id="ellipse189" />
+       id="ellipse189"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="538.78003"
@@ -1121,7 +1121,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,538.78588,623.26758)"
-       id="ellipse190" />
+       id="ellipse190"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="734.63"
@@ -1129,7 +1129,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,734.62651,692.67774)"
-       id="ellipse191" />
+       id="ellipse191"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="685.81"
@@ -1137,7 +1137,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,685.81069,685.22791)"
-       id="ellipse192" />
+       id="ellipse192"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="636.15997"
@@ -1145,7 +1145,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,636.1518,680.2573)"
-       id="ellipse193" />
+       id="ellipse193"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="587.33002"
@@ -1153,7 +1153,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,587.33187,676.12917)"
-       id="ellipse194" />
+       id="ellipse194"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="538.78003"
@@ -1161,7 +1161,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,538.78042,674.45984)"
-       id="ellipse195" />
+       id="ellipse195"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="636.15997"
@@ -1169,7 +1169,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,636.14937,727.6183)"
-       id="ellipse196" />
+       id="ellipse196"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="684.17999"
@@ -1177,7 +1177,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,684.17847,737.104)"
-       id="ellipse197" />
+       id="ellipse197"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="587.33002"
@@ -1185,7 +1185,7 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,587.33444,723.47811)"
-       id="ellipse198" />
+       id="ellipse198"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <ellipse
        class="cls-20" stroke-width="2.02px"
        cx="538.78003"
@@ -1193,15 +1193,15 @@
        rx="22.690001"
        ry="14.9"
        transform="rotate(-45,538.77799,721.82085)"
-       id="ellipse199" />
+       id="ellipse199"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <path
        class="cls-20" stroke-width="2.02px"
        d="m 730.47,553.74 v 21 a 20.6,20.6 0 0 0 20.6,20.6 h 5.75 a 7.82,7.82 0 0 0 7.82,-7.82 v 0 A 7.9,7.9 0 0 0 763.7,583.8 L 745.37,550 a 7.8,7.8 0 0 0 -6.54,-4.08 h -0.22 a 7.84,7.84 0 0 0 -8.14,7.82 z"
-       id="path199" />
+       id="path199"  fill="none" stroke-miterlimit="10" stroke="#1d1d1b"/>
     <path
        class="cls-18" stroke="#1d1d1b"
        d="m 832.36,798.41 c 0,0 -1.92,-8 -20.71,-28.76 -17.68,-19.49 -40.81,-39.32 -43.45,-41.57 0,0 -0.09,0 -0.06,0.06 32.14,45.07 64.22,70.27 64.22,70.27 L 787.5,840.2 c -28.37,-20.32 -61.35,-69.4 -61.35,-69.4"
-       id="path200" />
+       id="path200"  fill="none" stroke-miterlimit="10" stroke-width="1.94px"/>
   </g>
   <ellipse
      class="cls-8" fill="#f8ae59"
