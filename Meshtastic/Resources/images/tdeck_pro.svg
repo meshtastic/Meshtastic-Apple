@@ -342,7 +342,7 @@
        width="360.16"
        height="650.97"
        rx="56.38"
-       id="rect38" />
+       id="rect38"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-5" stroke-width="0.99px"
        x="392.28"
@@ -351,15 +351,15 @@
        height="347.11"
        rx="1.78"
        id="rect39"
-       style="fill:#ececec" />
+       style="fill:#ececec"  stroke="#070809" stroke-miterlimit="10"/>
     <path
        class="cls-12" stroke-width="0.99px"
        d="M402.59,156.36H648a50.85,50.85,0,0,1,50.85,50.85v355.3a25.28,25.28,0,0,1-25.28,25.28H377a25.28,25.28,0,0,1-25.28-25.28V207.21A50.85,50.85,0,0,1,402.59,156.36Z"
-       id="path118" />
+       id="path118"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <polyline
        class="cls-12" stroke-width="0.99px"
        points="345.11 725.42 384.52 725.42 384.52 758.28 665.8 758.28 665.8 728.05 672.37 721.48 705.27 721.48"
-       id="polyline118" />
+       id="polyline118"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="357.2"
@@ -367,7 +367,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect118" />
+       id="rect118"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="391.57"
@@ -375,7 +375,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect119" />
+       id="rect119"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="425.94"
@@ -383,7 +383,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect120" />
+       id="rect120"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="460.31"
@@ -391,7 +391,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect121" />
+       id="rect121"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="494.68"
@@ -399,7 +399,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect122" />
+       id="rect122"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="529.05"
@@ -407,7 +407,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect123" />
+       id="rect123"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="563.42"
@@ -415,7 +415,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect124" />
+       id="rect124"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="597.79"
@@ -423,7 +423,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect125" />
+       id="rect125"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="632.16"
@@ -431,7 +431,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect126" />
+       id="rect126"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="666.53"
@@ -439,7 +439,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect127" />
+       id="rect127"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="357.2"
@@ -447,7 +447,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect128" />
+       id="rect128"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="391.57"
@@ -455,7 +455,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect129" />
+       id="rect129"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="425.94"
@@ -463,7 +463,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect130" />
+       id="rect130"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="460.31"
@@ -471,7 +471,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect131" />
+       id="rect131"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="494.68"
@@ -479,7 +479,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect132" />
+       id="rect132"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="529.05"
@@ -487,7 +487,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect133" />
+       id="rect133"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="563.42"
@@ -495,7 +495,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect134" />
+       id="rect134"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="597.79"
@@ -503,7 +503,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect135" />
+       id="rect135"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="632.16"
@@ -511,7 +511,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect136" />
+       id="rect136"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="666.53"
@@ -519,7 +519,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect137" />
+       id="rect137"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="357.2"
@@ -527,7 +527,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect138" />
+       id="rect138"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="391.57"
@@ -535,7 +535,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect139" />
+       id="rect139"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="425.94"
@@ -543,7 +543,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect140" />
+       id="rect140"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="460.31"
@@ -551,7 +551,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect141" />
+       id="rect141"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="395.94"
@@ -560,7 +560,7 @@
        height="34.91"
        rx="7.88"
        transform="translate(1146.5 328.49) rotate(90)"
-       id="rect142" />
+       id="rect142"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="439.01"
@@ -569,7 +569,7 @@
        height="34.91"
        rx="7.88"
        transform="translate(1189.57 285.42) rotate(90)"
-       id="rect143" />
+       id="rect143"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="585.13"
@@ -578,7 +578,7 @@
        height="34.91"
        rx="7.88"
        transform="translate(1335.69 139.3) rotate(90)"
-       id="rect144" />
+       id="rect144"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="628.19"
@@ -587,7 +587,7 @@
        height="34.91"
        rx="7.88"
        transform="translate(1378.75 96.24) rotate(90)"
-       id="rect145" />
+       id="rect145"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="477.68"
@@ -595,7 +595,7 @@
        width="94.96"
        height="26.13"
        rx="7.88"
-       id="rect146" />
+       id="rect146"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="494.68"
@@ -603,7 +603,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect147" />
+       id="rect147"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="529.05"
@@ -611,7 +611,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect148" />
+       id="rect148"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="563.42"
@@ -619,7 +619,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect149" />
+       id="rect149"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="597.79"
@@ -627,7 +627,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect150" />
+       id="rect150"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="632.16"
@@ -635,7 +635,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect151" />
+       id="rect151"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <rect
        class="cls-12" stroke-width="0.99px"
        x="666.53"
@@ -643,7 +643,7 @@
        width="26.13"
        height="34.91"
        rx="7.88"
-       id="rect152" />
+       id="rect152"  fill="none" stroke="#070809" stroke-miterlimit="10"/>
     <path
        class="cls-13" fill="#fff"
        d="M376.85,627.2c-1.83-.48-3.61-1-5.18-1.57a2.58,2.58,0,0,0-.83-.2c-3.21-.12-6-2.49-6-6.85s2.65-7.14,6.31-7.14,6.06,2.86,6.06,6.86c0,3.47-1.6,5.7-3.85,6.49v.08c1.34.34,2.81.66,4,.86Zm-1.44-8.82c0-2.72-1.41-5.51-4.28-5.51s-4.41,2.73-4.39,5.67S368.31,624,371,624,375.41,621.47,375.41,618.38Z"
@@ -956,21 +956,21 @@
        cx="679.22"
        cy="750.18"
        r="4.73"
-       id="circle222" />
+       id="circle222"  fill="none" stroke-miterlimit="10" stroke-width="0.99px"/>
     <polyline
        class="cls-14" stroke="#fff"
        points="683.94 750.18 693.3 750.18 693.3 761.43 682.82 771.91"
-       id="polyline222" />
+       id="polyline222"  fill="none" stroke-miterlimit="10" stroke-width="0.99px"/>
     <circle
        class="cls-14" stroke="#fff"
        cx="369.33"
        cy="750.18"
        r="4.73"
-       id="circle223" />
+       id="circle223"  fill="none" stroke-miterlimit="10" stroke-width="0.99px"/>
     <polyline
        class="cls-14" stroke="#fff"
        points="364.61 750.18 355.25 750.18 355.25 761.43 365.73 771.91"
-       id="polyline223" />
+       id="polyline223"  fill="none" stroke-miterlimit="10" stroke-width="0.99px"/>
     <polygon
        class="cls-13" fill="#fff"
        points="393.31 791 386.85 791 371.76 777.46 378.22 777.46 393.31 791"
@@ -1076,6 +1076,6 @@
        cx="573.69"
        cy="770.32"
        r="4.58"
-       id="circle246" />
+       id="circle246"  fill="none" stroke-miterlimit="10" stroke-width="0.99px"/>
   </g>
 </svg>

@@ -941,7 +941,7 @@
        y="112.18"
        width="35.32"
        height="28.629999"
-       id="rect123" />
+       id="rect123"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="372.20001"
@@ -979,7 +979,7 @@
        y="112.18"
        width="35.32"
        height="28.629999"
-       id="rect128" />
+       id="rect128"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="516.22998"
@@ -1017,7 +1017,7 @@
        y="112.18"
        width="35.32"
        height="28.629999"
-       id="rect133" />
+       id="rect133"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="564.10999"
@@ -1055,7 +1055,7 @@
        y="112.18"
        width="35.32"
        height="28.629999"
-       id="rect138" />
+       id="rect138"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <path
        class="cls-12" fill="#c0c0bf"
        d="m 424.86,96.78 h 70.09 a 2.06,2.06 0 0 1 2.05,2.06 v 60.64 H 422.8 V 98.84 a 2.06,2.06 0 0 1 2.06,-2.06 z"
@@ -1063,63 +1063,63 @@
     <path
        class="cls-13" stroke-width="1.74px"
        d="m 424.86,96.78 h 70.09 a 2.06,2.06 0 0 1 2.05,2.06 v 60.64 H 422.8 V 98.84 a 2.06,2.06 0 0 1 2.06,-2.06 z"
-       id="path140" />
+       id="path140"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <path
        class="cls-13" stroke-width="1.74px"
        d="m 439.54,159.48 v -4.92 h 8.89 a 3.37,3.37 0 0 0 3.36,-3.58 3.5,3.5 0 0 0 -3.56,-3.15 h -10.67 a 1.88,1.88 0 0 0 -1.89,1.88 v 9.77"
-       id="path141" />
+       id="path141"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <path
        class="cls-13" stroke-width="1.74px"
        d="m 485.6,159.48 v -9.77 a 1.89,1.89 0 0 0 -1.89,-1.88 H 473 a 3.51,3.51 0 0 0 -3.56,3.15 3.39,3.39 0 0 0 3.37,3.58 h 8.88 v 4.92"
-       id="path142" />
+       id="path142"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 312.23,177.44 v -4.75 a 2.45,2.45 0 0 1 2.5,-2.4 h 4.83"
-       id="path143" />
+       id="path143"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="362.42999"
        y1="170.28999"
        x2="351.03"
        y2="170.28999"
-       id="line143" />
+       id="line143"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 401,189.33 v 4.17 a 2.46,2.46 0 0 1 -2.51,2.4 h -4.56"
-       id="path144" />
+       id="path144"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 393.89,170.29 h 4.56 a 2.46,2.46 0 0 1 2.51,2.4 v 4.75"
-       id="path145" />
+       id="path145"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="351.03"
        y1="195.89999"
        x2="341"
        y2="195.89999"
-       id="line145" />
+       id="line145"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 329.59,195.9 h -14.86 a 2.45,2.45 0 0 1 -2.5,-2.4 v -4.17"
-       id="path146" />
+       id="path146"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <polyline
        class="cls-14" stroke-width="0.88px"
        points="362.43 195.9 372.46 195.9 383.84 195.9"
-       id="polyline146" />
+       id="polyline146"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="383.84"
        y1="170.28999"
        x2="372.45999"
        y2="170.28999"
-       id="line146" />
+       id="line146"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="341"
        y1="170.28999"
        x2="329.59"
        y2="170.28999"
-       id="line147" />
+       id="line147"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <polygon
        class="cls-15" fill="#4a494a"
        points="395.34,194.83 382.61,194.83 378.24,190.37 378.24,190.02 373.51,194.83 360.78,194.83 356.41,190.37 356.41,190 351.66,194.83 338.93,194.83 334.56,190.37 334.56,190.02 329.83,194.83 317.1,194.83 312.73,190.37 312.73,176.65 317.66,171.63 330.39,171.63 334.76,176.09 334.76,176.44 339.49,171.63 352.22,171.63 356.59,176.09 356.59,176.46 361.34,171.63 374.07,171.63 378.44,176.09 378.44,176.44 383.17,171.63 395.9,171.63 400.27,176.09 400.27,189.81 "
@@ -1127,7 +1127,7 @@
     <polygon
        class="cls-16" stroke-width="1.29px"
        points="395.34,194.83 382.61,194.83 378.24,190.37 378.24,190.02 373.51,194.83 360.78,194.83 356.41,190.37 356.41,190 351.66,194.83 338.93,194.83 334.56,190.37 334.56,190.02 329.83,194.83 317.1,194.83 312.73,190.37 312.73,176.65 317.66,171.63 330.39,171.63 334.76,176.09 334.76,176.44 339.49,171.63 352.22,171.63 356.59,176.09 356.59,176.46 361.34,171.63 374.07,171.63 378.44,176.09 378.44,176.44 383.17,171.63 395.9,171.63 400.27,176.09 400.27,189.81 "
-       id="polygon148" />
+       id="polygon148"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="319.82999"
@@ -1159,51 +1159,51 @@
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 527.3,177.44 v -4.75 a 2.46,2.46 0 0 1 2.51,-2.4 h 4.83"
-       id="path151" />
+       id="path151"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="577.51001"
        y1="170.28999"
        x2="566.09998"
        y2="170.28999"
-       id="line151" />
+       id="line151"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 616,189.33 v 4.17 a 2.45,2.45 0 0 1 -2.5,2.4 H 609"
-       id="path152" />
+       id="path152"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 609,170.29 h 4.56 a 2.45,2.45 0 0 1 2.5,2.4 v 4.75"
-       id="path153" />
+       id="path153"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="566.09998"
        y1="195.89999"
        x2="556.07001"
        y2="195.89999"
-       id="line153" />
+       id="line153"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 544.67,195.9 h -14.86 a 2.46,2.46 0 0 1 -2.51,-2.4 v -4.17"
-       id="path154" />
+       id="path154"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <polyline
        class="cls-14" stroke-width="0.88px"
        points="577.51 195.9 587.54 195.9 598.92 195.9"
-       id="polyline154" />
+       id="polyline154"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="598.91998"
        y1="170.28999"
        x2="587.53998"
        y2="170.28999"
-       id="line154" />
+       id="line154"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="556.07001"
        y1="170.28999"
        x2="544.66998"
        y2="170.28999"
-       id="line155" />
+       id="line155"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <polygon
        class="cls-15" fill="#4a494a"
        points="610.41,194.83 597.69,194.83 593.31,190.37 593.31,190.02 588.58,194.83 575.86,194.83 571.48,190.37 571.48,190 566.74,194.83 554.01,194.83 549.64,190.37 549.64,190.02 544.9,194.83 532.18,194.83 527.8,190.37 527.8,176.65 532.74,171.63 545.47,171.63 549.84,176.09 549.84,176.44 554.57,171.63 567.3,171.63 571.67,176.09 571.67,176.46 576.42,171.63 589.15,171.63 593.52,176.09 593.52,176.44 598.25,171.63 610.98,171.63 615.35,176.09 615.35,189.81 "
@@ -1211,7 +1211,7 @@
     <polygon
        class="cls-16" stroke-width="1.29px"
        points="610.41,194.83 597.69,194.83 593.31,190.37 593.31,190.02 588.58,194.83 575.86,194.83 571.48,190.37 571.48,190 566.74,194.83 554.01,194.83 549.64,190.37 549.64,190.02 544.9,194.83 532.18,194.83 527.8,190.37 527.8,176.65 532.74,171.63 545.47,171.63 549.84,176.09 549.84,176.44 554.57,171.63 567.3,171.63 571.67,176.09 571.67,176.46 576.42,171.63 589.15,171.63 593.52,176.09 593.52,176.44 598.25,171.63 610.98,171.63 615.35,176.09 615.35,189.81 "
-       id="polygon156" />
+       id="polygon156"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="534.90997"
@@ -1243,51 +1243,51 @@
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 301.61,154.88 h 4.75 a 2.46,2.46 0 0 1 2.4,2.51 v 4.82"
-       id="path159" />
+       id="path159"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="308.76001"
        y1="205.08"
        x2="308.76001"
        y2="193.67999"
-       id="line159" />
+       id="line159"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 289.72,243.61 h -4.17 a 2.46,2.46 0 0 1 -2.4,-2.51 v -4.56"
-       id="path160" />
+       id="path160"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 308.76,236.54 v 4.56 a 2.46,2.46 0 0 1 -2.4,2.51 h -4.75"
-       id="path161" />
+       id="path161"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="283.14999"
        y1="193.67999"
        x2="283.14999"
        y2="183.64999"
-       id="line161" />
+       id="line161"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 283.15,172.24 v -14.85 a 2.46,2.46 0 0 1 2.4,-2.51 h 4.17"
-       id="path162" />
+       id="path162"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <polyline
        class="cls-14" stroke-width="0.88px"
        points="283.15 205.08 283.15 215.11 283.15 226.5"
-       id="polyline162" />
+       id="polyline162"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="308.76001"
        y1="226.5"
        x2="308.76001"
        y2="215.11"
-       id="line162" />
+       id="line162"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="308.76001"
        y1="183.64999"
        x2="308.76001"
        y2="172.24001"
-       id="line163" />
+       id="line163"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <polygon
        class="cls-15" fill="#4a494a"
        points="284.22,237.99 284.22,225.26 288.69,220.89 289.03,220.89 284.22,216.16 284.22,203.43 288.69,199.06 289.05,199.06 284.22,194.31 284.22,181.58 288.69,177.21 289.03,177.21 284.22,172.48 284.22,159.75 288.69,155.38 302.4,155.38 307.42,160.31 307.42,173.04 302.96,177.41 302.61,177.41 307.42,182.15 307.42,194.87 302.96,199.25 302.59,199.25 307.42,203.99 307.42,216.72 302.96,221.09 302.61,221.09 307.42,225.82 307.42,238.55 302.96,242.92 289.24,242.92 "
@@ -1295,7 +1295,7 @@
     <polygon
        class="cls-16" stroke-width="1.29px"
        points="284.22,237.99 284.22,225.26 288.69,220.89 289.03,220.89 284.22,216.16 284.22,203.43 288.69,199.06 289.05,199.06 284.22,194.31 284.22,181.58 288.69,177.21 289.03,177.21 284.22,172.48 284.22,159.75 288.69,155.38 302.4,155.38 307.42,160.31 307.42,173.04 302.96,177.41 302.61,177.41 307.42,182.15 307.42,194.87 302.96,199.25 302.59,199.25 307.42,203.99 307.42,216.72 302.96,221.09 302.61,221.09 307.42,225.82 307.42,238.55 302.96,242.92 289.24,242.92 "
-       id="polygon164" />
+       id="polygon164"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="292.20999"
@@ -1331,51 +1331,51 @@
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 635.42,154.88 h 4.76 a 2.45,2.45 0 0 1 2.39,2.51 v 4.82"
-       id="path167" />
+       id="path167"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="642.57001"
        y1="205.08"
        x2="642.57001"
        y2="193.67999"
-       id="line167" />
+       id="line167"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 623.53,243.61 h -4.17 A 2.45,2.45 0 0 1 617,241.1 v -4.56"
-       id="path168" />
+       id="path168"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 642.57,236.54 v 4.56 a 2.45,2.45 0 0 1 -2.39,2.51 h -4.76"
-       id="path169" />
+       id="path169"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="616.96997"
        y1="193.67999"
        x2="616.96997"
        y2="183.64999"
-       id="line169" />
+       id="line169"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-14" stroke-width="0.88px"
        d="m 617,172.24 v -14.85 a 2.45,2.45 0 0 1 2.39,-2.51 h 4.17"
-       id="path170" />
+       id="path170"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <polyline
        class="cls-14" stroke-width="0.88px"
        points="616.97 205.08 616.97 215.11 616.97 226.5"
-       id="polyline170" />
+       id="polyline170"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="642.57001"
        y1="226.5"
        x2="642.57001"
        y2="215.11"
-       id="line170" />
+       id="line170"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-14" stroke-width="0.88px"
        x1="642.57001"
        y1="183.64999"
        x2="642.57001"
        y2="172.24001"
-       id="line171" />
+       id="line171"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <polygon
        class="cls-15" fill="#4a494a"
        points="618.04,237.99 618.04,225.26 622.5,220.89 622.85,220.89 618.04,216.16 618.04,203.43 622.5,199.06 622.87,199.06 618.04,194.31 618.04,181.58 622.5,177.21 622.85,177.21 618.04,172.48 618.04,159.75 622.5,155.38 636.22,155.38 641.24,160.31 641.24,173.04 636.77,177.41 636.43,177.41 641.24,182.15 641.24,194.87 636.77,199.25 636.41,199.25 641.24,203.99 641.24,216.72 636.77,221.09 636.43,221.09 641.24,225.82 641.24,238.55 636.77,242.92 623.06,242.92 "
@@ -1383,7 +1383,7 @@
     <polygon
        class="cls-16" stroke-width="1.29px"
        points="618.04,237.99 618.04,225.26 622.5,220.89 622.85,220.89 618.04,216.16 618.04,203.43 622.5,199.06 622.87,199.06 618.04,194.31 618.04,181.58 622.5,177.21 622.85,177.21 618.04,172.48 618.04,159.75 622.5,155.38 636.22,155.38 641.24,160.31 641.24,173.04 636.77,177.41 636.43,177.41 641.24,182.15 641.24,194.87 636.77,199.25 636.41,199.25 641.24,203.99 641.24,216.72 636.77,221.09 636.43,221.09 641.24,225.82 641.24,238.55 636.77,242.92 623.06,242.92 "
-       id="polygon172" />
+       id="polygon172"  fill="none" stroke="#1d1d1b" stroke-linecap="round" stroke-linejoin="round"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="626.02002"
@@ -1434,11 +1434,11 @@
     <path
        class="cls-18" stroke-width="0.92px"
        d="m 415.67,187 v 7.61 a 1.24,1.24 0 0 1 -1.23,1.23 h -8.91 a 1.25,1.25 0 0 1 -1.25,-1.23 V 187"
-       id="path177" />
+       id="path177"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-18" stroke-width="0.92px"
        d="m 404.28,178.73 v -6.89 a 1.24,1.24 0 0 1 1.25,-1.23 h 8.91 a 1.23,1.23 0 0 1 1.23,1.23 v 6.89"
-       id="path178" />
+       id="path178"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="M 507.5,177.55 V 179 H 501 v -1.41 a 1.75,1.75 0 0 1 1.74,-1.75 h 3 a 1.74,1.74 0 0 1 1.76,1.71 z"
@@ -1457,11 +1457,11 @@
     <path
        class="cls-18" stroke-width="0.92px"
        d="m 510,187 v 7.61 a 1.24,1.24 0 0 1 -1.24,1.23 h -8.9 a 1.24,1.24 0 0 1 -1.25,-1.23 V 187"
-       id="path181" />
+       id="path181"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-18" stroke-width="0.92px"
        d="m 498.57,178.73 v -6.89 a 1.23,1.23 0 0 1 1.25,-1.23 h 8.9 a 1.24,1.24 0 0 1 1.24,1.23 v 6.89"
-       id="path182" />
+       id="path182"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 363.54,291.07 v 1.4 h -6.48 v -1.4 a 1.75,1.75 0 0 1 1.74,-1.76 h 3 a 1.75,1.75 0 0 1 1.74,1.76 z"
@@ -1480,11 +1480,11 @@
     <path
        class="cls-18" stroke-width="0.92px"
        d="m 366,300.55 v 7.6 a 1.24,1.24 0 0 1 -1.23,1.24 h -8.91 a 1.25,1.25 0 0 1 -1.25,-1.24 v -7.6"
-       id="path185" />
+       id="path185"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-18" stroke-width="0.92px"
        d="m 354.6,292.25 v -6.89 a 1.25,1.25 0 0 1 1.25,-1.24 h 8.91 a 1.24,1.24 0 0 1 1.23,1.24 v 6.89"
-       id="path186" />
+       id="path186"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 565.83,396.43 v 1.41 h -6.47 v -1.41 a 1.74,1.74 0 0 1 1.73,-1.75 h 3 a 1.74,1.74 0 0 1 1.74,1.75 z"
@@ -1503,11 +1503,11 @@
     <path
        class="cls-18" stroke-width="0.92px"
        d="m 568.29,405.91 v 7.61 a 1.24,1.24 0 0 1 -1.23,1.23 h -8.91 a 1.25,1.25 0 0 1 -1.25,-1.23 v -7.61"
-       id="path189" />
+       id="path189"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-18" stroke-width="0.92px"
        d="m 556.9,397.61 v -6.89 a 1.24,1.24 0 0 1 1.25,-1.23 h 8.91 a 1.24,1.24 0 0 1 1.23,1.23 v 6.89"
-       id="path190" />
+       id="path190"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 317.24,258.57 h -1.41 v -6.47 h 1.41 a 1.74,1.74 0 0 1 1.75,1.73 v 3 a 1.74,1.74 0 0 1 -1.75,1.74 z"
@@ -1526,11 +1526,11 @@
     <path
        class="cls-18" stroke-width="0.92px"
        d="m 307.75,261 h -7.6 a 1.23,1.23 0 0 1 -1.23,-1.23 v -8.91 a 1.24,1.24 0 0 1 1.23,-1.25 h 7.6"
-       id="path193" />
+       id="path193"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-18" stroke-width="0.92px"
        d="M 316.05,249.64 H 323 a 1.25,1.25 0 0 1 1.23,1.25 v 8.91 A 1.24,1.24 0 0 1 323,261 h -6.9"
-       id="path194" />
+       id="path194"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 519.5,177.87 v 0.95 h -4.38 v -0.95 a 1.18,1.18 0 0 1 1.18,-1.18 h 2 a 1.17,1.17 0 0 1 1.2,1.18 z"
@@ -1549,11 +1549,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 521.91,184.75 v 6.14 a 1,1 0 0 1 -1,1 h -7.2 a 1,1 0 0 1 -1,-1 v -6.14"
-       id="path197" />
+       id="path197"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 512.71,178 v -5.56 a 1,1 0 0 1 1,-1 h 7.2 a 1,1 0 0 1 1,1 V 178"
-       id="path198" />
+       id="path198"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 347.67,292.94 v 0.95 h -4.38 v -0.95 a 1.18,1.18 0 0 1 1.18,-1.18 h 2 a 1.17,1.17 0 0 1 1.2,1.18 z"
@@ -1572,11 +1572,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="M 350.08,299.82 V 306 a 1,1 0 0 1 -1,1 h -7.2 a 1,1 0 0 1 -1,-1 v -6.14"
-       id="path201" />
+       id="path201"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 340.88,293.11 v -5.56 a 1,1 0 0 1 1,-1 h 7.2 a 1,1 0 0 1 1,1 v 5.56"
-       id="path202" />
+       id="path202"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 403.27,374.05 v 1 h -4.58 v -1 a 1.24,1.24 0 0 1 1.23,-1.24 H 402 a 1.24,1.24 0 0 1 1.27,1.24 z"
@@ -1595,11 +1595,11 @@
     <path
        class="cls-21" stroke-width="0.51px"
        d="m 404.15,380.23 v 4.23 a 0.69,0.69 0 0 1 -0.69,0.68 h -4.95 a 0.69,0.69 0 0 1 -0.7,-0.68 v -4.23"
-       id="path205" />
+       id="path205"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-21" stroke-width="0.51px"
        d="m 397.81,375.61 v -3.83 a 0.69,0.69 0 0 1 0.7,-0.69 h 4.95 a 0.69,0.69 0 0 1 0.69,0.69 v 3.83"
-       id="path206" />
+       id="path206"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 452.77,374.05 v 1 h -4.59 v -1 a 1.24,1.24 0 0 1 1.23,-1.24 h 2.13 a 1.24,1.24 0 0 1 1.23,1.24 z"
@@ -1618,11 +1618,11 @@
     <path
        class="cls-21" stroke-width="0.51px"
        d="m 453.64,380.23 v 4.23 a 0.69,0.69 0 0 1 -0.69,0.68 H 448 a 0.69,0.69 0 0 1 -0.7,-0.68 v -4.23"
-       id="path209" />
+       id="path209"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-21" stroke-width="0.51px"
        d="m 447.3,375.61 v -3.83 a 0.69,0.69 0 0 1 0.7,-0.69 h 5 a 0.69,0.69 0 0 1 0.69,0.69 v 3.83"
-       id="path210" />
+       id="path210"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 463.16,374.05 v 1 h -4.59 v -1 a 1.24,1.24 0 0 1 1.23,-1.24 h 2.13 a 1.24,1.24 0 0 1 1.23,1.24 z"
@@ -1641,11 +1641,11 @@
     <path
        class="cls-21" stroke-width="0.51px"
        d="m 464,380.23 v 4.23 a 0.69,0.69 0 0 1 -0.68,0.68 h -5 a 0.68,0.68 0 0 1 -0.69,-0.68 v -4.23"
-       id="path213" />
+       id="path213"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-21" stroke-width="0.51px"
        d="m 457.7,375.61 v -3.83 a 0.69,0.69 0 0 1 0.69,-0.69 h 5 a 0.69,0.69 0 0 1 0.68,0.69 v 3.83"
-       id="path214" />
+       id="path214"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 473.55,374.05 v 1 H 469 v -1 a 1.24,1.24 0 0 1 1.23,-1.24 h 2.13 a 1.24,1.24 0 0 1 1.19,1.24 z"
@@ -1664,11 +1664,11 @@
     <path
        class="cls-21" stroke-width="0.51px"
        d="m 474.42,380.23 v 4.23 a 0.69,0.69 0 0 1 -0.68,0.68 h -5 a 0.69,0.69 0 0 1 -0.69,-0.68 v -4.23"
-       id="path217" />
+       id="path217"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-21" stroke-width="0.51px"
        d="m 468.09,375.61 v -3.83 a 0.69,0.69 0 0 1 0.69,-0.69 h 5 a 0.69,0.69 0 0 1 0.68,0.69 v 3.83"
-       id="path218" />
+       id="path218"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 554.41,688.55 v 1.67 h -8.77 v -1.67 a 2.23,2.23 0 0 1 2.35,-2.08 h 4.07 a 2.23,2.23 0 0 1 2.35,2.08 z"
@@ -1687,11 +1687,11 @@
     <path
        class="cls-22" stroke-width="0.92px"
        d="M 556.08,698.89 V 706 a 1.24,1.24 0 0 1 -1.31,1.15 H 545.3 A 1.25,1.25 0 0 1 544,706 v -7.08"
-       id="path221" />
+       id="path221"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-22" stroke-width="0.92px"
        d="m 544,691.16 v -6.42 a 1.25,1.25 0 0 1 1.32,-1.15 h 9.47 a 1.24,1.24 0 0 1 1.31,1.15 v 6.42"
-       id="path222" />
+       id="path222"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 577.67,685 v 2.56 H 564.85 V 685 a 3.32,3.32 0 0 1 3.44,-3.19 h 5.94 a 3.32,3.32 0 0 1 3.44,3.19 z"
@@ -1710,11 +1710,11 @@
     <path
        class="cls-23" stroke-width="1.53px"
        d="m 581.46,701.92 v 11.81 a 2.08,2.08 0 0 1 -2.19,1.92 H 563.5 a 2.09,2.09 0 0 1 -2.22,-1.92 v -11.81"
-       id="path225" />
+       id="path225"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-23" stroke-width="1.53px"
        d="m 561.28,689 v -10.7 a 2.09,2.09 0 0 1 2.22,-1.92 h 15.77 a 2.08,2.08 0 0 1 2.19,1.92 V 689"
-       id="path226" />
+       id="path226"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 492.18,688.55 v 1.67 h -8.77 v -1.67 a 2.23,2.23 0 0 1 2.35,-2.08 h 4.07 a 2.23,2.23 0 0 1 2.35,2.08 z"
@@ -1733,11 +1733,11 @@
     <path
        class="cls-22" stroke-width="0.92px"
        d="M 493.84,698.89 V 706 a 1.24,1.24 0 0 1 -1.3,1.15 h -9.47 A 1.25,1.25 0 0 1 481.74,706 v -7.08"
-       id="path229" />
+       id="path229"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-22" stroke-width="0.92px"
        d="m 481.74,691.16 v -6.42 a 1.25,1.25 0 0 1 1.33,-1.15 h 9.47 a 1.24,1.24 0 0 1 1.3,1.15 v 6.42"
-       id="path230" />
+       id="path230"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 353.82,679.85 h -1.67 v -8.76 h 1.67 a 2.23,2.23 0 0 1 2.08,2.35 v 4.06 a 2.23,2.23 0 0 1 -2.08,2.35 z"
@@ -1756,11 +1756,11 @@
     <path
        class="cls-22" stroke-width="0.92px"
        d="m 343.48,681.52 h -7.08 a 1.24,1.24 0 0 1 -1.15,-1.31 v -9.46 a 1.25,1.25 0 0 1 1.15,-1.33 h 7.08"
-       id="path233" />
+       id="path233"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-22" stroke-width="0.92px"
        d="m 351.21,669.42 h 6.42 a 1.25,1.25 0 0 1 1.15,1.33 v 9.46 a 1.24,1.24 0 0 1 -1.15,1.31 h -6.42"
-       id="path234" />
+       id="path234"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 345.56,613.06 h -1.48 v -6.83 h 1.48 a 1.83,1.83 0 0 1 1.84,1.83 v 3.17 a 1.83,1.83 0 0 1 -1.84,1.83 z"
@@ -1779,11 +1779,11 @@
     <path
        class="cls-24" stroke-width="0.76px"
        d="m 336.42,614.37 h -6.27 a 1,1 0 0 1 -1,-1 V 606 a 1,1 0 0 1 1,-1 h 6.27"
-       id="path237" />
+       id="path237"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-24" stroke-width="0.76px"
        d="m 343.25,604.93 h 5.68 a 1,1 0 0 1 1,1 v 7.38 a 1,1 0 0 1 -1,1 h -5.68"
-       id="path238" />
+       id="path238"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 351.89,664 h -1.13 v -5.23 h 1.13 a 1.41,1.41 0 0 1 1.41,1.4 v 2.43 a 1.41,1.41 0 0 1 -1.41,1.4 z"
@@ -1802,11 +1802,11 @@
     <path
        class="cls-24" stroke-width="0.76px"
        d="M 344.21,666.1 H 338 a 1,1 0 0 1 -1,-1 v -7.38 a 1,1 0 0 1 1,-1 h 6.26"
-       id="path241" />
+       id="path241"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-24" stroke-width="0.76px"
        d="m 351.05,656.65 h 5.68 a 1,1 0 0 1 1,1 v 7.38 a 1,1 0 0 1 -1,1 h -5.68"
-       id="path242" />
+       id="path242"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 366.81,684.63 v -1.35 H 373 v 1.35 a 1.67,1.67 0 0 1 -1.67,1.67 h -2.89 a 1.67,1.67 0 0 1 -1.63,-1.67 z"
@@ -1825,11 +1825,11 @@
     <path
        class="cls-25" stroke-width="0.91px"
        d="M 364.29,675.46 V 668 a 1.22,1.22 0 0 1 1.22,-1.21 h 8.81 a 1.23,1.23 0 0 1 1.24,1.21 v 7.48"
-       id="path245" />
+       id="path245"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-25" stroke-width="0.91px"
        d="m 375.56,683.62 v 6.78 a 1.23,1.23 0 0 1 -1.24,1.21 h -8.81 a 1.22,1.22 0 0 1 -1.22,-1.21 v -6.78"
-       id="path246" />
+       id="path246"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 345.34,646 h 1 v 4.57 h -1 a 1.23,1.23 0 0 1 -1.23,-1.23 v -2.12 a 1.23,1.23 0 0 1 1.23,-1.22 z"
@@ -1848,11 +1848,11 @@
     <path
        class="cls-26" stroke-width="0.67px"
        d="m 352.06,644.16 h 5.48 a 0.9,0.9 0 0 1 0.89,0.9 v 6.46 a 0.89,0.89 0 0 1 -0.89,0.9 h -5.48"
-       id="path249" />
+       id="path249"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-26" stroke-width="0.67px"
        d="m 346.08,652.42 h -5 a 0.89,0.89 0 0 1 -0.89,-0.9 v -6.46 a 0.9,0.9 0 0 1 0.89,-0.9 h 5"
-       id="path250" />
+       id="path250"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 432.56,732.51 h 1.33 v 6.16 h -1.33 A 1.65,1.65 0 0 1 430.9,737 v -2.86 a 1.65,1.65 0 0 1 1.66,-1.63 z"
@@ -1871,11 +1871,11 @@
     <path
        class="cls-27" stroke-width="0.9px"
        d="M 441.62,730 H 449 a 1.2,1.2 0 0 1 1.19,1.21 v 8.71 a 1.21,1.21 0 0 1 -1.19,1.22 h -7.4"
-       id="path253" />
+       id="path253"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-27" stroke-width="0.9px"
        d="m 433.56,741.16 h -6.7 a 1.21,1.21 0 0 1 -1.2,-1.22 v -8.71 a 1.21,1.21 0 0 1 1.2,-1.21 h 6.7"
-       id="path254" />
+       id="path254"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 460.9,732.51 h 1.33 v 6.16 h -1.33 a 1.65,1.65 0 0 1 -1.66,-1.65 v -2.86 a 1.65,1.65 0 0 1 1.66,-1.65 z"
@@ -1894,11 +1894,11 @@
     <path
        class="cls-27" stroke-width="0.9px"
        d="m 470,730 h 7.39 a 1.21,1.21 0 0 1 1.2,1.21 v 8.71 a 1.21,1.21 0 0 1 -1.2,1.22 H 470"
-       id="path257" />
+       id="path257"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-27" stroke-width="0.9px"
        d="m 461.89,741.16 h -6.7 A 1.21,1.21 0 0 1 454,739.94 v -8.71 a 1.2,1.2 0 0 1 1.19,-1.21 h 6.7"
-       id="path258" />
+       id="path258"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 597.09,803.6 h 1 v 4.4 h -1 a 1.19,1.19 0 0 1 -1.18,-1.19 v -2.05 a 1.18,1.18 0 0 1 1.18,-1.16 z"
@@ -1917,11 +1917,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 603.59,801.81 h 5.3 a 0.87,0.87 0 0 1 0.86,0.87 v 6.24 a 0.87,0.87 0 0 1 -0.86,0.88 h -5.3"
-       id="path261" />
+       id="path261"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="M 597.81,809.8 H 593 a 0.86,0.86 0 0 1 -0.85,-0.88 v -6.24 a 0.86,0.86 0 0 1 0.85,-0.87 h 4.81"
-       id="path262" />
+       id="path262"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 620.14,803.6 h 1 v 4.4 h -1 a 1.19,1.19 0 0 1 -1.19,-1.19 v -2.05 a 1.18,1.18 0 0 1 1.19,-1.16 z"
@@ -1940,11 +1940,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 626.63,801.81 h 5.3 a 0.87,0.87 0 0 1 0.86,0.87 v 6.24 a 0.87,0.87 0 0 1 -0.86,0.88 h -5.3"
-       id="path265" />
+       id="path265"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 620.85,809.8 h -4.8 a 0.86,0.86 0 0 1 -0.86,-0.88 v -6.24 a 0.86,0.86 0 0 1 0.86,-0.87 h 4.8"
-       id="path266" />
+       id="path266"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 597.73,847.18 h 0.95 v 4.42 h -0.95 a 1.18,1.18 0 0 1 -1.19,-1.18 v -2 a 1.19,1.19 0 0 1 1.19,-1.24 z"
@@ -1963,11 +1963,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 604.22,845.4 h 5.3 a 0.87,0.87 0 0 1 0.86,0.86 v 6.25 a 0.86,0.86 0 0 1 -0.86,0.87 h -5.3"
-       id="path269" />
+       id="path269"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 598.44,853.38 h -4.8 a 0.86,0.86 0 0 1 -0.86,-0.87 v -6.25 a 0.86,0.86 0 0 1 0.86,-0.86 h 4.8"
-       id="path270" />
+       id="path270"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 335.11,336.4 h 0.95 v 4.41 h -0.95 a 1.18,1.18 0 0 1 -1.19,-1.18 v -2.05 a 1.18,1.18 0 0 1 1.19,-1.18 z"
@@ -1986,11 +1986,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 341.6,334.61 h 5.3 a 0.87,0.87 0 0 1 0.86,0.87 v 6.24 a 0.87,0.87 0 0 1 -0.86,0.88 h -5.3"
-       id="path273" />
+       id="path273"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="M 335.82,342.6 H 331 a 0.87,0.87 0 0 1 -0.86,-0.88 v -6.24 a 0.87,0.87 0 0 1 0.86,-0.87 h 4.8"
-       id="path274" />
+       id="path274"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 562.5,439.6 h 1 v 4.4 h -1 a 1.19,1.19 0 0 1 -1.19,-1.19 v -2 a 1.19,1.19 0 0 1 1.19,-1.21 z"
@@ -2009,11 +2009,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 569,437.82 h 5.3 a 0.86,0.86 0 0 1 0.86,0.86 v 6.25 a 0.86,0.86 0 0 1 -0.86,0.87 H 569"
-       id="path277" />
+       id="path277"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 563.21,445.8 h -4.8 a 0.87,0.87 0 0 1 -0.86,-0.87 v -6.25 a 0.87,0.87 0 0 1 0.86,-0.86 h 4.8"
-       id="path278" />
+       id="path278"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 562.5,450.57 h 1 V 455 h -1 a 1.18,1.18 0 0 1 -1.19,-1.18 v -2.05 a 1.18,1.18 0 0 1 1.19,-1.2 z"
@@ -2032,11 +2032,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 569,448.78 h 5.3 a 0.86,0.86 0 0 1 0.86,0.87 v 6.24 a 0.86,0.86 0 0 1 -0.86,0.88 H 569"
-       id="path281" />
+       id="path281"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 563.21,456.77 h -4.8 a 0.87,0.87 0 0 1 -0.86,-0.88 v -6.24 a 0.87,0.87 0 0 1 0.86,-0.87 h 4.8"
-       id="path282" />
+       id="path282"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 562.5,490.56 h 1 V 495 h -1 a 1.19,1.19 0 0 1 -1.19,-1.19 v -2.05 a 1.18,1.18 0 0 1 1.19,-1.2 z"
@@ -2055,11 +2055,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 569,488.77 h 5.3 a 0.86,0.86 0 0 1 0.86,0.87 v 6.24 a 0.86,0.86 0 0 1 -0.86,0.88 H 569"
-       id="path285" />
+       id="path285"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 563.21,496.76 h -4.8 a 0.87,0.87 0 0 1 -0.86,-0.88 v -6.24 a 0.87,0.87 0 0 1 0.86,-0.87 h 4.8"
-       id="path286" />
+       id="path286"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 562.5,501.52 h 1 v 4.42 h -1 a 1.18,1.18 0 0 1 -1.19,-1.18 v -2.05 a 1.19,1.19 0 0 1 1.19,-1.19 z"
@@ -2078,11 +2078,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 569,499.74 h 5.3 a 0.86,0.86 0 0 1 0.86,0.86 v 6.25 a 0.86,0.86 0 0 1 -0.86,0.87 H 569"
-       id="path289" />
+       id="path289"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 563.21,507.72 h -4.8 a 0.86,0.86 0 0 1 -0.86,-0.87 v -6.25 a 0.87,0.87 0 0 1 0.86,-0.86 h 4.8"
-       id="path290" />
+       id="path290"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 562.5,512.65 h 1 v 4.42 h -1 a 1.19,1.19 0 0 1 -1.19,-1.19 v -2 a 1.18,1.18 0 0 1 1.19,-1.23 z"
@@ -2101,11 +2101,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 569,510.87 h 5.3 a 0.86,0.86 0 0 1 0.86,0.86 V 518 a 0.86,0.86 0 0 1 -0.86,0.88 H 569"
-       id="path293" />
+       id="path293"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 563.21,518.85 h -4.8 a 0.87,0.87 0 0 1 -0.86,-0.88 v -6.24 a 0.87,0.87 0 0 1 0.86,-0.86 h 4.8"
-       id="path294" />
+       id="path294"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 562.5,523.62 h 1 V 528 h -1 a 1.18,1.18 0 0 1 -1.19,-1.18 v -2.02 a 1.18,1.18 0 0 1 1.19,-1.18 z"
@@ -2124,11 +2124,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 569,521.83 h 5.3 a 0.86,0.86 0 0 1 0.86,0.87 v 6.24 a 0.86,0.86 0 0 1 -0.86,0.88 H 569"
-       id="path297" />
+       id="path297"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 563.21,529.82 h -4.8 a 0.87,0.87 0 0 1 -0.86,-0.88 v -6.24 a 0.87,0.87 0 0 1 0.86,-0.87 h 4.8"
-       id="path298" />
+       id="path298"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 562.5,534.42 h 1 v 4.42 h -1 a 1.19,1.19 0 0 1 -1.19,-1.19 v -2 a 1.18,1.18 0 0 1 1.19,-1.23 z"
@@ -2147,11 +2147,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 569,532.64 h 5.3 a 0.86,0.86 0 0 1 0.86,0.86 v 6.24 a 0.86,0.86 0 0 1 -0.86,0.88 H 569"
-       id="path301" />
+       id="path301"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 563.21,540.62 h -4.8 a 0.87,0.87 0 0 1 -0.86,-0.88 v -6.24 a 0.87,0.87 0 0 1 0.86,-0.86 h 4.8"
-       id="path302" />
+       id="path302"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 348.84,157.44 h 1 v 4.42 h -1 a 1.18,1.18 0 0 1 -1.19,-1.18 v -2.05 a 1.19,1.19 0 0 1 1.19,-1.19 z"
@@ -2170,11 +2170,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 355.33,155.66 h 5.3 a 0.86,0.86 0 0 1 0.86,0.86 v 6.25 a 0.86,0.86 0 0 1 -0.86,0.87 h -5.3"
-       id="path305" />
+       id="path305"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 349.55,163.64 h -4.8 a 0.87,0.87 0 0 1 -0.86,-0.87 v -6.25 a 0.87,0.87 0 0 1 0.86,-0.86 h 4.8"
-       id="path306" />
+       id="path306"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 369.84,157.44 h 1 v 4.42 h -1 a 1.18,1.18 0 0 1 -1.19,-1.18 v -2.05 a 1.19,1.19 0 0 1 1.19,-1.19 z"
@@ -2193,11 +2193,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 376.33,155.66 h 5.3 a 0.87,0.87 0 0 1 0.86,0.86 v 6.25 a 0.87,0.87 0 0 1 -0.86,0.87 h -5.3"
-       id="path309" />
+       id="path309"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 370.55,163.64 h -4.8 a 0.86,0.86 0 0 1 -0.86,-0.87 v -6.25 a 0.86,0.86 0 0 1 0.86,-0.86 h 4.8"
-       id="path310" />
+       id="path310"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 545.73,157.44 h 0.95 v 4.42 h -0.95 a 1.18,1.18 0 0 1 -1.19,-1.18 v -2.05 a 1.19,1.19 0 0 1 1.19,-1.19 z"
@@ -2216,11 +2216,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 552.22,155.66 h 5.3 a 0.87,0.87 0 0 1 0.86,0.86 v 6.25 a 0.87,0.87 0 0 1 -0.86,0.87 h -5.3"
-       id="path313" />
+       id="path313"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 546.44,163.64 h -4.81 a 0.86,0.86 0 0 1 -0.85,-0.87 v -6.25 a 0.86,0.86 0 0 1 0.85,-0.86 h 4.81"
-       id="path314" />
+       id="path314"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 566.72,157.44 h 0.95 v 4.42 h -0.95 a 1.18,1.18 0 0 1 -1.19,-1.18 v -2.05 a 1.19,1.19 0 0 1 1.19,-1.19 z"
@@ -2239,11 +2239,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 573.22,155.66 h 5.29 a 0.86,0.86 0 0 1 0.86,0.86 v 6.25 a 0.86,0.86 0 0 1 -0.86,0.87 h -5.29"
-       id="path317" />
+       id="path317"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 567.43,163.64 h -4.8 a 0.87,0.87 0 0 1 -0.86,-0.87 v -6.25 a 0.87,0.87 0 0 1 0.86,-0.86 h 4.8"
-       id="path318" />
+       id="path318"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 597.73,864.12 h 0.95 v 4.42 h -0.95 a 1.18,1.18 0 0 1 -1.19,-1.18 v -2.05 a 1.19,1.19 0 0 1 1.19,-1.19 z"
@@ -2262,11 +2262,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 604.22,862.34 h 5.3 a 0.87,0.87 0 0 1 0.86,0.86 v 6.25 a 0.86,0.86 0 0 1 -0.86,0.87 h -5.3"
-       id="path321" />
+       id="path321"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 598.44,870.32 h -4.8 a 0.86,0.86 0 0 1 -0.86,-0.87 v -6.25 a 0.86,0.86 0 0 1 0.86,-0.86 h 4.8"
-       id="path322" />
+       id="path322"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 622.43,847.18 h 1 v 4.42 h -1 a 1.18,1.18 0 0 1 -1.19,-1.18 v -2 a 1.19,1.19 0 0 1 1.19,-1.24 z"
@@ -2285,11 +2285,11 @@
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 628.92,845.4 h 5.3 a 0.86,0.86 0 0 1 0.86,0.86 v 6.25 a 0.86,0.86 0 0 1 -0.86,0.87 h -5.3"
-       id="path325" />
+       id="path325"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-28" stroke-width="0.64px"
        d="m 623.14,853.38 h -4.8 a 0.86,0.86 0 0 1 -0.86,-0.87 v -6.25 a 0.87,0.87 0 0 1 0.86,-0.86 h 4.8"
-       id="path326" />
+       id="path326"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 432.56,752.45 h 1.33 v 6.16 h -1.33 A 1.65,1.65 0 0 1 430.9,757 v -2.9 a 1.65,1.65 0 0 1 1.66,-1.65 z"
@@ -2308,11 +2308,11 @@
     <path
        class="cls-27" stroke-width="0.9px"
        d="M 441.62,750 H 449 a 1.2,1.2 0 0 1 1.19,1.21 v 8.71 A 1.21,1.21 0 0 1 449,761.1 h -7.4"
-       id="path329" />
+       id="path329"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-27" stroke-width="0.9px"
        d="m 433.56,761.1 h -6.7 a 1.21,1.21 0 0 1 -1.2,-1.22 v -8.71 a 1.21,1.21 0 0 1 1.2,-1.21 h 6.7"
-       id="path330" />
+       id="path330"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 460.9,752.45 h 1.33 v 6.16 h -1.33 a 1.65,1.65 0 0 1 -1.66,-1.65 v -2.86 a 1.65,1.65 0 0 1 1.66,-1.65 z"
@@ -2331,11 +2331,11 @@
     <path
        class="cls-27" stroke-width="0.9px"
        d="m 470,750 h 7.39 a 1.21,1.21 0 0 1 1.2,1.21 v 8.71 a 1.21,1.21 0 0 1 -1.2,1.22 H 470"
-       id="path333" />
+       id="path333"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-27" stroke-width="0.9px"
        d="m 461.89,761.1 h -6.7 A 1.21,1.21 0 0 1 454,759.88 v -8.71 a 1.2,1.2 0 0 1 1.19,-1.21 h 6.7"
-       id="path334" />
+       id="path334"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 432.56,772.39 h 1.33 v 6.16 h -1.33 A 1.65,1.65 0 0 1 430.9,776.9 V 774 a 1.65,1.65 0 0 1 1.66,-1.61 z"
@@ -2354,11 +2354,11 @@
     <path
        class="cls-27" stroke-width="0.9px"
        d="M 441.62,769.9 H 449 a 1.21,1.21 0 0 1 1.19,1.21 v 8.71 A 1.21,1.21 0 0 1 449,781 h -7.4"
-       id="path337" />
+       id="path337"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-27" stroke-width="0.9px"
        d="m 433.56,781 h -6.7 a 1.21,1.21 0 0 1 -1.2,-1.22 v -8.71 a 1.21,1.21 0 0 1 1.2,-1.21 h 6.7"
-       id="path338" />
+       id="path338"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 460.9,772.39 h 1.33 v 6.16 h -1.33 a 1.65,1.65 0 0 1 -1.66,-1.65 V 774 a 1.65,1.65 0 0 1 1.66,-1.61 z"
@@ -2377,11 +2377,11 @@
     <path
        class="cls-27" stroke-width="0.9px"
        d="m 470,769.9 h 7.39 a 1.21,1.21 0 0 1 1.2,1.21 v 8.71 a 1.21,1.21 0 0 1 -1.2,1.22 H 470"
-       id="path341" />
+       id="path341"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-27" stroke-width="0.9px"
        d="m 461.89,781 h -6.7 A 1.21,1.21 0 0 1 454,779.78 v -8.71 a 1.21,1.21 0 0 1 1.19,-1.21 h 6.7"
-       id="path342" />
+       id="path342"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 381.7,684.63 v -1.35 h 6.24 v 1.35 a 1.67,1.67 0 0 1 -1.67,1.67 h -2.89 a 1.68,1.68 0 0 1 -1.68,-1.67 z"
@@ -2400,11 +2400,11 @@
     <path
        class="cls-25" stroke-width="0.91px"
        d="M 379.19,675.46 V 668 a 1.22,1.22 0 0 1 1.22,-1.21 h 8.81 a 1.23,1.23 0 0 1 1.24,1.21 v 7.48"
-       id="path345" />
+       id="path345"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-25" stroke-width="0.91px"
        d="m 390.46,683.62 v 6.78 a 1.23,1.23 0 0 1 -1.24,1.21 h -8.81 a 1.22,1.22 0 0 1 -1.22,-1.21 v -6.78"
-       id="path346" />
+       id="path346"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 396.6,684.63 v -1.35 h 6.24 v 1.35 a 1.68,1.68 0 0 1 -1.68,1.67 h -2.89 a 1.67,1.67 0 0 1 -1.67,-1.67 z"
@@ -2423,11 +2423,11 @@
     <path
        class="cls-25" stroke-width="0.91px"
        d="M 394.08,675.46 V 668 a 1.22,1.22 0 0 1 1.22,-1.21 h 8.82 a 1.23,1.23 0 0 1 1.23,1.21 v 7.48"
-       id="path349" />
+       id="path349"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-25" stroke-width="0.91px"
        d="m 405.35,683.62 v 6.78 a 1.23,1.23 0 0 1 -1.23,1.21 h -8.82 a 1.22,1.22 0 0 1 -1.22,-1.21 v -6.78"
-       id="path350" />
+       id="path350"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 411.5,684.63 v -1.35 h 6.23 v 1.35 a 1.67,1.67 0 0 1 -1.67,1.67 h -2.89 a 1.67,1.67 0 0 1 -1.67,-1.67 z"
@@ -2446,11 +2446,11 @@
     <path
        class="cls-25" stroke-width="0.91px"
        d="M 409,675.46 V 668 a 1.22,1.22 0 0 1 1.22,-1.21 H 419 a 1.23,1.23 0 0 1 1.24,1.21 v 7.48"
-       id="path353" />
+       id="path353"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-25" stroke-width="0.91px"
        d="m 420.25,683.62 v 6.78 a 1.23,1.23 0 0 1 -1.24,1.21 H 410.2 A 1.22,1.22 0 0 1 409,690.4 v -6.78"
-       id="path354" />
+       id="path354"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 312.31,651.94 v 1.67 h -8.76 v -1.67 a 2.23,2.23 0 0 1 2.35,-2.08 h 4.1 a 2.23,2.23 0 0 1 2.31,2.08 z"
@@ -2469,11 +2469,11 @@
     <path
        class="cls-22" stroke-width="0.92px"
        d="m 314,662.28 v 7.08 a 1.24,1.24 0 0 1 -1.31,1.15 h -9.46 a 1.25,1.25 0 0 1 -1.33,-1.15 v -7.08"
-       id="path357" />
+       id="path357"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-22" stroke-width="0.92px"
        d="m 301.88,654.55 v -6.42 a 1.25,1.25 0 0 1 1.33,-1.15 h 9.46 a 1.24,1.24 0 0 1 1.31,1.15 v 6.42"
-       id="path358" />
+       id="path358"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="M 296.45,653.87 V 655 h -5.23 v -1.13 a 1.41,1.41 0 0 1 1.41,-1.41 h 2.42 a 1.41,1.41 0 0 1 1.4,1.41 z"
@@ -2492,11 +2492,11 @@
     <path
        class="cls-24" stroke-width="0.76px"
        d="m 298.56,661.55 v 6.26 a 1,1 0 0 1 -1,1 h -7.39 a 1,1 0 0 1 -1,-1 v -6.26"
-       id="path361" />
+       id="path361"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-24" stroke-width="0.76px"
        d="M 289.12,654.71 V 649 a 1,1 0 0 1 1,-1 h 7.39 a 1,1 0 0 1 1,1 v 5.68"
-       id="path362" />
+       id="path362"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 330.13,349.86 h 1.41 v 6.47 h -1.41 a 1.74,1.74 0 0 1 -1.75,-1.73 v -3 a 1.74,1.74 0 0 1 1.75,-1.74 z"
@@ -2515,11 +2515,11 @@
     <path
        class="cls-18" stroke-width="0.92px"
        d="m 339.61,347.4 h 7.6 a 1.24,1.24 0 0 1 1.24,1.23 v 8.91 a 1.24,1.24 0 0 1 -1.24,1.25 h -7.6"
-       id="path365" />
+       id="path365"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-18" stroke-width="0.92px"
        d="m 331.31,358.79 h -6.89 a 1.24,1.24 0 0 1 -1.24,-1.25 v -8.91 a 1.24,1.24 0 0 1 1.24,-1.23 h 6.89"
-       id="path366" />
+       id="path366"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 332,365.72 h 1 v 4.38 h -1 a 1.17,1.17 0 0 1 -1.18,-1.17 v -2 a 1.18,1.18 0 0 1 1.18,-1.21 z"
@@ -2538,11 +2538,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="M 338.88,363.31 H 345 a 1,1 0 0 1 1,1 v 7.19 a 1,1 0 0 1 -1,1 h -6.15"
-       id="path369" />
+       id="path369"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 332.18,372.51 h -5.57 a 1,1 0 0 1 -1,-1 v -7.19 a 1,1 0 0 1 1,-1 h 5.57"
-       id="path370" />
+       id="path370"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 501.1,583 h 0.95 v 4.38 h -0.95 a 1.18,1.18 0 0 1 -1.19,-1.17 v -2 A 1.18,1.18 0 0 1 501.1,583 Z"
@@ -2561,11 +2561,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 508,580.58 h 6.14 a 1,1 0 0 1 1,1 v 7.19 a 1,1 0 0 1 -1,1 H 508"
-       id="path373" />
+       id="path373"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 501.27,589.78 h -5.57 a 1,1 0 0 1 -1,-1 v -7.19 a 1,1 0 0 1 1,-1 h 5.57"
-       id="path374" />
+       id="path374"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 460.57,590.79 v 1.13 h -6.07 v -1.13 a 1.53,1.53 0 0 1 1.63,-1.4 h 2.81 a 1.53,1.53 0 0 1 1.63,1.4 z"
@@ -2584,11 +2584,11 @@
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 462.14,598 v 5.25 a 0.94,0.94 0 0 1 -1,0.85 h -7.2 a 1,1 0 0 1 -1,-0.85 V 598"
-       id="path377" />
+       id="path377"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 452.93,592.25 v -4.76 a 1,1 0 0 1 1,-0.85 h 7.2 a 0.94,0.94 0 0 1 1,0.85 v 4.76"
-       id="path378" />
+       id="path378"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 472.32,590.79 v 1.13 h -6.06 v -1.13 a 1.52,1.52 0 0 1 1.62,-1.4 h 2.82 a 1.52,1.52 0 0 1 1.62,1.4 z"
@@ -2607,11 +2607,11 @@
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 473.89,598 v 5.25 a 0.94,0.94 0 0 1 -1,0.85 h -7.2 a 1,1 0 0 1 -1,-0.85 V 598"
-       id="path381" />
+       id="path381"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 464.69,592.25 v -4.76 a 1,1 0 0 1 1,-0.85 h 7.2 a 0.94,0.94 0 0 1 1,0.85 v 4.76"
-       id="path382" />
+       id="path382"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="M 416.64,376.86 V 378 h -6.07 v -1.13 a 1.53,1.53 0 0 1 1.63,-1.4 h 2.8 a 1.53,1.53 0 0 1 1.64,1.39 z"
@@ -2630,11 +2630,11 @@
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 418.21,384.05 v 5.26 a 0.94,0.94 0 0 1 -1,0.85 H 410 a 1,1 0 0 1 -1,-0.85 v -5.26"
-       id="path385" />
+       id="path385"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 409,378.32 v -4.76 a 0.94,0.94 0 0 1 1,-0.85 h 7.2 a 0.94,0.94 0 0 1 1,0.85 v 4.76"
-       id="path386" />
+       id="path386"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="M 443,376.86 V 378 h -6.06 v -1.13 a 1.52,1.52 0 0 1 1.63,-1.4 h 2.81 a 1.52,1.52 0 0 1 1.62,1.39 z"
@@ -2653,11 +2653,11 @@
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 444.56,384.05 v 5.26 a 0.94,0.94 0 0 1 -1,0.85 h -7.2 a 1,1 0 0 1 -1,-0.85 v -5.26"
-       id="path389" />
+       id="path389"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 435.36,378.32 v -4.76 a 0.94,0.94 0 0 1 1,-0.85 h 7.2 a 0.93,0.93 0 0 1 1,0.85 v 4.76"
-       id="path390" />
+       id="path390"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 536.54,590.27 h -1.13 v -5.5 h 1.13 a 1.44,1.44 0 0 1 1.4,1.48 v 2.55 a 1.43,1.43 0 0 1 -1.4,1.47 z"
@@ -2706,19 +2706,19 @@
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 523.25,585.29 v -1.76 a 0.94,0.94 0 0 1 0.85,-1 h 5.24"
-       id="path397" />
+       id="path397"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 523.25,602.54 v 1.88 a 0.92,0.92 0 0 0 0.85,1 h 5.24"
-       id="path398" />
+       id="path398"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 540.7,602.54 v 1.88 a 0.93,0.93 0 0 1 -0.85,1 h -4.78"
-       id="path399" />
+       id="path399"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 535.07,582.51 h 4.78 a 1,1 0 0 1 0.85,1 v 1.76"
-       id="path400" />
+       id="path400"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 513.74,602.81 h -1.81 v -9.74 h 1.81 a 2.45,2.45 0 0 1 2.25,2.61 v 4.52 a 2.45,2.45 0 0 1 -2.25,2.61 z"
@@ -2737,11 +2737,11 @@
     <path
        class="cls-29" stroke-width="0.69px"
        d="m 502.17,605.34 h -8.45 a 1.51,1.51 0 0 1 -1.37,-1.6 v -11.57 a 1.52,1.52 0 0 1 1.37,-1.63 h 8.45"
-       id="path403" />
+       id="path403"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-29" stroke-width="0.69px"
        d="M 511.39,590.54 H 519 a 1.52,1.52 0 0 1 1.37,1.63 v 11.57 a 1.51,1.51 0 0 1 -1.37,1.6 h -7.65"
-       id="path404" />
+       id="path404"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 304.44,299.9 v 1 h -4.38 v -1 a 1.18,1.18 0 0 1 1.18,-1.19 h 2 a 1.18,1.18 0 0 1 1.2,1.19 z"
@@ -2760,11 +2760,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 306.85,306.77 v 6.15 a 1,1 0 0 1 -1,1 h -7.2 a 1,1 0 0 1 -1,-1 v -6.15"
-       id="path407" />
+       id="path407"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 297.65,300.07 v -5.57 a 1,1 0 0 1 1,-1 h 7.2 a 1,1 0 0 1 1,1 v 5.57"
-       id="path408" />
+       id="path408"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 611.19,252.19 h -1 v -4.38 h 1 a 1.18,1.18 0 0 1 1.18,1.17 v 2 a 1.18,1.18 0 0 1 -1.18,1.21 z"
@@ -2783,11 +2783,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 604.31,254.6 h -6.15 a 1,1 0 0 1 -1,-1 v -7.19 a 1,1 0 0 1 1,-1 h 6.15"
-       id="path411" />
+       id="path411"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 611,245.4 h 5.57 a 1,1 0 0 1 1,1 v 7.19 a 1,1 0 0 1 -1,1 H 611"
-       id="path412" />
+       id="path412"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 486.26,190.31 v 0.84 h -4.37 v -0.84 a 1.12,1.12 0 0 1 1.17,-1.05 h 2 a 1.11,1.11 0 0 1 1.2,1.05 z"
@@ -2806,11 +2806,11 @@
     <path
        class="cls-30" stroke-width="0.7px"
        d="m 488.68,196.41 v 5.44 a 1,1 0 0 1 -1,0.88 h -7.19 a 1,1 0 0 1 -1,-0.88 v -5.44"
-       id="path415" />
+       id="path415"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-30" stroke-width="0.7px"
        d="m 479.48,190.47 v -4.94 a 1,1 0 0 1 1,-0.88 h 7.19 a 1,1 0 0 1 1,0.88 v 4.94"
-       id="path416" />
+       id="path416"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 470.47,190.31 v 0.84 h -4.38 v -0.84 a 1.12,1.12 0 0 1 1.17,-1.05 h 2 a 1.12,1.12 0 0 1 1.21,1.05 z"
@@ -2829,11 +2829,11 @@
     <path
        class="cls-30" stroke-width="0.7px"
        d="m 472.88,196.41 v 5.44 a 1,1 0 0 1 -1,0.88 h -7.19 a 1,1 0 0 1 -1,-0.88 v -5.44"
-       id="path419" />
+       id="path419"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-30" stroke-width="0.7px"
        d="m 463.68,190.47 v -4.94 a 1,1 0 0 1 1,-0.88 h 7.19 a 1,1 0 0 1 1,0.88 v 4.94"
-       id="path420" />
+       id="path420"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 458.69,190.31 v 0.84 h -4.38 v -0.84 a 1.12,1.12 0 0 1 1.17,-1.05 h 2 a 1.12,1.12 0 0 1 1.21,1.05 z"
@@ -2852,11 +2852,11 @@
     <path
        class="cls-30" stroke-width="0.7px"
        d="m 461.1,196.41 v 5.44 a 1,1 0 0 1 -1,0.88 h -7.19 a 1,1 0 0 1 -1,-0.88 v -5.44"
-       id="path423" />
+       id="path423"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-30" stroke-width="0.7px"
        d="m 451.9,190.47 v -4.94 a 1,1 0 0 1 1,-0.88 h 7.19 a 1,1 0 0 1 1,0.88 v 4.94"
-       id="path424" />
+       id="path424"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 440.4,190.31 v 0.84 H 436 v -0.84 a 1.12,1.12 0 0 1 1.18,-1.05 h 2 a 1.12,1.12 0 0 1 1.22,1.05 z"
@@ -2875,11 +2875,11 @@
     <path
        class="cls-30" stroke-width="0.7px"
        d="m 442.81,196.41 v 5.44 a 1,1 0 0 1 -1,0.88 h -7.2 a 1,1 0 0 1 -1,-0.88 v -5.44"
-       id="path427" />
+       id="path427"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-30" stroke-width="0.7px"
        d="m 433.61,190.47 v -4.94 a 1,1 0 0 1 1,-0.88 h 7.2 a 1,1 0 0 1 1,0.88 v 4.94"
-       id="path428" />
+       id="path428"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-31" fill="#b9b29c"
        x="335.17999"
@@ -3275,11 +3275,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 478.52,255.46 h -6.14 a 1,1 0 0 1 -1,-1 v -7.2 a 1,1 0 0 1 1,-1 h 6.14"
-       id="path479" />
+       id="path479"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 485.23,246.25 h 5.56 a 1,1 0 0 1 1,1 v 7.2 a 1,1 0 0 1 -1,1 h -5.56"
-       id="path480" />
+       id="path480"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-31" fill="#b9b29c"
        x="494.09"
@@ -3630,11 +3630,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 576.66,272.65 h -8.47 a 1.81,1.81 0 0 0 -1.8,1.8 v 14.23 a 1.8,1.8 0 0 0 1.8,1.79 h 8.6"
-       id="path529" />
+       id="path529"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 591.3,272.65 h 8.48 a 1.8,1.8 0 0 1 1.79,1.8 v 14.23 a 1.79,1.79 0 0 1 -1.79,1.79 h -8.6"
-       id="path530" />
+       id="path530"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="574.17999"
@@ -3673,11 +3673,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 573,310.92 h -1.9 V 304 a 1.54,1.54 0 0 1 1.55,-1.54 h 7.16"
-       id="path534" />
+       id="path534"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 596.45,310.92 h 1.9 V 304 a 1.54,1.54 0 0 0 -1.55,-1.54 h -7.16"
-       id="path535" />
+       id="path535"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="574.17999"
@@ -3716,11 +3716,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 573,376.53 h -1.9 v -6.93 a 1.54,1.54 0 0 1 1.55,-1.54 h 7.16"
-       id="path539" />
+       id="path539"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 596.45,376.53 h 1.9 v -6.93 a 1.54,1.54 0 0 0 -1.55,-1.54 h -7.16"
-       id="path540" />
+       id="path540"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="582.09003"
@@ -3735,7 +3735,7 @@
        width="6.4299998"
        height="9.3100004"
        rx="1.22"
-       id="rect541" />
+       id="rect541"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="590.73999"
@@ -3750,7 +3750,7 @@
        width="6.4299998"
        height="9.3100004"
        rx="1.22"
-       id="rect543" />
+       id="rect543"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="582.09003"
@@ -3765,7 +3765,7 @@
        width="6.4299998"
        height="9.3100004"
        rx="1.22"
-       id="rect545" />
+       id="rect545"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="590.73999"
@@ -3780,7 +3780,7 @@
        width="6.4299998"
        height="9.3100004"
        rx="1.22"
-       id="rect547" />
+       id="rect547"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="582.09003"
@@ -3795,7 +3795,7 @@
        width="6.4299998"
        height="9.3100004"
        rx="1.22"
-       id="rect549" />
+       id="rect549"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="590.73999"
@@ -3810,7 +3810,7 @@
        width="6.4299998"
        height="9.3100004"
        rx="1.22"
-       id="rect551" />
+       id="rect551"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="582.09003"
@@ -3825,7 +3825,7 @@
        width="6.4299998"
        height="9.3100004"
        rx="1.22"
-       id="rect553" />
+       id="rect553"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="590.73999"
@@ -3840,7 +3840,7 @@
        width="6.4299998"
        height="9.3100004"
        rx="1.22"
-       id="rect555" />
+       id="rect555"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="562.92999"
@@ -3855,7 +3855,7 @@
        width="6.4299998"
        height="9.3100004"
        rx="1.22"
-       id="rect557" />
+       id="rect557"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="571.58002"
@@ -3870,7 +3870,7 @@
        width="6.4299998"
        height="9.3100004"
        rx="1.22"
-       id="rect559" />
+       id="rect559"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 619,272.17 h 2.82 v 6.66 H 619 a 1,1 0 0 1 -1,-1 v -4.66 a 1,1 0 0 1 1,-1 z"
@@ -3890,11 +3890,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 629.54,270.11 h 7.23 a 1.53,1.53 0 0 1 1.52,1.53 v 8.3 a 1.52,1.52 0 0 1 -1.52,1.53 h -7.23"
-       id="path561" />
+       id="path561"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 623.9,281.47 h -7.35 a 1.52,1.52 0 0 1 -1.52,-1.53 v -8.3 a 1.53,1.53 0 0 1 1.52,-1.53 h 7.35"
-       id="path562" />
+       id="path562"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 619,296.5 h 2.82 v 6.66 H 619 a 1,1 0 0 1 -1,-1 v -4.66 a 1,1 0 0 1 1,-1 z"
@@ -3914,11 +3914,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 629.54,294.45 h 7.23 a 1.52,1.52 0 0 1 1.52,1.53 v 8.3 a 1.53,1.53 0 0 1 -1.52,1.53 h -7.23"
-       id="path565" />
+       id="path565"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 623.9,305.81 h -7.35 a 1.53,1.53 0 0 1 -1.52,-1.53 V 296 a 1.52,1.52 0 0 1 1.52,-1.53 h 7.35"
-       id="path566" />
+       id="path566"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 619,320.84 h 2.82 v 6.66 H 619 a 1,1 0 0 1 -1,-1 v -4.66 a 1,1 0 0 1 1,-1 z"
@@ -3938,11 +3938,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 629.54,318.79 h 7.23 a 1.52,1.52 0 0 1 1.52,1.52 v 8.31 a 1.52,1.52 0 0 1 -1.52,1.52 h -7.23"
-       id="path569" />
+       id="path569"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 623.9,330.14 h -7.35 a 1.52,1.52 0 0 1 -1.52,-1.52 v -8.31 a 1.52,1.52 0 0 1 1.52,-1.52 h 7.35"
-       id="path570" />
+       id="path570"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 619,345.18 h 2.82 v 6.66 H 619 a 1,1 0 0 1 -1,-1 v -4.66 a 1,1 0 0 1 1,-1 z"
@@ -3962,11 +3962,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 629.54,343.12 h 7.23 a 1.53,1.53 0 0 1 1.52,1.53 V 353 a 1.52,1.52 0 0 1 -1.52,1.53 h -7.23"
-       id="path573" />
+       id="path573"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 623.9,354.48 h -7.35 A 1.52,1.52 0 0 1 615,353 v -8.3 a 1.53,1.53 0 0 1 1.52,-1.53 h 7.35"
-       id="path574" />
+       id="path574"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 619,369.51 h 2.82 v 6.66 H 619 a 1,1 0 0 1 -1,-1 v -4.66 a 1,1 0 0 1 1,-1 z"
@@ -3986,11 +3986,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 629.54,367.46 h 7.23 a 1.52,1.52 0 0 1 1.52,1.53 v 8.3 a 1.53,1.53 0 0 1 -1.52,1.53 h -7.23"
-       id="path577" />
+       id="path577"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 623.9,378.82 h -7.35 a 1.53,1.53 0 0 1 -1.52,-1.53 V 369 a 1.52,1.52 0 0 1 1.52,-1.53 h 7.35"
-       id="path578" />
+       id="path578"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-3" fill="#c9c9c8"
        d="m 619,393.85 h 2.82 v 6.66 H 619 a 1,1 0 0 1 -1,-1 v -4.66 a 1,1 0 0 1 1,-1 z"
@@ -4010,11 +4010,11 @@
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 629.54,391.8 h 7.23 a 1.52,1.52 0 0 1 1.52,1.52 v 8.31 a 1.52,1.52 0 0 1 -1.52,1.52 h -7.23"
-       id="path581" />
+       id="path581"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <path
        class="cls-20" stroke-width="0.74px"
        d="m 623.9,403.15 h -7.35 a 1.52,1.52 0 0 1 -1.52,-1.52 v -8.31 a 1.52,1.52 0 0 1 1.52,-1.52 h 7.35"
-       id="path582" />
+       id="path582"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="315.14999"
@@ -4154,7 +4154,7 @@
        width="7.4099998"
        height="10.38"
        rx="0.89999998"
-       id="rect598" />
+       id="rect598"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-20" stroke-width="0.74px"
        x="328.19"
@@ -4162,7 +4162,7 @@
        width="7.4099998"
        height="10.38"
        rx="0.89999998"
-       id="rect599" />
+       id="rect599"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-20" stroke-width="0.74px"
        x="338.29999"
@@ -4170,7 +4170,7 @@
        width="7.4099998"
        height="10.38"
        rx="0.89999998"
-       id="rect600" />
+       id="rect600"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-20" stroke-width="0.74px"
        x="348.42001"
@@ -4178,7 +4178,7 @@
        width="7.4099998"
        height="10.38"
        rx="0.89999998"
-       id="rect601" />
+       id="rect601"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="320.76999"
@@ -4214,7 +4214,7 @@
        width="7.4099998"
        height="10.38"
        rx="0.89999998"
-       id="rect606" />
+       id="rect606"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-20" stroke-width="0.74px"
        x="309.29999"
@@ -4222,7 +4222,7 @@
        width="7.4099998"
        height="10.38"
        rx="0.89999998"
-       id="rect607" />
+       id="rect607"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="301.85001"
@@ -4244,7 +4244,7 @@
        width="7.4099998"
        height="10.38"
        rx="0.89999998"
-       id="rect610" />
+       id="rect610"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-20" stroke-width="0.74px"
        x="331.07001"
@@ -4252,7 +4252,7 @@
        width="7.4099998"
        height="10.38"
        rx="0.89999998"
-       id="rect611" />
+       id="rect611"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="323.63"
@@ -4637,7 +4637,7 @@
        cx="398.07999"
        cy="603.21002"
        r="8.5299997"
-       id="circle686" />
+       id="circle686"  fill="none" stroke-miterlimit="10"/>
     <circle
        class="cls-17" fill="#cca631"
        cx="398.07999"
@@ -4657,7 +4657,7 @@
        cx="530.69"
        cy="370.70001"
        r="8.5299997"
-       id="circle688" />
+       id="circle688"  fill="none" stroke-miterlimit="10"/>
     <circle
        class="cls-17" fill="#cca631"
        cx="530.69"
@@ -4864,11 +4864,11 @@
     <polyline
        class="cls-29" stroke-width="0.69px"
        points="555.28 552.66 632.98 552.66 632.98 587.27"
-       id="polyline714" />
+       id="polyline714"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <polyline
        class="cls-29" stroke-width="0.69px"
        points="517.63 654.24 517.63 665.61 632.98 665.61 632.98 629.48"
-       id="polyline715" />
+       id="polyline715"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-2" fill="#3f4040"
        x="591.07001"
@@ -4979,11 +4979,11 @@
        y="848.78998"
        width="84.839996"
        height="77.190002"
-       id="rect728" />
+       id="rect728"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <path
        class="cls-13" stroke-width="1.74px"
        d="m 332.15,891.24 h 11.67 v 16.49 h -11.67 a 4.55,4.55 0 0 1 -4.55,-4.55 v -7.39 a 4.55,4.55 0 0 1 4.55,-4.55 z"
-       id="path729" />
+       id="path729"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <circle
        class="cls-39" fill="#c7c6c5"
        cx="337.42999"
@@ -4994,7 +4994,7 @@
        class="cls-13" stroke-width="1.74px"
        d="m 433.21,891.24 h 11.67 v 16.49 h -11.67 a 4.55,4.55 0 0 1 -4.55,-4.55 v -7.39 a 4.55,4.55 0 0 1 4.55,-4.55 z"
        transform="rotate(180,436.77,899.485)"
-       id="path730" />
+       id="path730"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <circle
        class="cls-39" fill="#c7c6c5"
        cx="435.04999"
@@ -5004,11 +5004,11 @@
     <polyline
        class="cls-13" stroke-width="1.74px"
        points="354.91 848.42 354.91 830.45 374.54 830.45 374.54 849.08"
-       id="polyline730" />
+       id="polyline730"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <path
        class="cls-13" stroke-width="1.74px"
        d="m 364.81,806.49 v 0 a 7.74,7.74 0 0 1 7.74,7.74 v 16.22 h -15.48 v -16.22 a 7.74,7.74 0 0 1 7.74,-7.74 z"
-       id="path731" />
+       id="path731"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <polyline
        class="cls-42" fill="#a9974c"
        points="397.66 848.42 397.66 830.45 417.29 830.45 417.29 849.08"
@@ -5020,11 +5020,11 @@
     <polyline
        class="cls-13" stroke-width="1.74px"
        points="397.66 848.42 397.66 830.45 417.29 830.45 417.29 849.08"
-       id="polyline732" />
+       id="polyline732"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <path
        class="cls-13" stroke-width="1.74px"
        d="m 407.56,806.49 v 0 a 7.74,7.74 0 0 1 7.74,7.74 v 16.22 h -15.47 v -16.22 a 7.74,7.74 0 0 1 7.73,-7.74 z"
-       id="path733" />
+       id="path733"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <rect
        class="cls-41" fill="#d5a839"
        x="496.14999"
@@ -5055,11 +5055,11 @@
        y="848.78998"
        width="84.839996"
        height="77.190002"
-       id="rect736" />
+       id="rect736"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <path
        class="cls-13" stroke-width="1.74px"
        d="m 484.5,891.24 h 11.67 v 16.49 H 484.5 a 4.55,4.55 0 0 1 -4.55,-4.55 v -7.39 a 4.55,4.55 0 0 1 4.55,-4.55 z"
-       id="path737" />
+       id="path737"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <circle
        class="cls-39" fill="#c7c6c5"
        cx="489.78"
@@ -5070,7 +5070,7 @@
        class="cls-13" stroke-width="1.74px"
        d="m 585.56,891.24 h 11.67 v 16.49 h -11.67 a 4.55,4.55 0 0 1 -4.55,-4.55 v -7.39 a 4.55,4.55 0 0 1 4.55,-4.55 z"
        transform="rotate(180,589.115,899.485)"
-       id="path738" />
+       id="path738"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <circle
        class="cls-39" fill="#c7c6c5"
        cx="587.40002"
@@ -5080,11 +5080,11 @@
     <polyline
        class="cls-13" stroke-width="1.74px"
        points="507.25 848.42 507.25 830.45 526.88 830.45 526.88 849.08"
-       id="polyline738" />
+       id="polyline738"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <path
        class="cls-13" stroke-width="1.74px"
        d="m 517.15,806.49 v 0 a 7.74,7.74 0 0 1 7.74,7.74 v 16.22 h -15.47 v -16.22 a 7.74,7.74 0 0 1 7.73,-7.74 z"
-       id="path739" />
+       id="path739"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <polyline
        class="cls-42" fill="#a9974c"
        points="550.01 848.42 550.01 830.45 569.64 830.45 569.64 849.08"
@@ -5096,11 +5096,11 @@
     <polyline
        class="cls-13" stroke-width="1.74px"
        points="550.01 848.42 550.01 830.45 569.64 830.45 569.64 849.08"
-       id="polyline740" />
+       id="polyline740"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <path
        class="cls-13" stroke-width="1.74px"
        d="m 559.91,806.49 v 0 a 7.74,7.74 0 0 1 7.74,7.74 v 16.22 h -15.48 v -16.22 a 7.74,7.74 0 0 1 7.74,-7.74 z"
-       id="path741" />
+       id="path741"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <rect
        class="cls-3" fill="#c9c9c8"
        x="625.98999"
@@ -5272,7 +5272,7 @@
     <polyline
        class="cls-27" stroke-width="0.9px"
        points="493.9 735.17 537.29 735.17 549.59 747.47 549.59 783.67 539.38 793.88"
-       id="polyline764" />
+       id="polyline764"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <rect
        class="cls-43" fill="#2f2f30"
        x="507.29001"
@@ -5295,35 +5295,35 @@
     <path
        class="cls-13" stroke-width="1.74px"
        d="M 343.82,922 H 312 A 30.55,30.55 0 0 1 281.44,891.46 V 136.4 A 30.56,30.56 0 0 1 312,105.84 h 110.8"
-       id="path766" />
+       id="path766"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <path
        class="cls-13" stroke-width="1.74px"
        d="m 497,105.84 h 117.73 a 30.54,30.54 0 0 1 30.54,30.56 V 891.45 A 30.54,30.54 0 0 1 614.73,922 H 428.65"
-       id="path767" />
+       id="path767"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <circle
        class="cls-13" stroke-width="1.74px"
        cx="305.07999"
        cy="899.19"
        r="9.0200005"
-       id="circle767" />
+       id="circle767"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <circle
        class="cls-13" stroke-width="1.74px"
        cx="624.22998"
        cy="899.19"
        r="9.0200005"
-       id="circle768" />
+       id="circle768"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <circle
        class="cls-13" stroke-width="1.74px"
        cx="305.07999"
        cy="127.97"
        r="9.0200005"
-       id="circle769" />
+       id="circle769"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <circle
        class="cls-13" stroke-width="1.74px"
        cx="624.22998"
        cy="127.97"
        r="9.0200005"
-       id="circle770" />
+       id="circle770"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
   </g>
   <g
      id="Layer_5"
@@ -5467,7 +5467,7 @@
        height="17.73"
        rx="3.4400001"
        transform="rotate(90,460.085,433.375)"
-       id="rect798" />
+       id="rect798"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <rect
        class="cls-13" stroke-width="1.74px"
        x="444.38"
@@ -5476,7 +5476,7 @@
        height="17.73"
        rx="3.4400001"
        transform="rotate(90,460.085,477.305)"
-       id="rect799" />
+       id="rect799"  fill="none" stroke="#1d1d1b" stroke-miterlimit="10"/>
     <path
        d="m 415,434.76 a 13.59,13.59 0 0 1 12.21,-13.49 13.58,13.58 0 0 1 9.79,24.17 l -2.15,-2.73 a 10.11,10.11 0 1 0 -12,0.42 l -2,2.87 a 13.53,13.53 0 0 1 -5.85,-9.86 12.75,12.75 0 0 1 0,-1.38 z"
        id="path799" />

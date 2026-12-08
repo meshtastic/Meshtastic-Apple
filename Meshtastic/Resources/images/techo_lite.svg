@@ -85,7 +85,7 @@
     <path
        class="cls-4" stroke-width="1.5px"
        d="m 807.11,253.88 v 472.36 a 41.94,41.94 0 0 1 -41.94,41.93 H 286.69 A 41.94,41.94 0 0 1 244.75,726.24 V 253.88 a 41.94,41.94 0 0 1 41.94,-41.94 h 478.48 a 41.94,41.94 0 0 1 41.94,41.94 z"
-       id="path10" />
+       id="path10"  fill="none" stroke-miterlimit="10" stroke="#000"/>
     <rect
        class="cls-2" fill="#353434"
        x="747.72998"
@@ -117,7 +117,7 @@
        width="602.64001"
        height="601.84003"
        rx="64.190002"
-       id="rect12" />
+       id="rect12"  fill="#afb1b2" opacity="0.54"/>
   </g>
   <g
      id="Layer_3"
@@ -212,7 +212,7 @@
        width="602.64001"
        height="601.84003"
        rx="64.190002"
-       id="rect23" />
+       id="rect23"  fill="none" stroke-miterlimit="10" stroke="#000"/>
     <path
        class="cls-3" fill="#aa9370"
        d="M 273.66,240 A 16.53,16.53 0 1 0 290.19,256.53 16.53,16.53 0 0 0 273.66,240 Z m 0,26 a 9.45,9.45 0 1 1 9.44,-9.44 9.44,9.44 0 0 1 -9.44,9.36 z"
@@ -232,7 +232,7 @@
     <path
        class="cls-7" stroke="#fff"
        d="m 747.7,295.52 v 375 a 13.21,13.21 0 0 1 -13.22,13.21 H 313.42 a 13.2,13.2 0 0 1 -13.21,-13.21 v -375 a 13.21,13.21 0 0 1 13.21,-13.21 h 421.06 a 13.22,13.22 0 0 1 13.22,13.21 z"
-       id="path27" />
+       id="path27"  fill="none" stroke-miterlimit="10" stroke-width="1.5px"/>
     <rect
        class="cls-4" stroke-width="1.5px"
        x="314.95999"
@@ -240,7 +240,7 @@
        width="30.09"
        height="32.599998"
        rx="1.86"
-       id="rect27" />
+       id="rect27"  fill="none" stroke-miterlimit="10" stroke="#000"/>
     <rect
        class="cls-8" stroke-width="1.48px"
        x="304.42999"
@@ -248,7 +248,7 @@
        width="111.34"
        height="47.709999"
        rx="3.54"
-       id="rect28" />
+       id="rect28"  fill="none" stroke-miterlimit="10" stroke="#000"/>
     <rect
        class="cls-4" stroke-width="1.5px"
        x="375.14999"
@@ -256,7 +256,7 @@
        width="30.09"
        height="32.599998"
        rx="1.86"
-       id="rect29" />
+       id="rect29"  fill="none" stroke-miterlimit="10" stroke="#000"/>
     <path
        class="cls-1" fill="#afb1b2"
        d="m 321.75,300.73 v 360.49 h 403 V 300.73 Z M 701.32,640.17 H 345.2 V 323.62 h 356.12 z"
@@ -267,33 +267,33 @@
        y="300.73001"
        width="403.01999"
        height="360.48999"
-       id="rect30" />
+       id="rect30"  fill="none" stroke-miterlimit="10" stroke="#000"/>
     <rect
        class="cls-4" stroke-width="1.5px"
        x="345.20001"
        y="323.63"
        width="356.12"
        height="316.54999"
-       id="rect31" />
+       id="rect31"  fill="none" stroke-miterlimit="10" stroke="#000"/>
     <polyline
        class="cls-10" fill="#d4d6d7"
        points="333.48 705.33 348.43 720.28 333.48 735.22"
-       id="polyline31" />
+       id="polyline31"  opacity="0.54"/>
     <polyline
        class="cls-10" fill="#d4d6d7"
        points="355.78 705.33 370.72 720.28 355.78 735.22"
-       id="polyline32" />
+       id="polyline32"  opacity="0.54"/>
     <polyline
        class="cls-10" fill="#d4d6d7"
        points="715.84 705.33 700.89 720.28 715.84 735.22"
-       id="polyline33" />
+       id="polyline33"  opacity="0.54"/>
     <polyline
        class="cls-10" fill="#d4d6d7"
        points="693.54 705.33 678.6 720.28 693.54 735.22"
-       id="polyline34" />
+       id="polyline34"  opacity="0.54"/>
     <g
        class="cls-11"
-       id="g43">
+       id="g43" opacity="0.54">
       <path
          class="cls-12" fill="#d4d6d7"
          d="m 411.29,712.38 h -8.85 v -4.75 h 23.45 v 4.75 H 417 v 26.3 h -5.66 z"
@@ -337,7 +337,7 @@
     </g>
     <g
        class="cls-11"
-       id="g44">
+       id="g44" opacity="0.54">
       <rect
          class="cls-12" fill="#d4d6d7"
          x="761.78998"
@@ -348,7 +348,7 @@
     </g>
     <g
        class="cls-11"
-       id="g45">
+       id="g45" opacity="0.54">
       <polygon
          class="cls-12" fill="#d4d6d7"
          points="618.58,252.2 605.58,265.2 455.76,265.2 455.76,261.2 603.92,261.2 616.92,248.2 740.71,248.2 765.79,273.27 765.79,460.93 761.79,460.93 761.79,274.93 739.05,252.2 "
@@ -357,42 +357,42 @@
     <polygon
        class="cls-10" fill="#d4d6d7"
        points="630.43,255.54 622.99,255.54 612.81,266.32 620.26,266.32 "
-       id="polygon45" />
+       id="polygon45"  opacity="0.54"/>
     <polygon
        class="cls-10" fill="#d4d6d7"
        points="644.55,255.54 637.11,255.54 626.93,266.32 634.38,266.32 "
-       id="polygon46" />
+       id="polygon46"  opacity="0.54"/>
     <polygon
        class="cls-10" fill="#d4d6d7"
        points="658.68,255.54 651.23,255.54 641.05,266.32 648.5,266.32 "
-       id="polygon47" />
+       id="polygon47"  opacity="0.54"/>
     <polygon
        class="cls-10" fill="#d4d6d7"
        points="672.8,255.54 665.35,255.54 655.17,266.32 662.62,266.32 "
-       id="polygon48" />
+       id="polygon48"  opacity="0.54"/>
     <polygon
        class="cls-10" fill="#d4d6d7"
        points="686.92,255.54 679.47,255.54 669.29,266.32 676.74,266.32 "
-       id="polygon49" />
+       id="polygon49"  opacity="0.54"/>
     <polygon
        class="cls-10" fill="#d4d6d7"
        points="701.04,255.54 693.59,255.54 683.41,266.32 690.86,266.32 "
-       id="polygon50" />
+       id="polygon50"  opacity="0.54"/>
     <polygon
        class="cls-10" fill="#d4d6d7"
        points="715.16,255.54 707.71,255.54 697.54,266.32 704.99,266.32 "
-       id="polygon51" />
+       id="polygon51"  opacity="0.54"/>
     <polygon
        class="cls-10" fill="#d4d6d7"
        points="751.49,491.96 766.13,483.86 766.13,500.06 "
-       id="polygon52" />
+       id="polygon52"  opacity="0.54"/>
     <polygon
        class="cls-10" fill="#d4d6d7"
        points="297.73,491.96 283.09,500.06 283.09,483.86 "
-       id="polygon53" />
+       id="polygon53"  opacity="0.54"/>
     <g
        class="cls-11"
-       id="g54">
+       id="g54" opacity="0.54">
       <polygon
          class="cls-12" fill="#d4d6d7"
          points="344.18,274.64 344.18,276.64 303.33,276.64 289.53,291.62 289.53,461.34 287.53,461.34 287.53,290.84 302.46,274.64 "
@@ -400,7 +400,7 @@
     </g>
     <g
        class="cls-11"
-       id="g55">
+       id="g55" opacity="0.54">
       <rect
          class="cls-12" fill="#d4d6d7"
          x="287.53"
@@ -416,10 +416,10 @@
     <path
        class="cls-6" stroke-width="2px"
        d="m 390.11,791 v 2 a 5,5 0 0 1 -5,5 h -58.86 a 5,5 0 0 1 -5,-5 v -2 z"
-       id="path88" />
+       id="path88"  fill="none" stroke-miterlimit="10" stroke="#000"/>
     <path
        class="cls-6" stroke-width="2px"
        d="m 737.13,791 v 2 a 5,5 0 0 1 -5,5 h -58.86 a 5,5 0 0 1 -5,-5 v -2 z"
-       id="path89" />
+       id="path89"  fill="none" stroke-miterlimit="10" stroke="#000"/>
   </g>
 </svg>

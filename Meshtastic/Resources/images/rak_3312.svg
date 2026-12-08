@@ -57,22 +57,22 @@
     <polyline
        class="cls-4" stroke="#fff"
        points="465.66 730.66 661.99 730.66 661.99 774"
-       id="polyline3" />
+       id="polyline3"  fill="none" stroke-miterlimit="10"/>
     <line
        class="cls-4" stroke="#fff"
        x1="661.99"
        y1="951.86"
        x2="661.99"
        y2="850.69"
-       id="line3" />
+       id="line3"  fill="none" stroke-miterlimit="10"/>
     <polyline
        class="cls-5" stroke-width="2px"
        points="284.96 571.32 625.14 571.32 625.14 604.77"
-       id="polyline4" />
+       id="polyline4"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <polyline
        class="cls-5" stroke-width="2px"
        points="284.96 721.92 625.14 721.92 625.14 698.25"
-       id="polyline5" />
+       id="polyline5"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <polygon
        class="cls-6" fill="#f4ede2"
        points="709.55 163.86 699.24 153.55 699.24 153.55 719.86 153.55 709.55 163.86"
@@ -122,7 +122,7 @@
     <path
        class="cls-8" stroke="#f4ede2"
        d="M358.44,82h26.62a0,0,0,0,1,0,0v6.11a.89.89,0,0,1-.89.89H359.33a.89.89,0,0,1-.89-.89V82a0,0,0,0,1,0,0Z"
-       id="path12" />
+       id="path12"  fill="none" stroke-miterlimit="10"/>
     <rect
        class="cls-7" fill="#f9f9f1"
        x="376.01"
@@ -171,14 +171,14 @@
        y1="245.55"
        x2="726.11"
        y2="245.55"
-       id="line18" />
+       id="line18"  fill="none" stroke-miterlimit="10" stroke="#f8f7f6"/>
     <line
        class="cls-10" stroke="#08090a"
        x1="285.05"
        y1="542.87"
        x2="726.11"
        y2="542.87"
-       id="line19" />
+       id="line19"  fill="none" stroke-miterlimit="10" stroke-width="2px"/>
     <path
        class="cls-6" fill="#f4ede2"
        d="M619,60.78V181.44h-3.89V175h-18.9v6.45H574.4l-7.17-3a3,3,0,0,1-1.88-2.81v-1.42a3,3,0,0,1,2.25-2.94L578,168.53a3,3,0,0,0-.79-6H530a3,3,0,0,0-3,3,3,3,0,0,0,.63,1.84,3.05,3.05,0,0,0,1.62,1.09l10.37,2.78a3,3,0,0,1,2.25,2.94v1.42a3,3,0,0,1-1.88,2.81l-7.17,3H511.43V175h-18.9v6.45h-4.32V60.78Z"
@@ -186,7 +186,7 @@
     <path
        class="cls-10" stroke="#08090a"
        d="M619,60.78V181.44h-3.89V175h-18.9v6.45H574.4l-7.17-3a3,3,0,0,1-1.88-2.81v-1.42a3,3,0,0,1,2.25-2.94L578,168.53a3,3,0,0,0-.79-6H530a3,3,0,0,0-3,3,3,3,0,0,0,.63,1.84,3.05,3.05,0,0,0,1.62,1.09l10.37,2.78a3,3,0,0,1,2.25,2.94v1.42a3,3,0,0,1-1.88,2.81l-7.17,3H511.43V175h-18.9v6.45h-4.32V60.78Z"
-       id="path20" />
+       id="path20"  fill="none" stroke-miterlimit="10" stroke-width="2px"/>
     <rect
        class="cls-7" fill="#f9f9f1"
        x="286.66"
@@ -2042,7 +2042,7 @@
        cx="614.22"
        cy="620.22"
        r="25.24"
-       id="circle275" />
+       id="circle275"  fill="none" stroke-miterlimit="10"/>
     <circle
        class="cls-17" fill="#616160"
        cx="614.22"
@@ -2066,7 +2066,7 @@
        cx="423.69"
        cy="620.22"
        r="25.24"
-       id="circle279" />
+       id="circle279"  fill="none" stroke-miterlimit="10"/>
     <circle
        class="cls-17" fill="#616160"
        cx="423.69"
@@ -2090,7 +2090,7 @@
        cx="572.82"
        cy="758.07"
        r="25.24"
-       id="circle283" />
+       id="circle283"  fill="none" stroke-miterlimit="10"/>
     <circle
        class="cls-17" fill="#616160"
        cx="572.82"
@@ -2114,7 +2114,7 @@
        cx="632.22"
        cy="921.27"
        r="25.24"
-       id="circle287" />
+       id="circle287"  fill="none" stroke-miterlimit="10"/>
     <circle
        class="cls-17" fill="#616160"
        cx="632.22"
@@ -2138,7 +2138,7 @@
        cx="319.77"
        cy="833.03"
        r="25.24"
-       id="circle291" />
+       id="circle291"  fill="none" stroke-miterlimit="10"/>
     <circle
        class="cls-17" fill="#616160"
        cx="319.77"
@@ -2320,32 +2320,32 @@
        y="170.97"
        width="85.16"
        height="65.06"
-       id="rect318" />
+       id="rect318"  fill="none" stroke-miterlimit="10"/>
     <polyline
        class="cls-19" stroke="#f8f7f6"
        points="715.49 170.97 715.49 229.38 642.41 229.38 642.41 189.27 636.68 189.27"
-       id="polyline318" />
+       id="polyline318"  fill="none" stroke-miterlimit="10"/>
     <line
        class="cls-19" stroke="#f8f7f6"
        x1="642.41"
        y1="207.6"
        x2="636.68"
        y2="207.6"
-       id="line318" />
+       id="line318"  fill="none" stroke-miterlimit="10"/>
     <line
        class="cls-19" stroke="#f8f7f6"
        x1="715.49"
        y1="207.6"
        x2="721.84"
        y2="207.6"
-       id="line319" />
+       id="line319"  fill="none" stroke-miterlimit="10"/>
     <line
        class="cls-19" stroke="#f8f7f6"
        x1="715.49"
        y1="189.04"
        x2="721.84"
        y2="189.04"
-       id="line320" />
+       id="line320"  fill="none" stroke-miterlimit="10"/>
     <circle
        class="cls-20" fill="#cecac7"
        cx="664.51"
@@ -2361,7 +2361,7 @@
     <polyline
        class="cls-9" stroke-width="0.99px"
        points="696.98 165.89 724.86 165.89 724.86 240.52 633.38 240.52 633.38 165.89 653.54 165.89"
-       id="polyline321" />
+       id="polyline321"  fill="none" stroke-miterlimit="10" stroke="#f8f7f6"/>
     <rect
        class="cls-21" fill="#fbfaf2"
        x="409.36"
@@ -2375,7 +2375,7 @@
        y="151.02"
        width="70.83"
        height="34.6"
-       id="rect322" />
+       id="rect322"  fill="none" stroke-miterlimit="10"/>
     <rect
        class="cls-21" fill="#fbfaf2"
        x="449.87"
@@ -2409,7 +2409,7 @@
     <polyline
        class="cls-9" stroke-width="0.99px"
        points="351.67 170.68 356.23 170.68 356.23 227.54 347.51 227.54"
-       id="polyline325" />
+       id="polyline325"  fill="none" stroke-miterlimit="10" stroke="#f8f7f6"/>
     <polygon
        class="cls-6" fill="#f4ede2"
        points="469.92 90.92 469.92 118.42 465.3 118.42 465.3 123.55 408.84 123.55 408.84 118.42 404.6 118.42 404.6 90.92 469.92 90.92"
@@ -2417,11 +2417,11 @@
     <polyline
        class="cls-9" stroke-width="0.99px"
        points="403.94 120.33 395.37 120.33 395.37 71.95"
-       id="polyline326" />
+       id="polyline326"  fill="none" stroke-miterlimit="10" stroke="#f8f7f6"/>
     <polyline
        class="cls-9" stroke-width="0.99px"
        points="470.85 120.33 479.42 120.33 479.42 71.95"
-       id="polyline327" />
+       id="polyline327"  fill="none" stroke-miterlimit="10" stroke="#f8f7f6"/>
     <path
        class="cls-6" fill="#f4ede2"
        d="M381.25,79v2.18a.88.88,0,0,0,.89.88h1.06v2.59H359.63V82h1.06a.88.88,0,0,0,.89-.88V79a.89.89,0,0,0-.89-.89h-1.06v-2.9H383.2v2.9h-1.06A.89.89,0,0,0,381.25,79Z"
@@ -2436,7 +2436,7 @@
     <path
        class="cls-8" stroke="#f4ede2"
        d="M680.63,82h26.62a0,0,0,0,1,0,0v6.11a.89.89,0,0,1-.89.89H681.52a.89.89,0,0,1-.89-.89V82A0,0,0,0,1,680.63,82Z"
-       id="path328" />
+       id="path328"  fill="none" stroke-miterlimit="10"/>
     <rect
        class="cls-7" fill="#f9f9f1"
        x="698.2"
@@ -2458,7 +2458,7 @@
     <path
        class="cls-8" stroke="#f4ede2"
        d="M304.54,82h26.62a0,0,0,0,1,0,0v6.11a.89.89,0,0,1-.89.89H305.43a.89.89,0,0,1-.89-.89V82A0,0,0,0,1,304.54,82Z"
-       id="path330" />
+       id="path330"  fill="none" stroke-miterlimit="10"/>
     <rect
        class="cls-7" fill="#f9f9f1"
        x="322.1"
@@ -2506,11 +2506,11 @@
     <polyline
        class="cls-24" stroke="#f4ede2"
        points="536.07 200.17 536.07 215.8 543.7 215.8"
-       id="polyline335" />
+       id="polyline335"  fill="none" stroke-miterlimit="10" stroke-width="2px"/>
     <polyline
        class="cls-24" stroke="#f4ede2"
        points="566.92 200.17 566.92 215.8 559.57 215.8"
-       id="polyline336" />
+       id="polyline336"  fill="none" stroke-miterlimit="10" stroke-width="2px"/>
     <rect
        class="cls-12" fill="#1e1f20"
        x="540.47"
@@ -2524,7 +2524,7 @@
        y="193.77"
        width="26.99"
        height="13.83"
-       id="rect337" />
+       id="rect337"  fill="none" stroke-miterlimit="10" stroke="#f8f7f6"/>
     <polygon
        class="cls-6" fill="#f4ede2"
        points="574 197.5 574 204.61 579.94 204.61 579.94 206.02 571.24 206.02 571.24 196.09 579.94 196.09 579.94 197.5 574 197.5"
@@ -2556,7 +2556,7 @@
        y="187.93"
        width="29.06"
        height="29.06"
-       id="rect340" />
+       id="rect340"  fill="none" stroke-miterlimit="10" stroke-width="2px"/>
     <rect
        class="cls-6" fill="#f4ede2"
        x="372.69"
@@ -2580,7 +2580,7 @@
        y="187.93"
        width="29.06"
        height="29.06"
-       id="rect343" />
+       id="rect343"  fill="none" stroke-miterlimit="10" stroke-width="2px"/>
     <circle
        class="cls-6" fill="#f4ede2"
        cx="462.14"
@@ -2679,7 +2679,7 @@
     <polyline
        class="cls-4" stroke="#fff"
        points="292.36 951.72 292.36 730.66 441.94 730.66"
-       id="polyline357" />
+       id="polyline357"  fill="none" stroke-miterlimit="10"/>
     <path
        class="cls-6" fill="#f4ede2"
        d="M487.52,752.1v59.11H514V752.1Zm5.59,57h-2v-2h2Zm11.11-28.21h-2v-2h2ZM507.94,807h-2v-2h2Zm1.6-14.63h-2v-2h2Z"
@@ -2718,25 +2718,25 @@
        y="571.32"
        width="74.15"
        height="150.61"
-       id="rect361" />
+       id="rect361"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <polyline
        class="cls-28" stroke-width="3px"
        points="685.69 571.32 685.69 871.77 722.77 871.77 722.77 721.92"
-       id="polyline361" />
+       id="polyline361"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-28" stroke-width="3px"
        x1="648.62"
        y1="609.85"
        x2="722.77"
        y2="609.85"
-       id="line361" />
+       id="line361"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <line
        class="cls-28" stroke-width="3px"
        x1="685.69"
        y1="758.93"
        x2="722.77"
        y2="758.93"
-       id="line362" />
+       id="line362"  fill="none" stroke-miterlimit="10" stroke="#fff"/>
     <circle
        class="cls-17" fill="#616160"
        cx="667.36"
@@ -2898,7 +2898,7 @@
     <path
        class="cls-10" stroke="#08090a"
        d="M488.21,72H293.93a8.88,8.88,0,0,0-8.88,8.89V943a8.88,8.88,0,0,0,8.88,8.89h94.32V852.81a20.06,20.06,0,0,1,20.06-20.06h175.2a20.06,20.06,0,0,1,20.06,20.06v99.05H717.22a8.89,8.89,0,0,0,8.89-8.89V80.84A8.89,8.89,0,0,0,717.22,72H619"
-       id="path373" />
+       id="path373"  fill="none" stroke-miterlimit="10" stroke-width="2px"/>
     <path
        class="cls-14" fill="#f8f7f6"
        d="M351.39,236.28l1.43-.12a3.14,3.14,0,0,0,.48,1.41,2.59,2.59,0,0,0,1.16.9,4.71,4.71,0,0,0,3.3.08,2.05,2.05,0,0,0,1-.71,1.63,1.63,0,0,0,.33-1,1.57,1.57,0,0,0-.31-1,2.41,2.41,0,0,0-1-.68,19.37,19.37,0,0,0-2.05-.56,9.81,9.81,0,0,1-2.22-.72,3.11,3.11,0,0,1-1.23-1.07,2.61,2.61,0,0,1-.4-1.43,2.94,2.94,0,0,1,.49-1.63,3.07,3.07,0,0,1,1.45-1.15,5.47,5.47,0,0,1,2.11-.39,5.83,5.83,0,0,1,2.25.41,3.22,3.22,0,0,1,1.51,1.21,3.46,3.46,0,0,1,.56,1.82l-1.46.11a2.36,2.36,0,0,0-.79-1.65,3.15,3.15,0,0,0-2-.56,3.19,3.19,0,0,0-2,.51,1.5,1.5,0,0,0-.63,1.22,1.31,1.31,0,0,0,.44,1,6.26,6.26,0,0,0,2.3.82,15.5,15.5,0,0,1,2.55.73,3.51,3.51,0,0,1,1.48,1.17,2.87,2.87,0,0,1,.48,1.64,3.14,3.14,0,0,1-.53,1.73,3.52,3.52,0,0,1-1.51,1.27,5.31,5.31,0,0,1-2.22.45,6.63,6.63,0,0,1-2.61-.46,3.62,3.62,0,0,1-1.66-1.37A3.88,3.88,0,0,1,351.39,236.28Z"
@@ -3447,7 +3447,7 @@
        cx="379.08"
        cy="310.87"
        r="13.44"
-       id="circle497" />
+       id="circle497"  fill="none" stroke-miterlimit="10" stroke-width="2px"/>
     <circle
        class="cls-26" fill="#c19c3b"
        cx="379.08"
@@ -3543,7 +3543,7 @@
        cx="640.96"
        cy="477.32"
        r="13.44"
-       id="circle507" />
+       id="circle507"  fill="none" stroke-miterlimit="10" stroke-width="2px"/>
     <circle
        class="cls-26" fill="#c19c3b"
        cx="640.96"
