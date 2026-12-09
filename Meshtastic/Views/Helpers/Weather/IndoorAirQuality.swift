@@ -77,7 +77,7 @@ struct IndoorAirQuality: View {
 				.padding([.leading, .trailing])
 			case .tile:
 				IndexCompactWidget(systemImage: "aqi.low", title: "IAQ", value: iaq,
-								   gradient: Iaq.gradient, category: iaqEnum.description)
+								   gradient: Iaq.gradient, category: iaqEnum.description, color: iaqEnum.color)
 			}
 		}
 		.contentShape(Rectangle())

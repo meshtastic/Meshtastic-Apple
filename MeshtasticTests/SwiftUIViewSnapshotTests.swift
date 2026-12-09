@@ -209,8 +209,8 @@ struct IndexTileSnapshotTests {
 			TelemetryCompactTile(metric: .iaq, telemetry: telemetry)
 			TelemetryCompactTile(metric: .voc, telemetry: telemetry)
 			TelemetryCompactTile(metric: .co2, telemetry: telemetry)
-			IndexCompactWidget(systemImage: "aqi.high", title: "AQI", value: 135, gradient: Aqi.gradient, category: Aqi.getAqi(for: 135).description)
-			IndexCompactWidget(systemImage: "aqi.medium", title: "VOC", value: 340, gradient: VocLevel.gradient, category: VocLevel.level(for: 340).description)
+			IndexCompactWidget(systemImage: "aqi.high", title: "AQI", value: 135, gradient: Aqi.gradient, category: Aqi.getAqi(for: 135).description, color: Aqi.getAqi(for: 135).color)
+			IndexCompactWidget(systemImage: "aqi.medium", title: "VOC", value: 340, gradient: VocLevel.gradient, category: VocLevel.level(for: 340).description, color: VocLevel.level(for: 340).color)
 		}
 		.padding()
 		await assertViewSnapshot(of: grid, width: 360, named: "indexTiles")

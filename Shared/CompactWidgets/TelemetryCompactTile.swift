@@ -62,17 +62,17 @@ struct TelemetryCompactTile: View {
 		case .aqi:
 			if let aqi = telemetry.aqi {
 				IndexCompactWidget(systemImage: Aqi.symbolName(for: aqi), title: "AQI", value: aqi,
-								   gradient: Aqi.gradient, category: reading.detail ?? "")
+								   gradient: Aqi.gradient, category: reading.detail ?? "", color: reading.color ?? .gray)
 			}
 		case .iaq:
 			if let iaq = telemetry.iaq {
 				IndexCompactWidget(systemImage: "aqi.low", title: "IAQ", value: Int(iaq),
-								   gradient: Iaq.gradient, category: reading.detail ?? "")
+								   gradient: Iaq.gradient, category: reading.detail ?? "", color: reading.color ?? .gray)
 			}
 		case .voc:
 			if let voc = telemetry.vocIndex {
 				IndexCompactWidget(systemImage: "aqi.medium", title: "VOC", value: Int(min(max(VocLevel.roundedIndex(voc), 0), 65535)),
-								   gradient: VocLevel.gradient, category: reading.detail ?? "")
+								   gradient: VocLevel.gradient, category: reading.detail ?? "", color: reading.color ?? .gray)
 			}
 		case .dewPoint, .gasResistance, .lux:
 			generic(reading)

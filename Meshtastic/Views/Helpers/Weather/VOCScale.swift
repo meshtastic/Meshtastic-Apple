@@ -57,7 +57,7 @@ struct VocIndexReading: View {
 			switch style {
 			case .tile:
 				IndexCompactWidget(systemImage: "aqi.medium", title: "VOC", value: wholeIndex,
-								   gradient: VocLevel.gradient, category: level.description)
+								   gradient: VocLevel.gradient, category: level.description, color: level.color)
 			case .dot:
 				HStack {
 					Text(value)

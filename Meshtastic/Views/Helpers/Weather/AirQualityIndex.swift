@@ -77,7 +77,7 @@ struct AirQualityIndex: View {
 				.padding([.leading, .trailing])
 			case .tile:
 				IndexCompactWidget(systemImage: Aqi.symbolName(for: aqi), title: "AQI", value: aqi,
-								   gradient: Aqi.gradient, category: aqiEnum.description)
+								   gradient: Aqi.gradient, category: aqiEnum.description, color: aqiEnum.color)
 			}
 		}
 		.contentShape(Rectangle())
