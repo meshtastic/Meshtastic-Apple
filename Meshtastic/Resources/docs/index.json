@@ -18,12 +18,12 @@
             "readings",
             "ios",
             "size",
-            "off",
             "from",
-            "connected",
             "settings",
             "one",
+            "off",
             "meshtastic",
+            "connected",
             "widgets",
             "then",
             "nodes",
@@ -36,7 +36,7 @@
             "time",
             "small"
         ],
-        "charCount": 9269
+        "charCount": 9128
     },
     {
         "id": "carplay",

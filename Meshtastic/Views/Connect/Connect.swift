@@ -12,14 +12,12 @@ import CoreLocation
 import CoreBluetooth
 import MeshtasticProtobufs
 import OSLog
-import TipKit
 
 struct Connect: View {
 	
 	@Environment(\.modelContext) private var context
 	@EnvironmentObject var accessoryManager: AccessoryManager
 	@EnvironmentObject var lockdown: LockdownCoordinator
-	@Environment(\.colorScheme) private var colorScheme
 	@Environment(\.openURL) private var openURL
 	@State var router: Router
 	@State var node: NodeInfoEntity?
@@ -127,12 +125,12 @@ struct Connect: View {
 		NavigationStack {
 			List {
 					Section {
+						// One row whatever the connection state. Each part used to be its own row, and the
+						// rows came and went independently while connecting, which could leave the list's
+						// row count out of step with UIKit's and crash (#3196).
+						VStack(alignment: .leading, spacing: 12) {
 						if let connectedDevice = accessoryManager.activeConnection?.device,
 						   accessoryManager.isConnected || accessoryManager.isConnecting {
-							TipView(ConnectionTip(), arrowEdge: .bottom)
-										.tipViewStyle(PersistentTipStyle())
-								.tipBackground(colorScheme == .dark ? Color(.systemBackground) : Color(.secondarySystemBackground))
-								.listRowSeparator(.hidden)
 							VStack(alignment: .leading) {
 								HStack {
 									VStack(alignment: .center) {
@@ -275,21 +273,6 @@ struct Connect: View {
 							.font(.caption)
 							.foregroundColor(Color.gray)
 							.padding([.top])
-							.swipeActions {
-								if accessoryManager.allowDisconnect {
-									Button(role: .destructive) {
-										Task {
-											try await accessoryManager.disconnect()
-										}
-									} label: {
-										Label("Disconnect", systemImage: "antenna.radiowaves.left.and.right.slash")
-									}
-									// Tinted explicitly: a destructive role alone leaves the swipe action
-									// the default gray here, and dropping the radio should read as
-									// destructive before the user commits to the swipe.
-									.tint(.red)
-								}
-							}
 							.contextMenu {
 								
 								if let node = safeNode {
@@ -339,6 +322,7 @@ struct Connect: View {
 							// A radio with no region cannot talk to anyone, so the setup row shouts
 							// until it has one, then stays as a quiet way back into the flow to edit its settings.
 							if !lockdown.isBlockingSession, let deviceNum = accessoryManager.activeDeviceNum {
+								Divider()
 								Button {
 									openRadioSetup(deviceNum)
 								} label: {
@@ -355,6 +339,9 @@ struct Connect: View {
 											.font(.callout)
 									}
 								}
+								// Only the button's own area, now that it shares a row with the radio card.
+								.buttonStyle(.borderless)
+								.padding(.bottom, 8)
 							}
 						} else {
 							if accessoryManager.isConnecting {
@@ -383,23 +370,12 @@ struct Connect: View {
 									}
 								}
 								.padding()
-								.swipeActions {
-									if accessoryManager.allowDisconnect {
-										Button(role: .destructive) {
-											Task {
-												try await accessoryManager.disconnect()
-											}
-										} label: {
-											Label("Disconnect", systemImage: "antenna.radiowaves.left.and.right.slash")
-										}
-										.tint(.red)
-									}
-								}
-								
 							} else {
 								
 								if let lastError = accessoryManager.lastConnectionError as? Error {
 									Text(lastError.localizedDescription).font(.callout).foregroundColor(.red)
+										.padding(.top, 8)
+									Divider()
 								}
 								HStack {
 									Image("custom.link.slash")
@@ -411,6 +387,22 @@ struct Connect: View {
 									Text("No device connected").font(.title3)
 								}
 								.padding()
+							}
+						}
+						}
+						.swipeActions {
+							if (accessoryManager.isConnected || accessoryManager.isConnecting) && accessoryManager.allowDisconnect {
+								Button(role: .destructive) {
+									Task {
+										try await accessoryManager.disconnect()
+									}
+								} label: {
+									Label("Disconnect", systemImage: "antenna.radiowaves.left.and.right.slash")
+								}
+								// Tinted explicitly: a destructive role alone leaves the swipe action
+								// the default gray here, and dropping the radio should read as
+								// destructive before the user commits to the swipe.
+								.tint(.red)
 							}
 						}
 					}
