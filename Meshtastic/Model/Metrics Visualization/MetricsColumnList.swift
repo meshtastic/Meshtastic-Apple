@@ -39,6 +39,16 @@ class MetricsColumnList: ObservableObject, RandomAccessCollection, RangeReplacea
 		visible.filter { populated.contains($0.id) }
 	}
 
+	/// Sets the visibility of the columns in `ids` the user has never shown or hidden. A choice
+	/// they made stays as it is.
+	func setDefaultVisibility(_ isVisible: Bool, for ids: Set<String>) {
+		let saved = MetricsVisibilityPersistence.saved(key: storageKey, store: store)
+		let changing = columns.filter { ids.contains($0.id) && saved[$0.id] == nil && $0.visible != isVisible }
+		guard !changing.isEmpty else { return }
+		objectWillChange.send()
+		changing.forEach { $0.visible = isVisible }
+	}
+
 	func toggleVisibity(for column: MetricsTableColumn) {
 		if columns.contains(column) {
 			self.objectWillChange.send()
@@ -162,6 +172,12 @@ enum MetricsVisibilityPersistence {
 				setVisible(element, isVisible)
 			}
 		}
+	}
+
+	/// The saved choices, by id; empty when nothing was saved.
+	static func saved(key: String?, store: UserDefaults) -> [String: Bool] {
+		guard let key else { return [:] }
+		return store.dictionary(forKey: key) as? [String: Bool] ?? [:]
 	}
 
 	/// Persists the current visibility of every element so it survives the view being recreated.

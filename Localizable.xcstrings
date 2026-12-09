@@ -23425,6 +23425,9 @@
         }
       }
     },
+    "VOC" : {
+      "comment" : "Telemetry widget reading: VOC index"
+    },
     "VOC Index" : {
       "comment" : "Title of the VOC Index legend"
     },
@@ -291243,6 +291246,9 @@
         }
       }
     },
+    "Particulate Readings" : {
+      "comment" : "Telemetry widget settings: show the PM readings alongside the AQI"
+    },
     "Passphrase length %lld of 32 bytes" : {
       "comment" : "VoiceOver: current passphrase byte count out of the 32-byte maximum",
       "localizations" : {
@@ -333954,6 +333960,9 @@
           }
         }
       }
+    },
+    "Show PM1.0, PM2.5 and PM10 alongside the AQI." : {
+      "comment" : "Telemetry widget settings: description of the Particulate Readings switch"
     },
     "Show Rooftop" : {
       "comment" : "Cinema: button that opens the 3D map zoomed in on the city rooftop, with the buildings on",

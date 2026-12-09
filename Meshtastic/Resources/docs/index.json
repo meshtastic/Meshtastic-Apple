@@ -10,12 +10,12 @@
             "app",
             "tap",
             "screen",
-            "connect",
             "widget",
             "shows",
+            "connect",
             "bluetooth",
-            "device",
             "readings",
+            "device",
             "ios",
             "size",
             "from",
@@ -36,7 +36,7 @@
             "activity",
             "time"
         ],
-        "charCount": 9325
+        "charCount": 9476
     },
     {
         "id": "carplay",
@@ -414,19 +414,19 @@
             "model",
             "list",
             "long",
+            "aqi",
             "also",
             "tap",
             "readings",
             "open",
             "messages",
+            "under",
             "tag",
             "mesh",
             "hardware",
-            "connected",
-            "aqi",
-            "until"
+            "connected"
         ],
-        "charCount": 28347
+        "charCount": 28523
     },
     {
         "id": "settings",
@@ -817,7 +817,7 @@
             "page",
             "out"
         ],
-        "charCount": 20429
+        "charCount": 20547
     },
     {
         "id": "adding-features",

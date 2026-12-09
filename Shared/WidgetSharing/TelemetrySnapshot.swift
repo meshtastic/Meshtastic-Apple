@@ -186,9 +186,17 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 		}
 	}
 
+	/// The raw readings an index on this snapshot already sums up: PM1.0, PM2.5 and PM10 while
+	/// there is an AQI.
+	static func summarizedByIndex(in telemetry: TelemetrySnapshot?) -> Set<TelemetryMetric> {
+		telemetry?.aqi != nil ? [.pm10, .pm25, .pm100] : []
+	}
+
 	/// The readings a widget shows: every one the node reports, in this order, less the hidden ones.
-	static func shown(in telemetry: TelemetrySnapshot?, hiding hidden: [TelemetryMetric]) -> [TelemetryMetric] {
-		(telemetry?.reportedMetrics ?? []).filter { !hidden.contains($0) }
+	/// The raw readings an index sums up are left out too, unless `showingRawReadings`.
+	static func shown(in telemetry: TelemetrySnapshot?, hiding hidden: [TelemetryMetric], showingRawReadings: Bool = false) -> [TelemetryMetric] {
+		let summarized = showingRawReadings ? [] : summarizedByIndex(in: telemetry)
+		return (telemetry?.reportedMetrics ?? []).filter { !hidden.contains($0) && !summarized.contains($0) }
 	}
 
 	/// The formatted reading, or nil when the reading doesn't have it. The

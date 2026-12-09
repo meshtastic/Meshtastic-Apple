@@ -360,6 +360,44 @@ struct MetricsVisibilityPersistenceTests {
 		}
 	}
 
+	// MARK: Default visibility
+
+	@Test("A default visibility changes only columns the user never chose")
+	func defaultVisibilityLeavesChoicesAlone() {
+		let defaults = makeDefaults("MetricsVisibility.columns.default")
+		let list = MetricsColumnList(persistenceKey: "aq", columns: [
+			makeColumn(id: "pm25", visible: true),
+			makeColumn(id: "pm10", visible: true),
+			makeColumn(id: "co2", visible: true)
+		], store: defaults)
+		list.setDefaultVisibility(false, for: ["pm25", "pm10"])
+		#expect(list.column(withId: "pm25")?.visible == false)
+		#expect(list.column(withId: "pm10")?.visible == false)
+		#expect(list.column(withId: "co2")?.visible == true)
+
+		// Shown in the picker: a later default doesn't hide it again, here or in a new list.
+		list.toggleVisibity(for: list.column(withId: "pm25")!)
+		list.setDefaultVisibility(false, for: ["pm25", "pm10"])
+		#expect(list.column(withId: "pm25")?.visible == true)
+		let reopened = MetricsColumnList(persistenceKey: "aq", columns: [
+			makeColumn(id: "pm25", visible: true), makeColumn(id: "pm10", visible: true), makeColumn(id: "co2", visible: true)
+		], store: defaults)
+		reopened.setDefaultVisibility(false, for: ["pm25"])
+		#expect(reopened.column(withId: "pm25")?.visible == true)
+	}
+
+	@Test("A default visibility changes only series the user never chose")
+	func seriesDefaultVisibility() {
+		let defaults = makeDefaults("MetricsVisibility.series.default")
+		let list = MetricsSeriesList(persistenceKey: "aq", series: [makeSeries(id: "pm25"), makeSeries(id: "aqi")], store: defaults)
+		list.setDefaultVisibility(false, for: ["pm25"])
+		#expect(list.series.first { $0.id == "pm25" }?.visible == false)
+		#expect(list.series.first { $0.id == "aqi" }?.visible == true)
+		// With no AQI, the same call brings it back.
+		list.setDefaultVisibility(true, for: ["pm25"])
+		#expect(list.series.first { $0.id == "pm25" }?.visible == true)
+	}
+
 	// MARK: Columns
 
 	@Test("Column visibility persists across new instances with the same key")

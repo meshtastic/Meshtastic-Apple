@@ -89,7 +89,8 @@ struct TelemetryProvider: AppIntentTimelineProvider {
 		let configured = configuration.node
 			?? TelemetryNodeQuery.telemetryNodes(in: snapshot).first.map(TelemetryNodeEntity.init)
 		let node = snapshot?.nodes.first { String($0.num) == configured?.id }
-		let metrics = TelemetryMetric.shown(in: node?.telemetry, hiding: (configuration.hidden ?? []).map(\.metric))
+		let metrics = TelemetryMetric.shown(in: node?.telemetry, hiding: (configuration.hidden ?? []).map(\.metric),
+											showingRawReadings: configuration.showParticulates)
 		let storedPage = configured?.nodeNum.map(TelemetryWidgetPage.storedPage(for:)) ?? 0
 		return TelemetryEntry(date: date, configured: configured, node: node, metrics: metrics, storedPage: storedPage, smallReadings: configuration.smallReadings.rawValue)
 	}

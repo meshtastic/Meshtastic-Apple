@@ -29,6 +29,16 @@ class MetricsSeriesList: ObservableObject, RandomAccessCollection, RangeReplacea
 		return series.filter { $0.visible }
 	}
 
+	/// Sets the visibility of the series in `ids` the user has never shown or hidden. A choice
+	/// they made stays as it is.
+	func setDefaultVisibility(_ isVisible: Bool, for ids: Set<String>) {
+		let saved = MetricsVisibilityPersistence.saved(key: storageKey, store: store)
+		let changing = series.filter { ids.contains($0.id) && saved[$0.id] == nil && $0.visible != isVisible }
+		guard !changing.isEmpty else { return }
+		objectWillChange.send()
+		changing.forEach { $0.visible = isVisible }
+	}
+
 	func toggleVisibity(for aSeries: MetricsChartSeries) {
 		if series.contains(aSeries) {
 			self.objectWillChange.send()

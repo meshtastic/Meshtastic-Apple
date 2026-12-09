@@ -116,6 +116,11 @@ struct TelemetryWidgetIntent: WidgetConfigurationIntent {
 	@Parameter(title: "Hidden Readings")
 	var hidden: [TelemetryMetricEntity]?
 
+	/// The particulate readings the AQI is worked out from. While the AQI shows they're left out,
+	/// unless this is on.
+	@Parameter(title: "Particulate Readings", description: "Show PM1.0, PM2.5 and PM10 alongside the AQI.", default: false)
+	var showParticulates: Bool
+
 	/// Only the small size has the choice; the larger sizes fit their readings.
 	@Parameter(title: "Readings Shown", default: .two)
 	var smallReadings: SmallWidgetReadings
@@ -126,6 +131,7 @@ struct TelemetryWidgetIntent: WidgetConfigurationIntent {
 				Summary {
 					\.$node
 					\.$hidden
+					\.$showParticulates
 					\.$smallReadings
 				}
 			}
@@ -133,6 +139,7 @@ struct TelemetryWidgetIntent: WidgetConfigurationIntent {
 				Summary {
 					\.$node
 					\.$hidden
+					\.$showParticulates
 				}
 			}
 		}
