@@ -628,11 +628,11 @@ struct NodeDetail: View {
 				VStack(spacing: 0) {
 					if let metrics {
 						VStack {
-							if metrics.iaq ?? -1 > 0 {
-								IndoorAirQuality(iaq: Int(metrics.iaq ?? 0), displayMode: .gradient)
-									.padding(.vertical)
-							}
 							LazyVGrid(columns: gridItemLayout) {
+								// Tapping it opens the IAQ legend.
+								if let iaq = metrics.iaq, iaq > 0 {
+									IndoorAirQuality(iaq: Int(iaq), displayMode: .tile)
+								}
 								if let temperature = metrics.temperature?.shortFormattedTemperature() {
 									WeatherConditionsCompactWidget(temperature: String(temperature), symbolName: "cloud.sun", description: "TEMP")
 								}
@@ -697,7 +697,7 @@ struct NodeDetail: View {
 									SoilMoistureCompactWidget(moisture: soilMoisture.formatted(.number.precision(.fractionLength(0))), unit: "%")
 								}
 							}
-							.padding(metrics.iaq ?? -1 > 0 ? .bottom : .vertical)
+							.padding(.vertical)
 						}
 					} else {
 						LocalWeatherConditions(location: weatherLocation)
@@ -717,15 +717,15 @@ struct NodeDetail: View {
 		   || metrics.vocIndex != nil || metrics.noxIndex != nil {
 			Section("Air Quality") {
 				VStack {
-					// design#54: once PM2.5 readings exist in 2 of the last 3 hours, headline the NowCast-derived
-					// EPA AQI gauge above the raw particulate-matter readings (µg/m³). Without that the gauge is
-					// omitted and only the raw readings show — never a misleading instantaneous AQI. The value is
-					// recomputed on new readings and at the top of each hour, so it goes away as readings age.
-					if let aqi = airQualityNowCastAQI {
-						AirQualityIndex(aqi: aqi, displayMode: .gradient)
-							.padding(.vertical)
-					}
 					LazyVGrid(columns: gridItemLayout) {
+						// design#54: once PM2.5 readings exist in 2 of the last 3 hours, lead with the NowCast-derived
+						// EPA AQI tile before the raw particulate-matter readings (µg/m³). Without that the tile is
+						// omitted and only the raw readings show — never a misleading instantaneous AQI. The value is
+						// recomputed on new readings and at the top of each hour, so it goes away as readings age.
+						// Tapping it opens the AQI legend.
+						if let aqi = airQualityNowCastAQI {
+							AirQualityIndex(aqi: aqi, displayMode: .tile)
+						}
 						if let pm25 = metrics.pm25Standard {
 							ParticulateMatterCompactWidget(label: "PM2.5", value: pm25)
 						}
@@ -745,7 +745,7 @@ struct NodeDetail: View {
 							ReadingCompactWidget(systemImage: "aqi.medium", title: "NOx", value: nox.formatted(.number.precision(.fractionLength(0))))
 						}
 					}
-					.padding(.bottom)
+					.padding(.vertical)
 				}
 			}
 			.accessibilityElement(children: .combine)

@@ -13,6 +13,8 @@ enum AqiDisplayMode: Int, CaseIterable, Identifiable {
 	case text = 2
 	case gauge = 3
 	case gradient = 4
+	/// The square tile node details and the Telemetry widget share.
+	case tile = 5
 
 	var id: Int { self.rawValue }
 }
@@ -21,7 +23,7 @@ struct AirQualityIndex: View {
 	@State var isLegendOpen = false
 	var aqi: Int
 	var displayMode: AqiDisplayMode = .pill
-	let gradient = Gradient(colors: [.green, .yellow, .orange, .red, .purple, .magenta])
+	let gradient = Aqi.gradient
 
 	var body: some View {
 
@@ -73,6 +75,9 @@ struct AirQualityIndex: View {
 						.font(.caption)
 				}
 				.padding([.leading, .trailing])
+			case .tile:
+				IndexCompactWidget(systemImage: Aqi.symbolName(for: aqi), title: "AQI", value: aqi,
+								   gradient: Aqi.gradient, category: aqiEnum.description)
 			}
 		}
 		.contentShape(Rectangle())

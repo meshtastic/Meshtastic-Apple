@@ -92,6 +92,26 @@ struct WidgetTelemetryTests {
 		#expect(reading.reportedMetrics.isEmpty)
 	}
 
+	@Test func aqiAndVocCarryTheirBandsAndLeadAndFollowTheAirQualityReadings() {
+		let reading = TelemetrySnapshot(time: now, pm25Standard: 12, co2: 800, aqi: 57, vocIndex: 150.5)
+		let aqi = TelemetryMetric.aqi.reading(in: reading)
+		#expect(aqi?.value == "57")
+		#expect(aqi?.detail == Aqi.moderate.description)
+		let voc = TelemetryMetric.voc.reading(in: reading)
+		// Rounded as node details rounds it, so the number and the band agree.
+		#expect(voc?.value == "151")
+		#expect(voc?.detail == VocLevel.elevated.description)
+		#expect(TelemetryMetric.shown(in: reading, hiding: []) == [.aqi, .pm25, .co2, .voc])
+		#expect(TelemetryMetric.aqi.log == .airQuality)
+		#expect(TelemetryMetric.voc.log == .airQuality)
+	}
+
+	@Test func noAqiOrVocMeansNoTile() {
+		let reading = TelemetrySnapshot(time: now, pm25Standard: 12, vocIndex: .nan)
+		#expect(TelemetryMetric.aqi.reading(in: reading) == nil)
+		#expect(TelemetryMetric.voc.reading(in: reading) == nil)
+	}
+
 	@Test func iaqCarriesItsBand() {
 		let reading = TelemetrySnapshot(time: now, iaq: 120)
 		let iaq = TelemetryMetric.iaq.reading(in: reading)

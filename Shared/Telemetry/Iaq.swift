@@ -8,6 +8,9 @@
 import SwiftUI
 
 enum Iaq: Int, CaseIterable, Identifiable {
+	/// The 0–500 scale as one gradient, for the IAQ bar.
+	static let gradient = Gradient(colors: [.green, .mint, .yellow, .orange, .red, .purple, .purple, .brown, .brown, .brown, .brown])
+
 	case excellent = 0
 	case good = 1
 	case lightlyPolluted = 2

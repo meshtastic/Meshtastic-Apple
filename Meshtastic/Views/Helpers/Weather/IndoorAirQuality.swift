@@ -15,6 +15,8 @@ enum IaqDisplayMode: Int, CaseIterable, Identifiable {
 	case text = 2
 	case gauge = 3
 	case gradient = 4
+	/// The square tile node details and the Telemetry widget share.
+	case tile = 5
 
 	var id: Int { self.rawValue }
 }
@@ -23,7 +25,7 @@ struct IndoorAirQuality: View {
 	@State var isLegendOpen = false
 	var iaq: Int = 0
 	var displayMode: IaqDisplayMode = .pill
-	let gradient = Gradient(colors: [.green, .mint, .yellow, .orange, .red, .purple, .purple, .brown, .brown, .brown, .brown])
+	let gradient = Iaq.gradient
 
 	var body: some View {
 		let iaqEnum = Iaq.getIaq(for: iaq)
@@ -73,6 +75,9 @@ struct IndoorAirQuality: View {
 						.font(.caption)
 				}
 				.padding([.leading, .trailing])
+			case .tile:
+				IndexCompactWidget(systemImage: "aqi.low", title: "IAQ", value: iaq,
+								   gradient: Iaq.gradient, category: iaqEnum.description)
 			}
 		}
 		.contentShape(Rectangle())

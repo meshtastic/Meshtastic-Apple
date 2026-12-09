@@ -45,6 +45,10 @@ struct TelemetrySnapshot: Codable, Equatable {
 	var pm25Standard: UInt32?
 	var pm100Standard: UInt32?
 	var co2: UInt32?
+	/// The node's NowCast AQI from PM2.5, as the node list row shows it: only while it is current.
+	var aqi: Int?
+	/// Sensirion VOC index, 1–500.
+	var vocIndex: Float?
 	/// Power channels 1 to 8: volts and milliamps, nil where not reported.
 	var powerVoltages: [Float?]?
 	var powerCurrents: [Float?]?
@@ -92,10 +96,12 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 	case soilMoisture
 	case radiation
 	case weight
+	case aqi
 	case pm10
 	case pm25
 	case pm100
 	case co2
+	case voc
 	case power1Voltage, power1Current, power2Voltage, power2Current
 	case power3Voltage, power3Current, power4Voltage, power4Current
 	case power5Voltage, power5Current, power6Voltage, power6Current
@@ -104,7 +110,7 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 	/// The node log that charts this reading.
 	var log: NodeMetricsLog {
 		switch self {
-		case .pm10, .pm25, .pm100, .co2: .airQuality
+		case .aqi, .pm10, .pm25, .pm100, .co2, .voc: .airQuality
 		default: powerChannel == nil ? .environment : .power
 		}
 	}
@@ -114,7 +120,6 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 		guard rawValue.hasPrefix("power"), let digit = rawValue.dropFirst(5).first?.wholeNumberValue else { return nil }
 		return (digit - 1, rawValue.hasSuffix("Voltage"))
 	}
-
 
 	var id: String { rawValue }
 
@@ -133,10 +138,12 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 		case .soilMoisture: "Soil Moisture"
 		case .radiation: "Radiation"
 		case .weight: "Weight"
+		case .aqi: "AQI"
 		case .pm10: "PM1.0"
 		case .pm25: "PM2.5"
 		case .pm100: "PM10"
 		case .co2: "CO2"
+		case .voc: "VOC"
 		default:
 			// Power, before the node's channel names are known.
 			if let channel = powerChannel {
@@ -173,7 +180,7 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 		case .soilMoisture: "drop.triangle"
 		case .radiation: "atom"
 		case .weight: "scalemass"
-		case .pm10, .pm25, .pm100: "aqi.medium"
+		case .aqi, .pm10, .pm25, .pm100, .voc: "aqi.medium"
 		case .co2: "carbon.dioxide.cloud"
 		default: powerChannel?.isVoltage == true ? "powerplug.fill" : "bolt.fill"
 		}
@@ -231,6 +238,15 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 		case .weight:
 			guard let weight = telemetry.weight else { return nil }
 			return Self.decimal(MetricsLocaleUnits.mass(fromKilograms: weight), digits: 1, unit: MetricsLocaleUnits.massLabel)
+		case .aqi:
+			guard let aqi = telemetry.aqi else { return nil }
+			let level = Aqi.getAqi(for: aqi)
+			return TelemetryReading(value: "\(aqi)", unit: nil, detail: level.description, color: level.color)
+		case .voc:
+			guard let voc = telemetry.vocIndex, voc.isFinite else { return nil }
+			let level = VocLevel.level(for: voc)
+			return TelemetryReading(value: VocLevel.roundedIndex(voc).formatted(.number.precision(.fractionLength(0))),
+									unit: nil, detail: level.description, color: level.color)
 		case .pm10:
 			return telemetry.pm10Standard.map(Self.particulate)
 		case .pm25:

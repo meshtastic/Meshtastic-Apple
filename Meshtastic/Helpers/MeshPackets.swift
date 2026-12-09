@@ -789,6 +789,8 @@ actor MeshPackets {
 	/// AirQualityAQIUpdater, and saves it with the next batch.
 	func storeAirQualityAQI(_ value: AirQualityAQIValue, nodeNum: Int64) {
 		guard !invalidated, AirQualityAQIUpdater.store(value, nodeNum: nodeNum, in: modelContext) else { return }
+		// The Telemetry widget shows the AQI too, and it changes after the reading that refreshed the widget.
+		pendingTelemetryNodes.insert(nodeNum)
 		scheduleDebouncedSave()
 	}
 

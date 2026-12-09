@@ -12,8 +12,8 @@
             "screen",
             "connect",
             "widget",
-            "bluetooth",
             "shows",
+            "bluetooth",
             "device",
             "readings",
             "ios",
@@ -23,20 +23,20 @@
             "one",
             "off",
             "meshtastic",
+            "list",
             "connected",
             "widgets",
             "then",
+            "only",
             "nodes",
             "messages",
             "live",
-            "list",
             "connection",
             "choose",
             "activity",
-            "time",
-            "small"
+            "time"
         ],
-        "charCount": 9128
+        "charCount": 9325
     },
     {
         "id": "carplay",
@@ -423,10 +423,10 @@
             "mesh",
             "hardware",
             "connected",
-            "until",
-            "under"
+            "aqi",
+            "until"
         ],
-        "charCount": 28192
+        "charCount": 28347
     },
     {
         "id": "settings",
@@ -622,7 +622,7 @@
             "reported",
             "relative"
         ],
-        "charCount": 4094
+        "charCount": 4092
     },
     {
         "id": "traceroute",
@@ -796,14 +796,14 @@
             "firmware",
             "settings",
             "app",
+            "node",
             "bluetooth",
             "update",
             "screen",
-            "node",
-            "new",
             "nodes",
-            "updates",
+            "new",
             "now",
+            "updates",
             "one",
             "messages",
             "mesh",
@@ -817,7 +817,7 @@
             "page",
             "out"
         ],
-        "charCount": 20236
+        "charCount": 20429
     },
     {
         "id": "adding-features",

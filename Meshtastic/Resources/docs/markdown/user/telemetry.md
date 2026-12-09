@@ -39,11 +39,11 @@ Noise floor readings are shown in dBm when available. They can change quickly an
 
 ![IAQ Scale](../assets/screenshots/iaqScale.png)
 
-The Indoor Air Quality scale shows category bands from Excellent (green) through Hazardous (maroon). Tap the IAQ gauge in node details to see it.
+The Indoor Air Quality scale shows category bands from Excellent (green) through Hazardous (maroon). Tap the IAQ tile in node details to see it.
 
 ![AQI Scale](../assets/screenshots/aqiScale.png)
 
-The air quality index (AQI) scale shows the US EPA categories, from Good (green) through Hazardous (maroon). Tap the AQI gauge in node details to see it. The app supports multiple display modes for air quality readings:
+The air quality index (AQI) scale shows the US EPA categories, from Good (green) through Hazardous (maroon). Tap the AQI tile in node details to see it. The app supports multiple display modes for air quality readings:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/aqi_all_modes_dark.png" />
