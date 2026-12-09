@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 # CodeRabbit config — see https://docs.coderabbit.ai/getting-started/yaml-configuration
 # Modeled on meshtastic/Meshtastic-Android/.coderabbit.yaml so both repos review the same way.
+inheritance: true
 language: en-US
 
 reviews:
