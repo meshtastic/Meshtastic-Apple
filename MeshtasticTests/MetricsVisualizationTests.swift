@@ -386,6 +386,20 @@ struct MetricsVisibilityPersistenceTests {
 		#expect(reopened.column(withId: "pm25")?.visible == true)
 	}
 
+	@Test("Toggling one column saves only that column, so defaults on the others aren't saved")
+	func toggleSavesOnlyTheToggledColumn() {
+		let defaults = makeDefaults("MetricsVisibility.columns.toggleOne")
+		let columns = { [self.makeColumn(id: "pm25", visible: true), self.makeColumn(id: "co2", visible: true)] }
+		let withAQI = MetricsColumnList(persistenceKey: "aq", columns: columns(), store: defaults)
+		withAQI.setDefaultVisibility(false, for: ["pm25"])
+		withAQI.toggleVisibity(for: withAQI.column(withId: "co2")!)
+		// Another node's log, with no AQI: PM2.5 shows again, and the CO2 choice holds.
+		let withoutAQI = MetricsColumnList(persistenceKey: "aq", columns: columns(), store: defaults)
+		withoutAQI.setDefaultVisibility(true, for: ["pm25"])
+		#expect(withoutAQI.column(withId: "pm25")?.visible == true)
+		#expect(withoutAQI.column(withId: "co2")?.visible == false)
+	}
+
 	@Test("A default visibility changes only series the user never chose")
 	func seriesDefaultVisibility() {
 		let defaults = makeDefaults("MetricsVisibility.series.default")

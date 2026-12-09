@@ -500,6 +500,7 @@ final class WidgetDataBroker {
 			co2: airQualityRow?.co2,
 			// The stored NowCast AQI, the value the node list row shows, and only while it is current.
 			aqi: NodeListRowSummary.displayedAirQualityAQI(node.airQualityAQI, expiry: node.airQualityAQIExpiry),
+			aqiExpiry: node.airQualityAQIExpiry,
 			vocIndex: finite(airQualityRow?.vocIndex),
 			powerVoltages: powerRow.map { row in channels.map { finite(row.powerVoltage(channel: $0)) } },
 			powerCurrents: powerRow.map { row in channels.map { finite(row.powerCurrent(channel: $0)) } },

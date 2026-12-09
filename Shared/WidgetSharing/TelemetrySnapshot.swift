@@ -47,6 +47,8 @@ struct TelemetrySnapshot: Codable, Equatable {
 	var co2: UInt32?
 	/// The node's NowCast AQI from PM2.5, as the node list row shows it: only while it is current.
 	var aqi: Int?
+	/// When `aqi` stops being current if no new reading arrives. See `current(at:)`.
+	var aqiExpiry: Date?
 	/// Sensirion VOC index, 1–500.
 	var vocIndex: Float?
 	/// Power channels 1 to 8: volts and milliamps, nil where not reported.
@@ -58,6 +60,16 @@ struct TelemetrySnapshot: Codable, Equatable {
 	/// Design#166: a reading over two hours old is never shown as current.
 	func isStale(at date: Date) -> Bool {
 		date.timeIntervalSince(time) >= 2 * 3600
+	}
+
+	/// This reading as of `date`: the AQI is dropped once it has expired, so a widget left alone
+	/// doesn't keep showing it, or keep the particulate readings hidden behind it.
+	func current(at date: Date) -> TelemetrySnapshot {
+		guard let aqiExpiry, date >= aqiExpiry else { return self }
+		var reading = self
+		reading.aqi = nil
+		reading.aqiExpiry = nil
+		return reading
 	}
 
 	/// The metrics this reading has, in the widget's order.
@@ -186,17 +198,17 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 		}
 	}
 
-	/// The raw readings an index on this snapshot already sums up: PM1.0, PM2.5 and PM10 while
-	/// there is an AQI.
-	static func summarizedByIndex(in telemetry: TelemetrySnapshot?) -> Set<TelemetryMetric> {
+	/// The raw particulate readings left out by default while there is an AQI: PM2.5, which the
+	/// AQI is worked out from, and PM1.0 and PM10 with it.
+	static func hiddenWithAQI(in telemetry: TelemetrySnapshot?) -> Set<TelemetryMetric> {
 		telemetry?.aqi != nil ? [.pm10, .pm25, .pm100] : []
 	}
 
 	/// The readings a widget shows: every one the node reports, in this order, less the hidden ones.
-	/// The raw readings an index sums up are left out too, unless `showingRawReadings`.
+	/// The particulate readings are left out too while there is an AQI, unless `showingRawReadings`.
 	static func shown(in telemetry: TelemetrySnapshot?, hiding hidden: [TelemetryMetric], showingRawReadings: Bool = false) -> [TelemetryMetric] {
-		let summarized = showingRawReadings ? [] : summarizedByIndex(in: telemetry)
-		return (telemetry?.reportedMetrics ?? []).filter { !hidden.contains($0) && !summarized.contains($0) }
+		let hiddenByDefault = showingRawReadings ? [] : hiddenWithAQI(in: telemetry)
+		return (telemetry?.reportedMetrics ?? []).filter { !hidden.contains($0) && !hiddenByDefault.contains($0) }
 	}
 
 	/// The formatted reading, or nil when the reading doesn't have it. The

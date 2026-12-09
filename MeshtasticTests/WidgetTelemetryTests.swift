@@ -111,6 +111,16 @@ struct WidgetTelemetryTests {
 		#expect(TelemetryMetric.voc.log == .airQuality)
 	}
 
+	@Test func anExpiredAqiIsDroppedAndThePMReadingsReturn() {
+		let expiry = now.addingTimeInterval(3600)
+		let reading = TelemetrySnapshot(time: now, pm25Standard: 12, aqi: 57, aqiExpiry: expiry)
+		#expect(TelemetryMetric.shown(in: reading.current(at: now), hiding: []) == [.aqi])
+		#expect(TelemetryMetric.shown(in: reading.current(at: expiry.addingTimeInterval(-1)), hiding: []) == [.aqi])
+		let later = reading.current(at: expiry)
+		#expect(later.aqi == nil)
+		#expect(TelemetryMetric.shown(in: later, hiding: []) == [.pm25])
+	}
+
 	@Test func noAqiOrVocMeansNoTile() {
 		let reading = TelemetrySnapshot(time: now, pm25Standard: 12, vocIndex: .nan)
 		#expect(TelemetryMetric.aqi.reading(in: reading) == nil)

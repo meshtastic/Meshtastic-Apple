@@ -116,8 +116,8 @@ struct TelemetryWidgetIntent: WidgetConfigurationIntent {
 	@Parameter(title: "Hidden Readings")
 	var hidden: [TelemetryMetricEntity]?
 
-	/// The particulate readings the AQI is worked out from. While the AQI shows they're left out,
-	/// unless this is on.
+	/// The particulate readings. While the AQI shows they're left out, unless this is on: it is
+	/// worked out from PM2.5, and PM1.0 and PM10 go with it.
 	@Parameter(title: "Particulate Readings", description: "Show PM1.0, PM2.5 and PM10 alongside the AQI.", default: false)
 	var showParticulates: Bool
 

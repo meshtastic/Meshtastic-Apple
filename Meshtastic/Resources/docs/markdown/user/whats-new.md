@@ -9,7 +9,7 @@ nav_order: 0
 Recent user-facing changes from roughly the last 12 months. Newest at the top.
 
 <!-- INDEX_WHATS_NEW_START -->
-**Dec 2026** — [Nodes](nodes.md#air-quality) — The AQI, IAQ and VOC index show as square tiles with a bar and a dot at the value, in node details and in the Telemetry widget, which now includes the AQI and VOC index. Where the AQI is available, the raw particulate readings are hidden by default in the widget and the Air Quality log.
+**Dec 2026** — [Nodes](nodes.md#air-quality) — The AQI, IAQ and VOC index show as square tiles with a bar and a dot at the value, in node details and in the Telemetry widget, which now includes the AQI and VOC index. Where the AQI is available, the particulate readings are hidden by default in the widget and the Air Quality log.
 
 **Dec 2026** — [Firmware Updates](firmware.md) — Firmware and bootloader downloads try again when the connection drops or times out, instead of failing the update.
 

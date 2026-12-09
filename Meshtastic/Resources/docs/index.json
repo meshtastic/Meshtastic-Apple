@@ -17,8 +17,8 @@
             "readings",
             "device",
             "ios",
-            "size",
             "from",
+            "size",
             "settings",
             "one",
             "off",
@@ -36,7 +36,7 @@
             "activity",
             "time"
         ],
-        "charCount": 9476
+        "charCount": 9506
     },
     {
         "id": "carplay",
@@ -398,8 +398,8 @@
             "node",
             "radio",
             "nodes",
-            "shows",
             "from",
+            "shows",
             "name",
             "device",
             "contact",
@@ -426,7 +426,7 @@
             "hardware",
             "connected"
         ],
-        "charCount": 28523
+        "charCount": 28553
     },
     {
         "id": "settings",
@@ -817,7 +817,7 @@
             "page",
             "out"
         ],
-        "charCount": 20547
+        "charCount": 20543
     },
     {
         "id": "adding-features",

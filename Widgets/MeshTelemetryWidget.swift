@@ -80,7 +80,12 @@ struct TelemetryProvider: AppIntentTimelineProvider {
 				secondDate = staleDate
 			}
 		}
-		return Timeline(entries: [first, entry(for: configuration, at: secondDate, snapshot: snapshot)], policy: .atEnd)
+		// An entry when the AQI expires too, so its tile goes and the particulate readings come back on time.
+		var dates = [secondDate]
+		if let expiry = first.telemetry?.aqiExpiry, expiry > now, expiry < secondDate {
+			dates.insert(expiry, at: 0)
+		}
+		return Timeline(entries: [first] + dates.map { entry(for: configuration, at: $0, snapshot: snapshot) }, policy: .atEnd)
 	}
 
 	private func entry(for configuration: TelemetryWidgetIntent, at date: Date, snapshot: WidgetSnapshot?) -> TelemetryEntry {
@@ -88,7 +93,10 @@ struct TelemetryProvider: AppIntentTimelineProvider {
 		// otherwise the first node that does — the picker's default.
 		let configured = configuration.node
 			?? TelemetryNodeQuery.telemetryNodes(in: snapshot).first.map(TelemetryNodeEntity.init)
-		let node = snapshot?.nodes.first { String($0.num) == configured?.id }
+		var node = snapshot?.nodes.first { String($0.num) == configured?.id }
+		// As of this entry's time: an AQI that has expired by then isn't shown.
+		let telemetryNow = node?.telemetry?.current(at: date)
+		node?.telemetry = telemetryNow
 		let metrics = TelemetryMetric.shown(in: node?.telemetry, hiding: (configuration.hidden ?? []).map(\.metric),
 											showingRawReadings: configuration.showParticulates)
 		let storedPage = configured?.nodeNum.map(TelemetryWidgetPage.storedPage(for:)) ?? 0
