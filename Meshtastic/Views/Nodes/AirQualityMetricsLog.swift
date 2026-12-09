@@ -205,7 +205,17 @@ struct AirQualityMetricsLog: View {
 		// Set after the AQI so this redraw shows it.
 		chartData = shown
 		populatedColumnIDs = columnList.populatedIDs(in: chartData)
+		// While the log has an AQI, the particulate readings start hidden, in the table and the chart:
+		// PM2.5, which the AQI is worked out from, and PM1.0 and PM10 with it. Shown or hidden in the
+		// column picker, they stay as chosen.
+		let hasAQI = populatedColumnIDs.contains("aqi")
+		columnList.setDefaultVisibility(!hasAQI, for: Self.particulateIDs)
+		seriesList.setDefaultVisibility(!hasAQI, for: Self.particulateIDs)
 	}
+
+	/// The standard PM readings that start hidden while the log has an AQI. The environmental ones
+	/// start hidden anyway.
+	private static let particulateIDs: Set<String> = ["pm10Standard", "pm25Standard", "pm100Standard"]
 
 	/// Readings in the 12 hours before `oldest`, for the AQI of the oldest rows shown.
 	private func airQualityHistory(before oldest: Date?) -> [TelemetryEntity] {

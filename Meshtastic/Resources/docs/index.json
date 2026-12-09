@@ -10,33 +10,33 @@
             "app",
             "tap",
             "screen",
-            "connect",
             "widget",
-            "bluetooth",
             "shows",
-            "device",
+            "connect",
+            "bluetooth",
             "readings",
+            "device",
             "ios",
-            "size",
             "from",
+            "size",
             "settings",
             "one",
             "off",
             "meshtastic",
+            "list",
             "connected",
             "widgets",
             "then",
+            "only",
             "nodes",
             "messages",
             "live",
-            "list",
             "connection",
             "choose",
             "activity",
-            "time",
-            "small"
+            "time"
         ],
-        "charCount": 9128
+        "charCount": 9506
     },
     {
         "id": "carplay",
@@ -398,8 +398,8 @@
             "node",
             "radio",
             "nodes",
-            "shows",
             "from",
+            "shows",
             "name",
             "device",
             "contact",
@@ -414,19 +414,19 @@
             "model",
             "list",
             "long",
+            "aqi",
             "also",
             "tap",
             "readings",
             "open",
             "messages",
+            "under",
             "tag",
             "mesh",
             "hardware",
-            "connected",
-            "until",
-            "under"
+            "connected"
         ],
-        "charCount": 28192
+        "charCount": 28553
     },
     {
         "id": "settings",
@@ -622,7 +622,7 @@
             "reported",
             "relative"
         ],
-        "charCount": 4094
+        "charCount": 4092
     },
     {
         "id": "traceroute",
@@ -796,14 +796,14 @@
             "firmware",
             "settings",
             "app",
+            "node",
             "bluetooth",
             "update",
             "screen",
-            "node",
-            "new",
             "nodes",
-            "updates",
+            "new",
             "now",
+            "updates",
             "one",
             "messages",
             "mesh",
@@ -817,7 +817,7 @@
             "page",
             "out"
         ],
-        "charCount": 20236
+        "charCount": 20543
     },
     {
         "id": "adding-features",

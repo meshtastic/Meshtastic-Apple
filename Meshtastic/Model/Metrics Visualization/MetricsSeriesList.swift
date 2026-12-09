@@ -29,11 +29,21 @@ class MetricsSeriesList: ObservableObject, RandomAccessCollection, RangeReplacea
 		return series.filter { $0.visible }
 	}
 
+	/// Sets the visibility of the series in `ids` the user has never shown or hidden. A choice
+	/// they made stays as it is.
+	func setDefaultVisibility(_ isVisible: Bool, for ids: Set<String>) {
+		let saved = MetricsVisibilityPersistence.saved(key: storageKey, store: store)
+		let changing = series.filter { ids.contains($0.id) && saved[$0.id] == nil && $0.visible != isVisible }
+		guard !changing.isEmpty else { return }
+		objectWillChange.send()
+		changing.forEach { $0.visible = isVisible }
+	}
+
 	func toggleVisibity(for aSeries: MetricsChartSeries) {
 		if series.contains(aSeries) {
 			self.objectWillChange.send()
 			aSeries.visible.toggle()
-			persistVisibility()
+			persistVisibility(of: aSeries)
 		}
 	}
 
@@ -46,9 +56,10 @@ class MetricsSeriesList: ObservableObject, RandomAccessCollection, RangeReplacea
 			id: { $0.id }, setVisible: { $0.visible = $1 })
 	}
 
-	private func persistVisibility() {
-		MetricsVisibilityPersistence.persist(series, key: storageKey, store: store,
-			id: { $0.id }, isVisible: { $0.visible })
+	/// Saves the one choice the user just made. Defaults set by the app are never saved, so a
+	/// column hidden only because this log has an AQI shows again on a log without one.
+	private func persistVisibility(of element: MetricsChartSeries) {
+		MetricsVisibilityPersistence.persistChoice(id: element.id, isVisible: element.visible, key: storageKey, store: store)
 	}
 
 	func foregroundStyle<T>(forName: String, chartRange: ClosedRange<T>? = nil) -> AnyShapeStyle? where T: BinaryFloatingPoint {

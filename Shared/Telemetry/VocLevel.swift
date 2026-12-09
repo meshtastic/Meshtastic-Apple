@@ -15,6 +15,17 @@ enum VocLevel: Int, CaseIterable, Identifiable {
 	case high = 2
 
 	var id: Int { self.rawValue }
+
+	/// The 0–500 scale as one gradient for the VOC bar, changing color at the band edges
+	/// (150 and 300).
+	static let gradient = Gradient(stops: [
+		.init(color: Color(uiColor: .systemGreen), location: 0),
+		.init(color: Color(uiColor: .systemGreen), location: 0.27),
+		.init(color: .yellow, location: 0.33),
+		.init(color: .yellow, location: 0.57),
+		.init(color: Color(uiColor: .systemRed), location: 0.63),
+		.init(color: Color(uiColor: .systemRed), location: 1)
+	])
 	var description: String {
 		switch self {
 		case .normal:

@@ -92,6 +92,41 @@ struct WidgetTelemetryTests {
 		#expect(reading.reportedMetrics.isEmpty)
 	}
 
+	@Test func aqiAndVocCarryTheirBandsAndLeadAndFollowTheAirQualityReadings() {
+		let reading = TelemetrySnapshot(time: now, pm25Standard: 12, co2: 800, aqi: 57, vocIndex: 150.5)
+		let aqi = TelemetryMetric.aqi.reading(in: reading)
+		#expect(aqi?.value == "57")
+		#expect(aqi?.detail == Aqi.moderate.description)
+		let voc = TelemetryMetric.voc.reading(in: reading)
+		// Rounded as node details rounds it, so the number and the band agree.
+		#expect(voc?.value == "151")
+		#expect(voc?.detail == VocLevel.elevated.description)
+		// The PM readings the AQI sums up are left out unless asked for.
+		#expect(TelemetryMetric.shown(in: reading, hiding: []) == [.aqi, .co2, .voc])
+		#expect(TelemetryMetric.shown(in: reading, hiding: [], showingRawReadings: true) == [.aqi, .pm25, .co2, .voc])
+		// Without an AQI they show as before.
+		let noAQI = TelemetrySnapshot(time: now, pm25Standard: 12, co2: 800)
+		#expect(TelemetryMetric.shown(in: noAQI, hiding: []) == [.pm25, .co2])
+		#expect(TelemetryMetric.aqi.log == .airQuality)
+		#expect(TelemetryMetric.voc.log == .airQuality)
+	}
+
+	@Test func anExpiredAqiIsDroppedAndThePMReadingsReturn() {
+		let expiry = now.addingTimeInterval(3600)
+		let reading = TelemetrySnapshot(time: now, pm25Standard: 12, aqi: 57, aqiExpiry: expiry)
+		#expect(TelemetryMetric.shown(in: reading.current(at: now), hiding: []) == [.aqi])
+		#expect(TelemetryMetric.shown(in: reading.current(at: expiry.addingTimeInterval(-1)), hiding: []) == [.aqi])
+		let later = reading.current(at: expiry)
+		#expect(later.aqi == nil)
+		#expect(TelemetryMetric.shown(in: later, hiding: []) == [.pm25])
+	}
+
+	@Test func noAqiOrVocMeansNoTile() {
+		let reading = TelemetrySnapshot(time: now, pm25Standard: 12, vocIndex: .nan)
+		#expect(TelemetryMetric.aqi.reading(in: reading) == nil)
+		#expect(TelemetryMetric.voc.reading(in: reading) == nil)
+	}
+
 	@Test func iaqCarriesItsBand() {
 		let reading = TelemetrySnapshot(time: now, iaq: 120)
 		let iaq = TelemetryMetric.iaq.reading(in: reading)

@@ -39,11 +39,21 @@ class MetricsColumnList: ObservableObject, RandomAccessCollection, RangeReplacea
 		visible.filter { populated.contains($0.id) }
 	}
 
+	/// Sets the visibility of the columns in `ids` the user has never shown or hidden. A choice
+	/// they made stays as it is.
+	func setDefaultVisibility(_ isVisible: Bool, for ids: Set<String>) {
+		let saved = MetricsVisibilityPersistence.saved(key: storageKey, store: store)
+		let changing = columns.filter { ids.contains($0.id) && saved[$0.id] == nil && $0.visible != isVisible }
+		guard !changing.isEmpty else { return }
+		objectWillChange.send()
+		changing.forEach { $0.visible = isVisible }
+	}
+
 	func toggleVisibity(for column: MetricsTableColumn) {
 		if columns.contains(column) {
 			self.objectWillChange.send()
 			column.visible.toggle()
-			persistVisibility()
+			persistVisibility(of: column)
 		}
 	}
 
@@ -56,9 +66,10 @@ class MetricsColumnList: ObservableObject, RandomAccessCollection, RangeReplacea
 			id: { $0.id }, setVisible: { $0.visible = $1 })
 	}
 
-	private func persistVisibility() {
-		MetricsVisibilityPersistence.persist(columns, key: storageKey, store: store,
-			id: { $0.id }, isVisible: { $0.visible })
+	/// Saves the one choice the user just made. Defaults set by the app are never saved, so a
+	/// column hidden only because this log has an AQI shows again on a log without one.
+	private func persistVisibility(of element: MetricsTableColumn) {
+		MetricsVisibilityPersistence.persistChoice(id: element.id, isVisible: element.visible, key: storageKey, store: store)
 	}
 
 	var gridItems: [GridItem] {
@@ -164,19 +175,18 @@ enum MetricsVisibilityPersistence {
 		}
 	}
 
-	/// Persists the current visibility of every element so it survives the view being recreated.
-	static func persist<Element>(
-		_ elements: [Element],
-		key: String?,
-		store: UserDefaults,
-		id: (Element) -> String,
-		isVisible: (Element) -> Bool
-	) {
+	/// The saved choices, by id; empty when nothing was saved.
+	static func saved(key: String?, store: UserDefaults) -> [String: Bool] {
+		guard let key else { return [:] }
+		return store.dictionary(forKey: key) as? [String: Bool] ?? [:]
+	}
+
+	/// Saves one element's visibility, keeping the other saved choices. Only what the user chose
+	/// is saved, so automatic defaults stay defaults.
+	static func persistChoice(id: String, isVisible: Bool, key: String?, store: UserDefaults) {
 		guard let key else { return }
-		var map: [String: Bool] = [:]
-		for element in elements {
-			map[id(element)] = isVisible(element)
-		}
+		var map = saved(key: key, store: store)
+		map[id] = isVisible
 		store.set(map, forKey: key)
 	}
 }

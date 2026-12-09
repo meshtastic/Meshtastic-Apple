@@ -196,6 +196,27 @@ struct AQIScaleSnapshotTests {
 	}
 }
 
+// MARK: - Index tile Snapshot Tests
+
+@Suite("Index tile Snapshots")
+struct IndexTileSnapshotTests {
+
+	@Test("AQI, IAQ and VOC tiles")
+	func indexTiles() async {
+		let telemetry = TelemetrySnapshot(time: Date(timeIntervalSince1970: 1_800_000_000), iaq: 42, co2: 850, aqi: 57, vocIndex: 112)
+		let grid = LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2)) {
+			TelemetryCompactTile(metric: .aqi, telemetry: telemetry)
+			TelemetryCompactTile(metric: .iaq, telemetry: telemetry)
+			TelemetryCompactTile(metric: .voc, telemetry: telemetry)
+			TelemetryCompactTile(metric: .co2, telemetry: telemetry)
+			IndexCompactWidget(systemImage: "aqi.high", title: "AQI", value: 135, gradient: Aqi.gradient, category: Aqi.getAqi(for: 135).description, color: Aqi.getAqi(for: 135).color)
+			IndexCompactWidget(systemImage: "aqi.medium", title: "VOC", value: 340, gradient: VocLevel.gradient, category: VocLevel.level(for: 340).description, color: VocLevel.level(for: 340).color)
+		}
+		.padding()
+		await assertViewSnapshot(of: grid, width: 360, named: "indexTiles")
+	}
+}
+
 // MARK: - AirQualityIndex Snapshot Tests
 
 @Suite("AirQualityIndex Snapshots")

@@ -49,13 +49,15 @@ struct VocIndexReading: View {
 
 	private var level: VocLevel { VocLevel.level(for: index) }
 	private var value: String { VocLevel.roundedIndex(index).formatted(.number.precision(.fractionLength(0))) }
+	/// The index as a whole number for the tile, held to a range a reading can't overflow.
+	private var wholeIndex: Int { Int(min(max(VocLevel.roundedIndex(index), 0), 65535)) }
 
 	var body: some View {
 		Group {
 			switch style {
 			case .tile:
-				ReadingCompactWidget(systemImage: "aqi.medium", title: "VOC", value: value,
-									 detail: level.description, valueColor: level.color)
+				IndexCompactWidget(systemImage: "aqi.medium", title: "VOC", value: wholeIndex,
+								   gradient: VocLevel.gradient, category: level.description, color: level.color)
 			case .dot:
 				HStack {
 					Text(value)
