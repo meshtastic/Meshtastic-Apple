@@ -201,24 +201,28 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 	}
 
 	/// The raw readings left out by default while their index shows: the particulate readings
-	/// while there is an AQI (it is worked out from PM2.5, and PM1.0 and PM10 go with it), and
-	/// gas resistance while there is an IAQ, which the sensor works out from it.
-	static func hiddenByIndexes(in telemetry: TelemetrySnapshot?) -> Set<TelemetryMetric> {
+	/// behind the AQI (it is worked out from PM2.5, and PM1.0 and PM10 go with it), and gas
+	/// resistance behind the IAQ, which the sensor works out from it. An index the node hasn't
+	/// reported, or one in `hidden`, isn't showing, so its raw readings stay.
+	static func hiddenByIndexes(in telemetry: TelemetrySnapshot?, hiding hidden: [TelemetryMetric] = []) -> Set<TelemetryMetric> {
 		guard let telemetry else { return [] }
-		var hidden: Set<TelemetryMetric> = []
-		if TelemetryMetric.aqi.reading(in: telemetry) != nil {
-			hidden.formUnion([.pm10, .pm25, .pm100])
+		func showing(_ index: TelemetryMetric) -> Bool {
+			!hidden.contains(index) && index.reading(in: telemetry) != nil
 		}
-		if TelemetryMetric.iaq.reading(in: telemetry) != nil {
-			hidden.insert(.gasResistance)
+		var raw: Set<TelemetryMetric> = []
+		if showing(.aqi) {
+			raw.formUnion([.pm10, .pm25, .pm100])
 		}
-		return hidden
+		if showing(.iaq) {
+			raw.insert(.gasResistance)
+		}
+		return raw
 	}
 
 	/// The readings a widget shows: every one the node reports, in this order, less the hidden ones.
 	/// The raw readings are left out too while their index shows, unless `showingRawReadings`.
 	static func shown(in telemetry: TelemetrySnapshot?, hiding hidden: [TelemetryMetric], showingRawReadings: Bool = false) -> [TelemetryMetric] {
-		let hiddenByDefault = showingRawReadings ? [] : hiddenByIndexes(in: telemetry)
+		let hiddenByDefault = showingRawReadings ? [] : hiddenByIndexes(in: telemetry, hiding: hidden)
 		return (telemetry?.reportedMetrics ?? []).filter { !hidden.contains($0) && !hiddenByDefault.contains($0) }
 	}
 

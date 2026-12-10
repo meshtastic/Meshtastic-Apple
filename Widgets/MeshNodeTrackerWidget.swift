@@ -68,13 +68,13 @@ struct NodeTrackerProvider: AppIntentTimelineProvider {
 				secondDate = staleDate
 			}
 		}
-		return Timeline(
-			entries: [
-				first,
-				entry(for: configuration, at: secondDate, preview: false)
-			],
-			policy: .atEnd
-		)
+		// An entry when the AQI expires too, so its reading goes and the particulate readings
+		// come back on time, as the Telemetry widget does.
+		var dates = [secondDate]
+		if let expiry = first.node?.telemetry?.aqiExpiry, expiry > now, expiry < secondDate {
+			dates.insert(expiry, at: 0)
+		}
+		return Timeline(entries: [first] + dates.map { entry(for: configuration, at: $0, preview: false) }, policy: .atEnd)
 	}
 
 	private func entry(for configuration: TrackNodeIntent, at date: Date, preview: Bool) -> NodeTrackerEntry {
@@ -85,7 +85,10 @@ struct NodeTrackerProvider: AppIntentTimelineProvider {
 		// An unconfigured widget falls back to the snapshot's first node, the
 		// same default the picker offers.
 		let configured = configuration.node ?? snapshot?.nodes.first.map(TrackedNodeEntity.init)
-		let node = snapshot?.nodes.first { String($0.num) == configured?.id }
+		var node = snapshot?.nodes.first { String($0.num) == configured?.id }
+		// As of this entry's time: an AQI that has expired by then isn't shown.
+		let telemetryNow = node?.telemetry?.current(at: date)
+		node?.telemetry = telemetryNow
 		return NodeTrackerEntry(date: date, configured: configured, node: node, snapshot: snapshot, smallReadings: configuration.smallReadings.rawValue)
 	}
 }

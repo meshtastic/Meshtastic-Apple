@@ -13,8 +13,8 @@
             "widget",
             "shows",
             "connect",
-            "bluetooth",
             "readings",
+            "bluetooth",
             "device",
             "ios",
             "from",
@@ -36,7 +36,7 @@
             "activity",
             "time"
         ],
-        "charCount": 9591
+        "charCount": 9664
     },
     {
         "id": "carplay",

@@ -151,6 +151,10 @@ struct WidgetTelemetryTests {
 		#expect(reading.reportedMetrics == [.temperature, .iaq, .gasResistance])
 		#expect(TelemetryMetric.shown(in: reading, hiding: []) == [.temperature, .iaq])
 		#expect(TelemetryMetric.shown(in: reading, hiding: [], showingRawReadings: true) == [.temperature, .iaq, .gasResistance])
+		// Hiding the IAQ brings gas resistance back, and hiding the AQI the PM readings.
+		#expect(TelemetryMetric.shown(in: reading, hiding: [.iaq]) == [.temperature, .gasResistance])
+		let withAQI = TelemetrySnapshot(time: now, pm25Standard: 12, aqi: 57)
+		#expect(TelemetryMetric.shown(in: withAQI, hiding: [.aqi]) == [.pm25])
 		// No IAQ, or the sensor's -1 for one it hasn't worked out yet: gas resistance shows.
 		let noIAQ = TelemetrySnapshot(time: now, gasResistance: 12.5, iaq: -1)
 		#expect(TelemetryMetric.shown(in: noIAQ, hiding: []) == [.gasResistance])
