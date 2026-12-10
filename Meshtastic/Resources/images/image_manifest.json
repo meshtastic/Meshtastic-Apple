@@ -1,5 +1,5 @@
 {
-  "api_hash": "1e95e95ff41e9bb1cd8fe49571714eef4d99319f6e27a07ffb4125701bc68fb7",
+  "api_hash": "4a9b2b699e52d5c99210a17e64286254f9e6804d9698a45b00103df997db45b9",
   "files": {
     "axiometa-genesis-mini.svg": {
       "etag": "\"a4d8be58eb9be17cc08bc03fc71e8d00\""
@@ -255,6 +255,9 @@
     },
     "thinknode_m7.svg": {
       "etag": "\"53086669064211aea78508ace9cea07f\""
+    },
+    "thinknode_m8.svg": {
+      "etag": "\"45917ac79641273702b36f02b404312f\""
     },
     "thinknode_m9.svg": {
       "etag": "\"bdf65e64069e317ca1ca5959dad5e930\""
