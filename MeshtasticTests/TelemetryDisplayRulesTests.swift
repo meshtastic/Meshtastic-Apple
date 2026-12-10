@@ -87,7 +87,7 @@ struct TelemetryDisplayRulesTests {
 		#expect(groups.isEmpty)
 	}
 
-	@Test("CO2 gets its own chart, apart from particulates")
+	@Test("CO2 gets its own chart, before the particulates")
 	func co2Separate() {
 		let list = MetricsSeriesList(series: MetricsSeriesList.airQualityDefaultChartSeries.series)
 		let row = TelemetryEntity()
@@ -96,7 +96,7 @@ struct TelemetryDisplayRulesTests {
 		row.pm25Standard = 9
 		row.co2 = 850
 		let groups = list.chartGroups(forData: [row])
-		#expect(groups.map(\.axis.id) == ["pm", "co2"])
+		#expect(groups.map(\.axis.id) == ["co2", "pm"])
 	}
 
 	// MARK: - CO2 bands

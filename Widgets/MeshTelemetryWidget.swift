@@ -98,7 +98,7 @@ struct TelemetryProvider: AppIntentTimelineProvider {
 		let telemetryNow = node?.telemetry?.current(at: date)
 		node?.telemetry = telemetryNow
 		let metrics = TelemetryMetric.shown(in: node?.telemetry, hiding: (configuration.hidden ?? []).map(\.metric),
-											showingRawReadings: configuration.showParticulates)
+											showingRawReadings: configuration.showRawReadings)
 		let storedPage = configured?.nodeNum.map(TelemetryWidgetPage.storedPage(for:)) ?? 0
 		return TelemetryEntry(date: date, configured: configured, node: node, metrics: metrics, storedPage: storedPage, smallReadings: configuration.smallReadings.rawValue)
 	}

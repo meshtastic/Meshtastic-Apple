@@ -19,6 +19,7 @@
             "ios",
             "from",
             "size",
+            "then",
             "settings",
             "one",
             "off",
@@ -26,7 +27,6 @@
             "list",
             "connected",
             "widgets",
-            "then",
             "only",
             "nodes",
             "messages",
@@ -36,7 +36,7 @@
             "activity",
             "time"
         ],
-        "charCount": 9506
+        "charCount": 9591
     },
     {
         "id": "carplay",
@@ -410,23 +410,23 @@
             "heard",
             "app",
             "public",
+            "aqi",
             "one",
             "model",
             "list",
-            "long",
-            "aqi",
-            "also",
-            "tap",
             "readings",
+            "long",
+            "tap",
             "open",
             "messages",
+            "also",
             "under",
             "tag",
             "mesh",
             "hardware",
             "connected"
         ],
-        "charCount": 28553
+        "charCount": 28681
     },
     {
         "id": "settings",
@@ -817,7 +817,7 @@
             "page",
             "out"
         ],
-        "charCount": 20543
+        "charCount": 20714
     },
     {
         "id": "adding-features",

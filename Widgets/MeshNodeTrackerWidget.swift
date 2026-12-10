@@ -245,9 +245,10 @@ private struct TrackerSmallView: View {
 							}
 						}
 					}
-					// The first readings the node reports, as the Telemetry widget formats them, two to a row.
+					// The first readings the node reports, as the Telemetry widget formats and orders them,
+					// two to a row. Raw readings behind an index are left out, as they are there by default.
 					if let telemetry = node.telemetry {
-						let shown = telemetry.reportedMetrics.prefix(readings).compactMap { metric in
+						let shown = TelemetryMetric.shown(in: telemetry, hiding: []).prefix(readings).compactMap { metric in
 							metric.reading(in: telemetry).map { (metric, $0) }
 						}
 						ForEach(Array(stride(from: 0, to: shown.count, by: 2)), id: \.self) { start in

@@ -101,12 +101,13 @@ struct WidgetTelemetryTests {
 		// Rounded as node details rounds it, so the number and the band agree.
 		#expect(voc?.value == "151")
 		#expect(voc?.detail == VocLevel.elevated.description)
-		// The PM readings the AQI sums up are left out unless asked for.
-		#expect(TelemetryMetric.shown(in: reading, hiding: []) == [.aqi, .co2, .voc])
-		#expect(TelemetryMetric.shown(in: reading, hiding: [], showingRawReadings: true) == [.aqi, .pm25, .co2, .voc])
-		// Without an AQI they show as before.
+		// The indexes first, then CO2, then the PM readings, which the AQI sums up, so they're
+		// left out unless asked for.
+		#expect(TelemetryMetric.shown(in: reading, hiding: []) == [.aqi, .voc, .co2])
+		#expect(TelemetryMetric.shown(in: reading, hiding: [], showingRawReadings: true) == [.aqi, .voc, .co2, .pm25])
+		// Without an AQI they show, after CO2.
 		let noAQI = TelemetrySnapshot(time: now, pm25Standard: 12, co2: 800)
-		#expect(TelemetryMetric.shown(in: noAQI, hiding: []) == [.pm25, .co2])
+		#expect(TelemetryMetric.shown(in: noAQI, hiding: []) == [.co2, .pm25])
 		#expect(TelemetryMetric.aqi.log == .airQuality)
 		#expect(TelemetryMetric.voc.log == .airQuality)
 	}
@@ -142,7 +143,17 @@ struct WidgetTelemetryTests {
 		let co2 = TelemetryMetric.co2.reading(in: reading)
 		#expect(co2?.value == "1240")
 		#expect(co2?.detail == Co2Level.stuffy.description)
-		#expect(reading.reportedMetrics == [.pm25, .co2])
+		#expect(reading.reportedMetrics == [.co2, .pm25])
+	}
+
+	@Test func gasResistanceFollowsTheIaqAndHidesBehindIt() {
+		let reading = TelemetrySnapshot(time: now, temperature: 20, gasResistance: 12.5, iaq: 120)
+		#expect(reading.reportedMetrics == [.temperature, .iaq, .gasResistance])
+		#expect(TelemetryMetric.shown(in: reading, hiding: []) == [.temperature, .iaq])
+		#expect(TelemetryMetric.shown(in: reading, hiding: [], showingRawReadings: true) == [.temperature, .iaq, .gasResistance])
+		// No IAQ, or the sensor's -1 for one it hasn't worked out yet: gas resistance shows.
+		let noIAQ = TelemetrySnapshot(time: now, gasResistance: 12.5, iaq: -1)
+		#expect(TelemetryMetric.shown(in: noIAQ, hiding: []) == [.gasResistance])
 	}
 
 	@Test func powerChannelsUseTheNodesLabels() {
