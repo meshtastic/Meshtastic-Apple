@@ -127,6 +127,7 @@ struct Settings: View {
 	@Environment(\.colorScheme) private var colorScheme
 	@EnvironmentObject var accessoryManager: AccessoryManager
 	@Environment(\.openRadioSetup) private var openRadioSetup
+	@ObservedObject private var appUpdates = AppUpdateChecker.shared
 	/// Node snapshots for the admin picker / config gating, refreshed on a throttled cadence (see the
 	/// `.task` in `body`) instead of a live `@Query`. A live query re-evaluated this whole view's
 	/// `body` on every node write — and TabView keeps Settings alive on other tabs, so under heavy
@@ -713,6 +714,20 @@ struct Settings: View {
 						}
 					)
 				} else {
+				if let release = appUpdates.available {
+					Link(destination: release.storeURL) {
+						Label {
+							VStack(alignment: .leading, spacing: 2) {
+								Text("Update Available", comment: "Settings row shown while a newer app version is on the App Store")
+								Text("Version \(release.version) is on the App Store.", comment: "Settings update row; the value is the new app version")
+									.font(.caption)
+									.foregroundStyle(.secondary)
+							}
+						} icon: {
+							Image(systemName: "arrow.down.app")
+						}
+					}
+				}
 				NavigationLink(value: SettingsNavigationState.about) {
 					Label {
 						Text("About Meshtastic")

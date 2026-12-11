@@ -9,6 +9,8 @@ nav_order: 0
 Recent user-facing changes from roughly the last 12 months. Newest at the top.
 
 <!-- INDEX_WHATS_NEW_START -->
+**Dec 2026** — [Settings](settings.md#app-updates) — On iPhone and iPad, the app says when a newer version is on the App Store, with its release notes and an **Update** button, and Settings shows an **Update Available** row while that update is waiting.
+
 **Dec 2026** — [Nodes](nodes.md#air-quality) — The AQI, IAQ and VOC index show as square tiles with a bar and a dot at the value, in node details and in the Telemetry widget, which now includes the AQI and VOC index. Air quality lists the indexes first, then CO2, then the particulate readings. Where an index is available, the raw readings behind it are hidden by default: the particulate readings behind the AQI in the widget and the Air Quality log, and gas resistance behind the IAQ in the widget.
 
 **Dec 2026** — [Firmware Updates](firmware.md) — Firmware and bootloader downloads try again when the connection drops or times out, instead of failing the update.

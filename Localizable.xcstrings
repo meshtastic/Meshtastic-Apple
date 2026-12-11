@@ -13110,6 +13110,9 @@
         }
       }
     },
+    "New Version Available" : {
+      "comment" : "Title of the sheet that says a newer app version is on the App Store"
+    },
     "Newer than the latest stable release" : {
       "comment" : "Firmware Updates card when the radio runs a version newer than the latest stable that isn't in the release list",
       "localizations" : {
@@ -25056,6 +25059,9 @@
         }
       }
     },
+    "Update Available" : {
+      "comment" : "Settings row shown while a newer app version is on the App Store"
+    },
     "Update Bootloader" : {
       "comment" : "Button that opens the bootloader upgrade from the firmware update screen",
       "localizations" : {
@@ -25911,6 +25917,12 @@
         }
       }
     },
+    "Version %@ is on the App Store." : {
+      "comment" : "Settings update row; the value is the new app version"
+    },
+    "Version %@ of Meshtastic is on the App Store." : {
+      "comment" : "App update sheet; the value is the new app version"
+    },
     "VOC" : {
       "comment" : "Telemetry widget reading: VOC index",
       "localizations" : {
@@ -26195,6 +26207,9 @@
           }
         }
       }
+    },
+    "What's New" : {
+      "comment" : "App update sheet: heading over the new version's release notes"
     },
     "Wi-Fi" : {
       "comment" : "Printed connect label: how scanning connects",

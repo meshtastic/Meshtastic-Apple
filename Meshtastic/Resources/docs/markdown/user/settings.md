@@ -2,11 +2,16 @@
 title: Settings
 parent: User Guide
 nav_order: 7
+keywords: update, app store
 ---
 
 # Settings
 
 The Settings tab lets you configure the app and your connected Meshtastic radio.
+
+## App Updates
+
+On iPhone and iPad, the app checks the App Store once a day for a newer version. When one is out and your device's iOS version can run it, a **New Version Available** sheet shows its release notes once. **Update** opens the App Store page and **Not Now** closes the sheet until the next version. While the update is waiting, an **Update Available** row stays at the top of Settings. TestFlight builds don't check.
 
 ## App Settings
 

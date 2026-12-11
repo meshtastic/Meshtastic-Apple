@@ -111,6 +111,8 @@ outside this model and require the separate signed event OTA contract.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="app-updates">App Updates</h2>
+<p><code>Meshtastic/Model/AppUpdate/AppUpdateChecker.swift</code> (<code>AppUpdateChecker.shared</code>, main actor) looks the app up on Apple's public <code>itunes.apple.com/lookup</code> endpoint at most once a day, on iPhone and iPad App Store builds only (not Mac, visionOS, TestFlight or debug). The last lookup time, the release it returned and the version the sheet was last shown for are stored in <code>UserDefaults</code> (<code>appUpdateLastCheck</code>, <code>appUpdateLatestRelease</code>, <code>appUpdateShownVersion</code>). <code>ContentView</code> shows <code>AppUpdateSheet</code> once per version when nothing else is being presented, and <code>Settings</code> shows an Update Available row while <code>available</code> is set. <code>AppUpdateRule</code> holds the version comparison and is unit tested.</p>
 <h2 id="protobufs">Protobufs</h2>
 <p>The <code>MeshtasticProtobufs</code> Swift Package (<code>MeshtasticProtobufs/Package.swift</code>) wraps protobuf-generated Swift sources. Regenerate with <code>./scripts/gen_protos.sh</code> after updating the <code>protobufs/</code> submodule.</p>
 </body>
