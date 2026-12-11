@@ -92,15 +92,17 @@ enum NodeMetricsLog: String {
 }
 
 /// A metric the Telemetry widget can show, in the order design#179 lists
-/// them. The order is also the default: until someone picks, the widget shows
-/// the first ones the node reports.
+/// them, except that an index comes before the raw readings it sums up: IAQ before gas
+/// resistance, and the AQI and VOC index, then CO2, before the particulate readings.
+/// The order is also the default: until someone picks, the widget shows the first ones
+/// the node reports.
 enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 	case temperature
 	case relativeHumidity
 	case barometricPressure
 	case dewPoint
-	case gasResistance
 	case iaq
+	case gasResistance
 	case lux
 	case wind
 	case rain
@@ -109,11 +111,11 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 	case radiation
 	case weight
 	case aqi
+	case voc
+	case co2
 	case pm10
 	case pm25
 	case pm100
-	case co2
-	case voc
 	case power1Voltage, power1Current, power2Voltage, power2Current
 	case power3Voltage, power3Current, power4Voltage, power4Current
 	case power5Voltage, power5Current, power6Voltage, power6Current
@@ -198,16 +200,29 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 		}
 	}
 
-	/// The raw particulate readings left out by default while there is an AQI: PM2.5, which the
-	/// AQI is worked out from, and PM1.0 and PM10 with it.
-	static func hiddenWithAQI(in telemetry: TelemetrySnapshot?) -> Set<TelemetryMetric> {
-		telemetry?.aqi != nil ? [.pm10, .pm25, .pm100] : []
+	/// The raw readings left out by default while their index shows: the particulate readings
+	/// behind the AQI (it is worked out from PM2.5, and PM1.0 and PM10 go with it), and gas
+	/// resistance behind the IAQ, which the sensor works out from it. An index the node hasn't
+	/// reported, or one in `hidden`, isn't showing, so its raw readings stay.
+	static func hiddenByIndexes(in telemetry: TelemetrySnapshot?, hiding hidden: [TelemetryMetric] = []) -> Set<TelemetryMetric> {
+		guard let telemetry else { return [] }
+		func showing(_ index: TelemetryMetric) -> Bool {
+			!hidden.contains(index) && index.reading(in: telemetry) != nil
+		}
+		var raw: Set<TelemetryMetric> = []
+		if showing(.aqi) {
+			raw.formUnion([.pm10, .pm25, .pm100])
+		}
+		if showing(.iaq) {
+			raw.insert(.gasResistance)
+		}
+		return raw
 	}
 
 	/// The readings a widget shows: every one the node reports, in this order, less the hidden ones.
-	/// The particulate readings are left out too while there is an AQI, unless `showingRawReadings`.
+	/// The raw readings are left out too while their index shows, unless `showingRawReadings`.
 	static func shown(in telemetry: TelemetrySnapshot?, hiding hidden: [TelemetryMetric], showingRawReadings: Bool = false) -> [TelemetryMetric] {
-		let hiddenByDefault = showingRawReadings ? [] : hiddenWithAQI(in: telemetry)
+		let hiddenByDefault = showingRawReadings ? [] : hiddenByIndexes(in: telemetry, hiding: hidden)
 		return (telemetry?.reportedMetrics ?? []).filter { !hidden.contains($0) && !hiddenByDefault.contains($0) }
 	}
 

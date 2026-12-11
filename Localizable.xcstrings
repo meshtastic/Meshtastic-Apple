@@ -16464,6 +16464,9 @@
         }
       }
     },
+    "Raw Readings" : {
+      "comment" : "Telemetry widget settings: show the raw readings an index sums up (PM readings alongside the AQI, gas resistance alongside the IAQ)"
+    },
     "Reading" : {
       "comment" : "Mesh Status widget setting: one reading",
       "localizations" : {
@@ -18945,6 +18948,9 @@
           }
         }
       }
+    },
+    "Show the particulate readings alongside the AQI, and gas resistance alongside the IAQ." : {
+      "comment" : "Telemetry widget settings: description of the Raw Readings switch"
     },
     "Something interrupted the update. Move your phone close to the radio and try again." : {
       "comment" : "Firmware update screen message after an update fails",
@@ -308618,101 +308624,6 @@
         }
       }
     },
-    "Particulate Readings" : {
-      "comment" : "Telemetry widget settings: show the PM readings alongside the AQI",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Partikelaflæsninger"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Feinstaubwerte"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Lecturas de partículas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Relevés de particules"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Letture del particolato"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "粒子状物質の測定値"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "미세먼지 측정값"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Odczyty pyłów zawieszonych"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Leituras de Partículas"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Показания твердых частиц"
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Очитавања честица"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Partikül Madde Ölçümleri"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Показники твердих частинок"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "颗粒物读数"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "懸浮微粒讀數"
-          }
-        }
-      }
-    },
     "Passphrase length %lld of 32 bytes" : {
       "comment" : "VoiceOver: current passphrase byte count out of the 32-byte maximum",
       "localizations" : {
@@ -353419,101 +353330,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示照片"
-          }
-        }
-      }
-    },
-    "Show PM1.0, PM2.5 and PM10 alongside the AQI." : {
-      "comment" : "Telemetry widget settings: description of the Particulate Readings switch",
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Vis PM1,0, PM2,5 og PM10 sammen med AQI."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Zeigt PM1,0, PM2,5 und PM10 neben dem AQI an."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Muestra PM1,0, PM2,5 y PM10 junto al ICA."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Affiche PM1,0, PM2,5 et PM10 à côté de l’IQA."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Mostra PM1,0, PM2,5 e PM10 accanto all’AQI."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "AQIと一緒にPM1.0、PM2.5、およびPM10を表示します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "AQI와 함께 PM1.0, PM2.5 및 PM10을 표시합니다."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Pokazuj PM1.0, PM2.5 i PM10 obok AQI."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Mostra PM1,0, PM2,5 e PM10 junto com o AQI."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Показывать PM1,0, PM2,5 и PM10 вместе с AQI."
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Приказује PM1,0, PM2,5 и PM10 уз AQI."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "HKİ ile birlikte PM1,0, PM2,5 ve PM10 değerlerini gösterir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Показувати PM1.0, PM2.5 і PM10 разом з AQI."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "在 AQI 旁显示 PM1.0、PM2.5 和 PM10。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "在AQI旁顯示PM1.0、PM2.5與PM10。"
           }
         }
       }

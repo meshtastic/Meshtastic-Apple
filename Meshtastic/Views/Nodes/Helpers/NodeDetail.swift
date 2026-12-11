@@ -718,13 +718,22 @@ struct NodeDetail: View {
 			Section("Air Quality") {
 				VStack {
 					LazyVGrid(columns: gridItemLayout) {
+						// The indexes first, then CO2, then the raw particulate readings (µg/m³).
 						// design#54: once PM2.5 readings exist in 2 of the last 3 hours, lead with the NowCast-derived
-						// EPA AQI tile before the raw particulate-matter readings (µg/m³). Without that the tile is
-						// omitted and only the raw readings show — never a misleading instantaneous AQI. The value is
-						// recomputed on new readings and at the top of each hour, so it goes away as readings age.
-						// Tapping it opens the AQI legend.
+						// EPA AQI tile. Without that the tile is omitted and only the raw readings show — never a
+						// misleading instantaneous AQI. The value is recomputed on new readings and at the top of
+						// each hour, so it goes away as readings age. Tapping it opens the AQI legend.
 						if let aqi = airQualityNowCastAQI {
 							AirQualityIndex(aqi: aqi, displayMode: .tile)
+						}
+						if let voc = metrics.vocIndex {
+							VocIndexReading(index: voc)
+						}
+						if let nox = metrics.noxIndex {
+							ReadingCompactWidget(systemImage: "aqi.medium", title: "NOx", value: nox.formatted(.number.precision(.fractionLength(0))))
+						}
+						if let co2 = metrics.co2 {
+							Co2CompactWidget(ppm: co2)
 						}
 						if let pm25 = metrics.pm25Standard {
 							ParticulateMatterCompactWidget(label: "PM2.5", value: pm25)
@@ -734,15 +743,6 @@ struct NodeDetail: View {
 						}
 						if let pm100 = metrics.pm100Standard {
 							ParticulateMatterCompactWidget(label: "PM10", value: pm100)
-						}
-						if let co2 = metrics.co2 {
-							Co2CompactWidget(ppm: co2)
-						}
-						if let voc = metrics.vocIndex {
-							VocIndexReading(index: voc)
-						}
-						if let nox = metrics.noxIndex {
-							ReadingCompactWidget(systemImage: "aqi.medium", title: "NOx", value: nox.formatted(.number.precision(.fractionLength(0))))
 						}
 					}
 					.padding(.vertical)
