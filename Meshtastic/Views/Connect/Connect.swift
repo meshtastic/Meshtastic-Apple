@@ -121,6 +121,19 @@ struct Connect: View {
 		return live.user
 	}
 
+	/// Widgets don't need a radio; a running Live Activity keeps the row even under lockdown,
+	/// so it can always be stopped.
+	@ViewBuilder
+	private var widgetsSection: some View {
+#if os(iOS) && !targetEnvironment(macCatalyst)
+		if liveActivities.currentMode != nil || !lockdown.isBlockingSession {
+			WidgetsSection(liveActivities: liveActivities, inventory: widgetInventory) {
+				showingWidgetsSheet = true
+			}
+		}
+#endif
+	}
+
 	var body: some View {
 		NavigationStack {
 			List {
@@ -419,15 +432,10 @@ struct Connect: View {
 						.textCase(nil)
 					}
 
-#if os(iOS) && !targetEnvironment(macCatalyst)
-					// Widgets don't need a radio; a running Live Activity keeps the row even
-					// under lockdown, so it can always be stopped.
-					if liveActivities.currentMode != nil || !lockdown.isBlockingSession {
-						WidgetsSection(liveActivities: liveActivities, inventory: widgetInventory) {
-							showingWidgetsSheet = true
-						}
+					// With no radio connected, Widgets sits below Available Radios instead.
+					if accessoryManager.isConnected || accessoryManager.isConnecting {
+						widgetsSection
 					}
-#endif
 					
 					if !(accessoryManager.isConnected || accessoryManager .isConnecting) {
 						Group {
@@ -447,6 +455,7 @@ struct Connect: View {
 										DeviceConnectRow(device: device, isSwitchingRadio: $isSwitchingRadio)
 								}
 							}
+						widgetsSection
 						if manualConnections.connectionsList.count > 0 {
 							Section(header: Text("Manual Connections").font(.title)) {
 								ForEach(manualConnections.connectionsList) { device in
