@@ -59,50 +59,13 @@ struct ContentView: View {
 	}
 
 	var body: some View {
-		gatedContent
-			// Every toggle in the app uses the accent color, not the system green. A toggle
-			// style rather than .tint, which would also turn destructive buttons blue.
-			.toggleStyle(SwitchToggleStyle(tint: .accentColor))
-			.sheet(
-				isPresented: $isShowingDeviceOnboardingFlow,
-				onDismiss: {
-					UserDefaults.firstLaunch = false
-					accessoryManager.startDiscovery()
-				}, content: {
-					DeviceOnboarding()
-				}
-			)
-			// A gate that came up while the update sheet was open was held back until it closed,
-			// since a cover can't open over the sheet. So were the radio setup flow and connect links.
-			.hostedSheet(item: $appUpdateRelease, onDismiss: {
-				isShowingLockdownGate = isLockdownGateActive
-				isShowingFirmwareGate = accessoryManager.firmwareUpdateRequired
-				presentRadioSetupIfNeeded()
-				presentConnectLinkIfReady()
-			}) { release in
-				AppUpdateSheet(release: release)
-			}
-			.hostedSheet(item: $radioSetupRequest) { request in
-				RadioSetupFlow(nodeNum: request.nodeNum)
-					.environmentObject(accessoryManager)
-			}
-			.environment(\.openRadioSetup) { nodeNum in
-				openRadioSetup(nodeNum: nodeNum)
-			}
-			// The covers get their environment objects by hand. On Mac Catalyst the cover's
-			// content can be built without them, and the first @EnvironmentObject read trapped
-			// in the firmware gate's header on every launch with an old-firmware radio (#2846).
-			.fullScreenCover(isPresented: $isShowingLockdownGate) {
-				LockdownSheet()
-					.trackScreen(.lockdown)
-					.environmentObject(accessoryManager)
-					.environmentObject(lockdown)
-			}
-			.fullScreenCover(isPresented: $isShowingFirmwareGate) {
-				FirmwareUpdateGate()
-					.environmentObject(accessoryManager)
-					.environmentObject(MeshtasticAPI.shared)
-			}
+		appUpdateTriggers(watchingState)
+	}
+
+	/// The presentations plus what opens and closes them, split out of `body` so the
+	/// compiler can type-check it in time.
+	private var watchingState: some View {
+		presentations
 			.onAppear {
 				// Trust the first-launch flag only when this process can actually read it. Launched
 				// in the background before the phone's first unlock (Bluetooth state restoration
@@ -173,7 +136,69 @@ struct ContentView: View {
 			} message: { link in
 				Text(Self.connectLinkMessage(link))
 			}
-			// The update sheet waits for everything else that opens on its own.
+			.task {
+#if DEBUG
+				MarketingCapture.simulateEventFirmwareIfNeeded(accessoryManager)
+				// No-op unless launched with --marketing-capture (see MarketingCapture / PerformanceSeedData).
+				await MarketingCapture.runIfNeeded(router: router, accessoryManager: accessoryManager)
+				// No-op unless launched with `-switch-stress N` (node-switch crash harness).
+				await SwitchStress.runIfNeeded(accessoryManager: accessoryManager, appState: appState, router: router)
+#endif
+			}
+	}
+
+	/// The sheets and covers.
+	private var presentations: some View {
+		gatedContent
+			// Every toggle in the app uses the accent color, not the system green. A toggle
+			// style rather than .tint, which would also turn destructive buttons blue.
+			.toggleStyle(SwitchToggleStyle(tint: .accentColor))
+			.sheet(
+				isPresented: $isShowingDeviceOnboardingFlow,
+				onDismiss: {
+					UserDefaults.firstLaunch = false
+					accessoryManager.startDiscovery()
+				}, content: {
+					DeviceOnboarding()
+				}
+			)
+			// A gate that came up while the update sheet was open was held back until it closed,
+			// since a cover can't open over the sheet. So were the radio setup flow and connect links.
+			.hostedSheet(item: $appUpdateRelease, onDismiss: {
+				isShowingLockdownGate = isLockdownGateActive
+				isShowingFirmwareGate = accessoryManager.firmwareUpdateRequired
+				presentRadioSetupIfNeeded()
+				presentConnectLinkIfReady()
+			}) { release in
+				AppUpdateSheet(release: release)
+			}
+			.hostedSheet(item: $radioSetupRequest) { request in
+				RadioSetupFlow(nodeNum: request.nodeNum)
+					.environmentObject(accessoryManager)
+			}
+			.environment(\.openRadioSetup) { nodeNum in
+				openRadioSetup(nodeNum: nodeNum)
+			}
+			// The covers get their environment objects by hand. On Mac Catalyst the cover's
+			// content can be built without them, and the first @EnvironmentObject read trapped
+			// in the firmware gate's header on every launch with an old-firmware radio (#2846).
+			.fullScreenCover(isPresented: $isShowingLockdownGate) {
+				LockdownSheet()
+					.trackScreen(.lockdown)
+					.environmentObject(accessoryManager)
+					.environmentObject(lockdown)
+			}
+			.fullScreenCover(isPresented: $isShowingFirmwareGate) {
+				FirmwareUpdateGate()
+					.environmentObject(accessoryManager)
+					.environmentObject(MeshtasticAPI.shared)
+			}
+	}
+
+	/// Opens the update sheet when the last thing in its way closes, and checks the App Store
+	/// when the app comes to the foreground.
+	private func appUpdateTriggers(_ content: some View) -> some View {
+		content
 			.onChange(of: appUpdates.available) { _, _ in presentAppUpdateIfReady() }
 			.onChange(of: isShowingDeviceOnboardingFlow) { _, _ in presentAppUpdateIfReady() }
 			.onChange(of: isShowingLockdownGate) { _, _ in presentAppUpdateIfReady() }
@@ -186,15 +211,6 @@ struct ContentView: View {
 			.task {
 				presentAppUpdateIfReady()
 				await appUpdates.checkIfDue()
-			}
-			.task {
-#if DEBUG
-				MarketingCapture.simulateEventFirmwareIfNeeded(accessoryManager)
-				// No-op unless launched with --marketing-capture (see MarketingCapture / PerformanceSeedData).
-				await MarketingCapture.runIfNeeded(router: router, accessoryManager: accessoryManager)
-				// No-op unless launched with `-switch-stress N` (node-switch crash harness).
-				await SwitchStress.runIfNeeded(accessoryManager: accessoryManager, appState: appState, router: router)
-#endif
 			}
 	}
 
