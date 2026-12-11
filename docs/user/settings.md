@@ -8,6 +8,10 @@ nav_order: 7
 
 The Settings tab lets you configure the app and your connected Meshtastic radio.
 
+## App Updates
+
+On iPhone and iPad, the app checks the App Store once a day for a newer version. When one is out, a **New Version Available** sheet shows its release notes once. **Update** opens the App Store page and **Not Now** closes the sheet until the next version. While the update is waiting, an **Update Available** row stays at the top of Settings.
+
 ## App Settings
 
 General app preferences including map style, notification behavior, and theme. These affect only the app — not the radio.

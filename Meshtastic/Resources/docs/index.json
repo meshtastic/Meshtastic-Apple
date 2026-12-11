@@ -458,14 +458,14 @@
             "set",
             "nfc",
             "shows",
-            "setting",
             "one",
+            "setting",
             "lora",
             "language",
             "before",
             "beacon"
         ],
-        "charCount": 22021
+        "charCount": 22359
     },
     {
         "id": "showcase",
@@ -796,9 +796,9 @@
             "firmware",
             "settings",
             "app",
+            "update",
             "node",
             "bluetooth",
-            "update",
             "screen",
             "nodes",
             "new",
@@ -809,15 +809,15 @@
             "mesh",
             "from",
             "set",
+            "shows",
             "real",
             "radios",
-            "shows",
             "jun",
+            "dec",
             "channel",
-            "page",
-            "out"
+            "page"
         ],
-        "charCount": 20714
+        "charCount": 20921
     },
     {
         "id": "adding-features",
