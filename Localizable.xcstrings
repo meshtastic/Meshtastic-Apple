@@ -104,6 +104,12 @@
             "state" : "machine_translated",
             "value" : "100是感測器依周遭環境學習到的平均值；數值越高，表示VOC比平常更多。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100 是感測器依周遭環境學習到的平均值；數值越高，代表 VOC 比平常更多。"
+          }
         }
       }
     },
@@ -527,6 +533,12 @@
             "state" : "machine_translated",
             "value" : "%.1f dB"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f dB"
+          }
         }
       }
     },
@@ -621,6 +633,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "%@（嘗試%lld次後）"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（嘗試 %lld 次後）"
           }
         }
       }
@@ -818,6 +836,12 @@
             "state" : "machine_translated",
             "value" : "%@ 無線電正在開機載入程式中等待，尚未安裝韌體。請點一下「再試一次」以完成，或透過USB安裝韌體。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 無線電正停留在開機載入程式，尚未安裝韌體。請點「再試一次」以完成，或透過 USB 安裝韌體。"
+          }
         }
       }
     },
@@ -1014,6 +1038,12 @@
             "state" : "machine_translated",
             "value" : "%@前"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@前"
+          }
         }
       }
     },
@@ -1108,6 +1138,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "%1$@版本低於穩定版%2$@。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 落後於穩定版 %@。"
           }
         }
       }
@@ -1204,6 +1240,12 @@
             "state" : "machine_translated",
             "value" : "%1$@版本低於穩定版%2$@。此硬體請使用Meshtastic Flasher。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 落後於穩定版 %@。此硬體請使用 Meshtastic Flasher。"
+          }
         }
       }
     },
@@ -1298,6 +1340,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "%@，已是最新版本"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，已是最新版"
           }
         }
       }
@@ -1593,6 +1641,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "%lld mm"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%lld mm"
           }
         }
@@ -2495,6 +2549,12 @@
             "state" : "machine_translated",
             "value" : "較新的開機載入程式可讓Bluetooth更新更快速、更可靠。原廠清除會清除無線電，並可救回無法啟動的無線電。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "較新的開機載入程式可讓藍牙更新更快、更可靠。原廠清除會清空無線電，並可救回無法啟動的無線電。"
+          }
         }
       }
     },
@@ -2690,6 +2750,12 @@
             "state" : "machine_translated",
             "value" : "新增%lld個頻道"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增 %lld 個頻道"
+          }
         }
       }
     },
@@ -2784,6 +2850,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "新增1個頻道"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增 1 個頻道"
           }
         }
       }
@@ -2981,6 +3053,12 @@
             "state" : "machine_translated",
             "value" : "寫入檔案後，無線電會自行清除。其磁碟機會消失，並在幾秒後再次出現。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案寫入後，無線電會自行清除。其磁碟機會消失，幾秒後再次出現。"
+          }
         }
       }
     },
@@ -3075,6 +3153,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "空中時間"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Air"
           }
         }
       }
@@ -3171,6 +3255,12 @@
             "state" : "machine_translated",
             "value" : "所有訊息"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有訊息"
+          }
         }
       }
     },
@@ -3265,6 +3355,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "已推出Alpha版%@。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有 Alpha %@ 可供更新。"
           }
         }
       }
@@ -3462,6 +3558,12 @@
             "state" : "machine_translated",
             "value" : "不限"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意"
+          }
         }
       }
     },
@@ -3555,6 +3657,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "任何人掃描此標籤都能與無線電配對。PIN碼只包含在條碼中，絕不會以文字列印出來。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何人掃描此標籤即可與無線電配對。PIN 碼僅包含在 QR 碼中，不會以文字印出。"
           }
         }
       }
@@ -4054,6 +4162,12 @@
             "state" : "machine_translated",
             "value" : "在較舊的開機載入程式上，Bluetooth更新經常失敗。先透過USB更新開機載入程式，可大幅提高此次更新成功的機會。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "舊版開機載入程式的藍牙更新經常失敗。先透過 USB 更新開機載入程式，可大幅提高此次更新的成功率。"
+          }
         }
       }
     },
@@ -4148,6 +4262,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "開機載入程式已是最新版本"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開機載入程式已是最新版"
           }
         }
       }
@@ -4244,6 +4364,12 @@
             "state" : "machine_translated",
             "value" : "已安裝開機載入程式"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開機載入程式已安裝"
+          }
         }
       }
     },
@@ -4337,6 +4463,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "開機載入程式更新"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "開機載入程式更新"
           }
         }
@@ -4433,6 +4565,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "已更新開機載入程式"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開機載入程式已更新"
           }
         }
       }
@@ -4839,6 +4977,12 @@
             "state" : "machine_translated",
             "value" : "%@的頻道標籤預覽"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的頻道標籤預覽"
+          }
         }
       }
     },
@@ -4932,6 +5076,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "正在檢查開機載入程式⋯"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "正在檢查開機載入程式⋯"
           }
         }
@@ -5028,6 +5178,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "頻道使用率"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChUtil"
           }
         }
       }
@@ -5225,6 +5381,12 @@
             "state" : "machine_translated",
             "value" : "頻道%@"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頻道 %@"
+          }
         }
       }
     },
@@ -5418,6 +5580,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "選擇磁碟機"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "選擇磁碟機"
           }
         }
@@ -5815,6 +5983,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "選擇無線電的磁碟機"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "選擇無線電的磁碟機"
           }
         }
@@ -6312,6 +6486,12 @@
             "state" : "machine_translated",
             "value" : "%@的連線標籤預覽"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的連線標籤預覽"
+          }
         }
       }
     },
@@ -6406,6 +6586,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "請使用USB連接線將無線電連接到此設備。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 USB 線將無線電連接到此裝置。"
           }
         }
       }
@@ -6702,6 +6888,12 @@
             "state" : "machine_translated",
             "value" : "透過Bluetooth或Wi-Fi連線到無線電，即可從手機更新；也可以在電腦上使用Web Flasher更新。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過藍牙或 Wi-Fi 連線至無線電，即可從手機更新；也可以在電腦上使用 Web Flasher 更新。"
+          }
         }
       }
     },
@@ -6897,6 +7089,12 @@
             "state" : "machine_translated",
             "value" : "正在連線（第%1$lld次嘗試，共%2$lld次）⋯"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在連線（第 %lld 次，共 %lld 次）⋯"
+          }
         }
       }
     },
@@ -6992,6 +7190,12 @@
             "state" : "machine_translated",
             "value" : "正在連線到%@⋯"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在連線至 %@⋯"
+          }
         }
       }
     },
@@ -7086,6 +7290,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "透過%@連線"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過 %@ 連線"
           }
         }
       }
@@ -7583,6 +7793,12 @@
             "state" : "machine_translated",
             "value" : "無法下載USB韌體。請檢查網際網路連線，然後再試一次。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法下載 USB 韌體。請檢查網路連線後再試一次。"
+          }
         }
       }
     },
@@ -7777,6 +7993,12 @@
             "state" : "machine_translated",
             "value" : "無法下載韌體。請檢查網際網路連線，然後再試一次。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法下載韌體。請檢查網路連線後再試一次。"
+          }
         }
       }
     },
@@ -7872,6 +8094,12 @@
             "state" : "machine_translated",
             "value" : "無法重新連線到您的無線電。請確認無線電已開啟且在附近，然後再試一次。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法重新連線至您的無線電。請確認無線電已開機且在附近，然後再試一次。"
+          }
         }
       }
     },
@@ -7966,6 +8194,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "目前的開機載入程式版本"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前開機載入程式版本"
           }
         }
       }
@@ -8163,6 +8397,12 @@
             "state" : "machine_translated",
             "value" : "預設頻道"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設頻道"
+          }
         }
       }
     },
@@ -8355,6 +8595,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "下載中"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "下載中"
           }
         }
@@ -8654,6 +8900,12 @@
             "state" : "machine_translated",
             "value" : "正在下載開機載入程式與韌體⋯"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下載開機載入程式與韌體⋯"
+          }
         }
       }
     },
@@ -8747,6 +8999,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "正在下載、檢查並寫入檔案。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "正在下載、檢查並寫入檔案。"
           }
         }
@@ -8943,6 +9201,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "重複封包"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "重複封包"
           }
         }
@@ -9162,6 +9426,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "偏高"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "偏高"
           }
         }
@@ -9662,6 +9932,12 @@
             "state" : "machine_translated",
             "value" : "清除"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
         }
       }
     },
@@ -9757,6 +10033,12 @@
             "state" : "machine_translated",
             "value" : "已開始清除"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已開始清除"
+          }
         }
       }
     },
@@ -9850,6 +10132,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "清除中"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "清除中"
           }
         }
@@ -10145,6 +10433,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "乙太網路"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "乙太網路"
           }
         }
@@ -10544,6 +10838,12 @@
             "state" : "machine_translated",
             "value" : "適用於Niimbot D110的12公釐模切標籤。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用於 Niimbot D110 的 12 mm 模切標籤。"
+          }
         }
       }
     },
@@ -10638,6 +10938,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "適用於Niimbot B1的50 × 30公釐模切標籤。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用於 Niimbot B1 的 50 × 30 mm 模切標籤。"
           }
         }
       }
@@ -10734,6 +11040,12 @@
             "state" : "machine_translated",
             "value" : "正在準備無線電"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在準備您的無線電"
+          }
         }
       }
     },
@@ -10828,6 +11140,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "%@收到訊號"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@收聽到"
           }
         }
       }
@@ -10924,6 +11242,12 @@
             "state" : "machine_translated",
             "value" : "你好，我的節點是"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HELLO MY NODE IS"
+          }
         }
       }
     },
@@ -11019,6 +11343,12 @@
             "state" : "machine_translated",
             "value" : "高"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過高"
+          }
         }
       }
     },
@@ -11113,6 +11443,12 @@
             "state" : "machine_translated",
             "value" : "包含PIN碼"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含 PIN 碼"
+          }
         }
       }
     },
@@ -11206,6 +11542,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "安裝開機載入程式"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "安裝開機載入程式"
           }
         }
@@ -11303,6 +11645,12 @@
             "state" : "machine_translated",
             "value" : "正在安裝韌體%@"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在安裝韌體 %@"
+          }
         }
       }
     },
@@ -11396,6 +11744,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "正在安裝開機載入程式"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "正在安裝開機載入程式"
           }
         }
@@ -11493,6 +11847,12 @@
             "state" : "machine_translated",
             "value" : "正在安裝開機載入程式，大約需要十分鐘。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在安裝開機載入程式，約需十分鐘。"
+          }
         }
       }
     },
@@ -11587,6 +11947,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "透過無線電的USB磁碟機安裝Meshtastic nRF52開機載入程式%@，讓Bluetooth更新更快速、更可靠。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從無線電的 USB 磁碟機安裝 Meshtastic nRF52 開機載入程式 %@，讓藍牙更新更快、更可靠。"
           }
         }
       }
@@ -11683,6 +12049,12 @@
             "state" : "machine_translated",
             "value" : "安裝Meshtastic nRF52開機載入程式%1$@，讓Bluetooth更新更快速、更可靠，然後安裝韌體%2$@。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安裝 Meshtastic nRF52 開機載入程式 %@，讓藍牙更新更快、更可靠，接著安裝韌體 %@。"
+          }
         }
       }
     },
@@ -11777,6 +12149,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "無線電已重新啟動，但未等待更新。這通常表示其開機載入程式需要更新。請透過USB更新開機載入程式，然後再試一次。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無線電已重新啟動，但未等待更新。這通常表示其開機載入程式需要更新。請先透過 USB 更新開機載入程式，然後再試一次。"
           }
         }
       }
@@ -11873,6 +12251,12 @@
             "state" : "machine_translated",
             "value" : "大約需要十分鐘。請保持App開啟，並讓手機留在附近。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約需十分鐘。請保持 App 開啟，並讓手機靠近無線電。"
+          }
         }
       }
     },
@@ -11967,6 +12351,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "加入我的網格"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JOIN MY MESH"
           }
         }
       }
@@ -12063,6 +12453,12 @@
             "state" : "machine_translated",
             "value" : "請保持App開啟，並讓手機靠近無線電。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請保持 App 開啟，並讓手機靠近無線電。"
+          }
         }
       }
     },
@@ -12155,6 +12551,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "標籤"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "標籤"
           }
         }
@@ -12252,6 +12654,12 @@
             "state" : "machine_translated",
             "value" : "標籤長度"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標籤長度"
+          }
         }
       }
     },
@@ -12347,6 +12755,12 @@
             "state" : "machine_translated",
             "value" : "最新的開機載入程式版本"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新開機載入程式版本"
+          }
         }
       }
     },
@@ -12440,6 +12854,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "瞭解更多"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "瞭解更多"
           }
         }
@@ -12537,6 +12957,12 @@
             "state" : "machine_translated",
             "value" : "位置"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
+          }
         }
       }
     },
@@ -12631,6 +13057,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "檢查開機載入程式時與無線電中斷連線。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢查開機載入程式時與無線電失去連線。"
           }
         }
       }
@@ -12727,6 +13159,12 @@
             "state" : "machine_translated",
             "value" : "最小跳數"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最少跳數"
+          }
         }
       }
     },
@@ -12820,6 +13258,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "更多資訊"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "更多資訊"
           }
         }
@@ -12917,6 +13361,12 @@
             "state" : "machine_translated",
             "value" : "附近有多台無線電正在開機載入程式中等待，App無法分辨哪一台是你的。未寫入任何內容。請遠離其他無線電，然後再試一次。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附近有多台無線電停留在開機載入程式，App 無法判斷哪一台是您的。未寫入任何內容。請遠離其他無線電後再試一次。"
+          }
         }
       }
     },
@@ -13010,6 +13460,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "名牌"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "名牌"
           }
         }
@@ -13107,11 +13563,25 @@
             "state" : "machine_translated",
             "value" : "%@的名牌預覽"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的名牌預覽"
+          }
         }
       }
     },
     "New Version Available" : {
-      "comment" : "Title of the sheet that says a newer app version is on the App Store"
+      "comment" : "Title of the sheet that says a newer app version is on the App Store",
+      "localizations" : {
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有新版本可用"
+          }
+        }
+      }
     },
     "Newer than the latest stable release" : {
       "comment" : "Firmware Updates card when the radio runs a version newer than the latest stable that isn't in the release list",
@@ -13204,6 +13674,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "比最新的穩定版還新"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比最新穩定版更新"
           }
         }
       }
@@ -13300,6 +13776,12 @@
             "state" : "machine_translated",
             "value" : "尚無%lld跳或以上的追蹤路徑"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚無 %lld 跳以上的追蹤路由"
+          }
         }
       }
     },
@@ -13393,6 +13875,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "沒有未讀訊息"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "沒有未讀訊息"
           }
         }
@@ -13490,6 +13978,12 @@
             "state" : "machine_translated",
             "value" : "正常"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常"
+          }
         }
       }
     },
@@ -13583,6 +14077,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "尚未傳送任何內容至無線電。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "尚未傳送任何內容至無線電。"
           }
         }
@@ -13680,6 +14180,12 @@
             "state" : "machine_translated",
             "value" : "未寫入任何內容。App會嘗試讓無線電返回其韌體；若無線電仍停留在更新模式，請將其關機後再重新開機。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未寫入任何內容。App 會嘗試讓無線電回到韌體；若仍停留在更新模式，請將其關閉後再開啟。"
+          }
         }
       }
     },
@@ -13774,6 +14280,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "只有在開機載入程式與此無線電相符時才會寫入。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "除非開機載入程式與此無線電相符，否則不會寫入任何內容。"
           }
         }
       }
@@ -13870,6 +14382,12 @@
             "state" : "machine_translated",
             "value" : "早於%@"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "早於 %@"
+          }
         }
       }
     },
@@ -13964,6 +14482,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "在我的iPad上"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在我的 iPad 上"
           }
         }
       }
@@ -14060,6 +14584,12 @@
             "state" : "machine_translated",
             "value" : "在我的iPhone上"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在我的 iPhone 上"
+          }
         }
       }
     },
@@ -14154,6 +14684,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "開啟Bluetooth設定"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟藍牙設定"
           }
         }
       }
@@ -14250,6 +14786,12 @@
             "state" : "machine_translated",
             "value" : "開啟Web Flasher"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟 Web Flasher"
+          }
         }
       }
     },
@@ -14342,6 +14884,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "其他版本"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "其他版本"
           }
         }
@@ -14439,6 +14987,12 @@
             "state" : "machine_translated",
             "value" : "已超過2小時 · %@"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已超過 2 小時 · %@"
+          }
         }
       }
     },
@@ -14533,6 +15087,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "在「%@」下方選擇無線電的磁碟機。App會依據該磁碟機選擇清除檔案。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「%@」下選擇無線電的磁碟機，App 會從中選取清除檔案。"
           }
         }
       }
@@ -14629,6 +15189,12 @@
             "state" : "machine_translated",
             "value" : "在「%@」下方選擇無線電的磁碟機（例如RAK4631）。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「%@」下選擇無線電的磁碟機，例如 RAK4631。"
+          }
         }
       }
     },
@@ -14723,6 +15289,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "PIN碼"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN 碼"
           }
         }
       }
@@ -14819,6 +15391,12 @@
             "state" : "machine_translated",
             "value" : "已包含PIN碼"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已包含 PIN 碼"
+          }
         }
       }
     },
@@ -14912,6 +15490,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "已接收封包"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "已接收封包"
           }
         }
@@ -15009,6 +15593,12 @@
             "state" : "machine_translated",
             "value" : "已轉發封包"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已轉發封包"
+          }
         }
       }
     },
@@ -15102,6 +15692,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "已傳送封包"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "已傳送封包"
           }
         }
@@ -15199,6 +15795,12 @@
             "state" : "machine_translated",
             "value" : "選擇要顯示的訊息。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇要顯示的訊息。"
+          }
         }
       }
     },
@@ -15293,6 +15895,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "選擇地圖上顯示的節點。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇地圖要顯示的節點。"
           }
         }
       }
@@ -15389,6 +15997,12 @@
             "state" : "machine_translated",
             "value" : "依序選擇小尺寸小工具顯示的讀數。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依序選擇小尺寸要顯示的讀數。"
+          }
         }
       }
     },
@@ -15483,6 +16097,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "接上USB連接線，然後按兩下無線電的重置按鈕。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "插上 USB 線，並按兩下無線電的重設按鈕。"
           }
         }
       }
@@ -15602,6 +16222,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "接上USB連接線，然後點一下按鈕。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "插上 USB 線，然後點按按鈕。"
           }
         }
       }
@@ -15799,6 +16425,12 @@
             "state" : "machine_translated",
             "value" : "列印"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列印"
+          }
         }
       }
     },
@@ -15894,6 +16526,12 @@
             "state" : "machine_translated",
             "value" : "再列印一張"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再印一張"
+          }
         }
       }
     },
@@ -15987,6 +16625,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "列印頻道標籤"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "列印頻道標籤"
           }
         }
@@ -16084,6 +16728,12 @@
             "state" : "machine_translated",
             "value" : "列印標籤"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列印標籤"
+          }
         }
       }
     },
@@ -16177,6 +16827,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "列印名牌"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "列印名牌"
           }
         }
@@ -16274,6 +16930,12 @@
             "state" : "machine_translated",
             "value" : "印表機"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印表機"
+          }
         }
       }
     },
@@ -16367,6 +17029,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "列印中⋯"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "列印中⋯"
           }
         }
@@ -16464,11 +17132,25 @@
             "state" : "machine_translated",
             "value" : "讓無線電進入更新模式"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓無線電進入更新模式"
+          }
         }
       }
     },
     "Raw Readings" : {
-      "comment" : "Telemetry widget settings: show the raw readings an index sums up (PM readings alongside the AQI, gas resistance alongside the IAQ)"
+      "comment" : "Telemetry widget settings: show the raw readings an index sums up (PM readings alongside the AQI, gas resistance alongside the IAQ)",
+      "localizations" : {
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原始讀數"
+          }
+        }
+      }
     },
     "Reading" : {
       "comment" : "Mesh Status widget setting: one reading",
@@ -16561,6 +17243,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "讀數"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "單一讀數"
           }
         }
       }
@@ -16758,6 +17446,12 @@
             "state" : "machine_translated",
             "value" : "讀數"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讀數"
+          }
         }
       }
     },
@@ -16851,6 +17545,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "顯示的讀數數量"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "顯示的讀數數量"
           }
         }
@@ -16948,6 +17648,12 @@
             "state" : "machine_translated",
             "value" : "準備清除"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備清除"
+          }
         }
       }
     },
@@ -17041,6 +17747,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "準備安裝"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "準備安裝"
           }
         }
@@ -17138,6 +17850,12 @@
             "state" : "machine_translated",
             "value" : "準備更新"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備更新"
+          }
         }
       }
     },
@@ -17232,6 +17950,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "已辨識主機板%@。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已辨識主機板 %@。"
           }
         }
       }
@@ -17328,6 +18052,12 @@
             "state" : "machine_translated",
             "value" : "正在重新連線（第%1$lld次嘗試，共%2$lld次）⋯"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在重新連線（第 %lld 次，共 %lld 次）⋯"
+          }
         }
       }
     },
@@ -17421,6 +18151,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "正在重新安裝韌體"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "正在重新安裝韌體"
           }
         }
@@ -17518,6 +18254,12 @@
             "state" : "machine_translated",
             "value" : "將替換頻道"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取代頻道"
+          }
         }
       }
     },
@@ -17611,6 +18353,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "重新啟動進入更新模式"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "重新啟動進入更新模式"
           }
         }
@@ -17708,6 +18456,12 @@
             "state" : "machine_translated",
             "value" : "正在將無線電重新啟動進入開機載入程式⋯"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在將無線電重新啟動進入開機載入程式⋯"
+          }
         }
       }
     },
@@ -17802,6 +18556,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "正在重新啟動無線電"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在重新啟動您的無線電"
           }
         }
       }
@@ -17898,6 +18658,12 @@
             "state" : "machine_translated",
             "value" : "正在執行每夜版"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "執行每夜版建置"
+          }
         }
       }
     },
@@ -17993,6 +18759,12 @@
             "state" : "machine_translated",
             "value" : "掃描以連線"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SCAN TO CONNECT"
+          }
         }
       }
     },
@@ -18086,6 +18858,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "儲存韌體"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "儲存韌體"
           }
         }
@@ -18183,6 +18961,12 @@
             "state" : "machine_translated",
             "value" : "將韌體儲存至無線電"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將韌體儲存到無線電"
+          }
         }
       }
     },
@@ -18277,6 +19061,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "掃描以連線"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "掃描連線"
           }
         }
       }
@@ -18474,6 +19264,12 @@
             "state" : "machine_translated",
             "value" : "搜尋中⋯請開啟印表機，並關閉Niimbot應用程式。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋中⋯請開啟印表機電源，並關閉 Niimbot App。"
+          }
         }
       }
     },
@@ -18567,6 +19363,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "正在傳送韌體"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "正在傳送韌體"
           }
         }
@@ -18664,6 +19466,12 @@
             "state" : "machine_translated",
             "value" : "正在傳送開機載入程式"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在傳送開機載入程式"
+          }
         }
       }
     },
@@ -18759,6 +19567,12 @@
             "state" : "machine_translated",
             "value" : "附近有多台無線電正在開機載入程式中等待，App無法分辨哪一台是你的。請關閉其他無線電或遠離它們。App會繼續尋找。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附近有多台無線電停留在開機載入程式，App 無法判斷哪一台是您的。請關閉其他無線電或遠離它們，App 會持續搜尋。"
+          }
         }
       }
     },
@@ -18852,6 +19666,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "顯示標籤"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "顯示標籤"
           }
         }
@@ -18949,11 +19769,25 @@
             "state" : "machine_translated",
             "value" : "顯示最新的追蹤路徑，或至少達到此跳數的最新追蹤路徑。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示最新的追蹤路由，或顯示至少達此跳數的最新追蹤路由。"
+          }
         }
       }
     },
     "Show the particulate readings alongside the AQI, and gas resistance alongside the IAQ." : {
-      "comment" : "Telemetry widget settings: description of the Raw Readings switch"
+      "comment" : "Telemetry widget settings: description of the Raw Readings switch",
+      "localizations" : {
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 AQI 旁顯示懸浮微粒讀數，並在 IAQ 旁顯示氣體電阻。"
+          }
+        }
+      }
     },
     "Something interrupted the update. Move your phone close to the radio and try again." : {
       "comment" : "Firmware update screen message after an update fails",
@@ -19046,6 +19880,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "更新已中斷。請將手機移近無線電，然後再試一次。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新遭到中斷。請讓手機靠近無線電，然後再試一次。"
           }
         }
       }
@@ -19141,6 +19981,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "已推出穩定版%@。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有穩定版 %@ 可供更新。"
           }
         }
       }
@@ -19439,6 +20285,12 @@
             "state" : "machine_translated",
             "value" : "步驟%lld：%@"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步驟 %lld：%@"
+          }
         }
       }
     },
@@ -19635,6 +20487,12 @@
             "state" : "machine_translated",
             "value" : "支援的設備"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支援的裝置"
+          }
         }
       }
     },
@@ -19729,6 +20587,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "點一下「儲存韌體」，在「%@」下方選擇無線電的磁碟機，然後點一下「儲存」。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點「儲存韌體」，在「%@」下選擇無線電的磁碟機，然後點「儲存」。"
           }
         }
       }
@@ -19825,6 +20689,12 @@
             "state" : "machine_translated",
             "value" : "App找不到無線電的開機載入程式。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 找不到無線電的開機載入程式。"
+          }
         }
       }
     },
@@ -19920,6 +20790,12 @@
             "state" : "machine_translated",
             "value" : "開機載入程式未回報其主機板，因此未寫入適用於%@的套件。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開機載入程式未回報其主機板，因此未寫入 %@ 的套件。"
+          }
         }
       }
     },
@@ -20013,6 +20889,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "無法檢查開機載入程式套件，因此未寫入任何內容。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "無法檢查開機載入程式套件，因此未寫入任何內容。"
           }
         }
@@ -20110,6 +20992,12 @@
             "state" : "machine_translated",
             "value" : "開機載入程式回報為%1$@，但此套件適用於%2$@。未寫入任何內容。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開機載入程式回報為 %1$@，但此套件適用於 %2$@。未寫入任何內容。"
+          }
         }
       }
     },
@@ -20204,6 +21092,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "未安裝開機載入程式"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開機載入程式未安裝"
           }
         }
       }
@@ -20300,6 +21194,12 @@
             "state" : "machine_translated",
             "value" : "未更新開機載入程式"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開機載入程式未更新"
+          }
         }
       }
     },
@@ -20394,6 +21294,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "韌體已恢復運作，但開機載入程式回報的版本為%1$@，而非%2$@。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "韌體已恢復運作，但開機載入程式回報的版本為 %1$@，而非 %2$@。"
           }
         }
       }
@@ -20490,6 +21396,12 @@
             "state" : "machine_translated",
             "value" : "無線電重新啟動後仍使用舊的開機載入程式，因此未安裝新的開機載入程式。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無線電重新上線時仍是舊的開機載入程式，因此新版未安裝成功。"
+          }
         }
       }
     },
@@ -20584,6 +21496,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "在此作業完成前，無線電上沒有韌體。若你中途停止，無線電會停留在開機載入程式中，直到你透過USB安裝韌體。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在完成之前，無線電沒有韌體。若中途停止，無線電會停留在開機載入程式，直到您透過 USB 安裝韌體。"
           }
         }
       }
@@ -20680,6 +21598,12 @@
             "state" : "machine_translated",
             "value" : "無線電正在重新啟動進入韌體。App會自動重新連線。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無線電正在重新啟動進入韌體，App 會自動重新連線。"
+          }
         }
       }
     },
@@ -20774,6 +21698,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "寫入檔案後，無線電會重新啟動。其磁碟機會消失後再次出現。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案寫入後，無線電會重新啟動。其磁碟機會消失，之後再次出現。"
           }
         }
       }
@@ -20870,6 +21800,12 @@
             "state" : "machine_translated",
             "value" : "未清除無線電"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無線電未清除"
+          }
         }
       }
     },
@@ -20964,6 +21900,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "App會保持開啟，直到更新完成"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 在完成前保持開啟"
           }
         }
       }
@@ -21060,6 +22002,12 @@
             "state" : "machine_translated",
             "value" : "開機載入程式會清除其本身的設定。已安裝的韌體會保留，並作為全新設備啟動。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開機載入程式會清除自身的設定。已安裝的韌體會保留，並以全新裝置的狀態啟動。"
+          }
         }
       }
     },
@@ -21154,6 +22102,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "寫入任何內容前，會先以已知的檢查碼驗證下載的檔案，並與磁碟機回報的資訊比對。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寫入任何內容之前，會先比對下載檔案與已知的檢查碼，以及磁碟機回報的資訊。"
           }
         }
       }
@@ -21250,6 +22204,12 @@
             "state" : "machine_translated",
             "value" : "檔案會使用隨機名稱，以免iOS重複使用舊的副本。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案會使用隨機名稱，以免 iOS 重複使用舊的副本。"
+          }
         }
       }
     },
@@ -21344,6 +22304,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "只要將韌體檔案儲存至無線電的USB磁碟機，即可完成安裝。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "韌體會以檔案形式，由您儲存到無線電的 USB 磁碟機。"
           }
         }
       }
@@ -21440,6 +22406,12 @@
             "state" : "machine_translated",
             "value" : "韌體已安裝至您的無線電。無線電正在重新啟動，App會自動重新連線。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "韌體已安裝到您的無線電。無線電正在重新啟動，App 會自動重新連線。"
+          }
         }
       }
     },
@@ -21533,6 +22505,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "已在印表機上取消列印。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "已在印表機上取消列印。"
           }
         }
@@ -21630,6 +22608,12 @@
             "state" : "machine_translated",
             "value" : "印表機沒有回應。請確認印表機已開啟且在附近。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印表機沒有回應。請確認印表機已開機且在附近。"
+          }
         }
       }
     },
@@ -21724,6 +22708,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "印表機忙碌中。請稍後再試一次。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印表機忙碌中，請稍後再試。"
           }
         }
       }
@@ -21820,6 +22810,12 @@
             "state" : "machine_translated",
             "value" : "印表機拒絕了此標籤捲。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印表機不接受此標籤捲。"
+          }
         }
       }
     },
@@ -21915,6 +22911,12 @@
             "state" : "machine_translated",
             "value" : "印表機因錯誤0x%@而停止。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印表機因錯誤 0x%@ 而停止。"
+          }
         }
       }
     },
@@ -22008,6 +23010,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "印表機已停止：找不到標籤。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "印表機已停止：找不到標籤。"
           }
         }
@@ -22105,6 +23113,12 @@
             "state" : "machine_translated",
             "value" : "印表機已停止：電池電量低。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印表機已停止：電量過低。"
+          }
         }
       }
     },
@@ -22199,6 +23213,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "印表機已停止：上蓋已開啟。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印表機已停止：上蓋未關。"
           }
         }
       }
@@ -22295,6 +23315,12 @@
             "state" : "machine_translated",
             "value" : "印表機已停止：列印頭溫度過高。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印表機已停止：列印頭過熱。"
+          }
         }
       }
     },
@@ -22389,6 +23415,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "印表機已停止：標籤已用完或上蓋未扣緊。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印表機已停止：標籤用完或上蓋未扣緊。"
           }
         }
       }
@@ -22485,6 +23517,12 @@
             "state" : "machine_translated",
             "value" : "無線電已充電或已接上電源"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無線電已充飽電或已接上電源"
+          }
         }
       }
     },
@@ -22578,6 +23616,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "無法確認無線電的開機載入程式。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "無法確認無線電的開機載入程式。"
           }
         }
@@ -22675,6 +23719,12 @@
             "state" : "machine_translated",
             "value" : "無法讀取無線電的磁碟機。未寫入任何內容。請重新選擇其磁碟機。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取無線電的磁碟機。未寫入任何內容。請重新選擇其磁碟機。"
+          }
         }
       }
     },
@@ -22770,6 +23820,12 @@
             "state" : "machine_translated",
             "value" : "無線電的磁碟機已中斷連線。未寫入任何內容。請讓無線電進入更新模式，然後重新選擇其磁碟機。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無線電的磁碟機已中斷連接。未寫入任何內容。請讓無線電進入更新模式，然後重新選擇其磁碟機。"
+          }
         }
       }
     },
@@ -22863,6 +23919,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "更新未完成"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "更新未完成"
           }
         }
@@ -22960,6 +24022,12 @@
             "state" : "machine_translated",
             "value" : "此無線電的位址產生的QR碼過於密集，無法列印在此標籤上。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此無線電的位址會使 QR 碼過於密集，無法印在這張標籤上。"
+          }
         }
       }
     },
@@ -23055,6 +24123,12 @@
             "state" : "machine_translated",
             "value" : "寫入檔案後，無線電會立即重新啟動，因此檔案選擇器可能會顯示無法儲存。這是正常現象。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案一寫入，無線電就會重新啟動，因此檔案選擇器可能顯示無法儲存，這是正常現象。"
+          }
         }
       }
     },
@@ -23148,6 +24222,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "更新已停止。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "更新已停止。"
           }
         }
@@ -23245,6 +24325,12 @@
             "state" : "machine_translated",
             "value" : "更新已停止。未寫入任何內容。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新已停止。未寫入任何內容。"
+          }
         }
       }
     },
@@ -23339,6 +24425,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "這些頻道產生的QR碼過於密集，無法列印在此標籤上。請減少分享的頻道數量後再列印。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些頻道會使 QR 碼過於密集，無法印在這張標籤上。請減少分享的頻道數量後再列印。"
           }
         }
       }
@@ -23435,6 +24527,12 @@
             "state" : "machine_translated",
             "value" : "此印表機不支援從Meshtastic列印。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此印表機不支援從 Meshtastic 列印。"
+          }
         }
       }
     },
@@ -23529,6 +24627,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "此無線電已安裝開機載入程式%@。未寫入任何內容，無線電正在重新啟動進入韌體。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此無線電已安裝開機載入程式 %@。未寫入任何內容，無線電正在重新啟動進入韌體。"
           }
         }
       }
@@ -23625,6 +24729,12 @@
             "state" : "machine_translated",
             "value" : "此無線電已安裝開機載入程式%@。未寫入任何內容。App無法確認無線電已返回其韌體；如果無線電未重新連線，請將其關機後再開機。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此無線電已安裝開機載入程式 %@。未寫入任何內容。App 無法確認無線電是否已回到韌體；若未重新連線，請將其關閉後再開啟。"
+          }
         }
       }
     },
@@ -23719,6 +24829,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "此無線電使用適用於SoftDevice S140 %@的清除映像檔。韌體也會一併移除，因此之後請安裝韌體。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此無線電使用 SoftDevice S140 %@ 的清除映像。韌體也會一併移除，之後請重新安裝韌體。"
           }
         }
       }
@@ -23815,6 +24931,12 @@
             "state" : "machine_translated",
             "value" : "此無線電的Bluetooth配對設為「無PIN碼」。此設定下無法透過Bluetooth更新：無線電會重新啟動進入更新模式，但更新始終不會開始。請將配對設為「隨機PIN碼」或「固定PIN碼」，然後再更新。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此無線電的藍牙配對設為「無 PIN 碼」。藍牙更新無法在此設定下運作：無線電會重新啟動進入更新模式，但更新不會開始。請將配對改為「隨機 PIN 碼」或「固定 PIN 碼」後再更新。"
+          }
         }
       }
     },
@@ -23909,6 +25031,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "此無線電的開機載入程式無法透過Bluetooth接收此套件。未寫入任何內容。請將無線電關機後再開機，然後改為透過USB更新開機載入程式。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此無線電的開機載入程式無法透過藍牙接收此套件。未寫入任何內容。請將無線電關閉後再開啟，並改為透過 USB 更新開機載入程式。"
           }
         }
       }
@@ -24005,6 +25133,12 @@
             "state" : "machine_translated",
             "value" : "此無線電的開機載入程式已過舊"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此無線電的開機載入程式已過時"
+          }
         }
       }
     },
@@ -24099,6 +25233,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "此無線電的韌體版本過舊，無法從手機更新。請先在電腦上使用Web Flasher更新一次，之後即可在此進行更新。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此無線電的韌體版本過舊，無法從手機更新。請先在電腦上使用 Web Flasher 更新一次，之後即可從這裡更新。"
           }
         }
       }
@@ -24195,6 +25335,12 @@
             "state" : "machine_translated",
             "value" : "請開啟Bluetooth以尋找印表機。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請開啟藍牙以尋找印表機。"
+          }
         }
       }
     },
@@ -24289,6 +25435,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "請先開啟PIN碼配對"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先開啟 PIN 碼配對"
           }
         }
       }
@@ -24385,6 +25537,12 @@
             "state" : "machine_translated",
             "value" : "請先拔除無線電的USB連接線。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先拔除無線電的 USB 線。"
+          }
         }
       }
     },
@@ -24478,6 +25636,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "未讀訊息"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "未讀訊息"
           }
         }
@@ -24574,6 +25738,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "僅限未讀"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅顯示未讀"
           }
         }
       }
@@ -24771,6 +25941,12 @@
             "state" : "machine_translated",
             "value" : "不支援的設備"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支援的裝置"
+          }
         }
       }
     },
@@ -24865,6 +26041,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "已是最新的Alpha版"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已是最新 Alpha 版"
           }
         }
       }
@@ -24961,6 +26143,12 @@
             "state" : "machine_translated",
             "value" : "已是最新的穩定版"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已是最新穩定版"
+          }
         }
       }
     },
@@ -25056,11 +26244,25 @@
             "state" : "machine_translated",
             "value" : "更新"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
         }
       }
     },
     "Update Available" : {
-      "comment" : "Settings row shown while a newer app version is on the App Store"
+      "comment" : "Settings row shown while a newer app version is on the App Store",
+      "localizations" : {
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有可用的更新"
+          }
+        }
+      }
     },
     "Update Bootloader" : {
       "comment" : "Button that opens the bootloader upgrade from the firmware update screen",
@@ -25152,6 +26354,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "更新開機載入程式"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "更新開機載入程式"
           }
         }
@@ -25249,6 +26457,12 @@
             "state" : "machine_translated",
             "value" : "更新開機載入程式 - Bluetooth"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新開機載入程式 - 藍牙"
+          }
         }
       }
     },
@@ -25342,6 +26556,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "更新開機載入程式 - USB"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "更新開機載入程式 - USB"
           }
         }
@@ -25439,6 +26659,12 @@
             "state" : "machine_translated",
             "value" : "透過USB更新"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過 USB 更新"
+          }
         }
       }
     },
@@ -25533,6 +26759,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "改為透過USB更新"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改為透過 USB 更新"
           }
         }
       }
@@ -25629,6 +26861,12 @@
             "state" : "machine_translated",
             "value" : "在電腦上更新此無線電"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從電腦更新此無線電"
+          }
         }
       }
     },
@@ -25723,6 +26961,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "更新於%@"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@更新"
           }
         }
       }
@@ -25819,6 +27063,12 @@
             "state" : "machine_translated",
             "value" : "正在上傳開機載入程式（第1步，共2步）⋯"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在上傳開機載入程式，第 1 步，共 2 步⋯"
+          }
         }
       }
     },
@@ -25914,14 +27164,36 @@
             "state" : "machine_translated",
             "value" : "正在上傳韌體（第2步，共2步）⋯"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在上傳韌體，第 2 步，共 2 步⋯"
+          }
         }
       }
     },
     "Version %@ is on the App Store." : {
-      "comment" : "Settings update row; the value is the new app version"
+      "comment" : "Settings update row; the value is the new app version",
+      "localizations" : {
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 已推出 %@ 版。"
+          }
+        }
+      }
     },
     "Version %@ of Meshtastic is on the App Store." : {
-      "comment" : "App update sheet; the value is the new app version"
+      "comment" : "App update sheet; the value is the new app version",
+      "localizations" : {
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 已推出 Meshtastic %@ 版。"
+          }
+        }
+      }
     },
     "VOC" : {
       "comment" : "Telemetry widget reading: VOC index",
@@ -26013,6 +27285,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "VOC"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "VOC"
           }
         }
@@ -26110,6 +27388,12 @@
             "state" : "machine_translated",
             "value" : "VOC指數"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VOC 指數"
+          }
         }
       }
     },
@@ -26205,11 +27489,25 @@
             "state" : "machine_translated",
             "value" : "VOC指數"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VOC 指數"
+          }
         }
       }
     },
     "What's New" : {
-      "comment" : "App update sheet: heading over the new version's release notes"
+      "comment" : "App update sheet: heading over the new version's release notes",
+      "localizations" : {
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增功能"
+          }
+        }
+      }
     },
     "Wi-Fi" : {
       "comment" : "Printed connect label: how scanning connects",
@@ -26301,6 +27599,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Wi-Fi"
           }
         }
@@ -26397,6 +27701,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "已寫入%@。無線電正在安裝開機載入程式，完成後會自動重新啟動。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已寫入 %@。無線電正在安裝開機載入程式，並會自行重新啟動。"
           }
         }
       }
@@ -36351,6 +37661,12 @@
             "state" : "machine_translated",
             "value" : "手機保持靠近無線電"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手機保持靠近無線電"
+          }
         }
       }
     },
@@ -36546,6 +37862,12 @@
             "state" : "machine_translated",
             "value" : "無線電未進入更新模式"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的無線電未進入更新模式"
+          }
         }
       }
     },
@@ -36641,6 +37963,12 @@
             "state" : "machine_translated",
             "value" : "您的無線電正在重新啟動進入更新模式。請保持App開啟，並讓手機靠近無線電。"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的無線電正在重新啟動進入更新模式。請保持 App 開啟，並讓手機靠近無線電。"
+          }
         }
       }
     },
@@ -36735,6 +38063,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "您的無線電正在啟動新韌體。App會自動重新連線。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的無線電正在啟動新韌體，App 會自動重新連線。"
           }
         }
       }
@@ -37335,6 +38669,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "您的無線電將重新啟動數次，完成後會重新連線。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的無線電會重新啟動數次，完成後會自動重新連線。"
           }
         }
       }
@@ -42773,6 +44113,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "仍在尋找無線電。若無線電已接上電腦，它會以USB磁碟機的形式在電腦上等待，而不是透過Bluetooth等待。請拔除連接線並重新啟動無線電，App會繼續尋找。或者透過USB安裝韌體。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍在尋找無線電。若無線電已接上電腦，它會以 USB 磁碟機的形式在該處等待，而不是透過藍牙。請拔除傳輸線並重新啟動無線電，App 會持續搜尋；也可以改為透過 USB 安裝韌體。"
           }
         }
       }
@@ -104811,6 +106157,12 @@
             "state" : "machine_translated",
             "value" : "%1$lld/%2$lld"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld"
+          }
         }
       }
     },
@@ -116041,6 +117393,12 @@
             "state" : "machine_translated",
             "value" : "空氣品質指數（AQI）"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空氣品質指數（AQI）"
+          }
         }
       }
     },
@@ -121165,6 +122523,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Apple Vision Pro連線到無線電時不使用PIN碼，而此無線電在這種方式下無法透過Bluetooth更新：無線電會重新啟動進入更新模式，但更新始終不會開始。請從iPhone、iPad或Mac更新此無線電。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Vision Pro 以無 PIN 碼的方式連線無線電，而此無線電無法以這種方式接收藍牙更新：無線電會重新啟動進入更新模式，但更新不會開始。請改用 iPhone、iPad 或 Mac 更新。"
           }
         }
       }
@@ -137801,6 +139165,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "查看或變更您的無線電在網格上使用的設定。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢查或變更您的無線電在 Mesh 上使用的設定。"
           }
         }
       }
@@ -167831,6 +169201,12 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "編輯無線電設定"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "編輯無線電設定"
           }
         }
@@ -397128,6 +398504,12 @@
             "state" : "machine_translated",
             "value" : "從iPhone、iPad或Mac更新"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從 iPhone、iPad 或 Mac 更新"
+          }
         }
       }
     },
@@ -414836,6 +416218,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "App找不到無線電的新開機載入程式。若無線電已接上電腦，請先拔除連接線並重新啟動無線電。"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 找不到無線電的新開機載入程式。若無線電已接上電腦，請先拔除傳輸線並重新啟動無線電。"
           }
         }
       }
