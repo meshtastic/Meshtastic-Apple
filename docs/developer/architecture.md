@@ -78,6 +78,10 @@ Application services that are not tied to radio connectivity live in `Meshtastic
 | `DocsTranslationUploader.swift` | Automatically commits translated `.md` files to `meshtastic/translations` repo after background prefetch completes. Performs read-only checks against `meshtastic/meshtastic` and `meshtastic/translations` (no auth), then commits via GitHub Contents API using a fine-grained PAT from `Secrets.json`. Per-file tracking enables retry of failed uploads. |
 | `CommunityTranslationFetcher.swift` | Downloads existing community translations from the GitHub Pages CDN feed (`index.json`) before falling back to on-device translation. Fetches `nav-labels.json` and `search-index.json` for translated UI strings and search keywords. Builds a pre-rendered translated folder so `DocBundle` can load translated pages directly. |
 
+## App Updates
+
+`Meshtastic/Model/AppUpdate/AppUpdateChecker.swift` (`AppUpdateChecker.shared`, main actor) looks the app up on Apple's public `itunes.apple.com/lookup` endpoint at most once a day, on iPhone and iPad App Store builds only (not Mac, visionOS, TestFlight or debug). The last lookup time, the release it returned and the version the sheet was last shown for are stored in `UserDefaults` (`appUpdateLastCheck`, `appUpdateLatestRelease`, `appUpdateShownVersion`). `ContentView` shows `AppUpdateSheet` once per version when nothing else is being presented, and `Settings` shows an Update Available row while `available` is set. `AppUpdateRule` holds the version comparison and is unit tested.
+
 ## Protobufs
 
 The `MeshtasticProtobufs` Swift Package (`MeshtasticProtobufs/Package.swift`) wraps protobuf-generated Swift sources. Regenerate with `./scripts/gen_protos.sh` after updating the `protobufs/` submodule.

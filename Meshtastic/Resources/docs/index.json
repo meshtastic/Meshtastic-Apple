@@ -434,8 +434,10 @@
         "section": "user",
         "navOrder": 7,
         "keywords": [
-            "radio",
+            "update",
             "app",
+            "store",
+            "radio",
             "settings",
             "node",
             "region",
@@ -465,7 +467,7 @@
             "before",
             "beacon"
         ],
-        "charCount": 22359
+        "charCount": 22431
     },
     {
         "id": "showcase",
@@ -817,7 +819,7 @@
             "channel",
             "page"
         ],
-        "charCount": 20921
+        "charCount": 20933
     },
     {
         "id": "adding-features",
@@ -868,34 +870,34 @@
             "meshtastic",
             "router",
             "accessorymanager",
+            "app",
             "translated",
             "appstate",
             "tab",
-            "from",
-            "app",
             "model",
+            "from",
+            "shared",
+            "per",
             "links",
             "json",
             "html",
             "file",
             "environmentobject",
             "device",
+            "apple",
             "wraps",
             "via",
+            "version",
             "url",
             "translations",
             "translation",
-            "shared",
             "services",
             "radio",
-            "per",
             "instantiates",
             "files",
-            "event",
-            "deep",
-            "connectivity"
+            "event"
         ],
-        "charCount": 4860
+        "charCount": 5536
     },
     {
         "id": "carplay",

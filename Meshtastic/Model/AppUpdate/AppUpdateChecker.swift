@@ -115,9 +115,11 @@ final class AppUpdateChecker: ObservableObject {
 			  Self.isSimulatingUpdate || AppUpdateRule.isCheckDue(lastCheck: UserDefaults.appUpdateLastCheck, now: now) else { return }
 		isChecking = true
 		defer { isChecking = false }
+		// Count failed lookups too, so a bad connection doesn't retry on every foreground.
+		// The cached release stays as it was when a lookup fails.
+		UserDefaults.appUpdateLastCheck = now
 		do {
 			guard let release = try await Self.lookup() else { return }
-			UserDefaults.appUpdateLastCheck = now
 			UserDefaults.appUpdateLatestRelease = (try? JSONEncoder().encode(release)) ?? Data()
 			available = AppUpdateRule.isUpdate(release, installed: Self.installedVersion, osVersion: Self.osVersion) ? release : nil
 			Logger.services.info("App Store has version \(release.version, privacy: .public), installed \(Self.installedVersion, privacy: .public)")
