@@ -236,6 +236,26 @@ struct BLEBootloaderCheckTests {
 		#expect(throws: BLEBootloaderRefusal.self) { try BLEBootloaderCheck.verify(stock, against: l1, acceptingStock: true) }
 	}
 
+	@Test("Stock models come from the manifest row, trimmed, without blanks, repeats or the board's own model")
+	func stockModelsComeFromTheManifestRow() throws {
+		let row = BLEBootloaderRow(
+			slug: "wismesh_tag",
+			softDevice: "6.1.1",
+			bleModel: "WisMesh Tag",
+			sha256: String(repeating: "a", count: 64),
+			stockBleModels: [" WisBlock RAK4631 ", "", "WisMesh Tag", "WisBlock RAK4631"]
+		)
+		let package = try #require(OTAFIXBootloader.blePackage(
+			row,
+			releaseTag: "2.6.3",
+			base: "https://github.com/meshtastic/nRF52_Bootloader/releases/download/2.6.3"
+		))
+		#expect(package.acceptedModels == ["WisMesh Tag", "WisBlock RAK4631"])
+		let plain = BLEBootloaderRow(slug: "wismesh_tag", softDevice: "6.1.1", bleModel: "WisMesh Tag", sha256: row.sha256)
+		let own = try #require(OTAFIXBootloader.blePackage(plain, releaseTag: "2.6.3", base: "https://github.com/meshtastic/nRF52_Bootloader/releases/download/2.6.3"))
+		#expect(own.acceptedModels == ["WisMesh Tag"])
+	}
+
 	@Test("The install wait runs about ten minutes and says the radio may be on USB once it is late")
 	@MainActor
 	func installWaitAndUSBHint() {

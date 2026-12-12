@@ -100,6 +100,8 @@ struct BLEBootloaderRow {
 	let softDevice: String
 	let bleModel: String
 	let sha256: String
+	/// Models of the stock bootloader the board ships with, when that is another board's build.
+	var stockBleModels: [String] = []
 }
 
 /// A SoftDevice + bootloader DFU package for one board, written over Bluetooth.
@@ -114,11 +116,13 @@ struct BLEBootloaderPackage: Sendable, Equatable {
 	let bleModel: String
 	/// The bootloader release this package installs.
 	let version: String
+	/// The manifest's `stockBleModels`: the stock bootloader the board ships with, when that is
+	/// another board's build.
+	var stockBleModels: [String] = []
 
-	/// The models a bootloader may report before this package goes on: its own, and the stock
-	/// bootloader its board ships with when that is another board's build.
+	/// The models a bootloader may report before this package goes on: its own and its stock ones.
 	var acceptedModels: [String] {
-		[bleModel] + OTAFIXBootloader.stockBootloaderModels[bleModel, default: []]
+		[bleModel] + stockBleModels
 	}
 }
 
@@ -158,6 +162,7 @@ private struct MaintenanceUf2ManifestPayload: Decodable {
 		let softDevice: String
 		let bleModel: String
 		let sha256: String
+		let stockBleModels: [String]?
 	}
 
 	/// One `otafixBleDfuByTarget` row that decodes to nil when it's malformed, so a bad row
@@ -224,7 +229,13 @@ private struct MaintenanceUf2ManifestPayload: Decodable {
 		var result: [String: BLEBootloaderPackage] = [:]
 		for (target, entry) in otafixBleDfuByTarget ?? [:] {
 			guard let row = entry.asset else { continue }
-			let source = BLEBootloaderRow(slug: row.otafixBoardSlug, softDevice: row.softDevice, bleModel: row.bleModel, sha256: row.sha256)
+			let source = BLEBootloaderRow(
+				slug: row.otafixBoardSlug,
+				softDevice: row.softDevice,
+				bleModel: row.bleModel,
+				sha256: row.sha256,
+				stockBleModels: row.stockBleModels ?? []
+			)
 			guard let package = OTAFIXBootloader.blePackage(source, releaseTag: otafixReleaseTag, base: otafixBase) else { continue }
 			result[target] = package
 		}
@@ -549,16 +560,6 @@ enum NRF52FactoryErase {
 /// and picks between images only where a Board-ID row lists `targetOverrides`.
 enum OTAFIXBootloader {
 
-	/// Boards that ship with another board's bootloader, keyed by the model of their own build.
-	/// A WisMesh Tag comes with the RAK4631 bootloader: the same RAK module and SoftDevice, with
-	/// the Tag's LEDs and button wired differently. The radio's firmware is what says it's a Tag.
-	/// A SenseCAP Solar Node P1 is built on a XIAO nRF52840 Plus and comes with Seeed's XIAO
-	/// bootloader, on the same SoftDevice.
-	static let stockBootloaderModels: [String: [String]] = [
-		"WisMesh Tag": ["WisBlock RAK4631"],
-		"SenseCAP Solar Node P1": ["XIAO nRF52840"]
-	]
-
 	/// A Bluetooth bootloader package, or nil when any part of the row is unsafe or unknown.
 	/// File name and URL are derived the way Android's `bootloaderDfuZipFor` does:
 	/// `<slug>_bootloader-<tag>_s140_<softDevice>.zip` under the release base.
@@ -572,11 +573,17 @@ enum OTAFIXBootloader {
 		let name = "\(row.slug)_bootloader-\(releaseTag)_s140_\(row.softDevice).zip"
 		guard name.wholeMatch(of: safeBootloaderZipFileName) != nil,
 			  let url = URL(string: "\(base)/\(name)") else { return nil }
+		var stock: [String] = []
+		for candidate in row.stockBleModels.map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+			where !candidate.isEmpty && candidate != model && !stock.contains(candidate) {
+			stock.append(candidate)
+		}
 		return BLEBootloaderPackage(
 			image: MaintenanceUF2(url: url, fileName: name, sha256: row.sha256),
 			softDevice: variant,
 			bleModel: model,
-			version: releaseTag
+			version: releaseTag,
+			stockBleModels: stock
 		)
 	}
 
