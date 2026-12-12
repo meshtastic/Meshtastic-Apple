@@ -141,7 +141,10 @@ struct BLEBootloaderPackageTests {
 @Suite("Bluetooth bootloader checks")
 struct BLEBootloaderCheckTests {
 
-	private let rak = MaintenanceUf2ManifestStore.isolatedForTesting().bleBootloaderPackage(forTarget: "rak4631")!
+	/// A missing seed fails the test instead of trapping the test host.
+	private func rakPackage() throws -> BLEBootloaderPackage {
+		try #require(MaintenanceUf2ManifestStore.isolatedForTesting().bleBootloaderPackage(forTarget: "rak4631"))
+	}
 
 	@Test("The SoftDevice and version are read from the firmware revision")
 	func parsesFirmwareRevision() {
@@ -156,12 +159,14 @@ struct BLEBootloaderCheckTests {
 
 	@Test("The bootloader that is exactly this board and SoftDevice passes")
 	func matchingBootloaderPasses() throws {
+		let rak = try rakPackage()
 		let identity = BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: "0.9.2 s140 6.1.1")
 		try BLEBootloaderCheck.verify(identity, against: rak)
 	}
 
 	@Test("Another board, another SoftDevice, a different case, or no answer is refused")
-	func mismatchesRefused() {
+	func mismatchesRefused() throws {
+		let rak = try rakPackage()
 		let cases: [BLEBootloaderIdentity] = [
 			BLEBootloaderIdentity(model: "T1000-E", firmwareRevision: "0.9.2 s140 6.1.1"),
 			BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: "0.9.2 s140 7.3.0"),
@@ -178,6 +183,7 @@ struct BLEBootloaderCheckTests {
 
 	@Test("A bootloader on the package's release or newer is current; older or unknown is not")
 	func currentBootloader() throws {
+		let rak = try rakPackage()
 		let release = try #require(BootloaderVersion(tag: rak.version))
 		#expect(BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "\(rak.version) s140 6.1.1"), for: rak))
 		#expect(BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "\(release.major + 1).0.0 s140 6.1.1"), for: rak))
