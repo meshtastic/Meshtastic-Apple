@@ -62,6 +62,20 @@ struct BLEBootloaderPackageTests {
 		#expect(store.bleBootloaderPackage(forTarget: "seeed_xiao_nrf52840_kit") == nil)
 	}
 
+	/// A malformed row is dropped silently, so a synced seed could lose a board's Bluetooth
+	/// upgrade without failing anything else.
+	@Test("Every Bluetooth row in the bundled seed becomes a package")
+	func everyBundledRowIsKept() throws {
+		let url = try #require(Bundle.main.url(forResource: MaintenanceUf2ManifestStore.bundledSeedName, withExtension: "json"))
+		let json = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+		let targets = try #require((json["otafixBleDfuByTarget"] as? [String: Any])?.keys)
+		#expect(!targets.isEmpty)
+		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
+		for target in targets {
+			#expect(store.bleBootloaderPackage(forTarget: target) != nil, "\(target) was dropped")
+		}
+	}
+
 	@Test("A fetched manifest replaces the packages, looked up by target in any case")
 	func fetchedPackages() throws {
 		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
@@ -163,9 +177,10 @@ struct BLEBootloaderCheckTests {
 	}
 
 	@Test("A bootloader on the package's release or newer is current; older or unknown is not")
-	func currentBootloader() {
+	func currentBootloader() throws {
+		let release = try #require(BootloaderVersion(tag: rak.version))
 		#expect(BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "\(rak.version) s140 6.1.1"), for: rak))
-		#expect(BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "2.7.0 s140 6.1.1"), for: rak))
+		#expect(BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "\(release.major + 1).0.0 s140 6.1.1"), for: rak))
 		#expect(!BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "2.6.1 s140 6.1.1"), for: rak))
 		#expect(!BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "0.9.2-OTAFIX2.5 s140 6.1.1"), for: rak))
 		#expect(!BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: nil), for: rak))

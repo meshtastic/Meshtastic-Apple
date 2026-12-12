@@ -11,6 +11,7 @@ Exits 1 when a fetch or guard fails, so the workflow run shows it.
 
 import json
 import os
+import re
 import sys
 import urllib.request
 
@@ -34,16 +35,36 @@ def mqtt_roots_ok(doc):
     return isinstance(doc.get("entries"), list) and isinstance(segments, dict) and any(segments.values())
 
 
+HEX_DIGEST = re.compile(r"^[0-9a-f]{64}$")
+SAFE_SLUG = re.compile(r"^[A-Za-z0-9_.-]+$")
+SAFE_UF2 = re.compile(r"^[A-Za-z0-9._-]+\.uf2$")
+
+
 def maintenance_uf2_ok(doc):
-    # The same keys MaintenanceUf2ManifestPayload requires; the app validates the rest at launch.
-    return (
+    # Mirrors MaintenanceUf2ManifestPayload.isStructurallyValid. The sync PR runs no unit
+    # tests, and a seed the app refuses leaves every board without an image offline.
+    tag = doc.get("otafixReleaseTag")
+    base = doc.get("otafixBase")
+    rows = doc.get("otafixByBoardId")
+    targets = doc.get("otafixSupportedTargets")
+    if not (
         doc.get("manifestVersion") == 1
-        and isinstance(doc.get("otafixReleaseTag"), str)
-        and isinstance(doc.get("otafixByBoardId"), dict)
-        and len(doc["otafixByBoardId"]) > 0
-        and isinstance(doc.get("otafixSupportedTargets"), list)
-        and len(doc["otafixSupportedTargets"]) > 0
-    )
+        and isinstance(tag, str) and tag and "/" not in tag and ".." not in tag
+        and isinstance(base, str) and base.startswith("https://")
+        and isinstance(rows, dict) and rows
+        and isinstance(targets, list) and targets
+    ):
+        return False
+    for row in rows.values():
+        if not (SAFE_SLUG.match(row.get("otafixBoardSlug", "")) and HEX_DIGEST.match(row.get("sha256", ""))):
+            return False
+        for override in (row.get("targetOverrides") or {}).values():
+            name = f"update-{override.get('otafixBoardSlug', '')}_bootloader-{tag}_nosd.uf2"
+            if not (SAFE_UF2.match(name) and HEX_DIGEST.match(override.get("sha256", ""))):
+                return False
+    erase = doc.get("erase") or {}
+    erase_rows = list((erase.get("nrf52") or {}).values()) + [r for r in (erase.get("nrf52Bootloader"), erase.get("rp2040")) if r]
+    return all(SAFE_UF2.match(r.get("fileName", "")) and HEX_DIGEST.match(r.get("sha256", "")) for r in erase_rows)
 
 
 SEEDS = [

@@ -51,8 +51,8 @@ struct MaintenanceUF2Tests {
 		#expect(Set(OTAFIXBootloader.imagesByBoardID.keys) == Self.auditedBoardIDs)
 	}
 
-	/// The complete audited pairing, Board-ID → board slug in the file name, mirrored from
-	/// Meshtastic-Android's MaintenanceUf2.kt. A swapped pairing passes every structural check
+	/// The complete audited pairing, Board-ID → board slug in the file name, as in meshtastic/api
+	/// `data/maintenanceUf2.json`. A swapped pairing passes every structural check
 	/// yet writes a bootloader built for other hardware — this fixture is what fails then.
 	/// Digests are not pinned: they change every release, and the download is verified
 	/// against the manifest's own digest.
