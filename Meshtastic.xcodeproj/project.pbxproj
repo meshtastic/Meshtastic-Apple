@@ -32,6 +32,7 @@
 		4C7B7A10656B89865C999052 /* WriteContinuationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122531D8C1D7CC809C6EF3B7 /* WriteContinuationStore.swift */; };
 		4E0EA928F0EBE41EDA6FC93B /* OfflineMapImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C7307ED073D77037E45EE89 /* OfflineMapImport.swift */; };
 		507A9C886BD3A8F135F15762 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A80E1960A69051EE698AAE97 /* Preview Assets.xcassets */; };
+		53A55DA9F0AC25C331A49A0B /* maintenance_uf2.json in Resources */ = {isa = PBXBuildFile; fileRef = 28ED42BB3842D75A732D43D6 /* maintenance_uf2.json */; };
 		54D8BBD62304C5917AEE0C2B /* DatadogCore in Frameworks */ = {isa = PBXBuildFile; productRef = 680CA066D5A5ECD529461B91 /* DatadogCore */; };
 		5631740093D563F017DA31D7 /* MeshtasticProtobufs in Frameworks */ = {isa = PBXBuildFile; productRef = 52CBDF2188BAF9E2FB8B10A1 /* MeshtasticProtobufs */; };
 		563422694131128F504A5E05 /* Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = E94055F00D3E29383E92FF74 /* Color.swift */; };
@@ -156,6 +157,7 @@
 		2625B7E87368ACBC51E821F5 /* MeshtasticDataModelV 38.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "MeshtasticDataModelV 38.xcdatamodel"; sourceTree = "<group>"; };
 		26351F51CD01C94D8D82486A /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		28E116C9AE5DEDB5FD2F3EE8 /* MeshtasticDataModelV 48.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "MeshtasticDataModelV 48.xcdatamodel"; sourceTree = "<group>"; };
+		28ED42BB3842D75A732D43D6 /* maintenance_uf2.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = maintenance_uf2.json; sourceTree = "<group>"; };
 		2A155512081310861FE23F13 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = fr; path = fr.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
 		2AA9E468E8D0E86380F20A6A /* MeshtasticDataModelV 39.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "MeshtasticDataModelV 39.xcdatamodel"; sourceTree = "<group>"; };
 		2C5E7F54370D8339E31FB9B2 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = ko; path = ko.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
@@ -871,6 +873,7 @@
 				C0810161F73BC57A90E60D0C /* event_firmware.json */,
 				A29A1D7F0B7FCF0F74AF547A /* Fonts */,
 				0846840A4300FE311DCFDA44 /* images */,
+				28ED42BB3842D75A732D43D6 /* maintenance_uf2.json */,
 				391CFE3B9D9A0171B3C3C8E9 /* mqtt_roots.json */,
 				B079D165838E646EE754DC6E /* urls.json */,
 			);
@@ -1301,6 +1304,7 @@
 				073B94B7F2F232C198151489 /* alpha.png in Resources */,
 				31188367797815C745AA63C5 /* docs in Resources */,
 				00C009E3665BFC69C7101C09 /* event_firmware.json in Resources */,
+				53A55DA9F0AC25C331A49A0B /* maintenance_uf2.json in Resources */,
 				41FB0099786769C56C465E58 /* mqtt_roots.json in Resources */,
 				B80DB8962DBDE2284BC9664A /* urls.json in Resources */,
 			);

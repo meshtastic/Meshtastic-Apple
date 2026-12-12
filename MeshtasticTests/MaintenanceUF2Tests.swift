@@ -51,52 +51,64 @@ struct MaintenanceUF2Tests {
 		#expect(Set(OTAFIXBootloader.imagesByBoardID.keys) == Self.auditedBoardIDs)
 	}
 
-	/// The complete audited pairing, Board-ID → (board slug in the file name, digest
-	/// prefix), mirrored from Meshtastic-Android's MaintenanceUf2.kt and re-verified
-	/// against the release assets. A swapped pairing passes every structural check yet
-	/// writes a bootloader built for other hardware — this fixture is what fails then.
-	private static let auditedPairings: [String: (board: String, sha256Prefix: String)] = [
-		"HT-n5262": ("heltec_t114", "fc11216c"),
-		"Heltec-T096-v1": ("heltec_t096", "4a3ae5b3"),
-		"Heltec-T1": ("heltec_t1", "338321e3"),
-		"MinewSemi-MX25LE01": ("minewsemi_mx25le01", "f0e0db1b"),
-		"TRACKER L1": ("wio_tracker_l1", "d29c5f70"),
-		"WisBlock-RAK3401-Board": ("wiscore_rak3401", "827fcd72"),
-		"WisBlock-RAK4631-Board": ("wiscore_rak4631_board", "1b714899"),
-		"WisMesh-Tag": ("wismesh_tag", "b6312ac6"),
-		"muzi-Base-Board": ("muzi_base", "1efd1b9d"),
-		"nRF52840-MeshTracker-X1": ("mesh_tracker_x1", "1e3207ab"),
-		"nRF52840-MeshTracker-X1-v1": ("mesh_tracker_x1", "1e3207ab"),
-		"nRF52840-Meshtastic-Generic-S140v6": ("meshtastic_6.1.1", "3f66599d"),
-		"nRF52840-Meshtastic-Generic-S140v7": ("meshtastic_7.3.0", "7b026161"),
-		"nRF52840-SeeedSenseCAPSolarP1-v1": ("sensecap_solar_p1", "4163063a"),
-		"nRF52840-SeeedXiao-v1": ("xiao_nrf52840_ble", "3ebd1cb9"),
-		"nRF52840-SeeedXiaoSense-v1": ("xiao_nrf52840_ble_sense", "441665fb"),
-		"nRF52840-T1000-E-v1": ("t1000_e", "9103af03"),
-		"nRF52840-TEcho-v1": ("lilygo_techo", "26476f6f"),
-		"nRF52840-ThinkNode-M3-v1": ("thinknode_m3", "600a9de3"),
-		"nRF52840-ThinkNodeM1-v1": ("thinknode_m1", "25835d9e"),
-		"nRF52840-ThinkNodeM6-v1": ("thinknode_m6", "95e87ed7"),
-		"nRF52840-WioTracker-L1-Pro-1W": ("wio_tracker_l1_pro_1w", "e33e4c8e"),
-		"nRF52840-promicro": ("promicro_nrf52840", "5992e990")
+	/// The complete audited pairing, Board-ID → board slug in the file name, as in meshtastic/api
+	/// `data/maintenanceUf2.json`. A swapped pairing passes every structural check
+	/// yet writes a bootloader built for other hardware — this fixture is what fails then.
+	/// Digests are not pinned: they change every release, and the download is verified
+	/// against the manifest's own digest.
+	private static let auditedPairings: [String: String] = [
+		"HT-n5262": "heltec_t114",
+		"Heltec-T096-v1": "heltec_t096",
+		"Heltec-T1": "heltec_t1",
+		"MinewSemi-MX25LE01": "minewsemi_mx25le01",
+		"TRACKER L1": "wio_tracker_l1",
+		"WisBlock-RAK3401-Board": "wiscore_rak3401",
+		"WisBlock-RAK4631-Board": "wiscore_rak4631_board",
+		"WisMesh-Tag": "wismesh_tag",
+		"muzi-Base-Board": "muzi_base",
+		"nRF52840-MeshTracker-X1": "mesh_tracker_x1",
+		"nRF52840-MeshTracker-X1-v1": "mesh_tracker_x1",
+		"nRF52840-Meshtastic-Generic-S140v6": "meshtastic_6.1.1",
+		"nRF52840-Meshtastic-Generic-S140v7": "meshtastic_7.3.0",
+		"nRF52840-SeeedSenseCAPSolarP1-v1": "sensecap_solar_p1",
+		"nRF52840-SeeedXiao-v1": "xiao_nrf52840_ble",
+		"nRF52840-SeeedXiaoSense-v1": "xiao_nrf52840_ble_sense",
+		"nRF52840-T1000-E-v1": "t1000_e",
+		"nRF52840-TEcho-v1": "lilygo_techo",
+		"nRF52840-ThinkNode-M3-v1": "thinknode_m3",
+		"nRF52840-ThinkNodeM1-v1": "thinknode_m1",
+		"nRF52840-ThinkNodeM6-v1": "thinknode_m6",
+		"nRF52840-WioTracker-L1-Pro-1W": "wio_tracker_l1_pro_1w",
+		"nRF52840-promicro": "promicro_nrf52840"
 	]
 
 	@Test func everyPairingMatchesTheAuditedFixture() throws {
 		#expect(OTAFIXBootloader.imagesByBoardID.count == Self.auditedPairings.count)
-		for (boardID, expected) in Self.auditedPairings {
+		for (boardID, board) in Self.auditedPairings {
 			let image = try #require(OTAFIXBootloader.image(forBoardID: boardID), "missing \(boardID)")
 			#expect(
-				image.fileName == "update-\(expected.board)_bootloader-\(OTAFIXBootloader.releaseTag)_nosd.uf2",
-				"\(boardID) must map to the \(expected.board) image"
+				image.fileName == "update-\(board)_bootloader-\(OTAFIXBootloader.releaseTag)_nosd.uf2",
+				"\(boardID) must map to the \(board) image"
 			)
-			#expect(image.sha256.hasPrefix(expected.sha256Prefix), "\(boardID) digest drifted from the audited pin")
 		}
+	}
+
+	/// Boards whose stock bootloader reports another board's Board-ID get their own build even
+	/// when the manifest fetch fails. Pairings from meshtastic/api `data/maintenanceUf2.json`.
+	@Test func targetOverridesResolveWithoutAFetch() throws {
+		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
+		let tag = store.releaseTag
+		let pro = try #require(store.image(forBoardID: "TRACKER L1", platformioTarget: "seeed_wio_tracker_L1_Pro_1W"))
+		#expect(pro.fileName == "update-wio_tracker_l1_pro_1w_bootloader-\(tag)_nosd.uf2")
+		let wismeshTag = try #require(store.image(forBoardID: "WisBlock-RAK4631-Board", platformioTarget: "rak_wismeshtag"))
+		#expect(wismeshTag.fileName == "update-wismesh_tag_bootloader-\(tag)_nosd.uf2")
 	}
 
 	@Test func supportedTargetsMatchTheAuditedSetExactly() {
 		#expect(OTAFIXBootloader.supportedTargets == [
 			"rak4631",
 			"rak_wismeshtag",
+			"rak_wismesh_pocket",
 			"t-echo",
 			"heltec-mesh-node-t114",
 			"nrf52_promicro_diy_tcxo",
