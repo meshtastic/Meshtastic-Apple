@@ -66,6 +66,13 @@ theme values, including primary, secondary, and accent colors. Per-device databa
 preserve it; a full app-data reset removes it. Executable OTA artifact URLs are deliberately
 outside this model and require the separate signed event OTA contract.
 
+`MaintenanceUf2ManifestStore` (nRF52 bootloader and factory-erase images) is in memory, not
+SwiftData. It starts from the bundled `maintenance_uf2.json`, decoded and validated the same way as
+the `resource/maintenanceUf2` fetch that later replaces it; a bundled copy that fails leaves it
+empty, which refuses every upgrade and erase. `scripts/sync_api_seeds.py` refreshes that file,
+`event_firmware.json`, `mqtt_roots.json` and `urls.json` nightly and keeps the bundled copy when a
+response fails its guard.
+
 ## Services
 
 Application services that are not tied to radio connectivity live in `Meshtastic/Services/`.

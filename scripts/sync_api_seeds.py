@@ -29,42 +29,118 @@ def urls_ok(doc):
     return isinstance(doc.get("Routes"), list) and len(doc["Routes"]) > 0 and isinstance(doc.get("Marketplaces"), dict)
 
 
+def is_str_list(value):
+    return isinstance(value, list) and all(isinstance(v, str) for v in value)
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def mqtt_entry_ok(entry):
+    # MqttRootDirectory.Entry: root and name required, the rest optional but typed.
+    return (
+        isinstance(entry, dict)
+        and isinstance(entry.get("root"), str)
+        and isinstance(entry.get("name"), str)
+        and ("subdivisions" not in entry or is_str_list(entry["subdivisions"]))
+        and ("center" not in entry or (isinstance(entry["center"], list) and all(is_number(c) for c in entry["center"])))
+        and ("radiusKm" not in entry or is_number(entry["radiusKm"]))
+    )
+
+
 def mqtt_roots_ok(doc):
-    # MqttRootDirectory.decode refuses a document without subdivision names.
+    # Mirrors MqttRootDirectory.decode: a document it cannot decode, or one without
+    # subdivision names, would leave the bundled directory empty.
+    entries = doc.get("entries", [])
+    neighbors = doc.get("neighbors", {})
     segments = doc.get("subdivisionSegments")
-    return isinstance(doc.get("entries"), list) and isinstance(segments, dict) and any(segments.values())
+    return (
+        isinstance(entries, list)
+        and all(mqtt_entry_ok(e) for e in entries)
+        and isinstance(neighbors, dict)
+        and all(is_str_list(v) for v in neighbors.values())
+        and isinstance(segments, dict)
+        and all(isinstance(names, dict) and all(isinstance(v, str) for v in names.values()) for names in segments.values())
+        and any(segments.values())
+    )
 
 
-HEX_DIGEST = re.compile(r"^[0-9a-f]{64}$")
-SAFE_SLUG = re.compile(r"^[A-Za-z0-9_.-]+$")
-SAFE_UF2 = re.compile(r"^[A-Za-z0-9._-]+\.uf2$")
+HEX_DIGEST = re.compile(r"[0-9a-f]{64}")
+SAFE_SLUG = re.compile(r"[A-Za-z0-9_.-]+")
+SAFE_UF2 = re.compile(r"[A-Za-z0-9._-]+\.uf2")
+SAFE_ZIP = re.compile(r"[A-Za-z0-9._-]+\.zip")
+PLAIN_TAG = re.compile(r"\d{1,3}\.\d{1,3}\.\d{1,3}")
+RELEASE_BASE = re.compile(r"https://github\.com/meshtastic/nRF52_Bootloader/releases/download/[A-Za-z0-9._-]+")
+SOFT_DEVICES = {"6.1.1", "7.3.0"}
+
+
+def matches(pattern, value):
+    return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
+def erase_row_ok(row):
+    return (
+        isinstance(row, dict)
+        and matches(SAFE_UF2, row.get("fileName"))
+        and matches(HEX_DIGEST, row.get("sha256"))
+        and all(key not in row or is_number(row[key]) for key in ("expectedFirstTargetAddress", "expectedFamilyId"))
+    )
+
+
+def ble_row_ok(row, tag, base):
+    # The app drops a bad row silently, so a seed carrying one would lose that board's
+    # Bluetooth upgrade without failing anything.
+    return (
+        isinstance(row, dict)
+        and matches(SAFE_SLUG, row.get("otafixBoardSlug"))
+        and row.get("softDevice") in SOFT_DEVICES
+        and isinstance(row.get("bleModel"), str) and row["bleModel"].strip() != ""
+        and matches(HEX_DIGEST, row.get("sha256"))
+        and matches(PLAIN_TAG, tag)
+        and matches(RELEASE_BASE, base)
+        and matches(SAFE_ZIP, f"{row['otafixBoardSlug']}_bootloader-{tag}_s140_{row['softDevice']}.zip")
+    )
 
 
 def maintenance_uf2_ok(doc):
-    # Mirrors MaintenanceUf2ManifestPayload.isStructurallyValid. The sync PR runs no unit
-    # tests, and a seed the app refuses leaves every board without an image offline.
+    # Mirrors MaintenanceUf2ManifestPayload's decode and isStructurallyValid. The sync PR runs
+    # no unit tests, and a seed the app refuses leaves every board without an image offline.
     tag = doc.get("otafixReleaseTag")
     base = doc.get("otafixBase")
     rows = doc.get("otafixByBoardId")
     targets = doc.get("otafixSupportedTargets")
+    ble = doc.get("otafixBleDfuByTarget", {})
+    erase = doc.get("erase", {})
     if not (
         doc.get("manifestVersion") == 1
         and isinstance(tag, str) and tag and "/" not in tag and ".." not in tag
         and isinstance(base, str) and base.startswith("https://")
         and isinstance(rows, dict) and rows
-        and isinstance(targets, list) and targets
+        and is_str_list(targets) and targets
+        and isinstance(ble, dict)
+        and isinstance(erase, dict)
     ):
         return False
     for row in rows.values():
-        if not (SAFE_SLUG.match(row.get("otafixBoardSlug", "")) and HEX_DIGEST.match(row.get("sha256", ""))):
+        if not (isinstance(row, dict) and matches(SAFE_SLUG, row.get("otafixBoardSlug")) and matches(HEX_DIGEST, row.get("sha256"))):
             return False
-        for override in (row.get("targetOverrides") or {}).values():
-            name = f"update-{override.get('otafixBoardSlug', '')}_bootloader-{tag}_nosd.uf2"
-            if not (SAFE_UF2.match(name) and HEX_DIGEST.match(override.get("sha256", ""))):
+        overrides = row.get("targetOverrides", {})
+        if not isinstance(overrides, dict):
+            return False
+        for override in overrides.values():
+            if not (
+                isinstance(override, dict)
+                and isinstance(override.get("otafixBoardSlug"), str)
+                and matches(SAFE_UF2, f"update-{override['otafixBoardSlug']}_bootloader-{tag}_nosd.uf2")
+                and matches(HEX_DIGEST, override.get("sha256"))
+            ):
                 return False
-    erase = doc.get("erase") or {}
-    erase_rows = list((erase.get("nrf52") or {}).values()) + [r for r in (erase.get("nrf52Bootloader"), erase.get("rp2040")) if r]
-    return all(SAFE_UF2.match(r.get("fileName", "")) and HEX_DIGEST.match(r.get("sha256", "")) for r in erase_rows)
+    nrf52 = erase.get("nrf52", {})
+    if not isinstance(nrf52, dict):
+        return False
+    erase_rows = list(nrf52.values()) + [r for r in (erase.get("nrf52Bootloader"), erase.get("rp2040")) if r is not None]
+    return all(erase_row_ok(r) for r in erase_rows) and all(ble_row_ok(r, tag, base) for r in ble.values())
 
 
 SEEDS = [
