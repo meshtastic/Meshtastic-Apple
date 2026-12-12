@@ -37,6 +37,10 @@ def is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+def is_uint32(value):
+    return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 0xFFFFFFFF
+
+
 def mqtt_entry_ok(entry):
     # MqttRootDirectory.Entry: root and name required, the rest optional but typed.
     return (
@@ -84,7 +88,7 @@ def erase_row_ok(row):
         isinstance(row, dict)
         and matches(SAFE_UF2, row.get("fileName"))
         and matches(HEX_DIGEST, row.get("sha256"))
-        and all(key not in row or is_number(row[key]) for key in ("expectedFirstTargetAddress", "expectedFamilyId"))
+        and all(key not in row or is_uint32(row[key]) for key in ("expectedFirstTargetAddress", "expectedFamilyId"))
     )
 
 
@@ -113,7 +117,7 @@ def maintenance_uf2_ok(doc):
     ble = doc.get("otafixBleDfuByTarget", {})
     erase = doc.get("erase", {})
     if not (
-        doc.get("manifestVersion") == 1
+        is_uint32(doc.get("manifestVersion")) and doc["manifestVersion"] == 1
         and isinstance(tag, str) and tag and "/" not in tag and ".." not in tag
         and isinstance(base, str) and base.startswith("https://")
         and isinstance(rows, dict) and rows
