@@ -51,9 +51,9 @@ struct BLEBootloaderPackageTests {
 		let rak = try #require(packages["rak4631"])
 		#expect(rak.bleModel == "WisBlock RAK4631")
 		#expect(rak.softDevice == .s140_6_1_1)
-		#expect(rak.image.fileName == "wiscore_rak4631_board_bootloader-2.6.2_s140_6.1.1.zip")
-		#expect(rak.image.url.absoluteString == "https://github.com/meshtastic/nRF52_Bootloader/releases/download/2.6.2/wiscore_rak4631_board_bootloader-2.6.2_s140_6.1.1.zip")
-		#expect(rak.image.sha256 == "70598a1e37422213740600dce215bd362565eb09d910d1f677b570480f014678")
+		#expect(rak.image.fileName == "wiscore_rak4631_board_bootloader-2.6.3_s140_6.1.1.zip")
+		#expect(rak.image.url.absoluteString == "https://github.com/meshtastic/nRF52_Bootloader/releases/download/2.6.3/wiscore_rak4631_board_bootloader-2.6.3_s140_6.1.1.zip")
+		#expect(rak.image.sha256 == "72341fd280aab680d78007df1717e0e3e676e3fc12074e0da415374d244e5a9e")
 		let t1000 = try #require(packages["tracker-t1000-e"])
 		#expect(t1000.bleModel == "T1000-E")
 		#expect(t1000.softDevice.rawValue == "7.3.0")
@@ -164,10 +164,10 @@ struct BLEBootloaderCheckTests {
 
 	@Test("A bootloader on the package's release or newer is current; older or unknown is not")
 	func currentBootloader() {
-		// The bundled packages are 2.6.2.
-		#expect(BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "2.6.2 s140 6.1.1"), for: rak))
+		// The bundled packages are 2.6.3.
+		#expect(BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "2.6.3 s140 6.1.1"), for: rak))
 		#expect(BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "2.7.0 s140 6.1.1"), for: rak))
-		#expect(!BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "2.6.1 s140 6.1.1"), for: rak))
+		#expect(!BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "2.6.2 s140 6.1.1"), for: rak))
 		#expect(!BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: "0.9.2-OTAFIX2.5 s140 6.1.1"), for: rak))
 		#expect(!BLEBootloaderCheck.isCurrent(BLEBootloaderIdentity(model: nil, firmwareRevision: nil), for: rak))
 	}
@@ -176,8 +176,8 @@ struct BLEBootloaderCheckTests {
 	func wismeshTagStockBootloader() throws {
 		let tag = try #require(OTAFIXBootloader.bundledBLEPackages["rak_wismeshtag"])
 		let rak = try #require(OTAFIXBootloader.bundledBLEPackages["rak4631"])
-		let stock = BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: "2.6.2 s140 6.1.1")
-		let own = BLEBootloaderIdentity(model: "WisMesh Tag", firmwareRevision: "2.6.2 s140 6.1.1")
+		let stock = BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: "2.6.3 s140 6.1.1")
+		let own = BLEBootloaderIdentity(model: "WisMesh Tag", firmwareRevision: "2.6.3 s140 6.1.1")
 		try BLEBootloaderCheck.verify(stock, against: tag, acceptingStock: true)
 		try BLEBootloaderCheck.verify(own, against: tag, acceptingStock: true)
 		try BLEBootloaderCheck.verify(own, against: tag)
@@ -188,7 +188,7 @@ struct BLEBootloaderCheckTests {
 		#expect(!BLEBootloaderCheck.isStock(own, for: tag))
 		#expect(!BLEBootloaderCheck.isStock(stock, for: rak))
 		// The SoftDevice still has to match.
-		let otherSoftDevice = BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: "2.6.2 s140 7.3.0")
+		let otherSoftDevice = BLEBootloaderIdentity(model: "WisBlock RAK4631", firmwareRevision: "2.6.3 s140 7.3.0")
 		#expect(throws: BLEBootloaderRefusal.self) {
 			try BLEBootloaderCheck.verify(otherSoftDevice, against: tag, acceptingStock: true)
 		}
