@@ -14,10 +14,11 @@
 //  Meshtastic-Android read `GET https://api.meshtastic.org/resource/maintenanceUf2`,
 //  so a new OTAFIX release is one JSON edit in `meshtastic/api` rather than a
 //  hand-edit in every client — the hand-mirrored copy had already drifted two
-//  releases behind and was missing five boards. What ships in the binary is a
-//  bundled audited seed (below), replaced only by a fetched manifest that passes
-//  structural validation. A fetch that fails, 404s or does not decode is a no-op
-//  that keeps whatever manifest was already loaded.
+//  releases behind and was missing five boards. What ships in the binary is
+//  `Resources/maintenance_uf2.json`, the served manifest as-is, refreshed nightly by
+//  `scripts/sync_api_seeds.py` and decoded through the same path as a fetch. A fetch
+//  that fails, 404s or does not decode is a no-op that keeps whatever manifest was
+//  already loaded.
 //
 //  See MaintenanceUf2ManifestStore, and MeshtasticAPI.refreshMaintenanceUf2APIData().
 //
@@ -99,6 +100,8 @@ struct BLEBootloaderRow {
 	let softDevice: String
 	let bleModel: String
 	let sha256: String
+	/// Models of the stock bootloader the board ships with, when that is another board's build.
+	var stockBleModels: [String] = []
 }
 
 /// A SoftDevice + bootloader DFU package for one board, written over Bluetooth.
@@ -113,11 +116,13 @@ struct BLEBootloaderPackage: Sendable, Equatable {
 	let bleModel: String
 	/// The bootloader release this package installs.
 	let version: String
+	/// The manifest's `stockBleModels`: the stock bootloader the board ships with, when that is
+	/// another board's build.
+	var stockBleModels: [String] = []
 
-	/// The models a bootloader may report before this package goes on: its own, and the stock
-	/// bootloader its board ships with when that is another board's build.
+	/// The models a bootloader may report before this package goes on: its own and its stock ones.
 	var acceptedModels: [String] {
-		[bleModel] + OTAFIXBootloader.stockBootloaderModels[bleModel, default: []]
+		[bleModel] + stockBleModels
 	}
 }
 
@@ -157,6 +162,7 @@ private struct MaintenanceUf2ManifestPayload: Decodable {
 		let softDevice: String
 		let bleModel: String
 		let sha256: String
+		let stockBleModels: [String]?
 	}
 
 	/// One `otafixBleDfuByTarget` row that decodes to nil when it's malformed, so a bad row
@@ -223,7 +229,13 @@ private struct MaintenanceUf2ManifestPayload: Decodable {
 		var result: [String: BLEBootloaderPackage] = [:]
 		for (target, entry) in otafixBleDfuByTarget ?? [:] {
 			guard let row = entry.asset else { continue }
-			let source = BLEBootloaderRow(slug: row.otafixBoardSlug, softDevice: row.softDevice, bleModel: row.bleModel, sha256: row.sha256)
+			let source = BLEBootloaderRow(
+				slug: row.otafixBoardSlug,
+				softDevice: row.softDevice,
+				bleModel: row.bleModel,
+				sha256: row.sha256,
+				stockBleModels: row.stockBleModels ?? []
+			)
 			guard let package = OTAFIXBootloader.blePackage(source, releaseTag: otafixReleaseTag, base: otafixBase) else { continue }
 			result[target] = package
 		}
@@ -310,25 +322,29 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 	static let eraseAssetBase = "https://api.meshtastic.org/resource/maintenanceUf2/asset"
 
 	private let lock = NSLock()
-	private var _releaseTag: String
-	private var _imagesByBoardID: [String: MaintenanceUF2]
+	private var _releaseTag = ""
+	private var _imagesByBoardID: [String: MaintenanceUF2] = [:]
 	private var _overrideImagesByBoardID: [String: [String: MaintenanceUF2]] = [:]
-	private var _supportedTargets: Set<String>
-	private var _eraseSet: MaintenanceUf2EraseSet
-	private var _bleBootloaderPackages: [String: BLEBootloaderPackage]
+	private var _supportedTargets: Set<String> = []
+	private var _eraseSet = MaintenanceUf2EraseSet(nrf52BySoftDevice: [:], nrf52Bootloader: nil)
+	private var _bleBootloaderPackages: [String: BLEBootloaderPackage] = [:]
 	private var lastRefreshAttempt: Date = .distantPast
 
+	/// Seeded from the bundled `maintenance_uf2.json` through the same decode and validation as a
+	/// fetch. A seed that fails leaves the store empty, which refuses every upgrade and erase.
 	private init() {
-		_releaseTag = OTAFIXBootloader.bundledReleaseTag
-		_imagesByBoardID = OTAFIXBootloader.bundledImagesByBoardID
-		_supportedTargets = OTAFIXBootloader.bundledSupportedTargets
-		_eraseSet = NRF52FactoryErase.bundledEraseSet
-		_bleBootloaderPackages = OTAFIXBootloader.bundledBLEPackages
+		if let url = Bundle.main.url(forResource: Self.bundledSeedName, withExtension: "json"),
+		   let data = try? Data(contentsOf: url), apply(rawBytes: data) {
+			return
+		}
+		Logger.services.error("bundled maintenance_uf2.json missing or invalid; no bootloader images until a fetch succeeds")
 	}
+
+	static let bundledSeedName = "maintenance_uf2"
 
 	/// Decodes and validates `rawBytes` and, only then, replaces the live manifest. Returns
 	/// whether it was applied. A decode or validation failure is a no-op — the store keeps
-	/// whatever it already had (the bundled audited seed, or an earlier successful fetch).
+	/// whatever it already had (the bundled seed, or an earlier successful fetch).
 	@discardableResult
 	func apply(rawBytes: Data) -> Bool {
 		guard let decoded = try? JSONDecoder().decode(MaintenanceUf2ManifestPayload.self, from: rawBytes) else {
@@ -399,7 +415,7 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 	}
 
 	#if DEBUG
-	/// Test-only: a fresh store seeded from the bundled map, isolated from `shared`.
+	/// Test-only: a fresh store seeded from the bundled `maintenance_uf2.json`, isolated from `shared`.
 	///
 	/// Tests exercise `apply(rawBytes:)` against one of these rather than the singleton. Swift
 	/// Testing runs suites in parallel, so mutating the process-wide store would race the suites
@@ -448,44 +464,6 @@ enum NRF52FactoryErase {
 			}
 		}
 	}
-
-	// MARK: Bundled audited seed
-	//
-	// Transcribed from `resource/maintenanceUf2` and re-verified against the served assets.
-	// Only the offline fallback: a successful fetch replaces it.
-
-	private static func eraseAsset(fileName: String, sha256: String) -> MaintenanceUF2 {
-		// Force-unwrap is safe: both components are compile-time constants forming a valid URL,
-		// and the seed fixture tests assert every row round-trips.
-		MaintenanceUF2(
-			url: URL(string: "\(MaintenanceUf2ManifestStore.eraseAssetBase)/\(fileName)")!,
-			fileName: fileName,
-			sha256: sha256
-		)
-	}
-
-	static let bundledEraseSet = MaintenanceUf2EraseSet(
-		nrf52BySoftDevice: [
-			"6.1.1": EraseEntry(
-				image: eraseAsset(fileName: "nrf_erase2.uf2", sha256: "4b778a3def19854415db64cb51bfd29c15b11cc46006353dd518f62d09efe3fe"),
-				expectedFirstTargetAddress: SoftDeviceVariant.s140_6_1_1.applicationStartAddress,
-				expectedFamilyID: nil
-			),
-			"7.3.0": EraseEntry(
-				image: eraseAsset(fileName: "nrf_erase_sd7_3.uf2", sha256: "13941bedce009e61255c37b1524d11ca604e88c38e7588bb8b391e2998da468f"),
-				expectedFirstTargetAddress: SoftDeviceVariant.s140_7_3_0.applicationStartAddress,
-				expectedFamilyID: nil
-			)
-		],
-		nrf52Bootloader: EraseEntry(
-			image: eraseAsset(
-				fileName: "meshtastic_factory_erase.uf2",
-				sha256: "6ef3146505c40079ee9e7e692448e40a793dad636f55d1545063299d28908f0d"
-			),
-			expectedFirstTargetAddress: nil,
-			expectedFamilyID: 0x4D455348
-		)
-	)
 
 	// MARK: Live accessors (store-backed)
 
@@ -582,193 +560,9 @@ enum NRF52FactoryErase {
 /// and picks between images only where a Board-ID row lists `targetOverrides`.
 enum OTAFIXBootloader {
 
-	// MARK: Bundled audited seed
-	//
-	// The map the app ships with — human-readable, reviewable row by row, and pinned by the
-	// fixture tests. Transcribed from `resource/maintenanceUf2` and spot-checked against the
-	// release assets. The API refresh can only replace it with a payload that passes
-	// structural validation.
-
-	static let bundledReleaseTag = "2.6.2"
-
-	private static let bundledBase =
-		"https://github.com/meshtastic/nRF52_Bootloader/releases/download/\(bundledReleaseTag)"
-
-	private static func asset(board: String, sha256: String) -> MaintenanceUF2 {
-		let name = "update-\(board)_bootloader-\(bundledReleaseTag)_nosd.uf2"
-		// Force-unwrap is safe: compile-time constants forming a valid URL, covered row
-		// by row by the audited-fixture tests.
-		return MaintenanceUF2(url: URL(string: "\(bundledBase)/\(name)")!, fileName: name, sha256: sha256)
-	}
-
-	static let bundledImagesByBoardID: [String: MaintenanceUF2] = [
-		"HT-n5262": asset(
-			board: "heltec_t114",
-			sha256: "fc11216cf581055bffed37bbc9171a78c68ec3bc8b2303263b9131e91f17efbe"
-		),
-		"Heltec-T096-v1": asset(
-			board: "heltec_t096",
-			sha256: "4a3ae5b3846def2abee12e0849491f693a27c2e42f833d7ea502bb8863985029"
-		),
-		"Heltec-T1": asset(
-			board: "heltec_t1",
-			sha256: "338321e368e82ad8181531fe00044a0422adad2da4dca5e57019cc7768cb5fe0"
-		),
-		"MinewSemi-MX25LE01": asset(
-			board: "minewsemi_mx25le01",
-			sha256: "f0e0db1b0790a4834e6b096e43b4a89e1a5fe0fca522483d797e7aa33cc72018"
-		),
-		"TRACKER L1": asset(
-			board: "wio_tracker_l1",
-			sha256: "d29c5f7028fca6b76f6df05036ad472cc21ff2a8b1c42ff097c28ff5d0e2c8c0"
-		),
-		"WisBlock-RAK3401-Board": asset(
-			board: "wiscore_rak3401",
-			sha256: "827fcd72150b69a5d117c4ae1c8cc82c9632aca282dd301e6383db3616144856"
-		),
-		"WisBlock-RAK4631-Board": asset(
-			board: "wiscore_rak4631_board",
-			sha256: "1b714899b3d1601f688eb8015bbc8a7f35f715223fbfc1ba1e21c620d2acc717"
-		),
-		"WisMesh-Tag": asset(
-			board: "wismesh_tag",
-			sha256: "b6312ac6af3dd2c0a667c80f33b53c60a727bde069021cdb96b6c1bb1a74268d"
-		),
-		"muzi-Base-Board": asset(
-			board: "muzi_base",
-			sha256: "1efd1b9da11a497e5aa4651edf038ff7130037a5b2b3287e37292e8d66ae7bc2"
-		),
-		"nRF52840-MeshTracker-X1": asset(
-			board: "mesh_tracker_x1",
-			sha256: "1e3207ab46f98ce16b808a9db2700f6d8e8d03042f6c1341c9fae976bae0dd6f"
-		),
-		"nRF52840-MeshTracker-X1-v1": asset(
-			board: "mesh_tracker_x1",
-			sha256: "1e3207ab46f98ce16b808a9db2700f6d8e8d03042f6c1341c9fae976bae0dd6f"
-		),
-		"nRF52840-Meshtastic-Generic-S140v6": asset(
-			board: "meshtastic_6.1.1",
-			sha256: "3f66599d88a3793d3fb3ff463ec297f09c0599fe4b187c5e83d45c26c8ac681f"
-		),
-		"nRF52840-Meshtastic-Generic-S140v7": asset(
-			board: "meshtastic_7.3.0",
-			sha256: "7b026161ad7533b0125bffca7a3e8d93356fd2aef36f044a98df61e7c2da3d2a"
-		),
-		"nRF52840-SeeedSenseCAPSolarP1-v1": asset(
-			board: "sensecap_solar_p1",
-			sha256: "4163063a1ad9f213c7234835e842c6686062a42c2bca26e429dedf3fb9fb654d"
-		),
-		"nRF52840-SeeedXiao-v1": asset(
-			board: "xiao_nrf52840_ble",
-			sha256: "3ebd1cb9bb373de54c814d730e8048998cbe67f27ea7329082c5a32d000a4ee0"
-		),
-		"nRF52840-SeeedXiaoSense-v1": asset(
-			board: "xiao_nrf52840_ble_sense",
-			sha256: "441665fbe59aecd2e67f3742ccb29d9f5d49159be43548fee8cdd786aa01e9ad"
-		),
-		"nRF52840-T1000-E-v1": asset(
-			board: "t1000_e",
-			sha256: "9103af03dee887a25db8055e8753b5dfdb69de8b51158257c7d4d99b28b0c1cf"
-		),
-		"nRF52840-TEcho-v1": asset(
-			board: "lilygo_techo",
-			sha256: "26476f6fe4db7d5febc668fddc0ccd2c1662c2f720bc755767dfb0aa8dcead3e"
-		),
-		"nRF52840-ThinkNode-M3-v1": asset(
-			board: "thinknode_m3",
-			sha256: "600a9de3218d019b851a733b96405f9c9ea2337ec0979ec558ec82e6ecdd96ff"
-		),
-		"nRF52840-ThinkNodeM1-v1": asset(
-			board: "thinknode_m1",
-			sha256: "25835d9e2d8a611f627ff0603d697035dd3ce6a1754835aaf5864a9aca68bb0d"
-		),
-		"nRF52840-ThinkNodeM6-v1": asset(
-			board: "thinknode_m6",
-			sha256: "95e87ed73d275662a487bbac2c2dff65cc0c66a931a01e773b9e70b821048880"
-		),
-		"nRF52840-WioTracker-L1-Pro-1W": asset(
-			board: "wio_tracker_l1_pro_1w",
-			sha256: "e33e4c8e27ebd0bd0430cb8ec1a139b936e7c6f9b20b4f11a9d527cec4c2e6fe"
-		),
-		"nRF52840-promicro": asset(
-			board: "promicro_nrf52840",
-			sha256: "5992e99025c4375e7b3d56b154d67bcfb64188c7e92645835efabd3652d46516"
-		)
-	]
-
-	static let bundledSupportedTargets: Set<String> = [
-		"rak4631",
-		"rak_wismeshtag",
-		"t-echo",
-		"heltec-mesh-node-t114",
-		"nrf52_promicro_diy_tcxo",
-		"thinknode_m1",
-		"thinknode_m3",
-		"thinknode_m6",
-		"tracker-t1000-e",
-		"seeed_wio_tracker_L1",
-		"seeed_wio_tracker_L1_eink",
-		"seeed_wio_tracker_L1_Pro_1W",
-		"seeed_solar_node",
-		"seeed_xiao_nrf52840_kit",
-		"seeed_mesh_tracker_X1",
-		"muzi-base",
-		"heltec-mesh-node-t096",
-		"heltec-mesh-node-t1"
-	]
-
-	/// Bluetooth (SoftDevice + bootloader DFU) packages, from `otafixBleDfuByTarget`. Boards
-	/// missing here, such as the Wio Tracker L1 E-Ink and the XIAO nRF52840 kit, are only
-	/// offered the USB upgrade.
-	static let bundledBLEPackages: [String: BLEBootloaderPackage] = {
-		let rows = [
-			BLEBootloaderSeedRow(target: "rak4631", slug: "wiscore_rak4631_board", softDevice: "6.1.1", model: "WisBlock RAK4631", sha256: "70598a1e37422213740600dce215bd362565eb09d910d1f677b570480f014678"),
-			BLEBootloaderSeedRow(target: "rak_wismeshtag", slug: "wismesh_tag", softDevice: "6.1.1", model: "WisMesh Tag", sha256: "fc6f41b43bf46cadcc69c6a98986e289b56d128e72bffea9dd6c11c240c8d3f4"),
-			BLEBootloaderSeedRow(target: "t-echo", slug: "lilygo_techo", softDevice: "6.1.1", model: "T-Echo v1.0", sha256: "b144129cd65584316ab4a6d4f85b58eb5472961e1217508147ba94c58c890506"),
-			BLEBootloaderSeedRow(target: "heltec-mesh-node-t114", slug: "heltec_t114", softDevice: "6.1.1", model: "HT-n5262", sha256: "d4fca823b2add8a586af5a3c6c8695393eeb2bd91238363143e6f872ff4a05fd"),
-			BLEBootloaderSeedRow(target: "nrf52_promicro_diy_tcxo", slug: "promicro_nrf52840", softDevice: "6.1.1", model: "ProMicro NRF52840", sha256: "12fa979e94a825ed945d1cd103cf7e4d7b4ab28ac1a60a4a68e88ce3373277f3"),
-			BLEBootloaderSeedRow(target: "thinknode_m1", slug: "thinknode_m1", softDevice: "6.1.1", model: "ThinkNodeM1", sha256: "ee8cae9573a6e183649e07316816d6f20e0c64f7814c6645e6ce8d8da6a1c017"),
-			BLEBootloaderSeedRow(target: "thinknode_m3", slug: "thinknode_m3", softDevice: "6.1.1", model: "ThinkNode-M3", sha256: "7623318b6a2ff397d5f0acad4e0c7927725ca76046f0763a9829d81280e11532"),
-			BLEBootloaderSeedRow(target: "thinknode_m6", slug: "thinknode_m6", softDevice: "6.1.1", model: "ThinkNodeM6", sha256: "54c9453078d34f2de878c8d7d22fbf409489454097a1a1f7eda9fa45517fc927"),
-			BLEBootloaderSeedRow(target: "tracker-t1000-e", slug: "t1000_e", softDevice: "7.3.0", model: "T1000-E", sha256: "9aabf15fa2fbf1385424ee85a5a7c18402b60eaa077f4cce0f929ef9fc5d30db"),
-			BLEBootloaderSeedRow(target: "seeed_wio_tracker_L1", slug: "wio_tracker_l1", softDevice: "7.3.0", model: "Wio Tracker L1", sha256: "5d7b5b97c550170f5078511dceefdf990de1db80e84d2b1316e1d5d9786ec064"),
-			BLEBootloaderSeedRow(target: "seeed_wio_tracker_L1_Pro_1W", slug: "wio_tracker_l1_pro_1w", softDevice: "7.3.0", model: "Wio Tracker L1 Pro 1W", sha256: "05c858ca305ee5285cae675002c6bd4d498db56f7df12a1e90904370816584d0"),
-			BLEBootloaderSeedRow(target: "seeed_solar_node", slug: "sensecap_solar_p1", softDevice: "7.3.0", model: "SenseCAP Solar Node P1", sha256: "69836631226dfd494304834b46ae737520f240b03872faaa3b8e3eb7ed4906d7"),
-			BLEBootloaderSeedRow(target: "seeed_mesh_tracker_X1", slug: "mesh_tracker_x1", softDevice: "7.3.0", model: "MeshTracker-X1", sha256: "a6d7dc3295678d05ac2c7f5a0e42d8a5d93e72ea26ae2ccde5c140483a0443bf"),
-			BLEBootloaderSeedRow(target: "muzi-base", slug: "muzi_base", softDevice: "6.1.1", model: "muzi Base", sha256: "5592085213f36d2f9476512d9d87a4426c1dfc809e7e4ed4e951b1a482d2d129"),
-			BLEBootloaderSeedRow(target: "heltec-mesh-node-t096", slug: "heltec_t096", softDevice: "6.1.1", model: "Tracker", sha256: "36986c9d74a0429f7e994d7068916adf2753672a889a08340a7491cd54b811c6"),
-			BLEBootloaderSeedRow(target: "heltec-mesh-node-t1", slug: "heltec_t1", softDevice: "6.1.1", model: "T1", sha256: "039e6ed91cd5c0550231cde7a1c93d1017e1cec208e7e37ed9c85bbc3d929fa6")
-		]
-		var result: [String: BLEBootloaderPackage] = [:]
-		for row in rows {
-			// Force-unwrap is safe: compile-time constants, each row pinned by the fixture tests.
-			let source = BLEBootloaderRow(slug: row.slug, softDevice: row.softDevice, bleModel: row.model, sha256: row.sha256)
-			result[row.target] = blePackage(source, releaseTag: bundledReleaseTag, base: bundledBase)!
-		}
-		return result
-	}()
-
-	private struct BLEBootloaderSeedRow {
-		let target: String
-		let slug: String
-		let softDevice: String
-		let model: String
-		let sha256: String
-	}
-
 	/// A Bluetooth bootloader package, or nil when any part of the row is unsafe or unknown.
 	/// File name and URL are derived the way Android's `bootloaderDfuZipFor` does:
 	/// `<slug>_bootloader-<tag>_s140_<softDevice>.zip` under the release base.
-	/// Boards that ship with another board's bootloader, keyed by the model of their own build.
-	/// A WisMesh Tag comes with the RAK4631 bootloader: the same RAK module and SoftDevice, with
-	/// the Tag's LEDs and button wired differently. The radio's firmware is what says it's a Tag.
-	/// A SenseCAP Solar Node P1 is built on a XIAO nRF52840 Plus and comes with Seeed's XIAO
-	/// bootloader, on the same SoftDevice.
-	static let stockBootloaderModels: [String: [String]] = [
-		"WisMesh Tag": ["WisBlock RAK4631"],
-		"SenseCAP Solar Node P1": ["XIAO nRF52840"]
-	]
-
 	static func blePackage(_ row: BLEBootloaderRow, releaseTag: String, base: String) -> BLEBootloaderPackage? {
 		let model = row.bleModel.trimmingCharacters(in: .whitespacesAndNewlines)
 		guard let variant = NRF52FactoryErase.SoftDeviceVariant(rawValue: row.softDevice),
@@ -779,21 +573,27 @@ enum OTAFIXBootloader {
 		let name = "\(row.slug)_bootloader-\(releaseTag)_s140_\(row.softDevice).zip"
 		guard name.wholeMatch(of: safeBootloaderZipFileName) != nil,
 			  let url = URL(string: "\(base)/\(name)") else { return nil }
+		var stock: [String] = []
+		for candidate in row.stockBleModels.map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+			where !candidate.isEmpty && candidate != model && !stock.contains(candidate) {
+			stock.append(candidate)
+		}
 		return BLEBootloaderPackage(
 			image: MaintenanceUF2(url: url, fileName: name, sha256: row.sha256),
 			softDevice: variant,
 			bleModel: model,
-			version: releaseTag
+			version: releaseTag,
+			stockBleModels: stock
 		)
 	}
 
 	// MARK: Live accessors (store-backed)
 
-	/// Release the currently-active images were audited against.
+	/// Release the currently-active images come from.
 	static var releaseTag: String { MaintenanceUf2ManifestStore.shared.releaseTag }
 
 	/// Self-update images keyed by the Board-ID the device reports. Backed by
-	/// `MaintenanceUf2ManifestStore`, seeded from the bundled map and updatable by a fetch
+	/// `MaintenanceUf2ManifestStore`, seeded from the bundled `maintenance_uf2.json` and updatable by a fetch
 	/// from `resource/maintenanceUf2` — see `MeshtasticAPI.refreshMaintenanceUf2APIData()`.
 	static var imagesByBoardID: [String: MaintenanceUF2] { MaintenanceUf2ManifestStore.shared.imagesByBoardID }
 
