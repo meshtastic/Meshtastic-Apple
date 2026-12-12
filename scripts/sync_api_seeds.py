@@ -101,7 +101,7 @@ def ble_row_ok(row, tag, base):
         and row.get("softDevice") in SOFT_DEVICES
         and isinstance(row.get("bleModel"), str) and row["bleModel"].strip() != ""
         and matches(HEX_DIGEST, row.get("sha256"))
-        and matches(PLAIN_TAG, tag)
+        and matches(PLAIN_TAG, tag) and all(int(part) <= 255 for part in tag.split("."))
         and matches(RELEASE_BASE, base)
         and matches(SAFE_ZIP, f"{row['otafixBoardSlug']}_bootloader-{tag}_s140_{row['softDevice']}.zip")
     )
