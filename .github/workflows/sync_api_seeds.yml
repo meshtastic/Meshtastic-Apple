@@ -43,8 +43,9 @@ jobs:
         commit-message: "Sync bundled API seeds"
         title: "Sync bundled API seeds"
         body: |
-          Offline seeds refreshed from https://api.meshtastic.org/resource/eventFirmware
-          and https://msh.to/api/urls.
+          Offline seeds refreshed from https://api.meshtastic.org/resource/eventFirmware,
+          https://api.meshtastic.org/resource/mqttRoots,
+          https://api.meshtastic.org/resource/maintenanceUf2 and https://msh.to/api/urls.
 
           Opened by workflow run [#${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
         branch: chore/sync-api-seeds
@@ -52,6 +53,8 @@ jobs:
         add-paths: |
           Meshtastic/Resources/event_firmware.json
           Meshtastic/Resources/urls.json
+          Meshtastic/Resources/mqtt_roots.json
+          Meshtastic/Resources/maintenance_uf2.json
 
     - name: Summary
       env:

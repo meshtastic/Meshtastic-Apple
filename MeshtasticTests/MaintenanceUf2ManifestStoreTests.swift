@@ -6,7 +6,7 @@
 //
 //  Pins the API-refresh half of the maintenance manifest: a valid payload
 //  replaces the live board map and erase rows, and anything that fails decoding
-//  or structural validation is a no-op that keeps the audited bundled seed.
+//  or structural validation is a no-op that keeps the bundled seed.
 //  Validation is structural, not content pinning — the fetch is trusted like the
 //  firmware downloads are, but a payload that could produce an unsafe write path
 //  or an unverifiable digest is refused wholesale.
@@ -55,11 +55,19 @@ struct MaintenanceUf2ManifestStoreTests {
 		#expect(store.supportedTargets == ["rak4631"])
 	}
 
-	@Test func storeSeedsFromTheAuditedBundledMap() {
+	/// The nightly sync writes the bundled seed as served, so this is what catches a seed the app
+	/// would refuse, leaving every board without an image until a fetch succeeds.
+	@Test func theBundledSeedPassesTheValidatorAndSeedsTheStore() throws {
+		let url = try #require(Bundle.main.url(forResource: MaintenanceUf2ManifestStore.bundledSeedName, withExtension: "json"))
+		#expect(MaintenanceUf2ManifestStore.isolatedForTesting().apply(rawBytes: try Data(contentsOf: url)))
+
 		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
-		#expect(store.releaseTag == OTAFIXBootloader.bundledReleaseTag)
-		#expect(store.imagesByBoardID.count == OTAFIXBootloader.bundledImagesByBoardID.count)
-		#expect(store.eraseSet == NRF52FactoryErase.bundledEraseSet)
+		#expect(!store.releaseTag.isEmpty)
+		#expect(!store.imagesByBoardID.isEmpty)
+		#expect(!store.supportedTargets.isEmpty)
+		#expect(store.eraseSet.nrf52BySoftDevice.keys.sorted() == ["6.1.1", "7.3.0"])
+		#expect(store.eraseSet.nrf52Bootloader?.expectedFamilyID == 0x4D45_5348)
+		#expect(store.bleBootloaderPackage(forTarget: "rak4631") != nil)
 	}
 
 	/// The throttle lives with the manifest, so a new store (a relaunch) always fetches once.
@@ -154,21 +162,6 @@ struct MaintenanceUf2ManifestStoreTests {
 		// Release tag that would traverse the URL path.
 		#expect(!store.apply(rawBytes: Data(validPayload(tag: "../v9").utf8)))
 		#expect(store.releaseTag == before, "a refused payload must keep the current manifest")
-	}
-
-	/// The live manifest must satisfy the validator this app ships, or a deploy silently
-	/// pins every client to its bundled seed. Structural only — no network.
-	@Test func theBundledSeedRoundTripsThroughTheValidator() throws {
-		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
-		let rows = OTAFIXBootloader.bundledImagesByBoardID
-		#expect(!rows.isEmpty)
-		for (boardID, image) in rows {
-			#expect(image.sha256.count == 64, "\(boardID) digest length")
-			#expect(image.fileName.hasSuffix(".uf2"), "\(boardID) file name")
-			#expect(!image.fileName.contains("/"), "\(boardID) file name must not be a path")
-		}
-		let bootloader = try #require(store.eraseSet.nrf52Bootloader)
-		#expect(!bootloader.image.fileName.contains("/"))
 	}
 
 	private func overridePayload(overrideSlug: String = "wio_tracker_l1_pro_1w", overrideDigest: String = String(repeating: "cd", count: 32)) -> String {

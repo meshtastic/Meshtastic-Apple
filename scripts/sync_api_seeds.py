@@ -28,9 +28,29 @@ def urls_ok(doc):
     return isinstance(doc.get("Routes"), list) and len(doc["Routes"]) > 0 and isinstance(doc.get("Marketplaces"), dict)
 
 
+def mqtt_roots_ok(doc):
+    # MqttRootDirectory.decode refuses a document without subdivision names.
+    segments = doc.get("subdivisionSegments")
+    return isinstance(doc.get("entries"), list) and isinstance(segments, dict) and any(segments.values())
+
+
+def maintenance_uf2_ok(doc):
+    # The same keys MaintenanceUf2ManifestPayload requires; the app validates the rest at launch.
+    return (
+        doc.get("manifestVersion") == 1
+        and isinstance(doc.get("otafixReleaseTag"), str)
+        and isinstance(doc.get("otafixByBoardId"), dict)
+        and len(doc["otafixByBoardId"]) > 0
+        and isinstance(doc.get("otafixSupportedTargets"), list)
+        and len(doc["otafixSupportedTargets"]) > 0
+    )
+
+
 SEEDS = [
     ("event_firmware.json", "https://api.meshtastic.org/resource/eventFirmware", event_firmware_ok),
     ("urls.json", "https://msh.to/api/urls", urls_ok),
+    ("mqtt_roots.json", "https://api.meshtastic.org/resource/mqttRoots", mqtt_roots_ok),
+    ("maintenance_uf2.json", "https://api.meshtastic.org/resource/maintenanceUf2", maintenance_uf2_ok),
 ]
 
 
