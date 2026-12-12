@@ -169,6 +169,9 @@
       "otafixBoardSlug": "wismesh_tag",
       "softDevice": "6.1.1",
       "bleModel": "WisMesh Tag",
+      "stockBleModels": [
+        "WisBlock RAK4631"
+      ],
       "sha256": "36e8286f657a265f756e913e09c103d397cd146fdeda751c52b10ef6b663b89a"
     },
     "t-echo": {
@@ -229,6 +232,9 @@
       "otafixBoardSlug": "sensecap_solar_p1",
       "softDevice": "7.3.0",
       "bleModel": "SenseCAP Solar Node P1",
+      "stockBleModels": [
+        "XIAO nRF52840"
+      ],
       "sha256": "bf57999d2a9b51d3d668d23c25d0a8018f54e3dc2d5e75aa1516294d8fd1c05f"
     },
     "seeed_mesh_tracker_X1": {
