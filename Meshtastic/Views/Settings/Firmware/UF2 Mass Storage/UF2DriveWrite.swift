@@ -76,10 +76,13 @@ enum UF2DriveWrite {
 	/// Writes `data`, pushing each chunk to the drive before the next. `onLastChunk` runs
 	/// just before the last chunk; from then until the file is closed the radio may restart.
 	static func writeInChunks(_ data: Data, to url: URL, onLastChunk: () -> Void) throws {
-		guard FileManager.default.createFile(atPath: url.path, contents: nil) else {
-			throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: url.path])
+		// Created in place: FileManager.createFile writes a temporary file and renames it,
+		// which the bootloader's drive refuses (#3220).
+		let descriptor = open(url.path, O_WRONLY | O_CREAT | O_TRUNC, 0o644)
+		guard descriptor >= 0 else {
+			throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
 		}
-		let handle = try FileHandle(forWritingTo: url)
+		let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
 		var closed = false
 		defer { if !closed { try? handle.close() } }
 		var offset = 0
