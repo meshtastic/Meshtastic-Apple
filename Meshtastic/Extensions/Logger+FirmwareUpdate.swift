@@ -117,7 +117,11 @@ final class FirmwareFlashAttempt {
 	/// file path.
 	nonisolated static func errorClass(of error: Error) -> String {
 		let nsError = error as NSError
-		return "\(String(describing: type(of: error))) \(nsError.domain) \(nsError.code)"
+		let errorClass = "\(String(describing: type(of: error))) \(nsError.domain) \(nsError.code)"
+		// The underlying error often says why, as with a failed file write. Its domain and
+		// code carry no path.
+		guard let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? NSError else { return errorClass }
+		return "\(errorClass) (\(underlying.domain) \(underlying.code))"
 	}
 
 	/// A message that can be reported for an error. A Foundation file error names the file

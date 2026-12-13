@@ -154,4 +154,31 @@ struct UF2DriveWriteTests {
 			try await UF2DriveWrite.write(Data([1]), named: "update.uf2", to: drive.appendingPathComponent("INFO_UF2.TXT"))
 		}
 	}
+
+	@Test func replacesAFileAlreadyOnTheDrive() throws {
+		let drive = try makeDrive()
+		defer { try? FileManager.default.removeItem(at: drive) }
+		let url = drive.appendingPathComponent("update.uf2")
+		try Data(count: UF2DriveWrite.chunkSize * 3).write(to: url)
+		let data = Data([1, 2, 3])
+		try UF2DriveWrite.writeInChunks(data, to: url) {}
+		#expect(try Data(contentsOf: url) == data)
+	}
+
+	@Test func aFileThatCantBeCreatedSaysWhy() {
+		let url = FileManager.default.temporaryDirectory
+			.appendingPathComponent(UUID().uuidString)
+			.appendingPathComponent("update.uf2")
+		#expect(throws: POSIXError(.ENOENT)) {
+			try UF2DriveWrite.writeInChunks(Data([1]), to: url) {}
+		}
+	}
+
+	@Test func theReportedErrorClassNamesTheUnderlyingError() {
+		let wrapped = NSError(domain: NSCocoaErrorDomain, code: CocoaError.fileWriteUnknown.rawValue,
+							  userInfo: [NSUnderlyingErrorKey: NSError(domain: NSPOSIXErrorDomain, code: Int(EPERM))])
+		#expect(FirmwareFlashAttempt.errorClass(of: wrapped) == "NSError NSCocoaErrorDomain 512 (NSPOSIXErrorDomain 1)")
+		// An error with nothing underneath is reported as before.
+		#expect(FirmwareFlashAttempt.errorClass(of: POSIXError(.ENOENT)).hasSuffix("NSPOSIXErrorDomain 2"))
+	}
 }
