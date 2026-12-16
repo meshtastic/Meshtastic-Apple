@@ -237,11 +237,11 @@ extension NodeInfoEntity {
 	/// placeholder — per the design spec). The value is untrusted free text from the mesh:
 	/// surface it verbatim and never as markup.
 	///
-	/// Safe to read directly in the hot list-row path: `StatusMessageConfigEntity` is only
-	/// ever inserted/updated and (via `.nullify`) is never deleted independently of its node,
-	/// so it can't fault underneath the row the way pruned `PositionEntity` rows can — i.e. it
-	/// does not belong in the `NodeListRowSummary` value-snapshot, and keeping it inline lets
-	/// the row re-render reactively when `nodeStatus` changes.
+	/// Safe to read in the hot list-row path: `StatusMessageConfigEntity` is only ever
+	/// inserted/updated and (via `.nullify`) is never deleted independently of its node, so it
+	/// can't fault underneath the row the way pruned `PositionEntity` rows can. The row's
+	/// `NodeListRowSummary` snapshots this value, so `NodeRowRefreshKey` includes it to rebuild
+	/// the snapshot when it changes.
 	var statusMessageDisplay: String? {
 		NodeInfoEntity.displayableStatus(nodeStatus) ?? NodeInfoEntity.displayableStatus(statusMessageConfig?.nodeStatus)
 	}

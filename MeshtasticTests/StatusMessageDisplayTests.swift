@@ -135,3 +135,31 @@ struct StatusMessagePrefillTests {
 		#expect(NodeInfoEntity.statusMessagePrefill(configured: "  ", live: "\u{200B}") == "")
 	}
 }
+
+/// The node list row renders a snapshot of the status and rebuilds it only when
+/// `NodeRowRefreshKey` changes. A status save or broadcast doesn't touch `lastHeard`, so without
+/// the status in the key the row kept the old status until the node was next heard or the app
+/// relaunched.
+@MainActor
+@Suite("NodeRowRefreshKey status message")
+struct NodeRowRefreshKeyStatusTests {
+
+	@Test func aNewBroadcastStatusChangesTheKey() {
+		let node = NodeInfoEntity()
+		node.lastHeard = Date(timeIntervalSince1970: 1_000)
+		node.nodeStatus = "Test Status"
+		let before = NodeRowRefreshKey(node)
+		node.nodeStatus = "Poll test"
+		#expect(NodeRowRefreshKey(node) != before)
+	}
+
+	@Test func aSavedConfiguredStatusChangesTheKey() {
+		let node = NodeInfoEntity()
+		let config = StatusMessageConfigEntity()
+		config.nodeStatus = "Test Status"
+		node.statusMessageConfig = config
+		let before = NodeRowRefreshKey(node)
+		config.nodeStatus = "Poll test"
+		#expect(NodeRowRefreshKey(node) != before)
+	}
+}
