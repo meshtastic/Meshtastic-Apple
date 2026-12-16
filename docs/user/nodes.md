@@ -54,6 +54,8 @@ Each node is configured with a role that determines how it behaves on the mesh. 
 
 The full node row shows the circle avatar, battery level, encryption status, last-heard time, device role, signal strength, and log indicators all at once.
 
+A node that has set a status message shows it under its name, after a notes icon: up to two lines in the full row, one line in the compact row. The row shows a new status as soon as it arrives from the mesh or you save one.
+
 A node with a PM2.5 sensor also shows its US EPA air quality index under the battery level, for example **AQI 92**, with a dot in the category color (green for Good, yellow for Moderate, and so on up to Hazardous). It's the same NowCast AQI as the AQI tile in the node's details, worked out from the last 12 hours of PM2.5 readings and refreshed at most every two minutes. It shows only once there's enough recent history for a NowCast, and it goes away when that tile would: a NowCast needs readings in two of the last three clock hours, so the AQI hides at the top of the first hour where the node's readings no longer cover that, even with the list left open. In the compact row it sits in the icon strip and follows the **Log Icons** setting.
 
 The signal meter shown here (and on a node's detail screen) rates link quality from SNR relative to your radio preset — using your radio's recently reported noise floor when available — and the strength bar and the SNR text color always reflect the same rating. See [Signal Meter](signal-meter.md) for how it works.
