@@ -193,12 +193,14 @@ struct FactoryEraseView: View {
 			guard let url = try result.get().first else { return }
 			guard url.startAccessingSecurityScopedResource() else {
 				phase = .failed(String(localized: "Could not open the selected drive."))
+				FirmwareFlashAttempt.refused(radio: radio, method: .factoryErase, reason: .driveNotOpened)
 				return
 			}
 			driveURL = url
 
 			guard let infoText = readInfoFile(in: url) else {
 				phase = .failed(String(localized: "That folder is not a UF2 bootloader drive — no INFO_UF2.TXT found. Select the drive the device mounts in DFU mode."))
+				FirmwareFlashAttempt.refused(radio: radio, method: .factoryErase, reason: .noInfoFile)
 				return
 			}
 			lastFault = BootloaderFaultNotice.record(fromInfoText: infoText)
@@ -213,16 +215,27 @@ struct FactoryEraseView: View {
 			}
 			guard let variant = NRF52FactoryErase.parseSoftDevice(fromInfoText: infoText) else {
 				phase = .failed(String(localized: "The drive does not report a SoftDevice this erase supports (S140 6.1.1 or 7.3.0), so the right image cannot be chosen safely. Nothing was written."))
+				FirmwareFlashAttempt.refused(radio: radio, method: .factoryErase, reason: .unsupportedSoftDevice, details: refusalDetails())
 				return
 			}
 			guard let entry = NRF52FactoryErase.eraseEntry(for: variant) else {
 				phase = .failed(String(localized: "No erase image is available for SoftDevice S140 \(variant.rawValue) right now. Nothing was written — try again later."))
+				FirmwareFlashAttempt.refused(radio: radio, method: .factoryErase, reason: .noEraseImage, details: refusalDetails(softDevice: variant.rawValue))
 				return
 			}
 			phase = .resolved(method: .softDevice(variant), entry: entry)
 		} catch {
 			phase = .failed(error.localizedDescription)
+			FirmwareFlashAttempt.refused(radio: radio, method: .factoryErase, reason: .drivePickFailed, details: ["pick_error": FirmwareFlashAttempt.errorClass(of: error)])
 		}
+	}
+
+	/// What the drive said about itself, for a refusal's report.
+	private func refusalDetails(softDevice: String? = nil) -> [String: String] {
+		var details: [String: String] = [:]
+		if let boardID { details["board_id"] = boardID }
+		if let softDevice { details["soft_device"] = softDevice }
+		return details
 	}
 
 	/// INFO_UF2.TXT read, tolerant of FAT case differences and size-capped — the
@@ -250,7 +263,7 @@ struct FactoryEraseView: View {
 		guard case .resolved(let method, let entry) = phase, let driveURL else { return }
 		let image = entry.image
 		phase = .installing
-		var details = ["uf2_file": image.fileName]
+		var details = ["uf2_file": image.fileName, "manifest_source": MaintenanceUf2ManifestStore.shared.source.rawValue]
 		if let boardID {
 			details["board_id"] = boardID
 		}

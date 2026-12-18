@@ -46,6 +46,17 @@ struct MaintenanceUf2ManifestStoreTests {
 		  }
 		"""
 
+	/// Reported with bootloader and erase results, to tell a board missing from the bundled
+	/// copy from one missing from the API's.
+	@Test func theSourceIsBundledUntilAFetchedManifestIsApplied() {
+		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
+		#expect(store.source == .bundled)
+		#expect(!store.apply(rawBytes: Data("{}".utf8)))
+		#expect(store.source == .bundled)
+		#expect(store.apply(rawBytes: Data(validPayload().utf8)))
+		#expect(store.source == .fetched)
+	}
+
 	@Test func validPayloadReplacesTheLiveMap() throws {
 		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
 		#expect(store.apply(rawBytes: Data(validPayload().utf8)))

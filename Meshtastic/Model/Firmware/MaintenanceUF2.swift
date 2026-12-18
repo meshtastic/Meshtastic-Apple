@@ -318,12 +318,21 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 	private var _eraseSet = MaintenanceUf2EraseSet(nrf52BySoftDevice: [:], nrf52Bootloader: nil)
 	private var _bleBootloaderPackages: [String: BLEBootloaderPackage] = [:]
 	private var lastRefreshAttempt: Date = .distantPast
+	private var _source: Source = .none
+
+	/// Where the live manifest came from, reported with bootloader and erase results: a
+	/// board the bundled copy doesn't know may be in the one the API serves.
+	enum Source: String {
+		case bundled, fetched
+		/// The bundled copy was refused and no fetch has succeeded.
+		case none
+	}
 
 	/// Seeded from the bundled `maintenance_uf2.json` through the same decode and validation as a
 	/// fetch. A seed that fails leaves the store empty, which refuses every upgrade and erase.
 	private init() {
 		if let url = Bundle.main.url(forResource: Self.bundledSeedName, withExtension: "json"),
-		   let data = try? Data(contentsOf: url), apply(rawBytes: data) {
+		   let data = try? Data(contentsOf: url), apply(rawBytes: data, source: .bundled) {
 			return
 		}
 		Logger.services.error("bundled maintenance_uf2.json missing or invalid; no bootloader images until a fetch succeeds")
@@ -335,7 +344,7 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 	/// whether it was applied. A decode or validation failure is a no-op — the store keeps
 	/// whatever it already had (the bundled seed, or an earlier successful fetch).
 	@discardableResult
-	func apply(rawBytes: Data) -> Bool {
+	func apply(rawBytes: Data, source: Source = .fetched) -> Bool {
 		guard let decoded = try? JSONDecoder().decode(MaintenanceUf2ManifestPayload.self, from: rawBytes) else {
 			Logger.services.warning("maintenanceUf2 manifest decode failed — ignoring")
 			return false
@@ -351,8 +360,14 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 		_supportedTargets = Set(decoded.otafixSupportedTargets)
 		_eraseSet = decoded.eraseSet()
 		_bleBootloaderPackages = decoded.bleBootloaderPackages()
+		_source = source
 		lock.unlock()
 		return true
+	}
+
+	var source: Source {
+		lock.lock(); defer { lock.unlock() }
+		return _source
 	}
 
 	/// Records a refresh attempt and returns whether one is due. Kept in memory with the manifest:
