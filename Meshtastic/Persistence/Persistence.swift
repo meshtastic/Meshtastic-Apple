@@ -90,11 +90,10 @@ class PersistenceController {
 
 	/// Reopen the (already-migrated) store in a brand-new `ModelContainer`, replacing `container`.
 	///
-	/// Used after a full data clear so every context — the main context and any actor contexts
-	/// built from the container — starts with no stale object registrations. Without this, a
-	/// long-lived context keeps the pre-clear objects registered; on reconnect SQLite reuses the
-	/// freed rowids, so a fetch/relationship access returns a dead instance and SwiftData traps
-	/// with "This model instance was destroyed by calling ModelContext.reset".
+	/// Only two callers: the first-unlock reopen of a store that was locked at launch, and
+	/// `destroyStoreAndRecreateContainer()`. A data clear does not come here — it clears in
+	/// place behind the reset gate (`AccessoryManager.clearDatabaseBehindResetGate`), because
+	/// a replaced container leaves views and observers bound to the old one.
 	///
 	/// Invariant: any caller that can run while the UI is in the FOREGROUND must also bump
 	/// `AppState.databaseResetID` after this returns. The swap advances `containerGeneration`,
@@ -102,7 +101,10 @@ class PersistenceController {
 	/// `.id(databaseResetID)` remount re-binds them to the new container. A foreground caller
 	/// that forgets the bump gets a silently frozen list, not a crash. Background-only callers
 	/// (the first-unlock store reopen) are exempt because their views mount after the swap.
-	func recreateContainer() {
+	///
+	/// - Returns: false when the store could not be opened; `container` is then left as it was.
+	@discardableResult
+	func recreateContainer() -> Bool {
 		let schema = Schema(versionedSchema: MeshtasticSchema.current)
 		let config = Self.storeConfiguration(storeName, schema: schema, inMemory: inMemory)
 		do {
@@ -118,8 +120,10 @@ class PersistenceController {
 			containerGeneration &+= 1
 			container = fresh
 			Logger.data.info("💾 SwiftData container recreated after data clear")
+			return true
 		} catch {
 			Logger.data.error("💾 Failed to recreate SwiftData container: \(error.localizedDescription, privacy: .public)")
+			return false
 		}
 	}
 
@@ -130,10 +134,13 @@ class PersistenceController {
 	/// session. POSIX unlink semantics make this safe with stragglers: any old context still
 	/// holding the previous container writes to the unlinked inode, never into the new store.
 	/// Not usable when data must be preserved (routes, favorites) — everything is erased.
-	func destroyStoreAndRecreateContainer() {
+	///
+	/// - Returns: false when the new store could not be opened. The app is then still on the
+	///   old container, so the caller must not save another radio's data.
+	@discardableResult
+	func destroyStoreAndRecreateContainer() -> Bool {
 		guard !inMemory else {
-			recreateContainer()
-			return
+			return recreateContainer()
 		}
 		let schema = Schema(versionedSchema: MeshtasticSchema.current)
 		let config = Self.storeConfiguration(storeName, schema: schema, inMemory: false)
@@ -141,8 +148,12 @@ class PersistenceController {
 		// (see restoreStoreFromBackup); unlinking it live invalidates its fds and the broken
 		// container traps on the next save notification in the process.
 		Self.parkStoreFiles(at: config.url)
-		recreateContainer()
+		guard recreateContainer() else {
+			Logger.data.error("💾 Store files parked but no new container could be opened (escalated database reset)")
+			return false
+		}
 		Logger.data.warning("💾 Store files destroyed and container recreated (escalated database reset)")
+		return true
 	}
 
 	/// File-swap restore: replace the on-disk store with a copy of a backup and reopen the

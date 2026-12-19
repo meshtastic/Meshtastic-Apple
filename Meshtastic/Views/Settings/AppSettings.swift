@@ -203,9 +203,7 @@ struct AppSettings: View {
 								for entry in NodeBackupManager.shared.listBackups() {
 									_ = NodeBackupManager.shared.deleteBackup(forKey: entry.key)
 								}
-								await MeshPackets.shared.flushDebouncedSaves()
-								await MeshPackets.shared.clearDatabase(includeRoutes: true)
-								await AccessoryManager.shared.resetDatabaseAfterClear()
+								await AccessoryManager.shared.clearDatabaseBehindResetGate(includeRoutes: true)
 								clearNotifications()
 								// Repopulate device catalog immediately — no reconnect happens after a full reset.
 								try? await MeshtasticAPI.shared.refreshBundledDevicesData()

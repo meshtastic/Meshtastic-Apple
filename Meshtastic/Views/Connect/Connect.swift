@@ -1160,6 +1160,13 @@ struct RadioSwitchBackupError: LocalizedError {
 	}
 }
 
+/// The store could not be emptied for another radio, so that radio's data was kept out of it.
+struct RadioStoreResetError: LocalizedError {
+	var errorDescription: String? {
+		String(localized: "The app's database could not be reset for this radio. Close the app, open it again, and reconnect.")
+	}
+}
+
 @MainActor
 func backupCurrentAndRestoreDatabase(
 	forNode targetNodeNum: Int64?,
@@ -1191,30 +1198,17 @@ func backupCurrentAndRestoreDatabase(
 	// (TipKit's internal store saves on background queues) against the swapped-out container —
 	// the switch-nodes SIGTRAP, Datadog 324bff02-6b22-11f1.
 	//
-	// Sequencing is load-bearing, learned from on-device crash reports:
-	// 1. Settle FIRST with the tree intact, so the confirmation dialog's dismissal animation
-	//    finishes — flipping mid-dismissal produced dead-view SIGTRAPs in UIKit/CA commits.
-	// 2. Flip WITHOUT animation: animated List removal goes through UICollectionView batch
-	//    updates, which assert ("attempt to delete item…") when the data churns mid-flight;
-	//    non-animated replacement reloads instead.
-	// 3. Settle again so the unmount commits before the store work begins.
-	try? await Task.sleep(for: .milliseconds(350))
-	var gateTransaction = Transaction()
-	gateTransaction.disablesAnimations = true
-	withTransaction(gateTransaction) { appState.isDatabaseResetting = true }
-	defer {
-		var dropTransaction = Transaction()
-		dropTransaction.disablesAnimations = true
-		withTransaction(dropTransaction) { appState.isDatabaseResetting = false }
-	}
-	await Task.yield()
-	try? await Task.sleep(for: .milliseconds(300))
+	// The gate settles, swaps the tree without animation, and settles again before returning;
+	// see `AppState.raiseDatabaseResetGate()` for why. It is counted, so a reset that overlaps
+	// the switch cannot mount the views again while the switch is still working on the store.
+	await appState.raiseDatabaseResetGate()
+	defer { appState.lowerDatabaseResetGate() }
 
 	await MeshPackets.shared.flushDebouncedSaves()
 
 	// The clear is unconditional and IN PLACE, on the one process-lifetime container — a
 	// switch must NEVER dump the new radio's nodes on top of the old radio's (nodes have no
-	// owner column; the store is global). Deliberately NO repointToFreshContainer here:
+	// owner column; the store is global). Deliberately no new container here:
 	// replacing the container mints an immortal stale observer bridge — SwiftUI's
 	// _SwiftData_SwiftUI bridges unregister from NotificationCenter only on dealloc and stay
 	// retained after any amount of unmounting, so the next save's synchronous callout traps
@@ -1232,10 +1226,12 @@ func backupCurrentAndRestoreDatabase(
 		// does replace the container (accepting the stale-bridge risk) because proceeding on
 		// a half-cleared store is how one radio's nodes bleed into another's session.
 		Logger.backup.error("💾 clearDatabase failed — escalating to store destruction before the switch")
-		PersistenceController.shared.destroyStoreAndRecreateContainer()
-		// destroy… already recreated the container; rebind rather than repoint so the
-		// escalation recreates exactly once (every recreation mints a potential stale
-		// observer bridge).
+		guard PersistenceController.shared.destroyStoreAndRecreateContainer() else {
+			// Still on the old, half-cleared container. Stop before the restore or a connect.
+			throw RadioStoreResetError()
+		}
+		// destroy… already recreated the container, so the escalation recreates exactly once
+		// (every recreation mints a potential stale observer bridge).
 		accessoryManager.rebindToCurrentContainer()
 	}
 
