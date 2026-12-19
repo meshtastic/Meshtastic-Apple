@@ -318,12 +318,21 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 	private var _eraseSet = MaintenanceUf2EraseSet(nrf52BySoftDevice: [:], nrf52Bootloader: nil)
 	private var _bleBootloaderPackages: [String: BLEBootloaderPackage] = [:]
 	private var lastRefreshAttempt: Date = .distantPast
+	private var _source: Source = .none
+
+	/// Where the live manifest came from, reported with bootloader and erase results: a
+	/// board the bundled copy doesn't know may be in the one the API serves.
+	enum Source: String {
+		case bundled, fetched
+		/// The bundled copy was refused and no fetch has succeeded.
+		case none
+	}
 
 	/// Seeded from the bundled `maintenance_uf2.json` through the same decode and validation as a
 	/// fetch. A seed that fails leaves the store empty, which refuses every upgrade and erase.
 	private init() {
 		if let url = Bundle.main.url(forResource: Self.bundledSeedName, withExtension: "json"),
-		   let data = try? Data(contentsOf: url), apply(rawBytes: data) {
+		   let data = try? Data(contentsOf: url), apply(rawBytes: data, source: .bundled) {
 			return
 		}
 		Logger.services.error("bundled maintenance_uf2.json missing or invalid; no bootloader images until a fetch succeeds")
@@ -335,7 +344,7 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 	/// whether it was applied. A decode or validation failure is a no-op — the store keeps
 	/// whatever it already had (the bundled seed, or an earlier successful fetch).
 	@discardableResult
-	func apply(rawBytes: Data) -> Bool {
+	func apply(rawBytes: Data, source: Source = .fetched) -> Bool {
 		guard let decoded = try? JSONDecoder().decode(MaintenanceUf2ManifestPayload.self, from: rawBytes) else {
 			Logger.services.warning("maintenanceUf2 manifest decode failed — ignoring")
 			return false
@@ -351,8 +360,14 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 		_supportedTargets = Set(decoded.otafixSupportedTargets)
 		_eraseSet = decoded.eraseSet()
 		_bleBootloaderPackages = decoded.bleBootloaderPackages()
+		_source = source
 		lock.unlock()
 		return true
+	}
+
+	var source: Source {
+		lock.lock(); defer { lock.unlock() }
+		return _source
 	}
 
 	/// Records a refresh attempt and returns whether one is due. Kept in memory with the manifest:
@@ -384,6 +399,13 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 		return _eraseSet
 	}
 
+	/// The erase rows with the source of the manifest they came from, read together so a
+	/// refresh in between can't pair one manifest's rows with another's source.
+	var eraseSetWithSource: (eraseSet: MaintenanceUf2EraseSet, source: Source) {
+		lock.lock(); defer { lock.unlock() }
+		return (_eraseSet, _source)
+	}
+
 	/// The Bluetooth bootloader package for a platformio target, matched case-insensitively.
 	func bleBootloaderPackage(forTarget platformioTarget: String) -> BLEBootloaderPackage? {
 		let target = platformioTarget.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -395,12 +417,18 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 
 	/// The row's override for `platformioTarget` when it has one, else the row's own image.
 	func image(forBoardID boardID: String, platformioTarget: String? = nil) -> MaintenanceUF2? {
+		imageWithSource(forBoardID: boardID, platformioTarget: platformioTarget).image
+	}
+
+	/// The image, or nil when the board has none, with the source of the manifest that
+	/// answered. Read together so a refresh in between can't mislabel the answer.
+	func imageWithSource(forBoardID boardID: String, platformioTarget: String? = nil) -> (image: MaintenanceUF2?, source: Source) {
 		lock.lock(); defer { lock.unlock() }
 		if let target = platformioTarget?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(), !target.isEmpty,
 		   let override = _overrideImagesByBoardID[boardID]?[target] {
-			return override
+			return (override, _source)
 		}
-		return _imagesByBoardID[boardID]
+		return (_imagesByBoardID[boardID], _source)
 	}
 
 	#if DEBUG
@@ -459,8 +487,11 @@ enum NRF52FactoryErase {
 	/// The erase row for a SoftDevice the drive reported, or nil when the manifest carries
 	/// none. Nil refuses the erase: without the row there is no digest to verify against and
 	/// no start address to cross-check, and guessing erases part of the SoftDevice.
-	static func eraseEntry(for variant: SoftDeviceVariant) -> EraseEntry? {
-		MaintenanceUf2ManifestStore.shared.eraseSet.nrf52BySoftDevice[variant.rawValue]
+	static func eraseEntry(
+		for variant: SoftDeviceVariant,
+		in eraseSet: MaintenanceUf2EraseSet = MaintenanceUf2ManifestStore.shared.eraseSet
+	) -> EraseEntry? {
+		eraseSet.nrf52BySoftDevice[variant.rawValue]
 	}
 
 	/// The board-agnostic bootloader-driven erase row, when the drive advertises the family
@@ -470,8 +501,11 @@ enum NRF52FactoryErase {
 	/// ignores the file (every bootloader before OTAFIX PR #41), and a row with no expected
 	/// family cannot be verified against the bytes — so neither resolves here, and the caller
 	/// falls through to the SoftDevice-specific path unchanged.
-	static func bootloaderEraseEntry(forVolumeFamily volumeFamily: UInt32?) -> EraseEntry? {
-		guard let volumeFamily, let entry = MaintenanceUf2ManifestStore.shared.eraseSet.nrf52Bootloader,
+	static func bootloaderEraseEntry(
+		forVolumeFamily volumeFamily: UInt32?,
+		in eraseSet: MaintenanceUf2EraseSet = MaintenanceUf2ManifestStore.shared.eraseSet
+	) -> EraseEntry? {
+		guard let volumeFamily, let entry = eraseSet.nrf52Bootloader,
 			  entry.expectedFamilyID == volumeFamily else {
 			return nil
 		}
@@ -618,7 +652,15 @@ enum OTAFIXBootloader {
 	/// `platformioTarget` is the connected node's build target. It only picks between images a
 	/// row already lists; a target alone never selects an image.
 	static func image(forBoardID boardID: String, platformioTarget: String? = nil) -> MaintenanceUF2? {
-		MaintenanceUf2ManifestStore.shared.image(
+		imageWithSource(forBoardID: boardID, platformioTarget: platformioTarget).image
+	}
+
+	/// The same lookup with the source of the manifest that answered, for the result's report.
+	static func imageWithSource(
+		forBoardID boardID: String,
+		platformioTarget: String? = nil
+	) -> (image: MaintenanceUF2?, source: MaintenanceUf2ManifestStore.Source) {
+		MaintenanceUf2ManifestStore.shared.imageWithSource(
 			forBoardID: boardID.trimmingCharacters(in: .whitespaces),
 			platformioTarget: platformioTarget
 		)

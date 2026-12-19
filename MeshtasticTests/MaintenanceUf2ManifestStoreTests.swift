@@ -46,6 +46,37 @@ struct MaintenanceUf2ManifestStoreTests {
 		  }
 		"""
 
+	/// Reported with bootloader and erase results, to tell a board missing from the bundled
+	/// copy from one missing from the API's.
+	@Test func theSourceIsBundledUntilAFetchedManifestIsApplied() {
+		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
+		#expect(store.source == .bundled)
+		#expect(!store.apply(rawBytes: Data("{}".utf8)))
+		#expect(store.source == .bundled)
+		#expect(store.apply(rawBytes: Data(validPayload().utf8)))
+		#expect(store.source == .fetched)
+	}
+
+	/// A lookup says which manifest answered it, hit or miss.
+	@Test func aLookupCarriesTheSourceOfTheManifestThatAnswered() {
+		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
+		#expect(store.imageWithSource(forBoardID: "no-such-board").image == nil)
+		#expect(store.imageWithSource(forBoardID: "no-such-board").source == .bundled)
+		#expect(store.apply(rawBytes: Data(validPayload().utf8)))
+		let hit = store.imageWithSource(forBoardID: "WisBlock-RAK4631-Board")
+		#expect(hit.image != nil)
+		#expect(hit.source == .fetched)
+		#expect(store.eraseSetWithSource.source == .fetched)
+	}
+
+	/// A refused drive can be any folder, so its Board-ID is bounded before it is reported.
+	@Test func aRefusedDrivesBoardIDIsBoundedBeforeItIsReported() {
+		#expect(UF2DriveRefusal.reportable(boardID: "mesh-node-t1") == "mesh-node-t1")
+		#expect(UF2DriveRefusal.reportable(boardID: "TRACKER L1") == "TRACKER L1")
+		#expect(UF2DriveRefusal.reportable(boardID: "a/b@c\u{1F600}") == "a?b?c?")
+		#expect(UF2DriveRefusal.reportable(boardID: String(repeating: "x", count: 500)).count == 48)
+	}
+
 	@Test func validPayloadReplacesTheLiveMap() throws {
 		let store = MaintenanceUf2ManifestStore.isolatedForTesting()
 		#expect(store.apply(rawBytes: Data(validPayload().utf8)))

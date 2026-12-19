@@ -44,6 +44,8 @@ struct BootloaderUpgradeView: View {
 	/// when granted and stopped when this view goes away or a new pick begins.
 	@State private var driveURL: URL?
 	@State private var lastFault: BootloaderFault?
+	/// The source of the manifest the drive was checked against, reported with the result.
+	@State private var manifestSource: MaintenanceUf2ManifestStore.Source = .none
 
 	var body: some View {
 		FirmwareUpdateScreen(
@@ -181,26 +183,33 @@ struct BootloaderUpgradeView: View {
 			guard let url = try result.get().first else { return }
 			guard url.startAccessingSecurityScopedResource() else {
 				phase = .failed(String(localized: "Could not open the selected drive."))
+				FirmwareFlashAttempt.refused(radio: radio, method: .bootloader, reason: .driveNotOpened)
 				return
 			}
 			driveURL = url
 
 			guard let infoText = readInfoFile(in: url) else {
 				phase = .failed(String(localized: "That folder is not a UF2 bootloader drive — no INFO_UF2.TXT found. Select the drive the device mounts in DFU mode."))
+				FirmwareFlashAttempt.refused(radio: radio, method: .bootloader, reason: .noInfoFile)
 				return
 			}
 			lastFault = BootloaderFaultNotice.record(fromInfoText: infoText)
 			guard let boardID = OTAFIXBootloader.parseBoardID(fromInfoText: infoText) else {
 				phase = .failed(String(localized: "INFO_UF2.TXT has no Board-ID line, so the board cannot be identified safely."))
+				FirmwareFlashAttempt.refused(radio: radio, method: .bootloader, reason: .noBoardID)
 				return
 			}
-			guard let image = OTAFIXBootloader.image(forBoardID: boardID, platformioTarget: platformioTarget) else {
+			let (found, source) = OTAFIXBootloader.imageWithSource(forBoardID: boardID, platformioTarget: platformioTarget)
+			manifestSource = source
+			guard let image = found else {
 				phase = .failed(String(localized: "No Meshtastic nRF52 Bootloader is available for board \"\(boardID)\". Nothing was written."))
+				FirmwareFlashAttempt.refused(radio: radio, method: .bootloader, reason: .noBootloaderForBoard, manifestSource: source, details: ["board_id": boardID])
 				return
 			}
 			phase = .resolved(boardID: boardID, image: image)
 		} catch {
 			phase = .failed(error.localizedDescription)
+			FirmwareFlashAttempt.refused(radio: radio, method: .bootloader, reason: .drivePickFailed, details: ["pick_error": FirmwareFlashAttempt.errorClass(of: error)])
 		}
 	}
 
@@ -232,7 +241,8 @@ struct BootloaderUpgradeView: View {
 		var details = [
 			"board_id": boardID,
 			"uf2_file": image.fileName,
-			"bootloader_version": OTAFIXBootloader.releaseTag
+			"bootloader_version": OTAFIXBootloader.releaseTag,
+			"manifest_source": manifestSource.rawValue
 		]
 		if let lastFault {
 			details["bootloader_fault"] = lastFault.summary

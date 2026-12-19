@@ -21,6 +21,24 @@ enum FirmwareFlashMethod: String {
 	case factoryErase = "nrf-factory-erase"
 }
 
+/// Why the USB bootloader or factory erase screen refused a drive before writing anything.
+enum UF2DriveRefusal: String {
+	case driveNotOpened = "DriveNotOpened"
+	case noInfoFile = "NoInfoFile"
+	case noBoardID = "NoBoardID"
+	case noBootloaderForBoard = "NoBootloaderForBoard"
+	case unsupportedSoftDevice = "UnsupportedSoftDevice"
+	case noEraseImage = "NoEraseImage"
+	case drivePickFailed = "DrivePickFailed"
+
+	/// A Board-ID cut down to what real ones are made of: at most 48 letters, digits,
+	/// spaces, dots, dashes and underscores. Anything else becomes "?".
+	static func reportable(boardID: String) -> String {
+		let allowed = Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .-_")
+		return String(boardID.prefix(48).map { allowed.contains($0) ? $0 : "?" })
+	}
+}
+
 /// Where the firmware being installed came from, as the web flasher names it.
 enum FirmwareFlashChannel: String {
 	case stable, alpha, nightly, local, unknown
@@ -83,6 +101,31 @@ final class FirmwareFlashAttempt {
 		var log = attributes
 		log["event_type"] = "firmware_flash"
 		Self.logger.info("Firmware flash completed", attributes: log)
+	}
+
+	/// The screen refused before anything started, such as a drive whose board has no
+	/// bootloader. Reported as an attempt that failed at once, so every start still has
+	/// one outcome. `reason` is the error class, a fixed name with nothing from the drive's path.
+	/// `manifestSource` is the source of the manifest that refused, for a refusal that
+	/// looked one up.
+	static func refused(
+		radio: FirmwareUpdateRadio?,
+		method: FirmwareFlashMethod,
+		reason: UF2DriveRefusal,
+		manifestSource: MaintenanceUf2ManifestStore.Source? = nil,
+		details: [String: String] = [:]
+	) {
+		var details = details
+		if let manifestSource {
+			details["manifest_source"] = manifestSource.rawValue
+		}
+		// A refused drive can be any folder, so its Board-ID is whatever that folder's
+		// file says.
+		if let boardID = details["board_id"] {
+			details["board_id"] = UF2DriveRefusal.reportable(boardID: boardID)
+		}
+		FirmwareFlashAttempt(radio: radio, method: method, details: details)
+			.failed(errorClass: reason.rawValue, message: "nothing written", percentDone: 0)
 	}
 
 	/// The update failed. `message` is what the screen showed; it must not carry file paths.
