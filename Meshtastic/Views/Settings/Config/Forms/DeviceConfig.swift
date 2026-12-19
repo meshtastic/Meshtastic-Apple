@@ -201,9 +201,7 @@ private struct DeviceResetSection: View {
 				}
 				dismiss()
 				try await Task.sleep(for: .milliseconds(500))
-				await MeshPackets.shared.flushDebouncedSaves()
-				await MeshPackets.shared.clearDatabase(includeRoutes: false, preserveFavorites: preserveFavorites)
-				await AccessoryManager.shared.resetDatabaseAfterClear()
+				await AccessoryManager.shared.clearDatabaseBehindResetGate(includeRoutes: false, preserveFavorites: preserveFavorites)
 				clearNotifications()
 			} catch {
 				Logger.mesh.error("NodeDB Reset Failed")
@@ -226,9 +224,7 @@ private struct DeviceResetSection: View {
 				}
 				dismiss()
 				try await Task.sleep(for: .milliseconds(500))
-				await MeshPackets.shared.flushDebouncedSaves()
-				await MeshPackets.shared.clearDatabase(includeRoutes: false)
-				await AccessoryManager.shared.resetDatabaseAfterClear()
+				await AccessoryManager.shared.clearDatabaseBehindResetGate(includeRoutes: false)
 				clearNotifications()
 			} catch {
 				Logger.mesh.error("Factory Reset Failed")

@@ -1214,7 +1214,7 @@ func backupCurrentAndRestoreDatabase(
 
 	// The clear is unconditional and IN PLACE, on the one process-lifetime container — a
 	// switch must NEVER dump the new radio's nodes on top of the old radio's (nodes have no
-	// owner column; the store is global). Deliberately NO repointToFreshContainer here:
+	// owner column; the store is global). Deliberately no new container here:
 	// replacing the container mints an immortal stale observer bridge — SwiftUI's
 	// _SwiftData_SwiftUI bridges unregister from NotificationCenter only on dealloc and stay
 	// retained after any amount of unmounting, so the next save's synchronous callout traps

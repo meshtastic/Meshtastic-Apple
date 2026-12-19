@@ -37,6 +37,43 @@ enum SwitchStress {
 		return max(1, n)
 	}
 
+	/// `-reset-repro <host:port>`: drives the connect that lands on another radio's data
+	/// without going through the switch flow, the way tapping a new radio does when nothing
+	/// is connected. Launch already connected to one TCP radio (`-meshtastic-connect-tcp`)
+	/// and name a second one here. It opens the primary channel, leaves it mounted behind
+	/// the Connect tab, connects to the second radio, then opens the channel again, where
+	/// marking the new radio's messages read saves the main context.
+	private static var resetReproStarted = false
+
+	static func runResetReproIfRequested(accessoryManager: AccessoryManager, router: Router) {
+		let arguments = CommandLine.arguments
+		guard !resetReproStarted,
+			  let idx = arguments.firstIndex(of: "-reset-repro"),
+			  idx + 1 < arguments.count,
+			  let second = accessoryManager.transportForType(.tcp)?.device(forManualConnection: arguments[idx + 1]),
+			  let channelURL = URL(string: "meshtastic:///messages?channelId=0") else { return }
+		resetReproStarted = true
+		// Unstructured for the same reason as the switch harness: a database reset recreates
+		// ContentView and would cancel a child of its `.task`.
+		Task {
+			try? await Task.sleep(for: .seconds(25))
+			Logger.services.warning("🧪 [ResetRepro] opening the primary channel on the first radio")
+			router.route(url: channelURL)
+			try? await Task.sleep(for: .seconds(8))
+			router.selectedTab = .connect
+			try? await Task.sleep(for: .seconds(2))
+			Logger.services.warning("🧪 [ResetRepro] connecting to \(second.identifier, privacy: .public)")
+			try? await accessoryManager.disconnect()
+			try? await Task.sleep(for: .seconds(1))
+			try? await accessoryManager.connect(to: second)
+			try? await Task.sleep(for: .seconds(25))
+			Logger.services.warning("🧪 [ResetRepro] opening the primary channel on the second radio")
+			router.route(url: channelURL)
+			try? await Task.sleep(for: .seconds(15))
+			Logger.services.warning("🧪 [ResetRepro] DONE: still running")
+		}
+	}
+
 	static func runIfNeeded(accessoryManager: AccessoryManager, appState: AppState, router: Router) async {
 		guard isActive, !started else { return }
 		started = true

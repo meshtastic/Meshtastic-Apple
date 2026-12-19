@@ -178,19 +178,10 @@ class AccessoryManager: ObservableObject, MqttClientProxyManagerDelegate {
 
 	// MARK: - Database reset
 
-	/// Call after a full data clear (clear app data / device reset / node switch). Reopens the
-	/// SwiftData container fresh and repoints the MeshPackets actor and this manager's cached
-	/// `context` at it, so no long-lived context keeps stale objects that would trap
-	/// ("destroyed by ModelContext.reset") when a reconnect reuses freed SQLite rowids.
-	func repointToFreshContainer() {
-		PersistenceController.shared.recreateContainer()
-		rebindToCurrentContainer()
-	}
-
-	/// The repoint minus the container recreation: rebuilds the MeshPackets actor and this
-	/// manager's cached context on whatever container PersistenceController currently holds.
-	/// Used when the caller already recreated the container (the store-destroy escalation) —
-	/// every recreation mints a potential stale observer bridge, so never recreate twice.
+	/// Rebuilds the MeshPackets actor and this manager's cached context on the container
+	/// PersistenceController holds now. Only for the store-destroy escalation, the one place a
+	/// container is still replaced while the app runs — every replacement leaves a stale
+	/// observer behind, so the caller must have replaced it exactly once.
 	func rebindToCurrentContainer() {
 		MeshPackets.recreateShared()
 		context = PersistenceController.shared.context
@@ -202,31 +193,68 @@ class AccessoryManager: ObservableObject, MqttClientProxyManagerDelegate {
 		appState?.containerStamp = UUID()
 	}
 
-	/// `repointToFreshContainer()` plus a UI refresh: bumps `databaseResetID` so @Query-backed
-	/// views rebind to the recreated container. Use at clear sites with no follow-up reconnect;
-	/// the node-switch flow repoints first and refreshes the UI itself after its restore.
+	/// Clears the store for a reset that is not a radio switch: Clear App Data, a node database
+	/// or factory reset, and a connect that lands on another radio's data.
 	///
-	/// Pops every tab to its root and yields *before* recreating the container. Detail views such
-	/// as `ChannelMessageList` bind a `@Bindable ChannelEntity` directly; if one is still mounted
-	/// when the container is torn down, reading that now-invalid object traps with "This model
-	/// instance was destroyed by calling ModelContext.reset". Popping + yielding lets SwiftUI
-	/// unmount those views first. Mirrors the node-switch flow in `backupCurrentAndRestoreDatabase`
-	/// (Views/Connect/Connect.swift).
-	func resetDatabaseAfterClear() async {
-		// `appState` is wired up at launch and is required for the safety guarantee
-		// here. Bail loudly rather than recreating the container without first popping the
-		// detail views: a half-done reset (container torn down, views still mounted) would
-		// reintroduce the exact ModelContext.reset crash this method exists to prevent. The data was
-		// already cleared by the preceding `clearDatabase`, so skipping the container swap is the
-		// safe degradation.
-		guard let appState else {
-			Logger.data.error("💾 [Database] resetDatabaseAfterClear skipped: appState is nil — cannot pop views before recreating the container")
-			return
+	/// The clear runs in place, on the one container the app keeps for its whole life, and
+	/// behind the reset gate, so no view is mounted on the store while its rows go away. This
+	/// used to clear first, with every view still mounted, and then open a new container. A
+	/// message list or node detail left open on another tab read a deleted row and trapped,
+	/// and anything still bound to the old container trapped on a later save.
+	///
+	/// - Parameter destroyStoreIfClearFails: for callers that must not carry on with a store
+	///   that is only partly cleared, because another radio's data is about to be saved into it.
+	/// - Returns: false when the clear did not complete and the store was not replaced.
+	@discardableResult
+	func clearDatabaseBehindResetGate(
+		includeRoutes: Bool,
+		preserveFavorites: Bool = false,
+		destroyStoreIfClearFails: Bool = false
+	) async -> Bool {
+		let raisedGate = await raiseDatabaseResetGate()
+		defer {
+			if raisedGate { lowerDatabaseResetGate() }
 		}
+
+		await MeshPackets.shared.flushDebouncedSaves()
+		var cleared = await MeshPackets.shared.clearDatabase(includeRoutes: includeRoutes, preserveFavorites: preserveFavorites)
+		if !cleared && destroyStoreIfClearFails {
+			Logger.data.error("💾 [Database] clearDatabase failed, destroying the store instead")
+			PersistenceController.shared.destroyStoreAndRecreateContainer()
+			rebindToCurrentContainer()
+			cleared = true
+		} else {
+			// A new ingest context, so nothing it had registered before the clear is reused.
+			MeshPackets.recreateShared()
+		}
+		// The clear ran on the MeshPackets context, which the main context does not observe.
+		// A new identity makes every view fetch again when the gate comes down.
+		appState?.databaseResetID = UUID()
+		return cleared
+	}
+
+	/// Takes every view off the store. Returns false when the gate was already up, in which
+	/// case whoever raised it lowers it.
+	///
+	/// The order is the one the radio switch settled on (`backupCurrentAndRestoreDatabase`):
+	/// let a dialog finish dismissing, swap the tree without animation, then let the unmount
+	/// commit before the store changes.
+	private func raiseDatabaseResetGate() async -> Bool {
+		guard let appState, !appState.isDatabaseResetting else { return false }
 		appState.sceneRouters.popAllStacks()
+		try? await Task.sleep(for: .milliseconds(350))
+		var transaction = Transaction()
+		transaction.disablesAnimations = true
+		withTransaction(transaction) { appState.isDatabaseResetting = true }
 		await Task.yield()
-		repointToFreshContainer()
-		appState.databaseResetID = UUID()
+		try? await Task.sleep(for: .milliseconds(300))
+		return true
+	}
+
+	private func lowerDatabaseResetGate() {
+		var transaction = Transaction()
+		transaction.disablesAnimations = true
+		withTransaction(transaction) { appState?.isDatabaseResetting = false }
 	}
 
 	// Published Stuff

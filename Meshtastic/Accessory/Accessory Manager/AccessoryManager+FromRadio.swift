@@ -253,7 +253,7 @@ extension AccessoryManager {
 
 	/// Detects a connect that landed on a different radio's database (no MyInfo row for the
 	/// connecting node, but rows for other nodes) and resets: back up the foreign radio's data
-	/// so nothing is lost, clear the store, repoint the container, and refresh the UI. See the
+	/// so nothing is lost, clear the store behind the reset gate, and refresh the UI. See the
 	/// call site in `handleMyInfo` for when this can happen. No-ops for a fresh install (no
 	/// MyInfo rows) and for reconnects/restores (a MyInfo row for the incoming node exists).
 	/// Returns false when the store holds another radio's data that could not be backed up, so
@@ -311,16 +311,9 @@ extension AccessoryManager {
 			}
 		}
 
-		let cleared = await MeshPackets.shared.clearDatabase(includeRoutes: false)
-		if !cleared {
-			// A half-cleared store must not receive this radio's dump (that IS the bleed).
-			// Escalate to a guaranteed-empty store; the foreign radio's data was backed up above.
-			Logger.data.error("💾 [Database] clearDatabase failed during cross-device reset — escalating to store destruction")
-			PersistenceController.shared.destroyStoreAndRecreateContainer()
-		}
-		// Pops views, repoints the container (recreating the MeshPackets actor), and bumps
-		// databaseResetID so @Query views rebind before the new radio's data starts landing.
-		await resetDatabaseAfterClear()
+		// A half-cleared store must not receive this radio's dump (that IS the bleed), so a
+		// failed clear ends in a guaranteed-empty store. The other radio's data was backed up above.
+		await clearDatabaseBehindResetGate(includeRoutes: false, destroyStoreIfClearFails: true)
 		return true
 	}
 

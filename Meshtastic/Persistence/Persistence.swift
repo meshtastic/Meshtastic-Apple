@@ -90,11 +90,10 @@ class PersistenceController {
 
 	/// Reopen the (already-migrated) store in a brand-new `ModelContainer`, replacing `container`.
 	///
-	/// Used after a full data clear so every context — the main context and any actor contexts
-	/// built from the container — starts with no stale object registrations. Without this, a
-	/// long-lived context keeps the pre-clear objects registered; on reconnect SQLite reuses the
-	/// freed rowids, so a fetch/relationship access returns a dead instance and SwiftData traps
-	/// with "This model instance was destroyed by calling ModelContext.reset".
+	/// Only two callers: the first-unlock reopen of a store that was locked at launch, and
+	/// `destroyStoreAndRecreateContainer()`. A data clear does not come here — it clears in
+	/// place behind the reset gate (`AccessoryManager.clearDatabaseBehindResetGate`), because
+	/// a replaced container leaves views and observers bound to the old one.
 	///
 	/// Invariant: any caller that can run while the UI is in the FOREGROUND must also bump
 	/// `AppState.databaseResetID` after this returns. The swap advances `containerGeneration`,

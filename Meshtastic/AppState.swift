@@ -76,7 +76,7 @@ class AppState: ObservableObject {
 	/// `isDatabaseResetting`, which keeps views off the store; this only changes what the
 	/// placeholder says.
 	@Published var isUpgradingStore = false
-	/// Bumped immediately after the SwiftData container is recreated (repointToFreshContainer)
+	/// Bumped immediately after the SwiftData container is recreated (rebindToCurrentContainer)
 	/// so the scene body re-evaluates and `.modelContainer(...)` hands the NEW container to the
 	/// environment. @Query subscriptions then re-bind in place — no view teardown. This is the
 	/// counterpart to `databaseResetID`, which changes root identity and unmounts the whole

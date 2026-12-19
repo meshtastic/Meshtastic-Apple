@@ -143,6 +143,8 @@ struct ContentView: View {
 				await MarketingCapture.runIfNeeded(router: router, accessoryManager: accessoryManager)
 				// No-op unless launched with `-switch-stress N` (node-switch crash harness).
 				await SwitchStress.runIfNeeded(accessoryManager: accessoryManager, appState: appState, router: router)
+				// No-op unless launched with `-reset-repro <host:port>`.
+				SwitchStress.runResetReproIfRequested(accessoryManager: accessoryManager, router: router)
 #endif
 			}
 	}
