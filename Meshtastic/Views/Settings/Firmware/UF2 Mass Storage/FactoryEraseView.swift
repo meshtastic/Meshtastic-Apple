@@ -50,6 +50,8 @@ struct FactoryEraseView: View {
 	@State private var installTask: Task<Void, Never>?
 	@State private var driveURL: URL?
 	@State private var lastFault: BootloaderFault?
+	/// The source of the manifest the drive was checked against, reported with the result.
+	@State private var manifestSource: MaintenanceUf2ManifestStore.Source = .none
 	/// The Board-ID the drive reported, for the erase report.
 	@State private var boardID: String?
 
@@ -208,19 +210,21 @@ struct FactoryEraseView: View {
 			// A bootloader that erases itself takes one file for every board and needs
 			// no SoftDevice match. Anything else — line absent, or a family we do not
 			// ship — falls through to the SoftDevice-specific path unchanged.
+			let (eraseSet, source) = MaintenanceUf2ManifestStore.shared.eraseSetWithSource
+			manifestSource = source
 			let volumeFamily = NRF52FactoryErase.parseFactoryEraseFamily(fromInfoText: infoText)
-			if let entry = NRF52FactoryErase.bootloaderEraseEntry(forVolumeFamily: volumeFamily) {
+			if let entry = NRF52FactoryErase.bootloaderEraseEntry(forVolumeFamily: volumeFamily, in: eraseSet) {
 				phase = .resolved(method: .bootloader, entry: entry)
 				return
 			}
 			guard let variant = NRF52FactoryErase.parseSoftDevice(fromInfoText: infoText) else {
 				phase = .failed(String(localized: "The drive does not report a SoftDevice this erase supports (S140 6.1.1 or 7.3.0), so the right image cannot be chosen safely. Nothing was written."))
-				FirmwareFlashAttempt.refused(radio: radio, method: .factoryErase, reason: .unsupportedSoftDevice, details: refusalDetails())
+				FirmwareFlashAttempt.refused(radio: radio, method: .factoryErase, reason: .unsupportedSoftDevice, manifestSource: source, details: refusalDetails())
 				return
 			}
-			guard let entry = NRF52FactoryErase.eraseEntry(for: variant) else {
+			guard let entry = NRF52FactoryErase.eraseEntry(for: variant, in: eraseSet) else {
 				phase = .failed(String(localized: "No erase image is available for SoftDevice S140 \(variant.rawValue) right now. Nothing was written — try again later."))
-				FirmwareFlashAttempt.refused(radio: radio, method: .factoryErase, reason: .noEraseImage, details: refusalDetails(softDevice: variant.rawValue))
+				FirmwareFlashAttempt.refused(radio: radio, method: .factoryErase, reason: .noEraseImage, manifestSource: source, details: refusalDetails(softDevice: variant.rawValue))
 				return
 			}
 			phase = .resolved(method: .softDevice(variant), entry: entry)
@@ -263,7 +267,7 @@ struct FactoryEraseView: View {
 		guard case .resolved(let method, let entry) = phase, let driveURL else { return }
 		let image = entry.image
 		phase = .installing
-		var details = ["uf2_file": image.fileName, "manifest_source": MaintenanceUf2ManifestStore.shared.source.rawValue]
+		var details = ["uf2_file": image.fileName, "manifest_source": manifestSource.rawValue]
 		if let boardID {
 			details["board_id"] = boardID
 		}

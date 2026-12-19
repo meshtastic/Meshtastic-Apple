@@ -44,6 +44,8 @@ struct BootloaderUpgradeView: View {
 	/// when granted and stopped when this view goes away or a new pick begins.
 	@State private var driveURL: URL?
 	@State private var lastFault: BootloaderFault?
+	/// The source of the manifest the drive was checked against, reported with the result.
+	@State private var manifestSource: MaintenanceUf2ManifestStore.Source = .none
 
 	var body: some View {
 		FirmwareUpdateScreen(
@@ -197,9 +199,11 @@ struct BootloaderUpgradeView: View {
 				FirmwareFlashAttempt.refused(radio: radio, method: .bootloader, reason: .noBoardID)
 				return
 			}
-			guard let image = OTAFIXBootloader.image(forBoardID: boardID, platformioTarget: platformioTarget) else {
+			let (found, source) = OTAFIXBootloader.imageWithSource(forBoardID: boardID, platformioTarget: platformioTarget)
+			manifestSource = source
+			guard let image = found else {
 				phase = .failed(String(localized: "No Meshtastic nRF52 Bootloader is available for board \"\(boardID)\". Nothing was written."))
-				FirmwareFlashAttempt.refused(radio: radio, method: .bootloader, reason: .noBootloaderForBoard, details: ["board_id": boardID])
+				FirmwareFlashAttempt.refused(radio: radio, method: .bootloader, reason: .noBootloaderForBoard, manifestSource: source, details: ["board_id": boardID])
 				return
 			}
 			phase = .resolved(boardID: boardID, image: image)
@@ -238,7 +242,7 @@ struct BootloaderUpgradeView: View {
 			"board_id": boardID,
 			"uf2_file": image.fileName,
 			"bootloader_version": OTAFIXBootloader.releaseTag,
-			"manifest_source": MaintenanceUf2ManifestStore.shared.source.rawValue
+			"manifest_source": manifestSource.rawValue
 		]
 		if let lastFault {
 			details["bootloader_fault"] = lastFault.summary

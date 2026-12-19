@@ -399,6 +399,13 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 		return _eraseSet
 	}
 
+	/// The erase rows with the source of the manifest they came from, read together so a
+	/// refresh in between can't pair one manifest's rows with another's source.
+	var eraseSetWithSource: (eraseSet: MaintenanceUf2EraseSet, source: Source) {
+		lock.lock(); defer { lock.unlock() }
+		return (_eraseSet, _source)
+	}
+
 	/// The Bluetooth bootloader package for a platformio target, matched case-insensitively.
 	func bleBootloaderPackage(forTarget platformioTarget: String) -> BLEBootloaderPackage? {
 		let target = platformioTarget.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -410,12 +417,18 @@ final class MaintenanceUf2ManifestStore: @unchecked Sendable {
 
 	/// The row's override for `platformioTarget` when it has one, else the row's own image.
 	func image(forBoardID boardID: String, platformioTarget: String? = nil) -> MaintenanceUF2? {
+		imageWithSource(forBoardID: boardID, platformioTarget: platformioTarget).image
+	}
+
+	/// The image, or nil when the board has none, with the source of the manifest that
+	/// answered. Read together so a refresh in between can't mislabel the answer.
+	func imageWithSource(forBoardID boardID: String, platformioTarget: String? = nil) -> (image: MaintenanceUF2?, source: Source) {
 		lock.lock(); defer { lock.unlock() }
 		if let target = platformioTarget?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(), !target.isEmpty,
 		   let override = _overrideImagesByBoardID[boardID]?[target] {
-			return override
+			return (override, _source)
 		}
-		return _imagesByBoardID[boardID]
+		return (_imagesByBoardID[boardID], _source)
 	}
 
 	#if DEBUG
@@ -474,8 +487,11 @@ enum NRF52FactoryErase {
 	/// The erase row for a SoftDevice the drive reported, or nil when the manifest carries
 	/// none. Nil refuses the erase: without the row there is no digest to verify against and
 	/// no start address to cross-check, and guessing erases part of the SoftDevice.
-	static func eraseEntry(for variant: SoftDeviceVariant) -> EraseEntry? {
-		MaintenanceUf2ManifestStore.shared.eraseSet.nrf52BySoftDevice[variant.rawValue]
+	static func eraseEntry(
+		for variant: SoftDeviceVariant,
+		in eraseSet: MaintenanceUf2EraseSet = MaintenanceUf2ManifestStore.shared.eraseSet
+	) -> EraseEntry? {
+		eraseSet.nrf52BySoftDevice[variant.rawValue]
 	}
 
 	/// The board-agnostic bootloader-driven erase row, when the drive advertises the family
@@ -485,8 +501,11 @@ enum NRF52FactoryErase {
 	/// ignores the file (every bootloader before OTAFIX PR #41), and a row with no expected
 	/// family cannot be verified against the bytes — so neither resolves here, and the caller
 	/// falls through to the SoftDevice-specific path unchanged.
-	static func bootloaderEraseEntry(forVolumeFamily volumeFamily: UInt32?) -> EraseEntry? {
-		guard let volumeFamily, let entry = MaintenanceUf2ManifestStore.shared.eraseSet.nrf52Bootloader,
+	static func bootloaderEraseEntry(
+		forVolumeFamily volumeFamily: UInt32?,
+		in eraseSet: MaintenanceUf2EraseSet = MaintenanceUf2ManifestStore.shared.eraseSet
+	) -> EraseEntry? {
+		guard let volumeFamily, let entry = eraseSet.nrf52Bootloader,
 			  entry.expectedFamilyID == volumeFamily else {
 			return nil
 		}
@@ -633,7 +652,15 @@ enum OTAFIXBootloader {
 	/// `platformioTarget` is the connected node's build target. It only picks between images a
 	/// row already lists; a target alone never selects an image.
 	static func image(forBoardID boardID: String, platformioTarget: String? = nil) -> MaintenanceUF2? {
-		MaintenanceUf2ManifestStore.shared.image(
+		imageWithSource(forBoardID: boardID, platformioTarget: platformioTarget).image
+	}
+
+	/// The same lookup with the source of the manifest that answered, for the result's report.
+	static func imageWithSource(
+		forBoardID boardID: String,
+		platformioTarget: String? = nil
+	) -> (image: MaintenanceUF2?, source: MaintenanceUf2ManifestStore.Source) {
+		MaintenanceUf2ManifestStore.shared.imageWithSource(
 			forBoardID: boardID.trimmingCharacters(in: .whitespaces),
 			platformioTarget: platformioTarget
 		)
