@@ -204,25 +204,25 @@ class AccessoryManager: ObservableObject, MqttClientProxyManagerDelegate {
 	///
 	/// - Parameter destroyStoreIfClearFails: for callers that must not carry on with a store
 	///   that is only partly cleared, because another radio's data is about to be saved into it.
-	/// - Returns: false when the clear did not complete and the store was not replaced.
+	/// - Returns: false when the store is not known to be empty: the clear did not complete,
+	///   and the store was not replaced or could not be.
 	@discardableResult
 	func clearDatabaseBehindResetGate(
 		includeRoutes: Bool,
 		preserveFavorites: Bool = false,
 		destroyStoreIfClearFails: Bool = false
 	) async -> Bool {
-		let raisedGate = await raiseDatabaseResetGate()
-		defer {
-			if raisedGate { lowerDatabaseResetGate() }
-		}
+		// Counted, so a reset that overlaps this one keeps the views off the store until both
+		// are done. With no app state there are no views to take down.
+		await appState?.raiseDatabaseResetGate()
+		defer { appState?.lowerDatabaseResetGate() }
 
 		await MeshPackets.shared.flushDebouncedSaves()
 		var cleared = await MeshPackets.shared.clearDatabase(includeRoutes: includeRoutes, preserveFavorites: preserveFavorites)
 		if !cleared && destroyStoreIfClearFails {
 			Logger.data.error("💾 [Database] clearDatabase failed, destroying the store instead")
-			PersistenceController.shared.destroyStoreAndRecreateContainer()
-			rebindToCurrentContainer()
-			cleared = true
+			cleared = PersistenceController.shared.destroyStoreAndRecreateContainer()
+			if cleared { rebindToCurrentContainer() }
 		} else {
 			// A new ingest context, so nothing it had registered before the clear is reused.
 			MeshPackets.recreateShared()
@@ -231,30 +231,6 @@ class AccessoryManager: ObservableObject, MqttClientProxyManagerDelegate {
 		// A new identity makes every view fetch again when the gate comes down.
 		appState?.databaseResetID = UUID()
 		return cleared
-	}
-
-	/// Takes every view off the store. Returns false when the gate was already up, in which
-	/// case whoever raised it lowers it.
-	///
-	/// The order is the one the radio switch settled on (`backupCurrentAndRestoreDatabase`):
-	/// let a dialog finish dismissing, swap the tree without animation, then let the unmount
-	/// commit before the store changes.
-	private func raiseDatabaseResetGate() async -> Bool {
-		guard let appState, !appState.isDatabaseResetting else { return false }
-		appState.sceneRouters.popAllStacks()
-		try? await Task.sleep(for: .milliseconds(350))
-		var transaction = Transaction()
-		transaction.disablesAnimations = true
-		withTransaction(transaction) { appState.isDatabaseResetting = true }
-		await Task.yield()
-		try? await Task.sleep(for: .milliseconds(300))
-		return true
-	}
-
-	private func lowerDatabaseResetGate() {
-		var transaction = Transaction()
-		transaction.disablesAnimations = true
-		withTransaction(transaction) { appState?.isDatabaseResetting = false }
 	}
 
 	// Published Stuff

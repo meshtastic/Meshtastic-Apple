@@ -195,13 +195,13 @@ extension AccessoryManager {
 		// connecting one. A backup restored for this radio always contains its own MyInfo row,
 		// so a legitimate switch+restore never trips this — including legacy backups that may
 		// carry extra foreign rows from the pre-fix bleed era.
-		guard await defensiveResetIfForeignDatabase(
+		if let failure = await defensiveResetIfForeignDatabase(
 			incomingNodeNum: Int64(myNodeInfo.myNodeNum),
 			incomingDeviceId: myNodeInfo.deviceID
-		) else {
-			// The other radio's data could not be backed up, so the store still holds it. Nothing
+		) {
+			// The store still holds the other radio's data, or is not known to be empty. Nothing
 			// from this radio may land in it: drop the connection and say why.
-			radioSwitchFailure = RadioSwitchBackupError().localizedDescription
+			radioSwitchFailure = failure.localizedDescription
 			Task { try? await self.disconnect() }
 			return
 		}
@@ -256,18 +256,18 @@ extension AccessoryManager {
 	/// so nothing is lost, clear the store behind the reset gate, and refresh the UI. See the
 	/// call site in `handleMyInfo` for when this can happen. No-ops for a fresh install (no
 	/// MyInfo rows) and for reconnects/restores (a MyInfo row for the incoming node exists).
-	/// Returns false when the store holds another radio's data that could not be backed up, so
-	/// nothing from this radio may be saved into it.
-	private func defensiveResetIfForeignDatabase(incomingNodeNum: Int64, incomingDeviceId: Data) async -> Bool {
+	/// Returns an error when nothing from this radio may be saved into the store: the other
+	/// radio's data could not be backed up, or the store could not be emptied.
+	private func defensiveResetIfForeignDatabase(incomingNodeNum: Int64, incomingDeviceId: Data) async -> (any LocalizedError)? {
 		// Fresh throwaway context: no stale registrations, and this runs before any ingest for
 		// the new radio, so what it sees is exactly what the previous session left behind.
 		let checkContext = ModelContext(context.container)
 		guard let myInfos = try? checkContext.fetch(FetchDescriptor<MyInfoEntity>()), !myInfos.isEmpty else {
-			return true // Fresh/empty store — nothing to protect.
+			return nil // Fresh/empty store — nothing to protect.
 		}
 		let nums = myInfos.map(\.myNodeNum)
 		guard !nums.contains(incomingNodeNum) else {
-			return true // The store already belongs to (or was restored for) this radio.
+			return nil // The store already belongs to (or was restored for) this radio.
 		}
 
 		// Same radio, new number. A firmware upgrade to 2.8 changes the node number a radio
@@ -281,12 +281,12 @@ extension AccessoryManager {
 		if !incomingDeviceId.isEmpty,
 		   let sameRadio = myInfos.first(where: { $0.deviceId == incomingDeviceId }) {
 			await renumberStore(from: sameRadio.myNodeNum, to: incomingNodeNum, deviceId: incomingDeviceId)
-			return true
+			return nil
 		}
 		if let connectedDeviceId = activeConnection?.device.id.uuidString,
 		   let sameRadio = myInfos.first(where: { $0.peripheralId == connectedDeviceId }) {
 			await renumberStore(from: sameRadio.myNodeNum, to: incomingNodeNum, deviceId: incomingDeviceId)
-			return true
+			return nil
 		}
 
 		Logger.data.warning("💾 [Database] Connected to node \(incomingNodeNum.toHex(), privacy: .public) but the store belongs to \(nums.map { $0.toHex() }.joined(separator: ", "), privacy: .public) — backing up and resetting to prevent cross-device node bleed")
@@ -307,14 +307,17 @@ extension AccessoryManager {
 			// store, and keep this radio out of it.
 			guard case .success = backup else {
 				Logger.data.error("💾 [Database] Could not back up node \(previousNum.toHex(), privacy: .public) — keeping the store and disconnecting")
-				return false
+				return RadioSwitchBackupError()
 			}
 		}
 
 		// A half-cleared store must not receive this radio's dump (that IS the bleed), so a
 		// failed clear ends in a guaranteed-empty store. The other radio's data was backed up above.
-		await clearDatabaseBehindResetGate(includeRoutes: false, destroyStoreIfClearFails: true)
-		return true
+		guard await clearDatabaseBehindResetGate(includeRoutes: false, destroyStoreIfClearFails: true) else {
+			Logger.data.error("💾 [Database] The store could not be emptied — disconnecting")
+			return RadioStoreResetError()
+		}
+		return nil
 	}
 
 	/// Rewrites the store from the node number this radio used to report to the one it reports

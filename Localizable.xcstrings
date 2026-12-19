@@ -384997,6 +384997,9 @@
         }
       }
     },
+    "The app's database could not be reset for this radio. Close the app, open it again, and reconnect." : {
+
+    },
     "This radio's channels aren't available, so a channel can't be offered. Connect to it directly to set one." : {
       "localizations" : {
         "da" : {

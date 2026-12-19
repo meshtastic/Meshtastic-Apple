@@ -37,7 +37,7 @@ enum StoreUpgrade {
 			  isNeeded(liveStoreURL: PersistenceController.storeURL) else { return }
 		let container = persistence.container
 		appState.isUpgradingStore = true
-		appState.isDatabaseResetting = true
+		appState.holdDatabaseResetGateBeforeFirstFrame()
 		task = Task {
 			Logger.data.info("💾 Store upgrade started")
 			if CoreDataMigrationService.legacyStoreExists() {
@@ -52,7 +52,7 @@ enum StoreUpgrade {
 			}
 			await LegacyStoreRecovery.recoverIfNeeded(into: container, liveStoreURL: PersistenceController.storeURL)
 			appState.databaseResetID = UUID()
-			appState.isDatabaseResetting = false
+			appState.lowerDatabaseResetGate()
 			appState.isUpgradingStore = false
 			Logger.data.info("💾 Store upgrade finished")
 		}

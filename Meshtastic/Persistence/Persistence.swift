@@ -101,7 +101,10 @@ class PersistenceController {
 	/// `.id(databaseResetID)` remount re-binds them to the new container. A foreground caller
 	/// that forgets the bump gets a silently frozen list, not a crash. Background-only callers
 	/// (the first-unlock store reopen) are exempt because their views mount after the swap.
-	func recreateContainer() {
+	///
+	/// - Returns: false when the store could not be opened; `container` is then left as it was.
+	@discardableResult
+	func recreateContainer() -> Bool {
 		let schema = Schema(versionedSchema: MeshtasticSchema.current)
 		let config = Self.storeConfiguration(storeName, schema: schema, inMemory: inMemory)
 		do {
@@ -117,8 +120,10 @@ class PersistenceController {
 			containerGeneration &+= 1
 			container = fresh
 			Logger.data.info("💾 SwiftData container recreated after data clear")
+			return true
 		} catch {
 			Logger.data.error("💾 Failed to recreate SwiftData container: \(error.localizedDescription, privacy: .public)")
+			return false
 		}
 	}
 
@@ -129,10 +134,13 @@ class PersistenceController {
 	/// session. POSIX unlink semantics make this safe with stragglers: any old context still
 	/// holding the previous container writes to the unlinked inode, never into the new store.
 	/// Not usable when data must be preserved (routes, favorites) — everything is erased.
-	func destroyStoreAndRecreateContainer() {
+	///
+	/// - Returns: false when the new store could not be opened. The app is then still on the
+	///   old container, so the caller must not save another radio's data.
+	@discardableResult
+	func destroyStoreAndRecreateContainer() -> Bool {
 		guard !inMemory else {
-			recreateContainer()
-			return
+			return recreateContainer()
 		}
 		let schema = Schema(versionedSchema: MeshtasticSchema.current)
 		let config = Self.storeConfiguration(storeName, schema: schema, inMemory: false)
@@ -140,8 +148,12 @@ class PersistenceController {
 		// (see restoreStoreFromBackup); unlinking it live invalidates its fds and the broken
 		// container traps on the next save notification in the process.
 		Self.parkStoreFiles(at: config.url)
-		recreateContainer()
+		guard recreateContainer() else {
+			Logger.data.error("💾 Store files parked but no new container could be opened (escalated database reset)")
+			return false
+		}
 		Logger.data.warning("💾 Store files destroyed and container recreated (escalated database reset)")
+		return true
 	}
 
 	/// File-swap restore: replace the on-disk store with a copy of a backup and reopen the

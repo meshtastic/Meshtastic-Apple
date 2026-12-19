@@ -72,6 +72,11 @@ class AppState: ObservableObject {
 	/// switching nodes"). The databaseResetID bump alone runs AFTER the swap, which is
 	/// too late for subscriptions that are live during it.
 	@Published var isDatabaseResetting = false
+	/// How many store operations are holding the reset gate up. The gate comes down when the
+	/// last one lets go, so one reset finishing cannot mount views under another still running.
+	private var databaseResetHolders = 0
+	/// The unmount in progress, or finished, for the current hold. Later holders wait on it.
+	private var databaseResetGateRaise: Task<Void, Never>?
 	/// True while StoreUpgrade brings older data into the store. Set together with
 	/// `isDatabaseResetting`, which keeps views off the store; this only changes what the
 	/// placeholder says.
@@ -87,6 +92,52 @@ class AppState: ObservableObject {
 		unreadChannelMessages + unreadDirectMessages
 	}
 	private var cancellables: Set<AnyCancellable> = []
+
+	/// Takes every view off the store and keeps them off until `lowerDatabaseResetGate()`.
+	/// Returns once the unmount has committed. Each call must be paired with one lower.
+	///
+	/// The hold is counted before the first suspension, so a second reset that starts while the
+	/// first is still unmounting joins it instead of raising the gate again.
+	///
+	/// The order was learned from crash reports on the radio switch: let a dialog finish
+	/// dismissing with the tree intact, swap the tree without animation (an animated List
+	/// removal asserts when its data changes mid-flight), then let the unmount commit before
+	/// the store changes.
+	@MainActor
+	func raiseDatabaseResetGate() async {
+		databaseResetHolders += 1
+		if databaseResetGateRaise == nil, !isDatabaseResetting {
+			databaseResetGateRaise = Task { @MainActor [weak self] in
+				self?.sceneRouters.popAllStacks()
+				try? await Task.sleep(for: .milliseconds(350))
+				var transaction = Transaction()
+				transaction.disablesAnimations = true
+				withTransaction(transaction) { self?.isDatabaseResetting = true }
+				await Task.yield()
+				try? await Task.sleep(for: .milliseconds(300))
+			}
+		}
+		await databaseResetGateRaise?.value
+	}
+
+	/// Holds the gate without waiting, for work that starts before the first frame, when
+	/// there is nothing mounted to take down.
+	@MainActor
+	func holdDatabaseResetGateBeforeFirstFrame() {
+		databaseResetHolders += 1
+		isDatabaseResetting = true
+	}
+
+	/// Lets go of one hold. Views mount again when the last holder lets go.
+	@MainActor
+	func lowerDatabaseResetGate() {
+		databaseResetHolders = max(0, databaseResetHolders - 1)
+		guard databaseResetHolders == 0 else { return }
+		databaseResetGateRaise = nil
+		var transaction = Transaction()
+		transaction.disablesAnimations = true
+		withTransaction(transaction) { isDatabaseResetting = false }
+	}
 
 	init() {
 		self.unreadChannelMessages = 0
