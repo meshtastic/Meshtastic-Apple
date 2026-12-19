@@ -30,6 +30,8 @@ struct MaintenanceUF2Tests {
 		"WisBlock-RAK3401-Board",
 		"WisBlock-RAK4631-Board",
 		"WisMesh-Tag",
+		// The Heltec Mesh Node T1's factory bootloader; the same image as "Heltec-T1".
+		"mesh-node-t1",
 		"muzi-Base-Board",
 		"nRF52840-MeshTracker-X1",
 		"nRF52840-MeshTracker-X1-v1",
@@ -65,6 +67,7 @@ struct MaintenanceUF2Tests {
 		"WisBlock-RAK3401-Board": "wiscore_rak3401",
 		"WisBlock-RAK4631-Board": "wiscore_rak4631_board",
 		"WisMesh-Tag": "wismesh_tag",
+		"mesh-node-t1": "heltec_t1",
 		"muzi-Base-Board": "muzi_base",
 		"nRF52840-MeshTracker-X1": "mesh_tracker_x1",
 		"nRF52840-MeshTracker-X1-v1": "mesh_tracker_x1",
