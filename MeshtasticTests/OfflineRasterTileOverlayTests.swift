@@ -246,6 +246,42 @@ struct OfflineRasterTileOverlayTests {
 		#expect(!rect.contains(MKMapPoint(CLLocationCoordinate2D(latitude: 38, longitude: 137.5))))
 	}
 
+	@Test("a basemap layer goes under the overlays that belong above it")
+	func insertionIndex() {
+		let raster = ClusterMapOverlayStyle.rasterBasemapOrder
+		let vector = ClusterMapOverlayStyle.vectorBasemapOrder
+		// Vector map pieces, then hillshade and a route: the raster map goes between.
+		#expect(ClusterMapOverlayStyle.insertionIndex(for: raster, among: [vector, vector, 0, 0]) == 2)
+		// A second raster map goes over the first.
+		#expect(ClusterMapOverlayStyle.insertionIndex(for: raster, among: [vector, raster, 0]) == 2)
+		#expect(ClusterMapOverlayStyle.insertionIndex(for: vector, among: [raster, 0]) == 0)
+		// Nothing above it, and ordinary overlays, go on top.
+		#expect(ClusterMapOverlayStyle.insertionIndex(for: raster, among: [vector]) == nil)
+		#expect(ClusterMapOverlayStyle.insertionIndex(for: raster, among: []) == nil)
+		#expect(ClusterMapOverlayStyle.insertionIndex(for: 0, among: [vector, 0]) == nil)
+	}
+
+	@Test("under-the-labels overlays come up over a raster map, basemap layers and the rest stay")
+	func raisedOverRaster() {
+		let line = MKPolyline()
+		let contour = ClusterMapOverlay(id: "contour", overlay: line, style: ClusterMapOverlayStyle(level: .aboveRoads)).raisedOverRaster()
+		#expect(contour.style.level == .aboveLabels)
+		#expect(contour.id != AnyHashable("contour"))
+		#expect(contour.overlay === line)
+		#expect(contour.style.zOrder > ClusterMapOverlayStyle.rasterBasemapOrder)
+		#expect(contour.style.zOrder < 0)
+
+		var basemapStyle = ClusterMapOverlayStyle(level: .aboveRoads)
+		basemapStyle.zOrder = ClusterMapOverlayStyle.vectorBasemapOrder
+		let basemap = ClusterMapOverlay(id: "basemap", overlay: line, style: basemapStyle).raisedOverRaster()
+		#expect(basemap.style.level == .aboveRoads)
+		#expect(basemap.id == AnyHashable("basemap"))
+
+		let route = ClusterMapOverlay(id: "route", overlay: line, style: ClusterMapOverlayStyle()).raisedOverRaster()
+		#expect(route.id == AnyHashable("route"))
+		#expect(route.style.zOrder == 0)
+	}
+
 	@Test("the empty tile is a valid image")
 	func emptyTileDecodes() throws {
 		#expect(try Self.size(of: OfflineRasterTileOverlay.emptyTile) == CGSize(width: 1, height: 1))

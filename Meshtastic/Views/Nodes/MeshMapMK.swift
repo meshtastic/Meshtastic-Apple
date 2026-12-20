@@ -339,7 +339,8 @@ struct MeshMapMK: View {
 	/// terrain layer is on — hillshade and contours draw over Apple maps even with
 	/// the offline tiles toggle off, and the box must match what actually renders.
 	private var offlineCoverageAreas: [GeoBounds] {
-		var boxed = offlineVectors.isAvailable || !offlineRasterOverlays.isEmpty ? offlineRegions : []
+		// Only regions with a map file; a terrain-only one is boxed below, when its layer is on.
+		var boxed = offlineVectors.isAvailable || !offlineRasterOverlays.isEmpty ? offlineRegions.filter { $0.hasBasemap } : []
 		if showHillshade || showContours {
 			for region in offlineMapManager.regions
 			where region.terrain != nil && !boxed.contains(where: { $0.id == region.id }) {
@@ -1358,6 +1359,11 @@ struct MeshMapMK: View {
 									result += geofenceOverlays
 									result += terrainOverlays
 									result += weatherRadarOverlays
+									// On the hybrid map an imported raster map sits over the labels, so the contours,
+									// links and images drawn under them come up to stay on top of it.
+									if selectedMapLayer == .hybrid, !offlineRasterOverlays.isEmpty {
+										result = result.map { $0.raisedOverRaster() }
+									}
 									return result
 								}
 

@@ -306,10 +306,10 @@
             "coverage",
             "area",
             "open",
-            "signal",
-            "radio"
+            "zoom",
+            "signal"
         ],
-        "charCount": 25137
+        "charCount": 25179
     },
     {
         "id": "messages",

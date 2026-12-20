@@ -68,9 +68,31 @@ struct ClusterMapOverlayStyle {
 	var zOrder: Int = 0
 
 	/// The offline vector map: the bottom layer.
-	static let vectorBasemapOrder = -2
+	static let vectorBasemapOrder = -3
 	/// An imported raster map: over the vector map, under everything else.
-	static let rasterBasemapOrder = -1
+	static let rasterBasemapOrder = -2
+	/// An under-the-labels overlay moved up to the raster map's level: over the map, under the rest.
+	static let raisedOverRasterOrder = -1
+
+	/// Where to put an overlay among those already at its level, given their orders from the
+	/// bottom up: the position of the first one that belongs above it. Nil means on top.
+	static func insertionIndex(for zOrder: Int, among siblingOrders: [Int]) -> Int? {
+		guard zOrder < 0 else { return nil }
+		return siblingOrders.firstIndex { $0 > zOrder }
+	}
+}
+
+extension ClusterMapOverlay {
+	/// The same overlay drawn over the labels, just above an imported raster map. On the hybrid
+	/// map the raster map sits over the labels, where it would cover anything left under them.
+	/// The id changes with the level so the map view adds it again at the new one.
+	func raisedOverRaster() -> ClusterMapOverlay {
+		guard style.level == .aboveRoads, style.zOrder >= 0 else { return self }
+		var raised = style
+		raised.level = .aboveLabels
+		raised.zOrder = ClusterMapOverlayStyle.raisedOverRasterOrder
+		return ClusterMapOverlay(id: "\(id)-over-raster", overlay: overlay, style: raised, owners: owners)
+	}
 }
 
 /// An `MKPolylineRenderer` that also draws small chevrons along the line pointing in the direction of
@@ -743,13 +765,22 @@ struct ClusterMapView<Item: Identifiable, Pin: View, Cluster: View>: UIViewRepre
 		/// + DIFFERENT object (geometry/style changed) = remove old + add new. Never touches the
 		/// retained offline `tileOverlay` (that's owned by `installTileOverlay`).
 		func syncOverlays(_ overlays: [ClusterMapOverlay], on mapView: MKMapView) {
-			var seen = Set<AnyHashable>()
-			seen.reserveCapacity(overlays.count)
+			let seen = Set(overlays.map { $0.id })
 			var toAdd: [ClusterMapOverlay] = []
 			var toRemove: [MKOverlay] = []
 
+			// Removals first: any tracked id not present this pass (only OUR overlays — never the
+			// tileOverlay). An overlay can come back under a new id, and clearing the old id's
+			// style after the new one was stored would leave it unstyled.
+			for id in overlaysByID.keys where !seen.contains(id) {
+				if let gone = overlaysByID.removeValue(forKey: id) {
+					styleByOverlay[ObjectIdentifier(gone.overlay)] = nil
+					ownersByOverlay[ObjectIdentifier(gone.overlay)] = nil
+					toRemove.append(gone.overlay)
+				}
+			}
+
 			for entry in overlays {
-				seen.insert(entry.id)
 				if let existing = overlaysByID[entry.id] {
 					if existing.overlay === entry.overlay { continue } // unchanged
 					toRemove.append(existing.overlay)
@@ -762,15 +793,6 @@ struct ClusterMapView<Item: Identifiable, Pin: View, Cluster: View>: UIViewRepre
 				toAdd.append(entry)
 			}
 
-			// Removals: any tracked id not present this pass (only OUR overlays — never the tileOverlay).
-			for id in overlaysByID.keys where !seen.contains(id) {
-				if let gone = overlaysByID.removeValue(forKey: id) {
-					styleByOverlay[ObjectIdentifier(gone.overlay)] = nil
-					ownersByOverlay[ObjectIdentifier(gone.overlay)] = nil
-					toRemove.append(gone.overlay)
-				}
-			}
-
 			if !toRemove.isEmpty { mapView.removeOverlays(toRemove) }
 			for entry in toAdd { add(entry, to: mapView) }
 		}
@@ -780,11 +802,11 @@ struct ClusterMapView<Item: Identifiable, Pin: View, Cluster: View>: UIViewRepre
 		/// would put a map imported later over the hillshade.
 		private func add(_ entry: ClusterMapOverlay, to mapView: MKMapView) {
 			let level = entry.style.level
-			if entry.style.zOrder < 0,
-			   let above = mapView.overlays(in: level).first(where: {
-				   (styleByOverlay[ObjectIdentifier($0)]?.zOrder ?? 0) > entry.style.zOrder
-			   }) {
-				mapView.insertOverlay(entry.overlay, below: above)
+			// By position in the level: inserting below a sibling puts the overlay over the labels
+			// whatever level the sibling is at.
+			let siblingOrders = mapView.overlays(in: level).map { styleByOverlay[ObjectIdentifier($0)]?.zOrder ?? 0 }
+			if let index = ClusterMapOverlayStyle.insertionIndex(for: entry.style.zOrder, among: siblingOrders) {
+				mapView.insertOverlay(entry.overlay, at: index, level: level)
 			} else {
 				mapView.addOverlay(entry.overlay, level: level)
 			}
