@@ -63,6 +63,14 @@ struct ClusterMapOverlayStyle {
 	/// The stroke width in points at each map zoom level, in place of `lineWidth`, set again when the
 	/// zoom changes. A zoom where it is 0 hides the overlay.
 	var widthAtZoom: (@Sendable (Double) -> CGFloat)?
+	/// Where the overlay sits among the others at its level: lower is further down. Basemap
+	/// layers use the negative values below so they stay under everything added before them.
+	var zOrder: Int = 0
+
+	/// The offline vector map: the bottom layer.
+	static let vectorBasemapOrder = -2
+	/// An imported raster map: over the vector map, under everything else.
+	static let rasterBasemapOrder = -1
 }
 
 /// An `MKPolylineRenderer` that also draws small chevrons along the line pointing in the direction of
@@ -340,8 +348,6 @@ struct ClusterMapView<Item: Identifiable, Pin: View, Cluster: View>: UIViewRepre
 		// Apple basemap type + controls.
 		context.coordinator.applyConfiguration(configuration, to: mapView)
 		context.coordinator.installControls(on: mapView, bottomInset: configuration.controlsBottomInset)
-
-		// Offline raster basemap (optional). Mirrors PMTilesMapView.makeUIView exactly.
 
 		// Vector overlays (circles / hull / routes / GeoJSON), diffed by id.
 		context.coordinator.syncOverlays(overlays, on: mapView)
@@ -766,7 +772,22 @@ struct ClusterMapView<Item: Identifiable, Pin: View, Cluster: View>: UIViewRepre
 			}
 
 			if !toRemove.isEmpty { mapView.removeOverlays(toRemove) }
-			for entry in toAdd { mapView.addOverlay(entry.overlay, level: entry.style.level) }
+			for entry in toAdd { add(entry, to: mapView) }
+		}
+
+		/// Adds an overlay at its level. A basemap layer goes under the overlays already there
+		/// that belong above it; MapKit otherwise stacks in the order things were added, which
+		/// would put a map imported later over the hillshade.
+		private func add(_ entry: ClusterMapOverlay, to mapView: MKMapView) {
+			let level = entry.style.level
+			if entry.style.zOrder < 0,
+			   let above = mapView.overlays(in: level).first(where: {
+				   (styleByOverlay[ObjectIdentifier($0)]?.zOrder ?? 0) > entry.style.zOrder
+			   }) {
+				mapView.insertOverlay(entry.overlay, below: above)
+			} else {
+				mapView.addOverlay(entry.overlay, level: level)
+			}
 		}
 
 		// MARK: Decoration diffing (standalone non-clustering markers)
@@ -1006,7 +1027,7 @@ struct ClusterMapView<Item: Identifiable, Pin: View, Cluster: View>: UIViewRepre
 				renderer.lineJoin = .round
 				return renderer
 			}
-			// Raster tile overlays (hillshade, weather radar) — MapKit's tile renderer.
+			// Raster tile overlays (imported maps, hillshade, weather radar) — MapKit's tile renderer.
 			if let tileOverlay = overlay as? MKTileOverlay {
 				let renderer = MKTileOverlayRenderer(tileOverlay: tileOverlay)
 				if tileOverlay is WeatherRadarTileOverlay { renderer.alpha = WeatherRadar.opacity }
