@@ -8,6 +8,7 @@
 import Foundation
 import MeshtasticProtobufs
 import OSLog
+import SwiftData
 
 /// Turns the connected radio's screen stream on and off and presses its buttons (design#142).
 /// These admin messages only work over the local connection and need no session passkey; frames come back as
@@ -22,6 +23,7 @@ extension AccessoryManager {
 			displayMirror.begin()
 		}
 		syncDisplayMirror()
+		resolveDisplayMirrorColors()
 	}
 
 	/// Drops `owner`'s interest, and stops the stream once nobody else wants it.
@@ -31,6 +33,26 @@ extension AccessoryManager {
 			displayMirror.end()
 		}
 		syncDisplayMirror()
+	}
+
+	/// Gives the session the connected model's screen colors, for frames that carry none. This is the one
+	/// place they're resolved, so every view that mirrors the screen gets them. It reads only a bundled or
+	/// cached model: the colors alone aren't worth a download, and a model a view fetches is found the
+	/// next time one starts the mirror. `DisplayMirrorSession.reset()` drops them on disconnect.
+	private func resolveDisplayMirrorColors() {
+		guard displayMirror.screenColors == nil, displayMirror.screenColorsTask == nil,
+			let nodeNum = activeDeviceNum,
+			let hwModelId = getNodeInfo(id: nodeNum, context: context)?.user?.hwModelId else { return }
+		let hardware = (try? context.fetch(FetchDescriptor<DeviceHardwareEntity>())) ?? []
+		guard let name = DeviceModelCatalog.modelName(for: Int64(hwModelId), in: hardware) else { return }
+		displayMirror.screenColorsTask = Task { [weak self] in
+			let url = await DeviceModelSource.shared.existingURL(for: name)
+			let colors = await Task.detached(priority: .utility) { url.flatMap { DeviceModelScreenColors(inUSDZ: $0) } }.value
+			guard let self, !Task.isCancelled else { return }
+			displayMirror.screenColorsTask = nil
+			guard activeDeviceNum == nodeNum else { return }
+			displayMirror.setScreenColors(colors)
+		}
 	}
 
 	/// Tells the radio whether to stream, one message at a time. A view can start the stream while

@@ -290,4 +290,47 @@ struct DisplayFrameRendererTests {
 		#expect(color(pixels, width: 2, x: 0, y: 0) == .white)
 		#expect(color(pixels, width: 2, x: 0, y: 1) == .black)
 	}
+
+	@Test("A plain one-bit frame is drawn in the model's colors")
+	func screenColorsApplyWithoutPalette() {
+		let colors = DeviceModelScreenColors(on: .init(red: 0, green: 0, blue: 0), off: .init(red: 0xCB, green: 0xCC, blue: 0xCB))
+		let pixels = DisplayFrameRenderer.rgbaPixels(for: monoFrame(byte: 0b0000_0001, palette: 0), palette: nil, screenColors: colors)
+		#expect(color(pixels, width: 2, x: 0, y: 0) == colors.on)
+		#expect(color(pixels, width: 2, x: 0, y: 1) == colors.off)
+		#expect(color(pixels, width: 2, x: 1, y: 0) == colors.off)
+	}
+
+	@Test("A palette the frame names wins over the model's colors")
+	func paletteBeatsScreenColors() {
+		let colors = DeviceModelScreenColors(on: .init(red: 1, green: 2, blue: 3), off: .init(red: 4, green: 5, blue: 6))
+		let palette = DisplayMirrorPalette(signature: 9, defaultOnColor: 0xF800, defaultOffColor: 0x001F, regions: [])
+		let pixels = DisplayFrameRenderer.rgbaPixels(for: monoFrame(byte: 0x01, palette: 9), palette: palette, screenColors: colors)
+		#expect(color(pixels, width: 2, x: 0, y: 0) == .init(red: 255, green: 0, blue: 0))
+		#expect(color(pixels, width: 2, x: 0, y: 1) == .init(red: 0, green: 0, blue: 255))
+	}
+
+	@Test("A palette for another frame leaves the model's colors in use")
+	func mismatchedPaletteFallsBackToScreenColors() {
+		let colors = DeviceModelScreenColors(on: .init(red: 1, green: 2, blue: 3), off: .init(red: 4, green: 5, blue: 6))
+		let palette = DisplayMirrorPalette(signature: 9, defaultOnColor: 0xF800, defaultOffColor: 0x001F, regions: [])
+		let pixels = DisplayFrameRenderer.rgbaPixels(for: monoFrame(byte: 0x01, palette: 8), palette: palette, screenColors: colors)
+		#expect(color(pixels, width: 2, x: 0, y: 0) == colors.on)
+		#expect(color(pixels, width: 2, x: 0, y: 1) == colors.off)
+	}
+}
+
+@Suite("Screen mirror session colors")
+@MainActor
+struct DisplayMirrorSessionColorsTests {
+
+	@Test("The model's colors survive a new stream and are dropped when the connection closes")
+	func colorsFollowTheConnection() {
+		let session = DisplayMirrorSession()
+		let colors = DeviceModelScreenColors(on: .black, off: .white)
+		session.setScreenColors(colors)
+		session.begin()
+		#expect(session.screenColors == colors)
+		session.reset()
+		#expect(session.screenColors == nil)
+	}
 }
