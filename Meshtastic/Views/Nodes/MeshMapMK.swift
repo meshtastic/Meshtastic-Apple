@@ -90,6 +90,8 @@ struct MeshMapMK: View {
 	@ObservedObject private var offlineMapManager = OfflineMapManager.shared
 	@ObservedObject private var offlineMapConnectivity = OfflineMapConnectivityMonitor.shared
 	@State private var offlineVectorOverlays: [ClusterMapOverlay] = []
+	/// Imported raster maps (PNG, JPEG or WebP tiles), one tile overlay per file.
+	@State private var offlineRasterOverlays: [ClusterMapOverlay] = []
 	/// Route polylines + start/finish markers, rebuilt only when the route set changes.
 	@State private var routeOverlays: [ClusterMapOverlay] = []
 	@State private var routeDecorations: [ClusterMapDecoration] = []
@@ -129,6 +131,7 @@ struct MeshMapMK: View {
 	@State private var geofenceOverlays: [ClusterMapOverlay] = []
 	/// Last inputs each rebuild ran for; skip when unchanged so overlay objects stay stable (no flash).
 	@State private var lastOfflineOverlaysKey = ""
+	@State private var lastOfflineRasterKey = ""
 	@State private var lastRouteKey = "init"
 	@State private var lastWaypointKey = "init"
 	@State private var lastGeoJSONKey = "init"
@@ -336,7 +339,8 @@ struct MeshMapMK: View {
 	/// terrain layer is on — hillshade and contours draw over Apple maps even with
 	/// the offline tiles toggle off, and the box must match what actually renders.
 	private var offlineCoverageAreas: [GeoBounds] {
-		var boxed = offlineVectors.isAvailable ? offlineRegions : []
+		// Only regions with a map file; a terrain-only one is boxed below, when its layer is on.
+		var boxed = offlineVectors.isAvailable || !offlineRasterOverlays.isEmpty ? offlineRegions.filter { $0.hasBasemap } : []
 		if showHillshade || showContours {
 			for region in offlineMapManager.regions
 			where region.terrain != nil && !boxed.contains(where: { $0.id == region.id }) {
@@ -723,6 +727,7 @@ struct MeshMapMK: View {
 			reloadOfflineSource()
 			refreshTerrainSources()
 			rebuildOfflineVectorOverlays()
+			rebuildOfflineRasterOverlays()
 
 			switch selectedMapLayer {
 			case .standard:
@@ -808,6 +813,7 @@ struct MeshMapMK: View {
 			}
 			.onChange(of: offlineMapManager.regions) {
 				reloadOfflineSource()
+				rebuildOfflineRasterOverlays()
 				refreshTerrainSources()
 			}
 			.onChange(of: hillshadeSkyOcclusion) {
@@ -1237,6 +1243,7 @@ struct MeshMapMK: View {
 									parts.append(colorScheme == .dark ? "d1" : "d0")
 									parts.append(String(enabledOverlayConfigs.hashValue))
 									parts.append(String(offlineVectors.revision))
+									parts.append(selectedMapLayer == .hybrid ? "y1" : "y0")
 									return parts.joined(separator: "|")
 								}
 
@@ -1268,6 +1275,7 @@ struct MeshMapMK: View {
 								private func rebuildAllMapContent() {
 									reloadOfflineSource()
 									rebuildOfflineVectorOverlays()
+									rebuildOfflineRasterOverlays()
 									rebuildRouteContent()
 									rebuildWaypointItems()
 									rebuildGeoJSONOverlays()
@@ -1340,6 +1348,7 @@ struct MeshMapMK: View {
 									// Hide the offline vector basemap while a trace route is shown (jump + flyover) so
 									// MapKit doesn't re-rasterize all that geometry at the new region; restored on clear.
 									var result = selectedTraceRoute != nil ? [] : offlineVectorOverlays
+									result += offlineRasterOverlays
 									result += routeOverlays
 									result += tracerouteOverlays
 									// Links are hidden while a trace route is shown so the two sets of
@@ -1350,6 +1359,11 @@ struct MeshMapMK: View {
 									result += geofenceOverlays
 									result += terrainOverlays
 									result += weatherRadarOverlays
+									// On the hybrid map an imported raster map sits over the labels, so the contours,
+									// links and images drawn under them come up to stay on top of it.
+									if selectedMapLayer == .hybrid, !offlineRasterOverlays.isEmpty {
+										result = result.map { $0.raisedOverRaster() }
+									}
 									return result
 								}
 
@@ -2029,7 +2043,37 @@ struct MeshMapMK: View {
 			}
 		}
 
-		offlineVectorOverlays = result
+		offlineVectorOverlays = result.map { entry in
+			var style = entry.style
+			style.zOrder = ClusterMapOverlayStyle.vectorBasemapOrder
+			return ClusterMapOverlay(id: entry.id, overlay: entry.overlay, style: style, owners: entry.owners)
+		}
+	}
+
+	/// Build a tile overlay for each imported raster map. The vector provider skips these files,
+	/// so without this they import and never draw. Rebuilt only when the set of maps, the
+	/// toggle or the level changes, so the overlay objects stay stable between renders.
+	private func rebuildOfflineRasterOverlays() {
+		// On the hybrid map MapKit doesn't draw an above-roads tile overlay past zoom 12
+		// (see the weather radar), so there the map goes over the labels.
+		let level: MKOverlayLevel = selectedMapLayer == .hybrid ? .aboveLabels : .aboveRoads
+		let files = offlineRegions.compactMap { region -> OfflineMapRegionFile? in
+			guard let url = offlineMapManager.fileURL(for: region) else { return nil }
+			return OfflineMapRegionFile(region: region, url: url)
+		}
+		let key = files.map { "\($0.region.id.uuidString)@\($0.url.path)" }.joined(separator: ",") + "|\(level.rawValue)"
+		guard key != lastOfflineRasterKey else { return }
+		lastOfflineRasterKey = key
+
+		var result: [ClusterMapOverlay] = []
+		for file in files {
+			guard let source = OfflineTileSourceFactory.source(for: file.url), !source.isVectorTiles else { continue }
+			let overlay = OfflineRasterTileOverlay(source: source, bounds: source.geographicBounds ?? file.region.bounds)
+			var style = ClusterMapOverlayStyle(level: level)
+			style.zOrder = ClusterMapOverlayStyle.rasterBasemapOrder
+			result.append(ClusterMapOverlay(id: "offline-raster-\(file.region.id.uuidString)-\(level.rawValue)", overlay: overlay, style: style))
+		}
+		offlineRasterOverlays = result
 	}
 
 	/// Rebuild the vector overlays (accuracy circles + convex hull) from the current snapshots.
