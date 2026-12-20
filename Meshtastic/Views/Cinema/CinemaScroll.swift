@@ -13,7 +13,7 @@ import SwiftUI
 /// way, and the space it leaves is clear, so the view behind it shows.
 struct CinemaScroll<Board: View>: View {
 	/// How thick a roller is, and how far its knobbed ends reach past each side of the parchment,
-	/// as fractions of the parchment's width. scripts/cinema/castle_tower.py sizes the frame's
+	/// as fractions of the parchment's width. environments/castle_tower.py in meshtastic/3d-assets sizes the frame's
 	/// anchors with the same fractions.
 	static var rollerFraction: CGFloat { 0.045 }
 	static var overhangFraction: CGFloat { 0.055 }

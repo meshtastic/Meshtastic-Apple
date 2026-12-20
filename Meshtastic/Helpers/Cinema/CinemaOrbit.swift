@@ -37,7 +37,7 @@ struct CinemaGlobeMesh {
 
 /// Where Earth and the sun are outside the space station's cupola, and how fast the ground goes by,
 /// for the globe the cinema turns behind the cupola's windows. The same places as the render's
-/// `scripts/cinema/orbit.py`, so the globe lines up with the painted cupola and its light, in the
+/// `environments/orbit.py` in meshtastic/3d-assets, so the globe lines up with the painted cupola and its light, in the
 /// cinema stage's axes: the image's center at -z, right +x, up +y, from the seat.
 enum CinemaOrbit {
 	/// The station's height and Earth's radius, in kilometers.

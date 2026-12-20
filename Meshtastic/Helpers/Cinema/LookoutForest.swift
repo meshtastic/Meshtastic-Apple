@@ -9,7 +9,7 @@ import Foundation
 import simd
 
 /// The forest on the ground seen from the fire lookout, like the painted sunset's
-/// (scripts/cinema/forest_view.py): true-size conifers packed so they overlap into a carpet of
+/// (environments/forest_view.py in meshtastic/3d-assets): true-size conifers packed so they overlap into a carpet of
 /// treetops that shrinks and hazes with distance. Within `rowsFrom` each tree is the painting's
 /// stacked cones. Farther out, where one tree is only a few pixels, the forest is drawn as rows:
 /// strips standing on the ground and facing the cab, each painted with a row of the painting's
@@ -24,7 +24,7 @@ enum LookoutForest {
 	static let fadeFrom = 10_000.0
 	static let reach = 15_000.0
 	/// Nothing lower than this below the horizon shows over the sill: it is 0.94 m high and 2.2 m
-	/// out from a 1.15 m seated eye (KNEE, SILL and EYE_HEIGHT in scripts/cinema/fire_lookout.py).
+	/// out from a 1.15 m seated eye (KNEE, SILL and EYE_HEIGHT in 3d-assets' environments/fire_lookout.py).
 	static let sillDepression = 5.5
 	/// Earth's radius with refraction, as `LookoutTerrain` uses: far ground sits below a flat horizon.
 	static let earthRadius = 7_450_000.0

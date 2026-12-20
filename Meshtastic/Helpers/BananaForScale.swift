@@ -9,7 +9,7 @@ import RealityKit
 
 /// A banana at its real size, about 18.5 cm tip to stem, beside a device model for scale: standing
 /// on the Vision Pro cinema's stand, or on the table in the iPhone and iPad AR view. The model
-/// is built from a public domain drawing by `scripts/cinema/banana_for_scale.py`, standing on its
+/// is built from a public domain drawing by `models/banana_for_scale.py` in meshtastic/3d-assets, standing on its
 /// tip with the drawing's front facing +z.
 @available(iOS 18.0, macCatalyst 18.0, visionOS 2.0, *)
 enum BananaForScale {
