@@ -6,7 +6,7 @@
 //  Copyright(c) Garth Vander Houwen 10/23/26.
 //
 //  The 360° environment images and the props for the visionOS cinema. A separate package so they
-//  only ship in the visionOS app. scripts/cinema builds them.
+//  only ship in the visionOS app. environments/ in meshtastic/3d-assets builds them.
 
 import PackageDescription
 

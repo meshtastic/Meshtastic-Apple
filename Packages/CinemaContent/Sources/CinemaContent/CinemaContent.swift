@@ -12,7 +12,7 @@ public func cinemaEnvironmentImageURL(named name: String) -> URL? {
 }
 
 /// Where the boards in a cinema environment's image sit, written by the render script next to
-/// the image. See `scripts/cinema/README.md`.
+/// the image. See `environments/README.md` in meshtastic/3d-assets.
 public func cinemaEnvironmentAnchorsURL(named name: String) -> URL? {
 	Bundle.module.url(forResource: "\(name)_anchors", withExtension: "json", subdirectory: "Environments")
 }
