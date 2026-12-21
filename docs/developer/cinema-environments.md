@@ -69,7 +69,7 @@ render_room(build, "sunset_forest_8k.hdr")
 
 Then:
 
-1. Add `environment <name>` at the end of `environments/build.sh` in 3d-assets. Use `build.sh --preview` for a quick 2048-wide render in `environments/out/`, and `build.sh --apple <path to this checkout>` for the full size. The full build writes `<name>.heic` and `<name>_anchors.json` into `environments/out/Environments` and copies them into `Packages/CinemaContent` here.
+1. Add `environment <name>` to `environments/build.sh` in 3d-assets, after the other `environment` lines and before the last block, which copies the finished set into the app. Use `build.sh --preview` for a quick 2048-wide render in `environments/out/`, and `build.sh --apple <path to this checkout>` for the full size. The full build writes `<name>.heic` and `<name>_anchors.json` into `environments/out/Environments` and copies them into `Packages/CinemaContent` here.
 2. Add a case to `CinemaEnvironment` in `Meshtastic/Helpers/Cinema/CinemaEnvironment.swift`. The compiler asks for a value in these:
    - `title`, localized, and `imageName`, set to `<name>`
    - `statusBoardTitle`, `statusBoardEmptyTitle` and `statusBoardPortrait`, for the status board

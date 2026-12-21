@@ -947,8 +947,8 @@
             "room",
             "screen",
             "build",
-            "hdri",
             "app",
+            "hdri",
             "from",
             "image",
             "view",
@@ -962,10 +962,10 @@
             "place",
             "out",
             "environments",
+            "environment",
             "each",
             "viewer",
             "one",
-            "environment",
             "board",
             "rendered",
             "lookout",
@@ -975,7 +975,7 @@
             "rooftop",
             "file"
         ],
-        "charCount": 11406
+        "charCount": 11500
     },
     {
         "id": "codebase",

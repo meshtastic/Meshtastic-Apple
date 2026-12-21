@@ -90,7 +90,7 @@ render_room(build, &quot;sunset_forest_8k.hdr&quot;)
 <p>Then:</p>
 <ol>
 <li>
-<p>Add <code>environment &lt;name&gt;</code> at the end of <code>environments/build.sh</code> in 3d-assets. Use <code>build.sh --preview</code> for a quick 2048-wide render in <code>environments/out/</code>, and <code>build.sh --apple &lt;path to this checkout&gt;</code> for the full size. The full build writes <code>&lt;name&gt;.heic</code> and <code>&lt;name&gt;_anchors.json</code> into <code>environments/out/Environments</code> and copies them into <code>Packages/CinemaContent</code> here.</p>
+<p>Add <code>environment &lt;name&gt;</code> to <code>environments/build.sh</code> in 3d-assets, after the other <code>environment</code> lines and before the last block, which copies the finished set into the app. Use <code>build.sh --preview</code> for a quick 2048-wide render in <code>environments/out/</code>, and <code>build.sh --apple &lt;path to this checkout&gt;</code> for the full size. The full build writes <code>&lt;name&gt;.heic</code> and <code>&lt;name&gt;_anchors.json</code> into <code>environments/out/Environments</code> and copies them into <code>Packages/CinemaContent</code> here.</p>
 </li>
 <li>
 <p>Add a case to <code>CinemaEnvironment</code> in <code>Meshtastic/Helpers/Cinema/CinemaEnvironment.swift</code>. The compiler asks for a value in these:</p>
