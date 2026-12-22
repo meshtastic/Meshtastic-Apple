@@ -465,6 +465,36 @@ struct TelemetryNodeNumTests {
 		}
 	}
 
+	@Test("A trim saved while another runs for the same node still happens")
+	func followUpTrimRuns() async throws {
+		try await withBackfill(complete: true) {
+			let container = try makeContainer()
+			let nodeNum: UInt32 = 0x7E1E_0071
+			let num = Int64(nodeNum)
+			let context = ModelContext(container)
+			_ = makeNode(num, in: context)
+			let old = Date(timeIntervalSince1970: 1_600_000_000)
+			for index in 0..<(MeshPackets.maxTelemetryPerType + 50) {
+				addRow(num, type: 0, time: old.addingTimeInterval(TimeInterval(index)), in: context)
+			}
+			try context.save()
+
+			// Two rounds of 128 inserts, each saved straight away, so the second trim is
+			// requested while the first may still be running.
+			let mesh = MeshPackets(modelContainer: container)
+			for _ in 0..<2 {
+				for _ in 0..<128 {
+					await mesh.telemetryPacket(packet: try makeDeviceMetricsPacket(from: nodeNum), connectedNode: Self.connectedNode)
+				}
+				await mesh.flushDebouncedSaves()
+			}
+			await mesh.waitForTelemetryTrims()
+
+			let check = ModelContext(container)
+			#expect(try count(TelemetryEntity.predicate(forNode: num, metricsType: 0), in: check) == MeshPackets.maxTelemetryPerType)
+		}
+	}
+
 	@Test("Trimming keeps the newest rows and leaves other nodes and types alone")
 	func trimLeavesOthersAlone() async throws {
 		try await withBackfill(complete: true) {

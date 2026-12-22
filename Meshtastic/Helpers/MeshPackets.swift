@@ -770,6 +770,8 @@ actor MeshPackets {
 	private var telemetryInsertsSincePrune: [TelemetryPruneKey: Int] = [:]
 	/// Trims waiting for the next save, so they see the rows that set them off.
 	private var pendingTelemetryTrims: Set<TelemetryPruneKey> = []
+	/// Saved trims waiting for a trim of the same node and type to finish.
+	private var readyTelemetryTrims: Set<TelemetryPruneKey> = []
 	/// Trims running now; a node and type is never trimmed twice at once.
 	private var runningTelemetryTrims: [TelemetryPruneKey: Task<Void, Never>] = [:]
 	private var messageInsertsSincePrune = 0
@@ -875,25 +877,35 @@ actor MeshPackets {
 	/// rows scans the whole telemetry table, and on a large store that blocked the main thread.
 	private func startTelemetryTrims() {
 		guard !pendingTelemetryTrims.isEmpty else { return }
-		let keys = pendingTelemetryTrims.subtracting(runningTelemetryTrims.keys)
-		pendingTelemetryTrims.subtract(keys)
-		let container = modelContainer
-		for key in keys {
-			runningTelemetryTrims[key] = Task.detached(priority: .utility) { [weak self] in
-				let trimmer = TelemetryTrimActor(modelContainer: container)
-				await trimmer.trim(nodeNum: key.nodeNum, metricsType: key.metricsType, keep: Self.maxTelemetryPerType)
-				await self?.telemetryTrimFinished(key)
-			}
+		readyTelemetryTrims.formUnion(pendingTelemetryTrims)
+		pendingTelemetryTrims = []
+		for key in readyTelemetryTrims where runningTelemetryTrims[key] == nil {
+			startTelemetryTrim(key)
 		}
 	}
 
+	private func startTelemetryTrim(_ key: TelemetryPruneKey) {
+		readyTelemetryTrims.remove(key)
+		let container = modelContainer
+		runningTelemetryTrims[key] = Task.detached(priority: .utility) { [weak self] in
+			let trimmer = TelemetryTrimActor(modelContainer: container)
+			await trimmer.trim(nodeNum: key.nodeNum, metricsType: key.metricsType, keep: Self.maxTelemetryPerType)
+			await self?.telemetryTrimFinished(key)
+		}
+	}
+
+	/// A trim that was saved while this one ran starts now, rather than waiting for another save.
 	private func telemetryTrimFinished(_ key: TelemetryPruneKey) {
 		runningTelemetryTrims[key] = nil
+		if readyTelemetryTrims.contains(key) {
+			startTelemetryTrim(key)
+		}
 	}
 
 	/// Waits for the trims running now. For tests.
 	func waitForTelemetryTrims() async {
-		for task in Array(runningTelemetryTrims.values) {
+		// A finishing trim can start a follow-up, so wait until none are left.
+		while let task = runningTelemetryTrims.values.first {
 			await task.value
 		}
 	}
