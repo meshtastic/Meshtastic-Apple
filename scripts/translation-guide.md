@@ -29,6 +29,7 @@ Bluetooth, IAQ, ATAK, WinTAK, mPWRD-OS, iOS, macOS, CarPlay, SiriKit.
 |---|---|
 | de | Informal, du-form |
 | pt-BR | Informal, você, matching the Brazilian Meshtastic community |
+| pt-PT | Formal European Portuguese, as in Apple's pt-PT UI ("Introduza", not "você"). Don't copy the pt-BR strings |
 | ko | Formal 합쇼체 |
 | es, fr, it, ja, tr, zh-Hans, zh-Hant, zh-Hant-TW | Professional, siz-form in Turkish |
 | pl | Informal, ty-form, matching the Meshtastic Android Polish translation |
@@ -68,6 +69,24 @@ Bluetooth, IAQ, ATAK, WinTAK, mPWRD-OS, iOS, macOS, CarPlay, SiriKit.
 | pl | Live Activity | Aktywność na żywo |
 | pl | Points of Interest | Ciekawe miejsca |
 | pl | firmware update | aktualizacja oprogramowania |
+| pt-PT | settings | Definições |
+| pt-PT | screen | ecrã (not tela) |
+| pt-PT | file | ficheiro (not arquivo) |
+| pt-PT | download | transferir (not baixar) |
+| pt-PT | user | utilizador (not usuário) |
+| pt-PT | node, nodes | nó, nós |
+| pt-PT | modem preset names, device roles | Kept in English |
+| pt-PT | preset | predefinição ("Predefinido" for default) |
+| pt-PT | role | função |
+| pt-PT | broadcast | difusão, difundir |
+| pt-PT | traceroute | rastreio de rota |
+| pt-PT | hop | salto |
+| pt-PT | duty cycle | ciclo de trabalho |
+| pt-PT | connect, connection | ligar, ligação |
+| pt-PT | passphrase | frase-passe |
+| pt-PT | host | anfitrião |
+| pt-PT | beacon, bootloader | Kept in English |
+| pt-PT | quoted UI names | «Guardar», not “Guardar” |
 | tr | notifications | Bildirimler (Apple platform term) |
 | tr | node, nodes | düğüm, düğümler |
 | tr | hop, hops | atlama, atlamalar |
