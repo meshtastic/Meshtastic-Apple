@@ -459,7 +459,61 @@ public nonisolated struct DeviceUIConfig: @unchecked Sendable {
     set {_uniqueStorage()._gpsFormat = newValue}
   }
 
+  ///
+  /// How the keyboard backlight behaves, on devices that have one.
+  public var keyboardBacklight: DeviceUIConfig.KeyboardBacklightMode {
+    get {_storage._keyboardBacklight}
+    set {_uniqueStorage()._keyboardBacklight = newValue}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public nonisolated enum KeyboardBacklightMode: SwiftProtobuf.Enum, Swift.CaseIterable {
+    public typealias RawValue = Int
+
+    ///
+    /// Off, until turned on from the keyboard or the menu.
+    case off // = 0
+
+    ///
+    /// On while the screen is on.
+    case on // = 1
+
+    ///
+    /// On at each key press, off again after a few seconds without one.
+    case whileTyping // = 2
+    case UNRECOGNIZED(Int)
+
+    public init() {
+      self = .off
+    }
+
+    public init?(rawValue: Int) {
+      switch rawValue {
+      case 0: self = .off
+      case 1: self = .on
+      case 2: self = .whileTyping
+      default: self = .UNRECOGNIZED(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .off: return 0
+      case .on: return 1
+      case .whileTyping: return 2
+      case .UNRECOGNIZED(let i): return i
+      }
+    }
+
+    // The compiler won't synthesize support with the UNRECOGNIZED case.
+    public static let allCases: [DeviceUIConfig.KeyboardBacklightMode] = [
+      .off,
+      .on,
+      .whileTyping,
+    ]
+
+  }
 
   ///
   /// How the GPS coordinates are displayed on the OLED screen.
@@ -690,7 +744,7 @@ nonisolated extension Language: SwiftProtobuf._ProtoNameProviding {
 
 nonisolated extension DeviceUIConfig: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".DeviceUIConfig"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}version\0\u{3}screen_brightness\0\u{3}screen_timeout\0\u{3}screen_lock\0\u{3}settings_lock\0\u{3}pin_code\0\u{1}theme\0\u{3}alert_enabled\0\u{3}banner_enabled\0\u{3}ring_tone_id\0\u{1}language\0\u{3}node_filter\0\u{3}node_highlight\0\u{3}calibration_data\0\u{3}map_data\0\u{3}compass_mode\0\u{3}screen_rgb_color\0\u{3}is_clockface_analog\0\u{3}gps_format\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}version\0\u{3}screen_brightness\0\u{3}screen_timeout\0\u{3}screen_lock\0\u{3}settings_lock\0\u{3}pin_code\0\u{1}theme\0\u{3}alert_enabled\0\u{3}banner_enabled\0\u{3}ring_tone_id\0\u{1}language\0\u{3}node_filter\0\u{3}node_highlight\0\u{3}calibration_data\0\u{3}map_data\0\u{3}compass_mode\0\u{3}screen_rgb_color\0\u{3}is_clockface_analog\0\u{3}gps_format\0\u{3}keyboard_backlight\0")
 
   fileprivate class _StorageClass {
     var _version: UInt32 = 0
@@ -712,6 +766,7 @@ nonisolated extension DeviceUIConfig: SwiftProtobuf.Message, SwiftProtobuf._Mess
     var _screenRgbColor: UInt32 = 0
     var _isClockfaceAnalog: Bool = false
     var _gpsFormat: DeviceUIConfig.GpsCoordinateFormat = .dec
+    var _keyboardBacklight: DeviceUIConfig.KeyboardBacklightMode = .off
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -741,6 +796,7 @@ nonisolated extension DeviceUIConfig: SwiftProtobuf.Message, SwiftProtobuf._Mess
       _screenRgbColor = source._screenRgbColor
       _isClockfaceAnalog = source._isClockfaceAnalog
       _gpsFormat = source._gpsFormat
+      _keyboardBacklight = source._keyboardBacklight
     }
   }
 
@@ -778,6 +834,7 @@ nonisolated extension DeviceUIConfig: SwiftProtobuf.Message, SwiftProtobuf._Mess
         case 17: try { try decoder.decodeSingularUInt32Field(value: &_storage._screenRgbColor) }()
         case 18: try { try decoder.decodeSingularBoolField(value: &_storage._isClockfaceAnalog) }()
         case 19: try { try decoder.decodeSingularEnumField(value: &_storage._gpsFormat) }()
+        case 20: try { try decoder.decodeSingularEnumField(value: &_storage._keyboardBacklight) }()
         default: break
         }
       }
@@ -847,6 +904,9 @@ nonisolated extension DeviceUIConfig: SwiftProtobuf.Message, SwiftProtobuf._Mess
       if _storage._gpsFormat != .dec {
         try visitor.visitSingularEnumField(value: _storage._gpsFormat, fieldNumber: 19)
       }
+      if _storage._keyboardBacklight != .off {
+        try visitor.visitSingularEnumField(value: _storage._keyboardBacklight, fieldNumber: 20)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -875,6 +935,7 @@ nonisolated extension DeviceUIConfig: SwiftProtobuf.Message, SwiftProtobuf._Mess
         if _storage._screenRgbColor != rhs_storage._screenRgbColor {return false}
         if _storage._isClockfaceAnalog != rhs_storage._isClockfaceAnalog {return false}
         if _storage._gpsFormat != rhs_storage._gpsFormat {return false}
+        if _storage._keyboardBacklight != rhs_storage._keyboardBacklight {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -882,6 +943,10 @@ nonisolated extension DeviceUIConfig: SwiftProtobuf.Message, SwiftProtobuf._Mess
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
+}
+
+nonisolated extension DeviceUIConfig.KeyboardBacklightMode: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0OFF\0\u{1}ON\0\u{1}WHILE_TYPING\0")
 }
 
 nonisolated extension DeviceUIConfig.GpsCoordinateFormat: SwiftProtobuf._ProtoNameProviding {

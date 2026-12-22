@@ -1106,7 +1106,9 @@ public nonisolated struct AdminMessage: @unchecked Sendable {
     case storeforwardConfig // = 3
 
     ///
-    /// TODO: REPLACE
+    /// Deprecated in 2.8: the Range Test module is compiled out of every firmware target.
+    ///
+    /// NOTE: This enum value was marked as deprecated in the .proto file
     case rangetestConfig // = 4
 
     ///

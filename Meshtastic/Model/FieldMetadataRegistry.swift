@@ -18,6 +18,11 @@ public struct FieldMetadata {
     public var sensitive: Bool? = nil
 }
 
+extension AdminMessage.ModuleConfigType {
+    /// Metadata for this value, or nil if it carries none.
+    public var metadata: FieldMetadata? { FieldMetadataRegistry.get("meshtastic.AdminMessage.ModuleConfigType", tag: rawValue) }
+}
+
 extension ClientNotification.NotificationType {
     /// Metadata for this value, or nil if it carries none.
     public var metadata: FieldMetadata? { FieldMetadataRegistry.get("meshtastic.ClientNotification.NotificationType", tag: rawValue) }
@@ -128,6 +133,11 @@ extension ModuleConfig.SerialConfig.Serial_Mode {
     public var metadata: FieldMetadata? { FieldMetadataRegistry.get("meshtastic.ModuleConfig.SerialConfig.Serial_Mode", tag: rawValue) }
 }
 
+extension PortNum {
+    /// Metadata for this value, or nil if it carries none.
+    public var metadata: FieldMetadata? { FieldMetadataRegistry.get("meshtastic.PortNum", tag: rawValue) }
+}
+
 extension Team {
     /// Metadata for this value, or nil if it carries none.
     public var metadata: FieldMetadata? { FieldMetadataRegistry.get("meshtastic.Team", tag: rawValue) }
@@ -142,6 +152,7 @@ public enum FieldMetadataRegistry {
     // Keyed by "\(messageType)#\(tag)".
     static let registry: [String: FieldMetadata] = [
         "meshtastic.AdminMessage#95": FieldMetadata(deprecated: true),
+        "meshtastic.AdminMessage.ModuleConfigType#4": FieldMetadata(deprecated: true, deprecatedSince: "2.8.0"),
         "meshtastic.BluetoothConnectionStatus#1": FieldMetadata(sensitive: true),
         "meshtastic.ChannelSettings#1": FieldMetadata(deprecated: true),
         "meshtastic.ChannelSettings#2": FieldMetadata(sensitive: true),
@@ -350,6 +361,7 @@ public enum FieldMetadataRegistry {
         "meshtastic.Config.NetworkConfig#9": FieldMetadata(label: String(localized: "meshtastic.Config.NetworkConfig.rsyslog_server.label", defaultValue: "Rsyslog Server", comment: "label of meshtastic.Config.NetworkConfig.rsyslog_server")),
         "meshtastic.Config.NetworkConfig#10": FieldMetadata(label: String(localized: "meshtastic.Config.NetworkConfig.enabled_protocols.label", defaultValue: "Enabled Protocols", comment: "label of meshtastic.Config.NetworkConfig.enabled_protocols"), description: String(localized: "meshtastic.Config.NetworkConfig.enabled_protocols.description", defaultValue: "Enable broadcasting packets via UDP over the local network.", comment: "description of meshtastic.Config.NetworkConfig.enabled_protocols"), sinceFirmware: "2.6.0"),
         "meshtastic.Config.NetworkConfig#11": FieldMetadata(sinceFirmware: "2.7.16"),
+        "meshtastic.Config.NetworkConfig#12": FieldMetadata(label: String(localized: "meshtastic.Config.NetworkConfig.web_allowed_origin.label", defaultValue: "Additional web origin", comment: "label of meshtastic.Config.NetworkConfig.web_allowed_origin"), description: String(localized: "meshtastic.Config.NetworkConfig.web_allowed_origin.description", defaultValue: "Another website allowed to control this node from a browser, besides the meshtastic.org web clients, e.g. http://192.168.1.10:8080", comment: "description of meshtastic.Config.NetworkConfig.web_allowed_origin"), sinceFirmware: "2.8.4"),
         "meshtastic.Config.NetworkConfig.AddressMode#0": FieldMetadata(label: String(localized: "meshtastic.Config.NetworkConfig.AddressMode.DHCP.label", defaultValue: "DHCP", comment: "label of meshtastic.Config.NetworkConfig.AddressMode.DHCP")),
         "meshtastic.Config.NetworkConfig.AddressMode#1": FieldMetadata(label: String(localized: "meshtastic.Config.NetworkConfig.AddressMode.STATIC.label", defaultValue: "Static", comment: "label of meshtastic.Config.NetworkConfig.AddressMode.STATIC")),
         "meshtastic.Config.NetworkConfig.IpV4Config#1": FieldMetadata(label: String(localized: "meshtastic.Config.NetworkConfig.IpV4Config.ip.label", defaultValue: "IP", comment: "label of meshtastic.Config.NetworkConfig.IpV4Config.ip")),
@@ -391,6 +403,7 @@ public enum FieldMetadataRegistry {
         "meshtastic.Config.PowerConfig#6": FieldMetadata(unit: String(localized: "meshtastic.Config.PowerConfig.sds_secs.unit", defaultValue: "s", comment: "unit of meshtastic.Config.PowerConfig.sds_secs"), label: String(localized: "meshtastic.Config.PowerConfig.sds_secs.label", defaultValue: "Super Deep Sleep Duration", comment: "label of meshtastic.Config.PowerConfig.sds_secs"), description: String(localized: "meshtastic.Config.PowerConfig.sds_secs.description", defaultValue: "How long the radio stays in super deep sleep before waking, unless the button is pressed. Zero leaves the firmware default of one year.", comment: "description of meshtastic.Config.PowerConfig.sds_secs")),
         "meshtastic.Config.PowerConfig#8": FieldMetadata(unit: String(localized: "meshtastic.Config.PowerConfig.min_wake_secs.unit", defaultValue: "s", comment: "unit of meshtastic.Config.PowerConfig.min_wake_secs"), label: String(localized: "meshtastic.Config.PowerConfig.min_wake_secs.label", defaultValue: "Minimum Wake Time", comment: "label of meshtastic.Config.PowerConfig.min_wake_secs"), description: String(localized: "meshtastic.Config.PowerConfig.min_wake_secs.description", defaultValue: "How long the radio stays awake after handling a packet received during light sleep. Zero leaves the firmware default of ten seconds.", comment: "description of meshtastic.Config.PowerConfig.min_wake_secs")),
         "meshtastic.Config.PowerConfig#9": FieldMetadata(label: String(localized: "meshtastic.Config.PowerConfig.device_battery_ina_address.label", defaultValue: "Battery INA_2XX I2C Address", comment: "label of meshtastic.Config.PowerConfig.device_battery_ina_address"), description: String(localized: "meshtastic.Config.PowerConfig.device_battery_ina_address.description", defaultValue: "I2C address of the INA_2XX sensor used to read battery voltage.", comment: "description of meshtastic.Config.PowerConfig.device_battery_ina_address")),
+        "meshtastic.Config.PowerConfig#10": FieldMetadata(adminOnly: true, unit: String(localized: "meshtastic.Config.PowerConfig.ocv.unit", defaultValue: "mV", comment: "unit of meshtastic.Config.PowerConfig.ocv"), label: String(localized: "meshtastic.Config.PowerConfig.ocv.label", defaultValue: "Battery Voltage Curve", comment: "label of meshtastic.Config.PowerConfig.ocv"), description: String(localized: "meshtastic.Config.PowerConfig.ocv.description", defaultValue: "Per-cell battery voltages at 100%, 90%, and so on down to 0%, used to estimate the charge level. Leave empty for the board's built-in curve.", comment: "description of meshtastic.Config.PowerConfig.ocv"), keywords: String(localized: "meshtastic.Config.PowerConfig.ocv.keywords", defaultValue: "ocv|open circuit voltage|battery|calibration|cell", comment: "keywords of meshtastic.Config.PowerConfig.ocv")),
         "meshtastic.Config.SecurityConfig#1": FieldMetadata(label: String(localized: "meshtastic.Config.SecurityConfig.public_key.label", defaultValue: "Public Key", comment: "label of meshtastic.Config.SecurityConfig.public_key"), description: String(localized: "meshtastic.Config.SecurityConfig.public_key.description", defaultValue: "Generated from your private key and sent out to other nodes on the mesh to allow them to compute a shared secret key", comment: "description of meshtastic.Config.SecurityConfig.public_key")),
         "meshtastic.Config.SecurityConfig#2": FieldMetadata(label: String(localized: "meshtastic.Config.SecurityConfig.private_key.label", defaultValue: "Private Key", comment: "label of meshtastic.Config.SecurityConfig.private_key"), description: String(localized: "meshtastic.Config.SecurityConfig.private_key.description", defaultValue: "Used to create a shared key with a remote device", comment: "description of meshtastic.Config.SecurityConfig.private_key"), sensitive: true),
         "meshtastic.Config.SecurityConfig#3": FieldMetadata(label: String(localized: "meshtastic.Config.SecurityConfig.admin_key.label", defaultValue: "Admin Key", comment: "label of meshtastic.Config.SecurityConfig.admin_key"), description: String(localized: "meshtastic.Config.SecurityConfig.admin_key.description", defaultValue: "Public keys (up to three) authorized to send admin messages to this node.", comment: "description of meshtastic.Config.SecurityConfig.admin_key")),
@@ -406,6 +419,9 @@ public enum FieldMetadataRegistry {
         "meshtastic.DeviceState#11": FieldMetadata(deprecated: true),
         "meshtastic.DeviceUIConfig#6": FieldMetadata(sensitive: true),
         "meshtastic.EnvironmentMetrics#23": FieldMetadata(deprecated: true),
+        "meshtastic.FactoryProfile.ConfigDefaults.Bluetooth#3": FieldMetadata(sensitive: true),
+        "meshtastic.FactoryProfile.ConfigDefaults.Network#4": FieldMetadata(sensitive: true),
+        "meshtastic.FactoryProfile.ModuleConfigDefaults.Mqtt#4": FieldMetadata(sensitive: true),
         "meshtastic.HardwareModel#4": FieldMetadata(oemFixedGps: true),
         "meshtastic.HardwareModel#7": FieldMetadata(oemFixedGps: true),
         "meshtastic.HardwareModel#12": FieldMetadata(oemFixedGps: true),
@@ -424,6 +440,7 @@ public enum FieldMetadataRegistry {
         "meshtastic.HardwareModel#122": FieldMetadata(oemFixedGps: true),
         "meshtastic.HardwareModel#124": FieldMetadata(oemFixedGps: true),
         "meshtastic.HardwareModel#128": FieldMetadata(oemFixedGps: true),
+        "meshtastic.LocalModuleConfig#5": FieldMetadata(deprecated: true, deprecatedSince: "2.8.0"),
         "meshtastic.LockdownAuth#1": FieldMetadata(sensitive: true),
         "meshtastic.MemberRole#0": FieldMetadata(label: String(localized: "meshtastic.MemberRole.Unspecifed.label", defaultValue: "Default (Team Member)", comment: "label of meshtastic.MemberRole.Unspecifed")),
         "meshtastic.MemberRole#1": FieldMetadata(label: String(localized: "meshtastic.MemberRole.TeamMember.label", defaultValue: "Team Member", comment: "label of meshtastic.MemberRole.TeamMember")),
@@ -435,6 +452,7 @@ public enum FieldMetadataRegistry {
         "meshtastic.MemberRole#7": FieldMetadata(label: String(localized: "meshtastic.MemberRole.RTO.label", defaultValue: "RTO", comment: "label of meshtastic.MemberRole.RTO")),
         "meshtastic.MemberRole#8": FieldMetadata(label: String(localized: "meshtastic.MemberRole.K9.label", defaultValue: "K9", comment: "label of meshtastic.MemberRole.K9")),
         "meshtastic.MeshPacket#13": FieldMetadata(deprecated: true),
+        "meshtastic.ModuleConfig#5": FieldMetadata(deprecated: true, deprecatedSince: "2.8.0"),
         "meshtastic.ModuleConfig#14": FieldMetadata(sinceFirmware: "2.7.20"),
         "meshtastic.ModuleConfig#15": FieldMetadata(sinceFirmware: "2.8.0"),
         "meshtastic.ModuleConfig#16": FieldMetadata(sinceFirmware: "2.8.0"),
@@ -565,6 +583,9 @@ public enum FieldMetadataRegistry {
         "meshtastic.ModuleConfig.SerialConfig.Serial_Mode#3": FieldMetadata(label: String(localized: "meshtastic.ModuleConfig.SerialConfig.Serial_Mode.TEXTMSG.label", defaultValue: "Text Message", comment: "label of meshtastic.ModuleConfig.SerialConfig.Serial_Mode.TEXTMSG")),
         "meshtastic.ModuleConfig.SerialConfig.Serial_Mode#4": FieldMetadata(label: String(localized: "meshtastic.ModuleConfig.SerialConfig.Serial_Mode.NMEA.label", defaultValue: "NMEA Positions", comment: "label of meshtastic.ModuleConfig.SerialConfig.Serial_Mode.NMEA")),
         "meshtastic.ModuleConfig.SerialConfig.Serial_Mode#5": FieldMetadata(label: String(localized: "meshtastic.ModuleConfig.SerialConfig.Serial_Mode.CALTOPO.label", defaultValue: "CalTopo", comment: "label of meshtastic.ModuleConfig.SerialConfig.Serial_Mode.CALTOPO")),
+        "meshtastic.ModuleConfig.SerialConfig.Serial_Mode#7": FieldMetadata(deprecated: true, description: String(localized: "meshtastic.ModuleConfig.SerialConfig.Serial_Mode.VE_DIRECT.description", defaultValue: "Never implemented in firmware. Data received on the serial port is still sent to the mesh, but messages from other nodes are not written to it.", comment: "description of meshtastic.ModuleConfig.SerialConfig.Serial_Mode.VE_DIRECT")),
+        "meshtastic.ModuleConfig.SerialConfig.Serial_Mode#9": FieldMetadata(deprecated: true, description: String(localized: "meshtastic.ModuleConfig.SerialConfig.Serial_Mode.LOG.description", defaultValue: "Never implemented in firmware. Data received on the serial port is still sent to the mesh, but messages from other nodes are not written to it.", comment: "description of meshtastic.ModuleConfig.SerialConfig.Serial_Mode.LOG")),
+        "meshtastic.ModuleConfig.SerialConfig.Serial_Mode#10": FieldMetadata(deprecated: true, description: String(localized: "meshtastic.ModuleConfig.SerialConfig.Serial_Mode.LOGTEXT.description", defaultValue: "Never implemented in firmware. Data received on the serial port is still sent to the mesh, but messages from other nodes are not written to it.", comment: "description of meshtastic.ModuleConfig.SerialConfig.Serial_Mode.LOGTEXT")),
         "meshtastic.ModuleConfig.StoreForwardConfig#1": FieldMetadata(label: String(localized: "meshtastic.ModuleConfig.StoreForwardConfig.enabled.label", defaultValue: "Store and Forward Enabled", comment: "label of meshtastic.ModuleConfig.StoreForwardConfig.enabled"), description: String(localized: "meshtastic.ModuleConfig.StoreForwardConfig.enabled.description", defaultValue: "Enables the store and forward module.", comment: "description of meshtastic.ModuleConfig.StoreForwardConfig.enabled")),
         "meshtastic.ModuleConfig.StoreForwardConfig#2": FieldMetadata(label: String(localized: "meshtastic.ModuleConfig.StoreForwardConfig.heartbeat.label", defaultValue: "Send Heartbeat", comment: "label of meshtastic.ModuleConfig.StoreForwardConfig.heartbeat"), description: String(localized: "meshtastic.ModuleConfig.StoreForwardConfig.heartbeat.description", defaultValue: "Send a heartbeat to advertise the server's presence.", comment: "description of meshtastic.ModuleConfig.StoreForwardConfig.heartbeat")),
         "meshtastic.ModuleConfig.StoreForwardConfig#3": FieldMetadata(label: String(localized: "meshtastic.ModuleConfig.StoreForwardConfig.records.label", defaultValue: "Number of records", comment: "label of meshtastic.ModuleConfig.StoreForwardConfig.records"), description: String(localized: "meshtastic.ModuleConfig.StoreForwardConfig.records.description", defaultValue: "Maximum number of messages to store. 0 uses three quarters of free PSRAM.", comment: "description of meshtastic.ModuleConfig.StoreForwardConfig.records")),
@@ -590,6 +611,7 @@ public enum FieldMetadataRegistry {
         "meshtastic.ModuleConfig.TrafficManagementConfig#8": FieldMetadata(unit: String(localized: "meshtastic.ModuleConfig.TrafficManagementConfig.rate_limit_window_secs.unit", defaultValue: "s", comment: "unit of meshtastic.ModuleConfig.TrafficManagementConfig.rate_limit_window_secs"), label: String(localized: "meshtastic.ModuleConfig.TrafficManagementConfig.rate_limit_window_secs.label", defaultValue: "Rate Limit Window", comment: "label of meshtastic.ModuleConfig.TrafficManagementConfig.rate_limit_window_secs"), description: String(localized: "meshtastic.ModuleConfig.TrafficManagementConfig.rate_limit_window_secs.description", defaultValue: "The time window packets are counted over.", comment: "description of meshtastic.ModuleConfig.TrafficManagementConfig.rate_limit_window_secs")),
         "meshtastic.ModuleConfig.TrafficManagementConfig#9": FieldMetadata(maxValue: 60.0, label: String(localized: "meshtastic.ModuleConfig.TrafficManagementConfig.rate_limit_max_packets.label", defaultValue: "Rate Limit Max Packets", comment: "label of meshtastic.ModuleConfig.TrafficManagementConfig.rate_limit_max_packets"), description: String(localized: "meshtastic.ModuleConfig.TrafficManagementConfig.rate_limit_max_packets.description", defaultValue: "The most packets one node may send per window.", comment: "description of meshtastic.ModuleConfig.TrafficManagementConfig.rate_limit_max_packets")),
         "meshtastic.ModuleConfig.TrafficManagementConfig#11": FieldMetadata(maxValue: 60.0, label: String(localized: "meshtastic.ModuleConfig.TrafficManagementConfig.unknown_packet_threshold.label", defaultValue: "Unknown Packet Threshold", comment: "label of meshtastic.ModuleConfig.TrafficManagementConfig.unknown_packet_threshold"), description: String(localized: "meshtastic.ModuleConfig.TrafficManagementConfig.unknown_packet_threshold.description", defaultValue: "Undecryptable packets one node may send in 5 minutes before it is dropped.", comment: "description of meshtastic.ModuleConfig.TrafficManagementConfig.unknown_packet_threshold")),
+        "meshtastic.PortNum#66": FieldMetadata(deprecated: true, deprecatedSince: "2.8.0"),
         "meshtastic.PowerMetrics#7": FieldMetadata(deprecated: true),
         "meshtastic.PowerMetrics#8": FieldMetadata(deprecated: true),
         "meshtastic.PowerMetrics#9": FieldMetadata(deprecated: true),

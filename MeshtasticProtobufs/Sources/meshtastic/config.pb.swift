@@ -788,6 +788,14 @@ public nonisolated struct Config: Sendable {
     public var deviceBatteryInaAddress: UInt32 = 0
 
     ///
+    /// Open circuit voltage curve for battery percentage estimation, in millivolts per cell.
+    /// Firmware divides the measured pack voltage by the board's cell count before comparing.
+    /// Provide exactly 11 entries, for 100%, 90%, ... 0% in that order (full to empty).
+    /// If unset or shorter than 11, the device's built-in curve is used. More than 11 entries
+    /// can't be decoded (max_count is 11), so the whole message is rejected.
+    public var ocv: [UInt32] = []
+
+    ///
     /// If non-zero, we want powermon log outputs.  With the particular (bitfield) sources enabled.
     /// Note: we picked an ID of 32 so that lower more efficient IDs can be used for more frequently used options.
     public var powermonEnables: UInt64 = 0
@@ -851,6 +859,11 @@ public nonisolated struct Config: Sendable {
     ///
     /// Enable/Disable ipv6 support
     public var ipv6Enabled: Bool = false
+
+    ///
+    /// One more browser origin, as scheme://host[:port], allowed to use the web API from another site, such as a
+    /// self-hosted web client. The node's own web pages and the https://<name>.meshtastic.org web clients are always allowed.
+    public var webAllowedOrigin: String = String()
 
     public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -2681,7 +2694,7 @@ nonisolated extension Config.PositionConfig.GpsMode: SwiftProtobuf._ProtoNamePro
 
 nonisolated extension Config.PowerConfig: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = Config.protoMessageName + ".PowerConfig"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}is_power_saving\0\u{3}on_battery_shutdown_after_secs\0\u{3}adc_multiplier_override\0\u{3}wait_bluetooth_secs\0\u{4}\u{2}sds_secs\0\u{3}ls_secs\0\u{3}min_wake_secs\0\u{3}device_battery_ina_address\0\u{4}\u{17}powermon_enables\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}is_power_saving\0\u{3}on_battery_shutdown_after_secs\0\u{3}adc_multiplier_override\0\u{3}wait_bluetooth_secs\0\u{4}\u{2}sds_secs\0\u{3}ls_secs\0\u{3}min_wake_secs\0\u{3}device_battery_ina_address\0\u{1}ocv\0\u{4}\u{16}powermon_enables\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2697,6 +2710,7 @@ nonisolated extension Config.PowerConfig: SwiftProtobuf.Message, SwiftProtobuf._
       case 7: try { try decoder.decodeSingularUInt32Field(value: &self.lsSecs) }()
       case 8: try { try decoder.decodeSingularUInt32Field(value: &self.minWakeSecs) }()
       case 9: try { try decoder.decodeSingularUInt32Field(value: &self.deviceBatteryInaAddress) }()
+      case 10: try { try decoder.decodeRepeatedUInt32Field(value: &self.ocv) }()
       case 32: try { try decoder.decodeSingularUInt64Field(value: &self.powermonEnables) }()
       default: break
       }
@@ -2728,6 +2742,9 @@ nonisolated extension Config.PowerConfig: SwiftProtobuf.Message, SwiftProtobuf._
     if self.deviceBatteryInaAddress != 0 {
       try visitor.visitSingularUInt32Field(value: self.deviceBatteryInaAddress, fieldNumber: 9)
     }
+    if !self.ocv.isEmpty {
+      try visitor.visitPackedUInt32Field(value: self.ocv, fieldNumber: 10)
+    }
     if self.powermonEnables != 0 {
       try visitor.visitSingularUInt64Field(value: self.powermonEnables, fieldNumber: 32)
     }
@@ -2743,6 +2760,7 @@ nonisolated extension Config.PowerConfig: SwiftProtobuf.Message, SwiftProtobuf._
     if lhs.lsSecs != rhs.lsSecs {return false}
     if lhs.minWakeSecs != rhs.minWakeSecs {return false}
     if lhs.deviceBatteryInaAddress != rhs.deviceBatteryInaAddress {return false}
+    if lhs.ocv != rhs.ocv {return false}
     if lhs.powermonEnables != rhs.powermonEnables {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
@@ -2751,7 +2769,7 @@ nonisolated extension Config.PowerConfig: SwiftProtobuf.Message, SwiftProtobuf._
 
 nonisolated extension Config.NetworkConfig: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = Config.protoMessageName + ".NetworkConfig"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}wifi_enabled\0\u{4}\u{2}wifi_ssid\0\u{3}wifi_psk\0\u{3}ntp_server\0\u{3}eth_enabled\0\u{3}address_mode\0\u{3}ipv4_config\0\u{3}rsyslog_server\0\u{3}enabled_protocols\0\u{3}ipv6_enabled\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}wifi_enabled\0\u{4}\u{2}wifi_ssid\0\u{3}wifi_psk\0\u{3}ntp_server\0\u{3}eth_enabled\0\u{3}address_mode\0\u{3}ipv4_config\0\u{3}rsyslog_server\0\u{3}enabled_protocols\0\u{3}ipv6_enabled\0\u{3}web_allowed_origin\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2769,6 +2787,7 @@ nonisolated extension Config.NetworkConfig: SwiftProtobuf.Message, SwiftProtobuf
       case 9: try { try decoder.decodeSingularStringField(value: &self.rsyslogServer) }()
       case 10: try { try decoder.decodeSingularUInt32Field(value: &self.enabledProtocols) }()
       case 11: try { try decoder.decodeSingularBoolField(value: &self.ipv6Enabled) }()
+      case 12: try { try decoder.decodeSingularStringField(value: &self.webAllowedOrigin) }()
       default: break
       }
     }
@@ -2809,6 +2828,9 @@ nonisolated extension Config.NetworkConfig: SwiftProtobuf.Message, SwiftProtobuf
     if self.ipv6Enabled != false {
       try visitor.visitSingularBoolField(value: self.ipv6Enabled, fieldNumber: 11)
     }
+    if !self.webAllowedOrigin.isEmpty {
+      try visitor.visitSingularStringField(value: self.webAllowedOrigin, fieldNumber: 12)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2823,6 +2845,7 @@ nonisolated extension Config.NetworkConfig: SwiftProtobuf.Message, SwiftProtobuf
     if lhs.rsyslogServer != rhs.rsyslogServer {return false}
     if lhs.enabledProtocols != rhs.enabledProtocols {return false}
     if lhs.ipv6Enabled != rhs.ipv6Enabled {return false}
+    if lhs.webAllowedOrigin != rhs.webAllowedOrigin {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

@@ -95,7 +95,8 @@ struct NetworkConfig: View {
 				]))
 			])
 		], omitted: [
-			.init(F.ipv6Enabled, "not yet offered by this client; unlabelled upstream")
+			.init(F.ipv6Enabled, "not yet offered by this client; unlabelled upstream"),
+			.init(F.webAllowedOrigin, "not yet offered by this client; no firmware release reads it yet")
 		])
 	}
 
