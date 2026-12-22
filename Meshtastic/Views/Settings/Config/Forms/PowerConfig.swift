@@ -35,6 +35,12 @@ struct PowerConfig: View {
 
 	private typealias F = Config.PowerConfig.Fields
 
+	/// Repeated, so the generator emits no typed descriptor. The erased one carries the
+	/// identity settings search needs to know this screen deliberately does not show it.
+	private static var ocvField: AnyConfigField<Config.PowerConfig> {
+		Config.PowerConfig.allFields.first { $0.tag == 10 }!
+	}
+
 	static func overlay(architecture: Architecture? = nil) -> ConfigFormOverlay<Config.PowerConfig> {
 		let esp32 = architecture == .esp32 || architecture == .esp32S3
 		// "ESP32 only" in the firmware means the whole family. Power saving and the
@@ -65,7 +71,8 @@ struct PowerConfig: View {
 			.init(F.lsSecs, "not offered by this client; round-trips from the entity"),
 			.init(F.minWakeSecs, "not offered by this client; round-trips from the entity"),
 			.init(F.deviceBatteryInaAddress, "not offered by this client; round-trips from the entity"),
-			.init(F.powermonEnables, "not offered by this client; not stored by the entity, so saved as the proto default as before")
+			.init(F.powermonEnables, "not offered by this client; not stored by the entity, so saved as the proto default as before"),
+			.init(Self.ocvField, "a repeated battery voltage curve; not offered by this client")
 		])
 	}
 

@@ -169,6 +169,7 @@ extension Config.NetworkConfig: ConfigSchemaMessage {
 		static let rsyslogServer = ConfigField<Config.NetworkConfig, String>(tag: 9, name: "rsyslog_server", keyPath: \.rsyslogServer, identity: FieldIdentity(messageName: "meshtastic.Config.NetworkConfig", tag: 9))
 		static let enabledProtocols = ConfigField<Config.NetworkConfig, UInt32>(tag: 10, name: "enabled_protocols", keyPath: \.enabledProtocols, identity: FieldIdentity(messageName: "meshtastic.Config.NetworkConfig", tag: 10))
 		static let ipv6Enabled = ConfigField<Config.NetworkConfig, Bool>(tag: 11, name: "ipv6_enabled", keyPath: \.ipv6Enabled, identity: FieldIdentity(messageName: "meshtastic.Config.NetworkConfig", tag: 11))
+		static let webAllowedOrigin = ConfigField<Config.NetworkConfig, String>(tag: 12, name: "web_allowed_origin", keyPath: \.webAllowedOrigin, identity: FieldIdentity(messageName: "meshtastic.Config.NetworkConfig", tag: 12))
 	}
 
 	static let allFields: [AnyConfigField<Config.NetworkConfig>] = [
@@ -186,6 +187,7 @@ extension Config.NetworkConfig: ConfigSchemaMessage {
 		.init(Fields.rsyslogServer, kind: .string),
 		.init(Fields.enabledProtocols, kind: .uint32),
 		.init(Fields.ipv6Enabled, kind: .bool),
+		.init(Fields.webAllowedOrigin, kind: .string),
 	]
 }
 
@@ -267,6 +269,7 @@ extension Config.PowerConfig: ConfigSchemaMessage {
 		.init(Fields.lsSecs, kind: .uint32),
 		.init(Fields.minWakeSecs, kind: .uint32),
 		.init(Fields.deviceBatteryInaAddress, kind: .uint32),
+		.unsupported(tag: 10, name: "ocv", kind: .repeated, identity: FieldIdentity(messageName: "meshtastic.Config.PowerConfig", tag: 10), reason: "repeated field", isDeprecated: false),
 		.init(Fields.powermonEnables, kind: .uint64),
 	]
 }

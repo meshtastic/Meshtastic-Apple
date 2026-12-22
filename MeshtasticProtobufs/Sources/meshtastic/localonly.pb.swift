@@ -180,6 +180,9 @@ public nonisolated struct LocalModuleConfig: @unchecked Sendable {
 
   ///
   /// The part of the config that is specific to the RangeTest module
+  /// Deprecated in 2.8: the Range Test module is compiled out of every firmware target.
+  ///
+  /// NOTE: This field was marked as deprecated in the .proto file.
   public var rangeTest: ModuleConfig.RangeTestConfig {
     get {_storage._rangeTest ?? ModuleConfig.RangeTestConfig()}
     set {_uniqueStorage()._rangeTest = newValue}

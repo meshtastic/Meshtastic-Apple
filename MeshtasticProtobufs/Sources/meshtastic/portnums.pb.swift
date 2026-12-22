@@ -183,6 +183,9 @@ public nonisolated enum PortNum: SwiftProtobuf.Enum, Swift.CaseIterable {
   /// Optional port for messages for the range test module.
   /// ENCODING: ASCII Plaintext
   /// NOTE: This portnum traffic is not sent to the public MQTT starting at firmware version 2.2.9
+  /// Deprecated in 2.8: the Range Test module is compiled out of every firmware target, so nothing emits this portnum.
+  ///
+  /// NOTE: This enum value was marked as deprecated in the .proto file
   case rangeTestApp // = 66
 
   ///
