@@ -268,6 +268,7 @@
 		F19CCBB8245B82E769413099 /* MeshtasticDataModelV19.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = MeshtasticDataModelV19.xcdatamodel; sourceTree = "<group>"; };
 		F6179C183A82544B392F3C60 /* Kp1812 */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Kp1812; path = Packages/Kp1812; sourceTree = SOURCE_ROOT; };
 		F6D4ACC3C6BD92C9A04ED41D /* MeshtasticDataModelV10.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = MeshtasticDataModelV10.xcdatamodel; sourceTree = "<group>"; };
+		FA32CAA533B8AE22044A2B7A /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = nl; path = nl.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
 		FAE5E6259410D2A524285D8F /* MeshtasticDataModelV 57.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "MeshtasticDataModelV 57.xcdatamodel"; sourceTree = "<group>"; };
 		FD9D5D4A334ED0C02B7F908F /* MeshtasticDataModelV 45.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "MeshtasticDataModelV 45.xcdatamodel"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -1211,6 +1212,7 @@
 				it,
 				ja,
 				ko,
+				nl,
 				pl,
 				"pt-BR",
 				"pt-PT",
@@ -1495,6 +1497,7 @@
 				6425CF180A063AAD20CB4FB2 /* it */,
 				649976FAB784BC6B013C0EEE /* ja */,
 				2C5E7F54370D8339E31FB9B2 /* ko */,
+				FA32CAA533B8AE22044A2B7A /* nl */,
 				9EAC56C4BC71EE20B393C372 /* pl */,
 				5927E5660D36A603597524F8 /* pt-BR */,
 				408FA09674FCCE400D8D5A05 /* pt-PT */,

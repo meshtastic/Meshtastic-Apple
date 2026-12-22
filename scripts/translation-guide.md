@@ -30,6 +30,7 @@ Bluetooth, IAQ, ATAK, WinTAK, mPWRD-OS, iOS, macOS, CarPlay, SiriKit.
 | de | Informal, du-form |
 | pt-BR | Informal, você, matching the Brazilian Meshtastic community |
 | pt-PT | Formal European Portuguese, as in Apple's pt-PT UI ("Introduza", not "você"). Don't copy the pt-BR strings |
+| nl | Informal, je and jouw, as Apple's Dutch UI and the Meshtastic Android Dutch translation do |
 | ko | Formal 합쇼체 |
 | es, fr, it, ja, tr, zh-Hans, zh-Hant, zh-Hant-TW | Professional, siz-form in Turkish |
 | pl | Informal, ty-form, matching the Meshtastic Android Polish translation |
@@ -49,6 +50,16 @@ Bluetooth, IAQ, ATAK, WinTAK, mPWRD-OS, iOS, macOS, CarPlay, SiriKit.
 | es | preset | preajuste |
 | es | traceroute | rastreo de ruta |
 | es | modem preset names | Kept in English |
+| nl | node, nodes | node, nodes |
+| nl | device | apparaat |
+| nl | channel | kanaal |
+| nl | settings | Instellingen |
+| nl | connect, disconnect | verbinding maken, verbinding verbreken |
+| nl | hop, hops | sprong, sprongen |
+| nl | traceroute | traceroute |
+| nl | preset | voorinstelling; modem preset names kept in English |
+| nl | device roles (CLIENT, ROUTER…) | Kept in English |
+| nl | beacon, bootloader | Kept in English |
 | pl | hop, hops | skok, skoki |
 | pl | beacon | beacon (kept in English) |
 | pl | preset, modem preset names | preset, names kept in English |
