@@ -26,6 +26,7 @@ struct NodeList: View {
 	@State private var shareContactNode: NodeInfoEntity?
 	@State private var nodeForDisplayNameEdit: NodeInfoEntity?
 	@State private var nodeForStatusMessageEdit: NodeInfoEntity?
+	@State private var meshViewNode: NodeInfoEntity?
 	@EnvironmentObject private var filters: NodeFilterParameters
 	@State var isEditingFilters = false
 	@State private var showingHelp = false
@@ -154,6 +155,7 @@ struct NodeList: View {
 			shareContactNode: $shareContactNode,
 			nodeForDisplayNameEdit: $nodeForDisplayNameEdit,
 			nodeForStatusMessageEdit: $nodeForStatusMessageEdit,
+			meshViewNode: $meshViewNode,
 			nodeListDensity: $nodeListDensity,
 			selectedNodeNum: $router.selectedNodeNum
 		)
@@ -246,6 +248,11 @@ struct NodeList: View {
 		.task {
 			await TrackedWidgetNodes.shared.refresh()
 		}
+		#if os(iOS) && !targetEnvironment(macCatalyst)
+		.fullScreenCover(item: $meshViewNode) { node in
+			MeshView(node: node)
+		}
+		#endif
 		.hostedSheet(item: $shareContactNode) { selectedNode in
 			// Mirror NodeDetail's rule: only your own (connected) node is marked
 			// manually verified when shared.
@@ -322,6 +329,7 @@ private struct FilteredNodeList: View {
 	@Binding var shareContactNode: NodeInfoEntity?
 	@Binding var nodeForDisplayNameEdit: NodeInfoEntity?
 	@Binding var nodeForStatusMessageEdit: NodeInfoEntity?
+	@Binding var meshViewNode: NodeInfoEntity?
 	@Binding var nodeListDensity: NodeListDensity
 	@Binding var selectedNodeNum: Int64?
 	var filters: NodeFilterParameters
@@ -334,6 +342,7 @@ private struct FilteredNodeList: View {
 		shareContactNode: Binding<NodeInfoEntity?>,
 		nodeForDisplayNameEdit: Binding<NodeInfoEntity?>,
 		nodeForStatusMessageEdit: Binding<NodeInfoEntity?>,
+		meshViewNode: Binding<NodeInfoEntity?>,
 		nodeListDensity: Binding<NodeListDensity>,
 		selectedNodeNum: Binding<Int64?>
 	) {
@@ -344,6 +353,7 @@ private struct FilteredNodeList: View {
 		self._shareContactNode = shareContactNode
 		self._nodeForDisplayNameEdit = nodeForDisplayNameEdit
 		self._nodeForStatusMessageEdit = nodeForStatusMessageEdit
+		self._meshViewNode = meshViewNode
 		self._nodeListDensity = nodeListDensity
 		self._selectedNodeNum = selectedNodeNum
 	}
@@ -549,6 +559,16 @@ private struct FilteredNodeList: View {
 		} label: {
 			Label("Display name", systemImage: "person.crop.circle")
 		}
+		#if os(iOS) && !targetEnvironment(macCatalyst)
+		// The cached latest position is a plain relationship read, so the menu does no fetch.
+		if MeshViewSensors.isSupported, node.latestPositionCache != nil {
+			Button {
+				meshViewNode = node
+			} label: {
+				Label("Open Mesh View", systemImage: "camera.viewfinder")
+			}
+		}
+		#endif
 		// Status message the connected node broadcasts to the mesh. Only for your own
 		// node, with the same firmware 2.8+ gate the old Settings entry used.
 		if node.num == connectedNode?.num, accessoryManager.supportsStatusMessage {
