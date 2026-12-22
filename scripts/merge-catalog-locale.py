@@ -13,12 +13,15 @@ Only that language changes; every other language and key stays byte for byte.
 """
 import argparse
 import json
+import re
 import sys
 
 
 def dump(catalog):
-    # Xcode's own layout: two-space indent, " : " between key and value, no trailing newline.
-    return json.dumps(catalog, ensure_ascii=False, indent=2, separators=(',', ' : '))
+    # Xcode's own layout: two-space indent, " : " between key and value, no trailing newline,
+    # and an empty object, such as a new key with no translations, as "{", a blank line and "}".
+    text = json.dumps(catalog, ensure_ascii=False, indent=2, separators=(',', ' : '))
+    return re.sub(r'^( *)(.*) : \{\}(,?)$', r'\1\2 : {\n\n\1}\3', text, flags=re.M)
 
 
 def main():
