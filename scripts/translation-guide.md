@@ -60,6 +60,16 @@ Bluetooth, IAQ, ATAK, WinTAK, mPWRD-OS, iOS, macOS, CarPlay, SiriKit.
 | nl | preset | voorinstelling; modem preset names kept in English |
 | nl | device roles (CLIENT, ROUTER…) | Kept in English |
 | nl | beacon, bootloader | Kept in English |
+| nl | Connect (tab) | Verbinden |
+| nl | log, logs | logboek |
+| nl | Range Test | Bereiktest |
+| nl | Canned Messages | Standaardberichten |
+| nl | backup | reservekopie |
+| nl | airtime | zendtijd |
+| nl | Local Mesh Discovery | Lokale meshdetectie |
+| nl | licensed (ham) mode | zendamateurmodus |
+| nl | Live Activity | Live Activity (kept, as in the existing strings) |
+| nl | buttons | imperative: "Annuleer", "Bewaar", "Verstuur" |
 | pl | hop, hops | skok, skoki |
 | pl | beacon | beacon (kept in English) |
 | pl | preset, modem preset names | preset, names kept in English |
