@@ -76,6 +76,17 @@ Bluetooth, IAQ, ATAK, WinTAK, mPWRD-OS, iOS, macOS, CarPlay, SiriKit.
 | pt-PT | user | utilizador (not usuário) |
 | pt-PT | node, nodes | nó, nós |
 | pt-PT | modem preset names, device roles | Kept in English |
+| pt-PT | preset | predefinição ("Predefinido" for default) |
+| pt-PT | role | função |
+| pt-PT | broadcast | difusão, difundir |
+| pt-PT | traceroute | rastreio de rota |
+| pt-PT | hop | salto |
+| pt-PT | duty cycle | ciclo de trabalho |
+| pt-PT | connect, connection | ligar, ligação |
+| pt-PT | passphrase | frase-passe |
+| pt-PT | host | anfitrião |
+| pt-PT | beacon, bootloader | Kept in English |
+| pt-PT | quoted UI names | «Guardar», not “Guardar” |
 | tr | notifications | Bildirimler (Apple platform term) |
 | tr | node, nodes | düğüm, düğümler |
 | tr | hop, hops | atlama, atlamalar |
