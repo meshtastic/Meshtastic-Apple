@@ -47,6 +47,7 @@
 		78B74168A96E756F203F9D13 /* AppIcon_Chirpy.icon in Resources */ = {isa = PBXBuildFile; fileRef = DD8FE67D6F2C7F041F8E3C8C /* AppIcon_Chirpy.icon */; };
 		7E17FA8179EB755709E65F33 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 26351F51CD01C94D8D82486A /* Localizable.xcstrings */; };
 		824834E7CD284E868BB3DDFF /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 26351F51CD01C94D8D82486A /* Localizable.xcstrings */; };
+		82F990C6C2A5FA64693FAE84 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E970F4C4A66152AB82747D07 /* PrivacyInfo.xcprivacy */; };
 		8DFCC830624F2D4607E87938 /* MBTilesArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A82B439BEF9740A80E66097A /* MBTilesArchive.swift */; };
 		94F9F3199DB5429EBF21F9E9 /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0875C7B0694DBE671437CC1A /* Connection.swift */; };
 		977E69BC7382DA7EF386402F /* TCPConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA5EE6E2E5628082C9CF53F /* TCPConnection.swift */; };
@@ -260,6 +261,7 @@
 		E81B359C631E51C6461AAE00 /* MeshtasticDataModelV12.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = MeshtasticDataModelV12.xcdatamodel; sourceTree = "<group>"; };
 		E8849D542B45F20F349E004D /* alpha.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = alpha.png; sourceTree = "<group>"; };
 		E94055F00D3E29383E92FF74 /* Color.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Color.swift; sourceTree = "<group>"; };
+		E970F4C4A66152AB82747D07 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		EB006125B378C5233BD0B731 /* PMTilesMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PMTilesMapView.swift; sourceTree = "<group>"; };
 		EE69A594BA2FA1D1F536BC93 /* MeshtasticDataModelV 47.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "MeshtasticDataModelV 47.xcdatamodel"; sourceTree = "<group>"; };
 		EFF3AE2F57E58725578E0F1C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = en; path = en.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
@@ -756,6 +758,7 @@
 				F7C2596BDB5FBBD06602EAAF /* Model */,
 				4E52FFD5347832FDB8575177 /* Persistence */,
 				29F5EBC33E7FAC687E6B7F7D /* Preview Content */,
+				E970F4C4A66152AB82747D07 /* PrivacyInfo.xcprivacy */,
 				FFE592D22DEA437B6844BD5F /* Provisioning */,
 				CB80AF85CDB41B08B142631A /* Resources */,
 				9F6D2EC582CAA968D897F796 /* Router */,
@@ -1302,6 +1305,7 @@
 				BB73AFBEB76A7B00550C8F2F /* InfoPlist.strings in Resources */,
 				987BD8AFF176A9670F175E5C /* Localizable.xcstrings in Resources */,
 				507A9C886BD3A8F135F15762 /* Preview Assets.xcassets in Resources */,
+				82F990C6C2A5FA64693FAE84 /* PrivacyInfo.xcprivacy in Resources */,
 				62C11A4D1644062EAD31615F /* Settings.bundle in Resources */,
 				073B94B7F2F232C198151489 /* alpha.png in Resources */,
 				31188367797815C745AA63C5 /* docs in Resources */,
