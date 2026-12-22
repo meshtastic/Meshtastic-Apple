@@ -90,7 +90,7 @@ struct LabelPrintView: View {
 						if template.offersPIN && includesPIN {
 							Text("Anyone who scans this label can pair with the radio. The PIN is only in the code, never printed as text.")
 						}
-						Text(model.stockDescription)
+						Text(model.stockDescription(lengthMM: length))
 					}
 				}
 
@@ -199,7 +199,7 @@ struct LabelPrintView: View {
 	private func printLabel() async {
 		message = nil
 		guard case .success(let image?) = label,
-			  let bitmap = model.drawsAlongFeed
+			  let bitmap = model.printsAlongFeed(lengthMM: length)
 				? LabelBitmap(readingOrientation: image, headDots: model.headDots)
 				: LabelBitmap(acrossHead: image, headDots: model.headDots) else { return }
 		do {
@@ -221,8 +221,11 @@ extension LabelPrintView {
 			previewDescription: String(localized: "Name tag preview for \(node.user.longName)")
 		) { model, length, _ in
 			let content = NameTagContent(node: node)
-			return model.drawsAlongFeed
-				? NameTagRenderer.image(for: content, lengthDots: length)
+			if model.drawsAlongFeed {
+				return NameTagRenderer.image(for: content, lengthDots: length)
+			}
+			return BadgeRenderer.isBadge(lengthDots: length)
+				? BadgeRenderer.image(for: content, lengthDots: length)
 				: NameTagRenderer.cardImage(for: content)
 		}]
 		if let connect {
@@ -232,6 +235,9 @@ extension LabelPrintView {
 				previewDescription: String(localized: "Connect label preview for \(node.user.longName)"),
 				offersPIN: connect.hasPIN
 			) { model, length, includingPIN in
+				if !model.drawsAlongFeed && BadgeRenderer.isBadge(lengthDots: length) {
+					return try BadgeRenderer.connectImage(for: connect, includingPIN: includingPIN, lengthDots: length)
+				}
 				try connect.checkQRFits(side: model.drawsAlongFeed ? NameTagRenderer.headDots : NameTagRenderer.cardQRPx, includingPIN: includingPIN)
 				let content = connect.nameTag(includingPIN: includingPIN)
 				let header = String(localized: "SCAN TO CONNECT", comment: "Printed connect label header")
@@ -250,8 +256,11 @@ extension LabelPrintView {
 			name: content.title,
 			previewDescription: String(localized: "Channel label preview for \(content.title)")
 		) { model, length, _ in
-			model.drawsAlongFeed
-				? try ChannelLabelRenderer.image(for: content, lengthDots: length)
+			if model.drawsAlongFeed {
+				return try ChannelLabelRenderer.image(for: content, lengthDots: length)
+			}
+			return BadgeRenderer.isBadge(lengthDots: length)
+				? try BadgeRenderer.channelImage(for: content, lengthDots: length)
 				: try ChannelLabelRenderer.cardImage(for: content)
 		}])
 	}

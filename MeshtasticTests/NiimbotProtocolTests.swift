@@ -117,6 +117,55 @@ struct NiimbotProtocolTests {
 		#expect(inked.allSatisfy { $0.bytes[6] != 0 || $0.bytes[7] != 0 || $0.bytes[8] != 0 })
 	}
 
+	@Test("50 × 70 B1 labels get the upright badge, 30 mm the card")
+	func badgeLength() {
+		#expect(LabelPrinterModel.b1.lengthsMM == [30, 70])
+		#expect(BadgeRenderer.isBadge(lengthDots: NameTagRenderer.lengthDots(millimeters: 70)))
+		#expect(LabelPrinterModel.b1.printsAlongFeed(lengthMM: 70))
+		#expect(!LabelPrinterModel.b1.printsAlongFeed(lengthMM: 30))
+		#expect(!BadgeRenderer.isBadge(lengthDots: NameTagRenderer.lengthDots(millimeters: 30)))
+	}
+
+	@Test("The 50 × 70 badge is landscape, turns onto the head, and its rows carry dot counts")
+	func badge() throws {
+		let content = NameTagContent(shortName: "2a80", longName: "Mount Washington Packet Gateway Relay", nodeID: "!ae024fd7") { _ in
+			"https://meshtastic.org/v/#CgkNt__24FPGlRIRTWVzaHRhc3RpYyAyYTgwGgQyYTgw"
+		}
+		let length = NameTagRenderer.lengthDots(millimeters: 70)
+		let image = try #require(BadgeRenderer.image(for: content, lengthDots: length))
+		#expect(image.width == 556 && image.height == 384)
+		let bitmap = try #require(LabelBitmap(readingOrientation: image, headDots: LabelPrinterModel.b1.headDots))
+		#expect(bitmap.width == 384 && bitmap.height == 556)
+		// Between the band and the strip, nothing within 2 mm of either die-cut end. Turned a
+		// quarter clockwise, the label's row y is head column 383 - y and its column x feed row x.
+		for x in 0..<bitmap.width where (40..<300).contains(x) {
+			for y in 0..<bitmap.height where bitmap.isInk(x: x, y: y) {
+				#expect(y >= 16 && y < 556 - 16)
+			}
+		}
+		let inked = NiimbotImageEncoder.packets(for: bitmap).filter { $0.bytes[2] == 0x85 }
+		#expect(!inked.isEmpty)
+		#expect(inked.allSatisfy { $0.bytes[6] != 0 || $0.bytes[7] != 0 || $0.bytes[8] != 0 })
+	}
+
+	@Test("The connect and channel badges render on 50 × 70")
+	func otherBadges() throws {
+		let length = NameTagRenderer.lengthDots(millimeters: 70)
+		var channelSet = ChannelSet()
+		var settings = ChannelSettings()
+		settings.name = "Seattle"
+		channelSet.settings = [settings]
+		let channel = ChannelLabelContent(url: "https://meshtastic.org/e/#CgcSAQE6AggNEg4IARAEOAFAA0gBUBVoAQ", channelSet: channelSet, replaces: false)
+		let channelImage = try #require(try BadgeRenderer.channelImage(for: channel, lengthDots: length))
+		#expect(channelImage.width == 556 && channelImage.height == 384)
+		let connect = ConnectLabelContent(
+			shortName: "🐛", longName: "Wandering Packet Goblin", nodeID: "!deadbeef",
+			link: ConnectLink(address: .bluetooth("AA:BB:CC:DD:EE:FF"), pin: "123456"), network: .bluetooth
+		)
+		let connectImage = try #require(try BadgeRenderer.connectImage(for: connect, includingPIN: true, lengthDots: length))
+		#expect(connectImage.width == 556 && connectImage.height == 384)
+	}
+
 	@Test("The largest contact a node can share still gets 3 dots per module on the B1 card")
 	func cardQRWorstCase() throws {
 		var node = NodeInfo()
