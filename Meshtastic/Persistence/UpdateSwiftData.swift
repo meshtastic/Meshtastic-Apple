@@ -118,8 +118,8 @@ extension MeshPackets {
 		return false
 	}
 	
-	public func deleteChannelMessages(channel: ChannelEntity) {
-		let channelIndex = channel.index
+	/// Takes the channel's index, not the entity: a main-context model can't be read on this actor's queue.
+	public func deleteChannelMessages(channelIndex: Int32) {
 		let descriptor = FetchDescriptor<MessageEntity>(
 			predicate: #Predicate<MessageEntity> { msg in
 				msg.channel == channelIndex && msg.isEmoji == false

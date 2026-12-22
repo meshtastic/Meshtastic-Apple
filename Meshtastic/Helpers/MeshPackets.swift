@@ -83,8 +83,24 @@ struct ChannelRefreshSnapshot: Equatable, Sendable {
 	let mute: Bool
 }
 
-@ModelActor
-actor MeshPackets {
+/// Handles packets from the radio and writes them to the database. Its work runs on its own
+/// queue (see `QueueModelExecutor`), never on the main thread, so it does not compete with the UI.
+actor MeshPackets: ModelActor {
+	nonisolated let modelContainer: ModelContainer
+	nonisolated let modelExecutor: any ModelExecutor
+	private nonisolated let queueExecutor: QueueModelExecutor
+
+	nonisolated var unownedExecutor: UnownedSerialExecutor {
+		queueExecutor.asUnownedSerialExecutor()
+	}
+
+	init(modelContainer: ModelContainer) {
+		let executor = QueueModelExecutor(modelContext: ModelContext(modelContainer), label: "com.meshtastic.meshpackets")
+		self.modelContainer = modelContainer
+		self.modelExecutor = executor
+		self.queueExecutor = executor
+	}
+
 	private struct StagedChannel: Sendable {
 		let id: Int32
 		let index: Int32
@@ -211,6 +227,11 @@ actor MeshPackets {
 		// and can trip reused-rowid "destroyed by ModelContext.reset" traps.
 		Task { await previous.invalidate() }
 		Logger.data.info("♻️ [MeshPackets] Recreated shared instance to release ModelContext memory")
+	}
+
+	/// Whether this instance's work runs on the main thread. For tests.
+	func runsOnMainThread() -> Bool {
+		Thread.isMainThread
 	}
 
 	// MARK: - Save Helpers
@@ -2342,10 +2363,14 @@ actor MeshPackets {
 							// Set Unread Message Indicators. unreadMessages is O(unread); like the
 							// channel badge, recomputing it for every incoming DM turns a burst into
 							// quadratic work, so it gets the same ~1/sec rate limit.
-							if packet.to == connectedNode, shouldRecomputeDirectUnread() {
-								let unreadCount = await newMessage.toUser?.unreadMessages(context: modelContext, skipLastMessageCheck: true) ?? 0 // skipLastMessageCheck=true because we don't update lastMessage on our own connected node
+							if packet.to == connectedNode, shouldRecomputeDirectUnread(), let toUserNum = newMessage.toUser?.num {
+								// Counted on the main context, like the channel badge: this actor's context and
+								// models belong to its own queue. skipLastMessageCheck because lastMessage isn't
+								// updated on our own connected node.
 								Task { @MainActor in
-									appState?.unreadDirectMessages = unreadCount
+									let mainContext = PersistenceController.shared.context
+									let liveUser = try? mainContext.fetch(FetchDescriptor<UserEntity>(predicate: #Predicate { $0.num == toUserNum })).first
+									appState?.unreadDirectMessages = liveUser?.unreadMessages(context: mainContext, skipLastMessageCheck: true) ?? 0
 								}
 							}
 							if !(newMessage.fromUser?.mute ?? false) {
@@ -2383,9 +2408,10 @@ actor MeshPackets {
 								}
 								if let notification = dmNotification {
 									let scheduler = notificationScheduler
+									let fromHex = newMessage.fromUser?.num.toHex() ?? "?"
 									Task {@MainActor in
 										scheduler([notification])
-										Logger.services.debug("iOS Notification Scheduled for direct message from \(newMessage.fromUser?.num.toHex() ?? "?", privacy: .public)")
+										Logger.services.debug("iOS Notification Scheduled for direct message from \(fromHex, privacy: .public)")
 									}
 								}
 							}
