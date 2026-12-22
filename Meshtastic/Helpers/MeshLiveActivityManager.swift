@@ -75,13 +75,22 @@ final class MeshLiveActivityManager: ObservableObject {
 
 	/// At launch: picks up an activity that survived a relaunch, ends the rest,
 	/// and follows the Settings switch.
+#if os(iOS) && !targetEnvironment(macCatalyst) && canImport(ActivityKit)
+	private func setAvailable(_ enabled: Bool) {
+		isAvailable = enabled
+	}
+#endif
+
 	func start() {
 #if os(iOS) && !targetEnvironment(macCatalyst) && canImport(ActivityKit)
-		let authorization = ActivityAuthorizationInfo()
-		isAvailable = authorization.areActivitiesEnabled
-		enablementTask = Task { [weak self] in
+		// Creating ActivityAuthorizationInfo and reading areActivitiesEnabled each wait on a
+		// system service. Done here at launch on the main thread, that hung the app, so read
+		// them off it. Nothing checks isAvailable until the Widgets sheet or a Track button.
+		enablementTask = Task.detached { [weak self] in
+			let authorization = ActivityAuthorizationInfo()
+			await self?.setAvailable(authorization.areActivitiesEnabled)
 			for await enabled in authorization.activityEnablementUpdates {
-				self?.isAvailable = enabled
+				await self?.setAvailable(enabled)
 			}
 		}
 

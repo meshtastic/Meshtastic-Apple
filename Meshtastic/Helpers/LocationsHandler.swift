@@ -17,6 +17,8 @@ import OSLog
 	public var manager = CLLocationManager()
 	private var background: CLBackgroundActivitySession?
 	private var locationDeliveryStarted = false
+	/// Set at launch so the first authorization callback starts location updates.
+	private var startWhenAuthorized = false
 	var enableSmartPosition: Bool = UserDefaults.enableSmartPosition
 
 	@Published var locationsArray: [CLLocation] = [CLLocation]()
@@ -128,6 +130,10 @@ import OSLog
 	/// Delegate method called when the location authorization status changes.
 	/// - Parameter manager: The CLLocationManager instance.
 	func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+		if startWhenAuthorized {
+			startWhenAuthorized = false
+			startLocationUpdates()
+		}
 		// Ensure the continuation exists before attempting to resume it.
 		// If it's nil, it means either no request was pending or it was already resumed (e.g., by the timeout).
 		guard let continuation = permissionContinuation else {
@@ -167,6 +173,14 @@ import OSLog
 				self.manager.headingOrientation = .portrait // Adjust based on device orientation
 			}
 		#endif
+	}
+
+	/// Starts location updates at launch without waiting on the location service.
+	/// Reading authorizationStatus right after the manager is created waits for the service to
+	/// answer, which hung the app at launch. CoreLocation reports the status through
+	/// locationManagerDidChangeAuthorization once the manager exists, so start from there.
+	func startLocationUpdatesWhenAuthorized() {
+		startWhenAuthorized = true
 	}
 
 	func startLocationUpdates() {
