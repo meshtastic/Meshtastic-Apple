@@ -484,16 +484,19 @@ extension MeshPackets {
 						newNode.user = newUser
 						
 						if UserDefaults.newNodeNotifications {
+							// Read on this actor's queue: newUser belongs to its context, not the main one.
+							let newNodeLongName = newUser.localLongName ?? "Unknown".localized
+							let newNodeNum = newUser.num
 							Task { @MainActor in
 								let manager = LocalNotificationManager()
 								manager.notifications = [
 									Notification(
 										id: (UUID().uuidString),
 										title: "New Node".localized,
-										subtitle: "\(newUser.localLongName ?? "Unknown".localized)",
+										subtitle: newNodeLongName,
 										content: "New Node has been discovered".localized,
 										target: "nodes",
-										path: "meshtastic:///nodes?nodenum=\(newUser.num)"
+										path: "meshtastic:///nodes?nodenum=\(newNodeNum)"
 									)
 								]
 								manager.schedule()
