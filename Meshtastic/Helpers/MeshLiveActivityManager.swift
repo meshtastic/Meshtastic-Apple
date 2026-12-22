@@ -76,8 +76,20 @@ final class MeshLiveActivityManager: ObservableObject {
 	/// At launch: picks up an activity that survived a relaunch, ends the rest,
 	/// and follows the Settings switch.
 #if os(iOS) && !targetEnvironment(macCatalyst) && canImport(ActivityKit)
+	/// Set once the authorization read has answered.
+	private var availabilityKnown = false
+	/// A start asked for before the authorization read answered, run once it has.
+	private var startWaitingForAvailability: (mode: LiveActivityMode, startedByCarPlay: Bool)?
+
 	private func setAvailable(_ enabled: Bool) {
 		isAvailable = enabled
+		availabilityKnown = true
+		if let waiting = startWaitingForAvailability {
+			startWaitingForAvailability = nil
+			if enabled, currentMode == nil {
+				start(mode: waiting.mode, startedByCarPlay: waiting.startedByCarPlay)
+			}
+		}
 	}
 #endif
 
@@ -85,7 +97,7 @@ final class MeshLiveActivityManager: ObservableObject {
 #if os(iOS) && !targetEnvironment(macCatalyst) && canImport(ActivityKit)
 		// Creating ActivityAuthorizationInfo and reading areActivitiesEnabled each wait on a
 		// system service. Done here at launch on the main thread, that hung the app, so read
-		// them off it. Nothing checks isAvailable until the Widgets sheet or a Track button.
+		// them off it. A start asked for before the answer waits for it (see setAvailable).
 		enablementTask = Task.detached { [weak self] in
 			let authorization = ActivityAuthorizationInfo()
 			await self?.setAvailable(authorization.areActivitiesEnabled)
@@ -122,6 +134,11 @@ final class MeshLiveActivityManager: ObservableObject {
 	/// run one at a time; a newer one cancels an older one still in progress.
 	func start(mode: LiveActivityMode, startedByCarPlay: Bool = false) {
 #if os(iOS) && !targetEnvironment(macCatalyst) && canImport(ActivityKit)
+		// CarPlay can connect before the authorization read answers; hold the start until it does.
+		guard availabilityKnown else {
+			startWaitingForAvailability = (mode, startedByCarPlay)
+			return
+		}
 		guard let radioNum = canStart(mode) else { return }
 
 		let context = PersistenceController.shared.context
@@ -189,6 +206,9 @@ final class MeshLiveActivityManager: ObservableObject {
 	/// disconnects, only that one ends; one the user started keeps running.
 	func endIfStartedByCarPlay() {
 #if os(iOS) && !targetEnvironment(macCatalyst) && canImport(ActivityKit)
+		if startWaitingForAvailability?.startedByCarPlay == true {
+			startWaitingForAvailability = nil
+		}
 		guard let activity,
 			  UserDefaults.standard.string(forKey: Self.carPlayActivityKey) == activity.id else { return }
 		stop()

@@ -130,7 +130,8 @@ import OSLog
 	/// Delegate method called when the location authorization status changes.
 	/// - Parameter manager: The CLLocationManager instance.
 	func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-		if startWhenAuthorized {
+		// Stays armed until location use is allowed, so a grant later in onboarding still starts updates.
+		if startWhenAuthorized, manager.authorizationStatus.allowsLocationUse {
 			startWhenAuthorized = false
 			startLocationUpdates()
 		}
