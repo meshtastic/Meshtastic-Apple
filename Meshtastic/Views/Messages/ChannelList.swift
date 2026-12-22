@@ -239,7 +239,7 @@ struct ChannelList: View {
 							if key < 0 {
 								await MeshPackets.shared.deleteArchivedConversation(key: key)
 							} else {
-								await MeshPackets.shared.deleteChannelMessages(channel: channel)
+								await MeshPackets.shared.deleteChannelMessages(channelIndex: key)
 							}
 							await MainActor.run {
 								channelToDeleteMessages = nil
