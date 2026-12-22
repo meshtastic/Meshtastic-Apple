@@ -449,6 +449,7 @@ actor MeshPackets {
 	/// Hands off the work that waits for a save: the message notification, the Telemetry widget
 	/// refresh, and the stored AQI. Kept pending when a save fails, since the context still has changes.
 	private func dispatchSavedWork() {
+		startTelemetryTrims()
 		if pendingMessageChange {
 			pendingMessageChange = false
 			postMessageChange()
@@ -767,6 +768,10 @@ actor MeshPackets {
 	private static let entityCapCheckInterval = 64
 	private var positionInsertsSincePrune: [Int64: Int] = [:]
 	private var telemetryInsertsSincePrune: [TelemetryPruneKey: Int] = [:]
+	/// Trims waiting for the next save, so they see the rows that set them off.
+	private var pendingTelemetryTrims: Set<TelemetryPruneKey> = []
+	/// Trims running now; a node and type is never trimmed twice at once.
+	private var runningTelemetryTrims: [TelemetryPruneKey: Task<Void, Never>] = [:]
 	private var messageInsertsSincePrune = 0
 	private var savesSinceEntityCapCheck = 0
 
@@ -863,6 +868,34 @@ actor MeshPackets {
 		}
 		telemetryInsertsSincePrune[key] = nextCount
 		return false
+	}
+
+	/// Starts the trims queued since the last save. Each runs on its own model actor, created off
+	/// the main thread: without an index (SwiftData's needs iOS 18) counting and sorting one node's
+	/// rows scans the whole telemetry table, and on a large store that blocked the main thread.
+	private func startTelemetryTrims() {
+		guard !pendingTelemetryTrims.isEmpty else { return }
+		let keys = pendingTelemetryTrims.subtracting(runningTelemetryTrims.keys)
+		pendingTelemetryTrims.subtract(keys)
+		let container = modelContainer
+		for key in keys {
+			runningTelemetryTrims[key] = Task.detached(priority: .utility) { [weak self] in
+				let trimmer = TelemetryTrimActor(modelContainer: container)
+				await trimmer.trim(nodeNum: key.nodeNum, metricsType: key.metricsType, keep: Self.maxTelemetryPerType)
+				await self?.telemetryTrimFinished(key)
+			}
+		}
+	}
+
+	private func telemetryTrimFinished(_ key: TelemetryPruneKey) {
+		runningTelemetryTrims[key] = nil
+	}
+
+	/// Waits for the trims running now. For tests.
+	func waitForTelemetryTrims() async {
+		for task in Array(runningTelemetryTrims.values) {
+			await task.value
+		}
 	}
 
 	func shouldPruneMessageHistory() -> Bool {
@@ -1883,22 +1916,7 @@ actor MeshPackets {
 			let metricsType = telemetry.metricsType
 			let nodeNum = packetFrom
 			if shouldPruneTelemetryHistory(nodeNum: nodeNum, metricsType: metricsType) {
-				let countDescriptor = FetchDescriptor<TelemetryEntity>(
-					predicate: TelemetryEntity.predicate(forNode: nodeNum, metricsType: metricsType)
-				)
-				let currentCount = (try? modelContext.fetchCount(countDescriptor)) ?? 0
-				if currentCount > MeshPackets.maxTelemetryPerType {
-					let excess = currentCount - MeshPackets.maxTelemetryPerType
-					var pruneDescriptor = FetchDescriptor<TelemetryEntity>(
-						predicate: TelemetryEntity.predicate(forNode: nodeNum, metricsType: metricsType),
-						sortBy: [SortDescriptor(\TelemetryEntity.time, order: .forward)]
-					)
-					pruneDescriptor.fetchLimit = excess
-					let toDelete = (try? modelContext.fetch(pruneDescriptor)) ?? []
-					for old in toDelete {
-						modelContext.delete(old)
-					}
-				}
+				pendingTelemetryTrims.insert(TelemetryPruneKey(nodeNum: nodeNum, metricsType: metricsType))
 			}
 
 			// lastHeard for remote nodes is set centrally in updateAnyPacketFrom, which guards out our

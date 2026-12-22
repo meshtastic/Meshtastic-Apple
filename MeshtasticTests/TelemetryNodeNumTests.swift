@@ -454,12 +454,42 @@ struct TelemetryNodeNumTests {
 				await mesh.telemetryPacket(packet: try makeDeviceMetricsPacket(from: nodeNum), connectedNode: Self.connectedNode)
 			}
 			await mesh.flushDebouncedSaves()
+			// The trim starts after the save and runs off the main thread.
+			await mesh.waitForTelemetryTrims()
 
 			let check = ModelContext(container)
 			#expect(try count(TelemetryEntity.predicate(forNode: num, metricsType: 0), in: check) == MeshPackets.maxTelemetryPerType)
 			// The oldest rows went first.
 			let earliest = old
 			#expect(try count(#Predicate { $0.time == earliest }, in: check) == 0)
+		}
+	}
+
+	@Test("Trimming keeps the newest rows and leaves other nodes and types alone")
+	func trimLeavesOthersAlone() async throws {
+		try await withBackfill(complete: true) {
+			let container = try makeContainer()
+			let context = ModelContext(container)
+			let old = Date(timeIntervalSince1970: 1_600_000_000)
+			for index in 0..<30 {
+				addRow(1, type: 0, time: old.addingTimeInterval(TimeInterval(index)), in: context)
+				addRow(1, type: 1, time: old.addingTimeInterval(TimeInterval(index)), in: context)
+				addRow(2, type: 0, time: old.addingTimeInterval(TimeInterval(index)), in: context)
+			}
+			try context.save()
+
+			let deleted = await Task.detached {
+				await TelemetryTrimActor(modelContainer: container).trim(nodeNum: 1, metricsType: 0, keep: 10)
+			}.value
+
+			let check = ModelContext(container)
+			#expect(deleted == 20)
+			#expect(try count(TelemetryEntity.predicate(forNode: 1, metricsType: 0), in: check) == 10)
+			#expect(try count(TelemetryEntity.predicate(forNode: 1, metricsType: 1), in: check) == 30)
+			#expect(try count(TelemetryEntity.predicate(forNode: 2, metricsType: 0), in: check) == 30)
+			// The ten kept are the newest.
+			let cutoff = old.addingTimeInterval(20)
+			#expect(try count(#Predicate { $0.nodeNum == 1 && $0.metricsType == 0 && ($0.time.flatMap { $0 < cutoff } ?? false) }, in: check) == 0)
 		}
 	}
 
