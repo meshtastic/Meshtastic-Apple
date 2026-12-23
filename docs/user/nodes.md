@@ -122,6 +122,7 @@ Long-press any node in the list to access quick actions:
 - **Add to favorites / Remove from favorites** — star important nodes so they appear at the top of the list
 - **Mute notifications / Unmute** — silence alerts from this node
 - **Trace Route** — discover the path messages take to reach this node (see [Trace Routes](traceroute.md))
+- **Open Mesh View** — find the node through the camera (see [Mesh View](#mesh-view)); on an iPhone or iPad with a compass, for a node with a position
 - **Ignore / Remove from ignored** — hide this node from normal views
 - **Remove** — remove the node from your local database
 
@@ -263,6 +264,14 @@ For supported devices, the support tier is shown below the hardware name:
 ### 3D Model
 
 For many radios, the hardware image can turn into a 3D model of the device: tap the image, or the rotate button on it. Drag to turn the model and pinch to zoom; the photo button switches back to the picture. In the full-screen view, the info button shows the model's copyright notice: the models are Meshtastic's own, not covered by the app's GPL, and the devices, logos and marks they show belong to their makers. On iPhones and iPads that support augmented reality, and on Apple Vision Pro, the AR button places the model in the room around you at its real size. On an iPhone or iPad the model lands on the first table or floor the camera finds, turned to face you. **AR** and **Object** at the top switch between the model in the room and the model on its own, the share button sends the model's file, and the record button records the screen, then opens the recording to save or share. **Banana for Scale** stands a real-size banana on the table beside the model. A sideways drag turns the model on its surface. For the radio you're connected to, the model in the room also shows its live screen, with the radio's buttons under the camera view. Most models ship with the app and work offline; any that don't are downloaded the first time they're shown.
+
+### Mesh View
+
+On an iPhone or iPad with a compass, **Open Mesh View** in a node's details (or its row's menu in the node list) shows the node over the camera picture where it is, by its direction and height from you. Hold the phone up toward the horizon. The node's marker gives its distance, how far above or below you it is, and how old its position is; when it is out of view, the marker pins to the edge you would turn toward. A compass strip runs across the top with the node marked on it, and beside the close button are your heading and how accurate your own position is.
+
+The finder turns you toward the node with "Turn right" and "Tilt up" hints, a light tap for each step closer, and **On target** with a firm tap when the node is in the middle circle. When you are within the node's own position accuracy, the view says you are nearby instead.
+
+The view needs a GPS fix and the compass, and says so while it waits for them. If the heading is poor, move the phone in a figure eight to calibrate it. Without camera access, or when the phone gets very hot, the camera turns off and the view keeps working as a compass. It uses the battery quickly and warms the phone.
 
 ### Device Screen
 

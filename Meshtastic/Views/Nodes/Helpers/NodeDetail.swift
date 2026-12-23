@@ -132,6 +132,7 @@ struct NodeDetail: View {
 		return node.hasBeenAdministered && node.firmwareSupportsStatusMessage
 	}
 	@State var showingCompassSheet = false
+	@State private var showingMeshView = false
 	@State private var nodeForDisplayNameEdit: NodeInfoEntity?
 	@State private var nodeForStatusMessageEdit: NodeInfoEntity?
 	/// Bumped whenever a local display name is set/cleared to force this view to re-render —
@@ -149,6 +150,11 @@ struct NodeDetail: View {
 						.hostedSheet(isPresented: $showingCompassSheet) {
 							CompassView(waypointLocation: latestPosition?.nodeCoordinate ?? nil, waypointLongName: currentUser?.displayLongName, waypointShortName: currentUser?.shortName, color: Color(UIColor(hex: UInt32(nodeNum))), showsCloseButton: true)
 						}
+						#if os(iOS) && !targetEnvironment(macCatalyst)
+						.fullScreenCover(isPresented: $showingMeshView) {
+							MeshView(node: node)
+						}
+						#endif
 						.hostedSheet(isPresented: $showingShareContactQR) {
 							ShareContactQRDialog(
 								manuallyVerified: nodeNum == accessoryManager.activeDeviceNum,
@@ -1027,6 +1033,19 @@ struct NodeDetail: View {
 									Text("Open Compass")
 								} icon: {
 									Image(systemName: "safari")
+								}
+							}
+						}
+					#endif
+					#if os(iOS) && !targetEnvironment(macCatalyst)
+						if MeshViewSensors.isSupported {
+							Button {
+								showingMeshView = true
+							} label: {
+								Label {
+									Text("Open Mesh View")
+								} icon: {
+									Image(systemName: "camera.viewfinder")
 								}
 							}
 						}

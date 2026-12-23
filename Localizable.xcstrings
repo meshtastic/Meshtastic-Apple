@@ -1,6 +1,15 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ above you" : {
+
+    },
+    "%@ below you" : {
+
+    },
+    "%@, %@, at %lld o'clock" : {
+
+    },
     "" : {
       "localizations" : {
         "da" : {
@@ -3624,6 +3633,9 @@
         }
       }
     },
+    "Allow camera access to see nodes over the camera view." : {
+
+    },
     "Alpha %@ is available." : {
       "comment" : "Firmware Updates card when the radio runs an alpha and a newer alpha is out; the version",
       "localizations" : {
@@ -5437,6 +5449,9 @@
         }
       }
     },
+    "Camera unavailable. The view still works as a compass." : {
+
+    },
     "Channel label preview for %@" : {
       "comment" : "VoiceOver: preview of a channel label; the argument is the channel name",
       "localizations" : {
@@ -5662,6 +5677,12 @@
           }
         }
       }
+    },
+    "Chirpy" : {
+
+    },
+    "Chirpy says, \"This'll use your battery and make your phone hot!\"" : {
+
     },
     "ChUtil" : {
       "comment" : "Short label for channel utilization in a small widget",
@@ -10280,6 +10301,9 @@
         }
       }
     },
+    "E" : {
+      "comment" : "Compass east"
+    },
     "E-ink screens redraw slowly. Tap Refresh for the latest picture." : {
       "localizations" : {
         "da" : {
@@ -10665,6 +10689,9 @@
           }
         }
       }
+    },
+    "Elevation is approximate" : {
+
     },
     "End" : {
       "localizations" : {
@@ -11905,6 +11932,9 @@
         }
       }
     },
+    "Finding %@ · %@" : {
+
+    },
     "Firmware %@" : {
       "comment" : "Radio setup intro; the argument is the version",
       "localizations" : {
@@ -12360,6 +12390,15 @@
         }
       }
     },
+    "Got it" : {
+
+    },
+    "Heading %@" : {
+
+    },
+    "Heading %@ ± %@" : {
+
+    },
     "Heard %@" : {
       "comment" : "Node Tracker widget footer. The argument is how long ago, such as 5 minutes ago.",
       "localizations" : {
@@ -12701,6 +12740,9 @@
           }
         }
       }
+    },
+    "Hold the phone up and point it toward the horizon." : {
+
     },
     "Include PIN" : {
       "localizations" : {
@@ -14624,6 +14666,9 @@
         }
       }
     },
+    "Low heading accuracy. Move the phone in a figure eight to calibrate." : {
+
+    },
     "Minimum Hops" : {
       "comment" : "Trace Route widget setting",
       "localizations" : {
@@ -14963,6 +15008,9 @@
         }
       }
     },
+    "N" : {
+      "comment" : "Compass north"
+    },
     "MY MESH" : {
       "comment" : "Printed 50 × 70 channel badge header, the line under JOIN"
     },
@@ -15195,6 +15243,9 @@
         }
       }
     },
+    "Nearby. You are within this node's position accuracy." : {
+
+    },
     "New Version Available" : {
       "comment" : "Title of the sheet that says a newer app version is on the App Store",
       "localizations" : {
@@ -15330,6 +15381,9 @@
           }
         }
       }
+    },
+    "no altitude" : {
+
     },
     "No trace route with %lld or more hops yet" : {
       "comment" : "Trace Route widget, when no route has that many hops. The argument is the minimum.",
@@ -16348,6 +16402,9 @@
         }
       }
     },
+    "On target" : {
+
+    },
     "Open Bluetooth Settings" : {
       "comment" : "Button on the firmware update screen that opens the radio's Bluetooth settings when its pairing mode blocks the update",
       "localizations" : {
@@ -16460,6 +16517,9 @@
           }
         }
       }
+    },
+    "Open Mesh View" : {
+
     },
     "Open the Web Flasher" : {
       "comment" : "Button that opens flash.meshtastic.org when the phone can't update a radio",
@@ -16798,6 +16858,12 @@
           }
         }
       }
+    },
+    "Phone is hot. Updating less often." : {
+
+    },
+    "Phone is too hot. Camera paused." : {
+
     },
     "Pick the radio's drive under %@. The app chooses the erase file from it." : {
       "comment" : "Factory erase step: choosing the radio's USB drive; where the file picker lists the drive",
@@ -20938,6 +21004,9 @@
         }
       }
     },
+    "S" : {
+      "comment" : "Compass south"
+    },
     "SCAN" : {
       "comment" : "Printed 50 × 70 connect badge header, the big word over TO CONNECT"
     },
@@ -23937,6 +24006,9 @@
           }
         }
       }
+    },
+    "The mesh view uses your location to place nodes around you." : {
+
     },
     "The radio came back with its old bootloader, so the new one didn't install." : {
       "comment" : "Bluetooth bootloader upgrade failure: after the bootloader was sent, the radio still reports the bootloader it had before",
@@ -27441,6 +27513,12 @@
         }
       }
     },
+    "This device does not have a compass. Heading is unavailable." : {
+
+    },
+    "This node has no position." : {
+
+    },
     "This printer doesn't support printing from Meshtastic." : {
       "comment" : "Label printer error",
       "localizations" : {
@@ -28345,6 +28423,15 @@
         }
       }
     },
+    "Tilt down %lld°" : {
+
+    },
+    "Tilt up %lld°" : {
+
+    },
+    "Turn left %lld°" : {
+
+    },
     "TO CONNECT" : {
       "comment" : "Printed 50 × 70 connect badge header, the line under SCAN"
     },
@@ -28573,6 +28660,12 @@
           }
         }
       }
+    },
+    "Turn right %lld°" : {
+
+    },
+    "Turn until the node is in the circle in the middle." : {
+
     },
     "Unplug the radio's USB cable first." : {
       "comment" : "Bluetooth bootloader update screen, before it starts",
@@ -30902,6 +30995,15 @@
           }
         }
       }
+    },
+    "W" : {
+      "comment" : "Compass west"
+    },
+    "Waiting for a GPS fix to calculate distance and bearing." : {
+
+    },
+    "Waiting for the orientation sensor" : {
+
     },
     "What's New" : {
       "comment" : "App update sheet: heading over the new version's release notes",
@@ -41846,6 +41948,9 @@
           }
         }
       }
+    },
+    "You ± %@" : {
+
     },
     "You're All Set" : {
       "comment" : "Radio setup done title",
