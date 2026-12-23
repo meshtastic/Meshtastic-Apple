@@ -119,7 +119,7 @@ enum ChannelLabelRenderer {
 	}
 
 	/// What scanning the label does.
-	private static func action(for content: ChannelLabelContent) -> String {
+	static func action(for content: ChannelLabelContent) -> String {
 		if content.replaces {
 			return String(localized: "Replaces channels")
 		} else if content.channelCount == 1 {

@@ -12244,6 +12244,9 @@
         }
       }
     },
+    "For 50 × 70 mm die-cut labels on a Niimbot B1." : {
+      "comment" : "Label printing sheet: footer under the label length"
+    },
     "Getting Your Radio Ready" : {
       "comment" : "Firmware update screen title while the radio restarts into update mode",
       "localizations" : {
@@ -12469,6 +12472,9 @@
           }
         }
       }
+    },
+    "HELLO" : {
+      "comment" : "Printed 50 × 70 badge header, the big word over MY NODE IS"
     },
     "HELLO MY NODE IS" : {
       "comment" : "Printed name tag header, in capitals like JOIN MY MESH",
@@ -13712,6 +13718,9 @@
         }
       }
     },
+    "JOIN" : {
+      "comment" : "Printed 50 × 70 channel badge header, the big word over MY MESH"
+    },
     "JOIN MY MESH" : {
       "comment" : "Printed channel label header, in capitals like HELLO MY NODE IS",
       "localizations" : {
@@ -14953,6 +14962,12 @@
           }
         }
       }
+    },
+    "MY MESH" : {
+      "comment" : "Printed 50 × 70 channel badge header, the line under JOIN"
+    },
+    "MY NODE IS" : {
+      "comment" : "Printed 50 × 70 badge header, the line under HELLO"
     },
     "Name Tag" : {
       "comment" : "Label printing sheet: the contact name tag label",
@@ -20922,6 +20937,9 @@
           }
         }
       }
+    },
+    "SCAN" : {
+      "comment" : "Printed 50 × 70 connect badge header, the big word over TO CONNECT"
     },
     "SCAN TO CONNECT" : {
       "comment" : "Printed connect label header",
@@ -28326,6 +28344,9 @@
           }
         }
       }
+    },
+    "TO CONNECT" : {
+      "comment" : "Printed 50 × 70 connect badge header, the line under SCAN"
     },
     "Turn on Bluetooth to find the printer." : {
       "comment" : "Label printing sheet",
