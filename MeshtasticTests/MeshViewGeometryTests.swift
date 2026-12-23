@@ -115,6 +115,7 @@ struct MeshViewGeometryTests {
 		#expect(PinEdge.choose(projected: nil, width: 400, yawDeg: -175, pitchDeltaDeg: 0, previous: .right) == .right)
 	}
 
+	#if os(iOS) && !targetEnvironment(macCatalyst)
 	@Test func uprightPhoneFacingNorthFromAttitude() {
 		// Upright in portrait facing north: the phone's x (screen right) is east, which is minus
 		// west; its y (screen up) is up; its z (out of the screen, toward the user) is south.
@@ -129,6 +130,13 @@ struct MeshViewGeometryTests {
 		// Turned to landscape with the top to the left, the screen's up is the phone's x.
 		let landscape = MeshViewSensors.pose(rotation: m, orientation: .landscapeRight)
 		#expect(landscape.up == Vec3(x: 1, y: 0, z: 0))
+	}
+	#endif
+
+	@Test func precisionHalfAngleTouchesTheCircle() {
+		// A 100 m circle 200 m away spans 30° each side of its center.
+		let half = MeshViewGeometry.precisionHalfAngleDeg(radiusM: 100, distanceM: 200)
+		#expect(half.map { abs($0 - 30) < 1e-9 } == true)
 	}
 }
 
@@ -147,7 +155,9 @@ struct MeshViewTargetTests {
 		#expect(target.elevationKnown)
 		#expect(target.hasDirection)
 		#expect(target.positionAge.map { abs($0 - 7_200) < 5 } == true)
+		#if os(iOS) && !targetEnvironment(macCatalyst)
 		#expect(MeshViewText.age(target.positionAge) != nil)
+		#endif
 	}
 
 	@Test func smallRiseIsHidden() {
@@ -170,8 +180,10 @@ struct MeshViewTargetTests {
 		#expect(!MeshViewTarget(phone: phone, node: node).hasDirection)
 	}
 
+	#if os(iOS) && !targetEnvironment(macCatalyst)
 	@Test func freshPositionHasNoAge() {
 		#expect(MeshViewText.age(60) == nil)
 		#expect(MeshViewText.age(nil) == nil)
 	}
+	#endif
 }

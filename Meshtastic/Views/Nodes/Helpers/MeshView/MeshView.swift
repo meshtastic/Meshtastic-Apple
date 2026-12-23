@@ -24,6 +24,7 @@ struct MeshView: View {
 	let node: NodeInfoEntity
 
 	@Environment(\.dismiss) private var dismiss
+	@Environment(\.scenePhase) private var scenePhase
 	@AppStorage("meshViewCoachSeen") private var coachSeen = false
 	@State private var sensors = MeshViewSensors()
 	@State private var optics: MeshViewCameraOptics?
@@ -84,6 +85,11 @@ struct MeshView: View {
 					.onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { bottomLimit = $0 }
 			}
 			.onChange(of: size) { updateOrientation() }
+			// Turning between two orientations of the same size (landscape left and right) leaves
+			// the size alone, so follow the device turning too, once the interface has turned.
+			.onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
+				Task { @MainActor in updateOrientation() }
+			}
 		}
 		.background(Color.black)
 		.overlay {
@@ -114,6 +120,12 @@ struct MeshView: View {
 		.task {
 			try? await Task.sleep(for: .seconds(2))
 			sensorSilent = true
+		}
+		.onChange(of: scenePhase) { _, phase in
+			// Camera access may have changed in Settings while the app was away.
+			if phase == .active, cameraAuthorization != .notDetermined {
+				cameraAuthorization = AVCaptureDevice.authorizationStatus(for: .video)
+			}
 		}
 		.onDisappear { sensors.stop() }
 	}
@@ -337,16 +349,17 @@ private struct MeshViewCompassTape: View {
 		Canvas { context, size in
 			guard let pose = sensors.pose else { return }
 			let heading = pose.azimuthDeg
-			let pxPerDeg = focalPx * .pi / 180
 			let tapeHeight: CGFloat = 30
 			context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: tapeHeight)), with: .color(.black.opacity(0.3)))
 			let center = size.width / 2
-			let halfSpan = center / pxPerDeg
+			// The camera's projection, so a tick sits over its direction as the marker does.
+			func x(_ offsetDeg: Double) -> Double { center + focalPx * tan(MeshViewGeometry.radians(offsetDeg)) }
+			let halfSpan = MeshViewGeometry.degrees(atan(center / focalPx))
 			let first = Int(((heading - halfSpan) / 5).rounded(.up)) * 5
 			let last = Int(((heading + halfSpan) / 5).rounded(.down)) * 5
 			if first <= last {
 				for deg in stride(from: first, through: last, by: 5) {
-					let x = center + (Double(deg) - heading) * pxPerDeg
+					let x = x(Double(deg) - heading)
 					let bearing = ((deg % 360) + 360) % 360
 					let tick: CGFloat = bearing % 15 == 0 ? 9 : 5
 					var line = Path()
@@ -364,7 +377,7 @@ private struct MeshViewCompassTape: View {
 			if let target, target.hasDirection {
 				let offset = MeshViewGeometry.signedTurnDeg(from: heading, to: target.bearingDeg)
 				if abs(offset) <= halfSpan {
-					let x = center + offset * pxPerDeg
+					let x = x(offset)
 					let r: CGFloat = 10
 					context.fill(Path(ellipseIn: CGRect(x: x - r, y: tapeHeight - 2 * r, width: 2 * r, height: 2 * r)), with: .color(color))
 				}
@@ -528,8 +541,10 @@ private struct MeshViewChip: View {
 		let bottom = max(bottomLimit > top ? bottomLimit : size.height, top + h) - 8
 		if let p = projected, (0...size.width).contains(p.x), (top...bottom).contains(p.y) {
 			lastEdge.edge = nil
-			let rect = CGRect(x: p.x - w / 2, y: p.y - h - Self.anchorRadius - 2, width: w, height: h)
-			return Placement(rect: rect, anchor: p, edge: nil)
+			// The chip stays on screen and below the notices; its anchor stays on the node.
+			let x = min(max(p.x - w / 2, Self.gutter), max(Self.gutter, size.width - w - Self.gutter))
+			let y = max(p.y - h - Self.anchorRadius - 2, top)
+			return Placement(rect: CGRect(x: x, y: y, width: w, height: h), anchor: p, edge: nil)
 		}
 		let yaw = MeshViewGeometry.signedTurnDeg(from: pose.azimuthDeg, to: target.bearingDeg)
 		let pitchDelta = target.elevationDeg - pose.pitchDeg

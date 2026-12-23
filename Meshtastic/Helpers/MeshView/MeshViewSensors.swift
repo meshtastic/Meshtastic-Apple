@@ -43,6 +43,10 @@ final class MeshViewSensors: NSObject {
 	@ObservationIgnored private var checkedAxes = false
 	#endif
 
+	/// How old a phone fix may be when it arrives. Updates then come about every second while the
+	/// view is open, so the stored fix stays fresh without its own expiry.
+	nonisolated static let maxFixAge: TimeInterval = 15
+
 	/// Pose updates a second, and on a hot phone.
 	private static let rate = 30.0
 	private static let hotRate = 15.0
@@ -183,7 +187,8 @@ extension MeshViewSensors: CLLocationManagerDelegate {
 	}
 
 	nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-		guard let last = locations.last(where: { $0.horizontalAccuracy >= 0 }) else { return }
+		// Core Location can hand back a cached fix first when updates start; wait for a fresh one.
+		guard let last = locations.last(where: { $0.horizontalAccuracy >= 0 && abs($0.timestamp.timeIntervalSinceNow) < Self.maxFixAge }) else { return }
 		let fix = MeshViewPhoneFix(last)
 		Task { @MainActor in self.phone = fix }
 	}

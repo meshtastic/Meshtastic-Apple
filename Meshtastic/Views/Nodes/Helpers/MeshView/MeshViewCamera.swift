@@ -72,7 +72,7 @@ struct MeshViewCameraPreview: UIViewRepresentable {
 			let session = session
 			let onOptics = onOptics
 			let onAvailable = onAvailable
-			queue.async {
+			queue.async { [weak self] in
 				session.beginConfiguration()
 				session.sessionPreset = .high
 				guard session.canAddInput(input) else {
@@ -91,6 +91,11 @@ struct MeshViewCameraPreview: UIViewRepresentable {
 				)
 				let running = session.isRunning
 				DispatchQueue.main.async {
+					// The preview layer has no connection until the input is added, so the first
+					// angle is applied here; the observer only reports later changes.
+					if let angle = self?.rotation?.videoRotationAngleForHorizonLevelPreview {
+						self?.applyRotation(angle)
+					}
 					onAvailable?(running)
 					if running { onOptics?(optics) }
 				}

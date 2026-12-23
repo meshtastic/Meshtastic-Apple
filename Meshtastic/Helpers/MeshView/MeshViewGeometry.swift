@@ -40,11 +40,11 @@ enum MeshViewGeometry {
 		return degrees(atan2((riseM ?? 0) - drop, distanceM))
 	}
 
-	/// Half the angle a circle of `radiusM` covers at `distanceM`, or nil when the phone is inside
-	/// it and the direction means nothing.
+	/// Half the angle a circle of `radiusM` covers at `distanceM` (from its center to the lines
+	/// touching it), or nil when the phone is inside it and the direction means nothing.
 	static func precisionHalfAngleDeg(radiusM: Double, distanceM: Double) -> Double? {
 		guard radiusM < distanceM else { return nil }
-		return degrees(atan(radiusM / max(distanceM, 1)))
+		return degrees(asin(radiusM / distanceM))
 	}
 
 	/// Where `direction` lands on a `size` screen, or nil when it is behind the camera.
