@@ -76,7 +76,9 @@ struct LabelPrintView: View {
 						EmptyView()
 					}
 					if model.lengthsMM.count > 1 {
-						Picker("Label Length", selection: $lengthMM) {
+						// Bound to the length in use, so a remembered length this model doesn't offer
+						// (40 mm from a D110 on a B1) shows as the one that prints.
+						Picker("Label Length", selection: Binding(get: { length }, set: { lengthMM = $0 })) {
 							ForEach(model.lengthsMM, id: \.self) { length in
 								Text("\(length) mm", comment: "Label printing sheet: label length option, in millimeters").tag(length)
 							}

@@ -60,8 +60,9 @@ enum BadgeRenderer {
 	/// The connect label: SCAN / TO CONNECT, the long name, the short name with how scanning
 	/// connects under it beside the connect link's QR, and the node ID.
 	static func connectImage(for connect: ConnectLabelContent, includingPIN: Bool, lengthDots: Int) throws -> CGImage? {
+		// 2 dots per module is the floor for scanning, as on the card; drawQR uses more when they fit.
+		try connect.checkQRFits(side: qrSide, includingPIN: includingPIN)
 		guard let modules = NameTagRenderer.qrMatrix(connect.urlString(includingPIN: includingPIN)) else { return nil }
-		guard (modules.count + 2) * 3 <= qrSide else { throw ConnectLabelContent.Failure.qrTooBig }
 		let content = connect.nameTag(includingPIN: includingPIN)
 		guard let badge = Badge(
 			width: lengthDots,
@@ -83,7 +84,7 @@ enum BadgeRenderer {
 	/// QR, and what scanning does in the strip.
 	static func channelImage(for content: ChannelLabelContent, lengthDots: Int) throws -> CGImage? {
 		guard let modules = NameTagRenderer.qrMatrix(content.url) else { return nil }
-		guard (modules.count + 2) * 3 <= qrSide else { throw ChannelLabelRenderer.Failure.qrTooBig }
+		guard (modules.count + 2) * 2 <= qrSide else { throw ChannelLabelRenderer.Failure.qrTooBig }
 		guard let badge = Badge(
 			width: lengthDots,
 			headline: String(localized: "JOIN", comment: "Printed 50 × 70 channel badge header, the big word over MY MESH"),
