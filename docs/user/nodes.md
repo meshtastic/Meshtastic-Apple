@@ -201,9 +201,9 @@ For messageable nodes, use **Actions > Share Contact QR** to show a Meshtastic c
 
 ### Print a Contact as a Name Tag
 
-With a Niimbot D110 or B1 label printer, the contact share sheet also offers **Print Name Tag**. On a D110 it prints the contact's QR code, names and node ID on a 12 mm die-cut label, laid out like a HELLO MY NODE IS name tag, so anyone can scan it to add the contact. The layout is the one meshtastic/labeltastic prints.
+With a Niimbot D110 or B1, or a Nelko P21, label printer, the contact share sheet also offers **Print Name Tag**. On a D110 or P21 it prints the contact's QR code, names and node ID on a 12 mm (D110) or 14 mm (P21) die-cut label, laid out like a HELLO MY NODE IS name tag, so anyone can scan it to add the contact. The layout is the one meshtastic/labeltastic prints.
 
-Choose the label length to match the roll you have loaded: 30 or 40 mm on a D110, 30 or 70 mm on a B1. The first time, turn the printer on, close the Niimbot app, and pick the printer from the list; after that the sheet reconnects to it on its own. If the short name is a single emoji, it prints on the right like a pin, and the long name becomes the big line.
+Choose the label length to match the roll you have loaded: 30 or 40 mm on a D110 or P21, 30 or 70 mm on a B1. A P21 picks the length of its roll on its own when the roll says it. The first time, turn the printer on, close the printer's own app (Niimbot or Nelko), and pick the printer from the list; after that the sheet reconnects to it on its own. If the short name is a single emoji, it prints on the right like a pin, and the long name becomes the big line.
 
 A Niimbot B1 prints the name tag on a 50 × 30 mm die-cut label instead: a black HELLO MY NODE IS band across the top, the QR on the right, and the short name, long name and node ID on the left. On 50 × 70 mm labels it prints a landscape name tag like a stick-on one: a big HELLO over MY NODE IS, the long name across the label under it, the short name large beside the QR, and the node ID in a black strip along the bottom. The sheet knows which printer it's connected to and shows that printer's label; until a printer connects, it shows the label for the one you used last.
 

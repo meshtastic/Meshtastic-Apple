@@ -12161,6 +12161,9 @@
         }
       }
     },
+    "For 14 mm die-cut labels on a Nelko P21." : {
+      "comment" : "Label printing sheet: footer under the label length"
+    },
     "For 50 × 30 mm die-cut labels on a Niimbot B1." : {
       "comment" : "Label printing sheet: footer under the label length",
       "localizations" : {
@@ -21687,6 +21690,9 @@
           }
         }
       }
+    },
+    "Searching… Turn the printer on and close the printer's own app." : {
+
     },
     "Sending Firmware" : {
       "comment" : "Firmware update screen title while firmware is transferred",
