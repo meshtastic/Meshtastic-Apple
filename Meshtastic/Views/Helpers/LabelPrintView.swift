@@ -21,7 +21,7 @@ struct LabelTemplate: Identifiable {
 	let render: (_ model: LabelPrinterModel, _ lengthDots: Int, _ includingPIN: Bool) throws -> CGImage?
 }
 
-/// Prints a label on a Niimbot D110 or B1 over Bluetooth: a preview, the kind of label when
+/// Prints a label on a Niimbot D110 or B1, or a Nelko P21, over Bluetooth: a preview, the kind of label when
 /// there's a choice, the label length, the printer, and Print. Remembers the printer, its
 /// model and the length. The preview is for the model last connected until a printer
 /// connects. Share Contact prints a name tag with it, or a connect label for the connected
@@ -30,7 +30,7 @@ struct LabelPrintView: View {
 	let title: String
 	let templates: [LabelTemplate]
 
-	@StateObject private var printer = NiimbotPrinter()
+	@StateObject private var printer = LabelPrinterLink()
 	@AppStorage("nameTagLabelLengthMM") private var lengthMM = 40
 	@AppStorage("nameTagPrinterID") private var printerID = ""
 	@AppStorage("labelPrinterModel") private var modelName = LabelPrinterModel.d110.rawValue
@@ -106,7 +106,7 @@ struct LabelPrintView: View {
 						Label("Turn on Bluetooth to find the printer.", systemImage: "exclamationmark.triangle")
 					default:
 						if printer.found.isEmpty {
-							Label("Searching… Turn the printer on and close the Niimbot app.", systemImage: "magnifyingglass")
+							Label("Searching… Turn the printer on and close the printer's own app.", systemImage: "magnifyingglass")
 								.foregroundStyle(.secondary)
 						}
 						ForEach(printer.found, id: \.identifier) { peripheral in
@@ -144,6 +144,9 @@ struct LabelPrintView: View {
 		.onChange(of: printer.status) { _, status in
 			if case .ready(let name) = status {
 				modelName = LabelPrinterModel(peripheralName: name).rawValue
+				if model.language == .tspl {
+					Task { await useLoadedRollLength() }
+				}
 			}
 		}
 		.onDisappear { printer.disconnect() }
@@ -198,6 +201,14 @@ struct LabelPrintView: View {
 		}
 	}
 
+	/// Picks the length of the roll a TSPL printer reports from its NFC tag, when the sheet
+	/// offers that length.
+	private func useLoadedRollLength() async {
+		guard let rollLength = await TSPLPrinter(link: printer).loadedRoll()?.lengthMM,
+			  model.lengthsMM.contains(rollLength) else { return }
+		lengthMM = rollLength
+	}
+
 	private func printLabel() async {
 		message = nil
 		guard case .success(let image?) = label,
@@ -205,7 +216,15 @@ struct LabelPrintView: View {
 				? LabelBitmap(readingOrientation: image, headDots: model.headDots)
 				: LabelBitmap(acrossHead: image, headDots: model.headDots) else { return }
 		do {
-			try await printer.printLabel(bitmap, minimumProtocolVersion: model.minimumProtocolVersion)
+			switch model.language {
+			case .niimbot:
+				try await NiimbotPrinter(link: printer).printLabel(bitmap, minimumProtocolVersion: model.minimumProtocolVersion)
+			case .tspl:
+				let tspl = TSPLPrinter(link: printer)
+				let roll = await tspl.loadedRoll()
+				let setup = TSPLLabelSetup(widthMM: roll?.widthMM ?? 14, lengthMM: length, gapMM: roll?.gapMM ?? 5)
+				try await tspl.printLabel(bitmap, setup: setup)
+			}
 			printed = true
 		} catch {
 			message = error.localizedDescription

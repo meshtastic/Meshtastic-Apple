@@ -5,110 +5,25 @@
 //  Copyright(c) Garth Vander Houwen 11/25/26.
 //
 
-import CoreBluetooth
 import Foundation
 import OSLog
 
-/// A Niimbot label printer over Bluetooth LE. The printer takes the same packets over BLE
-/// as over USB, on one characteristic that both notifies and takes writes without
-/// response (how MultiMote/niimbluelib finds it). The print sequences follow labeltastic's
-/// vendored niimprint, including its notes on newer firmware. Its own CBCentralManager, so
-/// it never touches the radio's connection.
+/// The Niimbot print protocol, over a `LabelPrinterLink`. The printer takes the same
+/// packets over BLE as over USB. The print sequences follow labeltastic's vendored
+/// niimprint, including its notes on newer firmware. Made for one print: its packet parser
+/// starts empty, so nothing half received from an earlier print carries over.
 @MainActor
-final class NiimbotPrinter: NSObject, ObservableObject {
+final class NiimbotPrinter {
 
-	enum Status: Equatable {
-		case idle
-		case bluetoothOff
-		case searching
-		case connecting(String)
-		case ready(String)
-		case printing(String)
-		case failed(String)
-	}
-
-	@Published private(set) var status: Status = .idle
-	@Published private(set) var found: [CBPeripheral] = []
-
-	/// Name prefixes of the models labeltastic and niimbluelib know. Printers advertise as
-	/// e.g. "D110-H12345678".
-	static let namePrefixes = ["D110", "D11", "D101", "B21", "B1", "B18", "B3S"]
-
-	private var central: CBCentralManager?
-	private var peripheral: CBPeripheral?
-	private var channel: CBCharacteristic?
+	private let link: LabelPrinterLink
 	private var parser = NiimbotPacketParser()
 	private var received: [NiimbotPacket] = []
-	private var poweredOn: CheckedContinuation<Void, Error>?
-	private var ready: CheckedContinuation<Void, Error>?
 
-	// MARK: Finding and connecting
-
-	func search() async throws {
-		try await powerOn()
-		found = []
-		status = .searching
-		central?.scanForPeripherals(withServices: nil)
-	}
-
-	func stopSearching() {
-		central?.stopScan()
-		if status == .searching { status = .idle }
-	}
-
-	func connect(_ target: CBPeripheral) async throws {
-		try await powerOn()
-		central?.stopScan()
-		status = .connecting(target.name ?? "printer")
-		// Nothing from an earlier connection carries over: a half-received reply would eat the
-		// start of the next one, and a stale error packet would fail the first request.
-		parser = NiimbotPacketParser()
-		received = []
-		channel = nil
-		peripheral = target
-		target.delegate = self
-		// CoreBluetooth never gives up on a connection; a printer that's off would hang here.
-		let timeout = Task { [weak self] in
-			try await Task.sleep(for: .seconds(10))
-			guard let self, self.ready != nil else { return }
-			self.central?.cancelPeripheralConnection(target)
-			self.fail(NiimbotPrinterError.noResponse(request: NiimbotRequest.connect.rawValue))
-		}
-		defer { timeout.cancel() }
-		try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-			ready = continuation
-			central?.connect(target)
-		}
-		status = .ready(target.name ?? "printer")
-	}
-
-	/// Reconnects to a printer found before, by the identifier CoreBluetooth gave it. False
-	/// when this device doesn't know it any more.
-	func connect(identifier: UUID) async throws -> Bool {
-		try await powerOn()
-		guard let known = central?.retrievePeripherals(withIdentifiers: [identifier]).first else { return false }
-		try await connect(known)
-		return true
-	}
-
-	var connectedIdentifier: UUID? { channel == nil ? nil : peripheral?.identifier }
-
-	func disconnect() {
-		if let peripheral { central?.cancelPeripheralConnection(peripheral) }
-		peripheral = nil
-		channel = nil
-		status = .idle
-	}
-
-	private func powerOn() async throws {
-		if central == nil {
-			try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-				poweredOn = continuation
-				central = CBCentralManager(delegate: self, queue: .main)
-			}
-		} else if central?.state != .poweredOn {
-			status = .bluetoothOff
-			throw CBError(.unknown)
+	init(link: LabelPrinterLink) {
+		self.link = link
+		link.onReceive = { [weak self] bytes in
+			guard let self else { return }
+			self.received += self.parser.append(bytes)
 		}
 	}
 
@@ -119,11 +34,12 @@ final class NiimbotPrinter: NSObject, ObservableObject {
 	/// `minimumProtocolVersion` forces the newer sequence on models that need it whatever
 	/// they report (the B1).
 	func printLabel(_ bitmap: LabelBitmap, density: UInt8 = 3, minimumProtocolVersion: Int = 0) async throws {
-		guard channel != nil else { throw NiimbotPrinterError.noResponse(request: NiimbotRequest.connect.rawValue) }
-		let name = peripheral?.name ?? "printer"
-		status = .printing(name)
-		defer { if case .printing = status { status = .ready(name) } }
+		guard link.isConnected else { throw NiimbotPrinterError.noResponse(request: NiimbotRequest.connect.rawValue) }
+		try await link.whilePrinting { try await runPrint(bitmap, density: density, minimumProtocolVersion: minimumProtocolVersion) }
+	}
 
+	private func runPrint(_ bitmap: LabelBitmap, density: UInt8, minimumProtocolVersion: Int) async throws {
+		let name = link.printerName
 		_ = try? await transceive(.heartbeat, [0x01])  // wakes a dozing printer
 		let version = max(await protocolVersion(), minimumProtocolVersion)
 		Logger.services.info("🏷️ [Label] \(name, privacy: .public) protocol v\(version)")
@@ -227,133 +143,8 @@ final class NiimbotPrinter: NSObject, ObservableObject {
 	}
 
 	private func send(_ packet: NiimbotPacket) async throws {
-		guard let peripheral, let channel else {
-			throw NiimbotPrinterError.noResponse(request: packet.type)
-		}
-		let bytes = packet.bytes
-		let chunk = max(20, peripheral.maximumWriteValueLength(for: .withoutResponse))
-		var offset = 0
-		while offset < bytes.count {
-			while !peripheral.canSendWriteWithoutResponse {
-				try await Task.sleep(for: .milliseconds(5))
-			}
-			let end = min(offset + chunk, bytes.count)
-			peripheral.writeValue(Data(bytes[offset..<end]), for: channel, type: .withoutResponse)
-			offset = end
-		}
-	}
-}
-
-// MARK: - CoreBluetooth
-
-extension NiimbotPrinter: CBCentralManagerDelegate, CBPeripheralDelegate {
-
-	nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
-		MainActor.assumeIsolated {
-			guard let poweredOn else { return }
-			self.poweredOn = nil
-			if central.state == .poweredOn {
-				poweredOn.resume()
-			} else {
-				status = .bluetoothOff
-				poweredOn.resume(throwing: CBError(.unknown))
-			}
-		}
-	}
-
-	nonisolated func centralManager(
-		_ central: CBCentralManager,
-		didDiscover peripheral: CBPeripheral,
-		advertisementData: [String: Any],
-		rssi RSSI: NSNumber
-	) {
-		MainActor.assumeIsolated {
-			guard let name = peripheral.name ?? advertisementData[CBAdvertisementDataLocalNameKey] as? String,
-				  Self.namePrefixes.contains(where: { name.hasPrefix($0) }),
-				  !found.contains(where: { $0.identifier == peripheral.identifier }) else { return }
-			found.append(peripheral)
-		}
-	}
-
-	nonisolated func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
-		peripheral.discoverServices(nil)
-	}
-
-	nonisolated func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-		MainActor.assumeIsolated {
-			guard peripheral.identifier == self.peripheral?.identifier else { return }
-			fail(error ?? CBError(.peripheralDisconnected))
-		}
-	}
-
-	nonisolated func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
-		MainActor.assumeIsolated {
-			// A printer given up on (a timeout, or picking another) disconnects later; that
-			// must not touch the connection that replaced it.
-			guard peripheral.identifier == self.peripheral?.identifier else { return }
-			channel = nil
-			if ready != nil {
-				fail(error ?? CBError(.peripheralDisconnected))
-			} else if case .failed = status {
-				// Keep the failure on screen rather than replacing it with "not connected".
-			} else {
-				status = .idle
-			}
-		}
-	}
-
-	nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
-		// Skip the standard short-UUID services; the print channel is on a custom one.
-		for service in peripheral.services ?? [] where service.uuid.uuidString.count > 4 {
-			peripheral.discoverCharacteristics(nil, for: service)
-		}
-	}
-
-	nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
-		guard let match = service.characteristics?.first(where: {
-			$0.properties.contains(.notify) && $0.properties.contains(.writeWithoutResponse)
-		}) else { return }
-		MainActor.assumeIsolated {
-			guard channel == nil else { return }
-			channel = match
-			peripheral.setNotifyValue(true, for: match)
-		}
-	}
-
-	nonisolated func peripheral(
-		_ peripheral: CBPeripheral,
-		didUpdateNotificationStateFor characteristic: CBCharacteristic,
-		error: Error?
-	) {
-		MainActor.assumeIsolated {
-			guard peripheral.identifier == self.peripheral?.identifier else { return }
-			if let error {
-				// No notifications means no replies: drop the link so the next attempt starts
-				// clean instead of finding a channel and waiting out the timeout.
-				channel = nil
-				central?.cancelPeripheralConnection(peripheral)
-				fail(error)
-				return
-			}
-			guard let ready else { return }
-			self.ready = nil
-			ready.resume()
-		}
-	}
-
-	nonisolated func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
-		guard let value = characteristic.value else { return }
-		MainActor.assumeIsolated {
-			received += parser.append([UInt8](value))
-		}
-	}
-
-	private func fail(_ error: Error) {
-		status = .failed(error.localizedDescription)
-		if let ready {
-			self.ready = nil
-			ready.resume(throwing: error)
-		}
+		guard link.isConnected else { throw NiimbotPrinterError.noResponse(request: packet.type) }
+		try await link.send(packet.bytes)
 	}
 }
 
