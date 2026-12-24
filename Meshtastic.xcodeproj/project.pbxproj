@@ -185,6 +185,7 @@
 		5927E5660D36A603597524F8 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = "pt-BR"; path = "pt-BR.lproj/AppIntentVocabulary.plist"; sourceTree = "<group>"; };
 		5BA3CC672324E58EF9DE407D /* MeshtasticDataModelV3.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = MeshtasticDataModelV3.xcdatamodel; sourceTree = "<group>"; };
 		5C2FBD422C4F7971B03CD973 /* MeshtasticDataModelV 35.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "MeshtasticDataModelV 35.xcdatamodel"; sourceTree = "<group>"; };
+		5F93B760271BF3DF4E095725 /* fi */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = fi; path = fi.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
 		62C4205D1043768766C64E87 /* PMTilesArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PMTilesArchive.swift; sourceTree = "<group>"; };
 		6425CF180A063AAD20CB4FB2 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = it; path = it.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
 		649976FAB784BC6B013C0EEE /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = ja; path = ja.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
@@ -1208,6 +1209,7 @@
 				de,
 				en,
 				es,
+				fi,
 				fr,
 				it,
 				ja,
@@ -1493,6 +1495,7 @@
 				51F4C9C28187306ED7B971AA /* de */,
 				EFF3AE2F57E58725578E0F1C /* en */,
 				4E26E430A706C34DA74E67D1 /* es */,
+				5F93B760271BF3DF4E095725 /* fi */,
 				2A155512081310861FE23F13 /* fr */,
 				6425CF180A063AAD20CB4FB2 /* it */,
 				649976FAB784BC6B013C0EEE /* ja */,

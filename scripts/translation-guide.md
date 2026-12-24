@@ -31,6 +31,7 @@ Bluetooth, IAQ, ATAK, WinTAK, mPWRD-OS, iOS, macOS, CarPlay, SiriKit.
 | pt-BR | Informal, você, matching the Brazilian Meshtastic community |
 | pt-PT | Formal European Portuguese, as in Apple's pt-PT UI ("Introduza", not "você"). Don't copy the pt-BR strings |
 | nl | Informal, je and jouw, as Apple's Dutch UI and the Meshtastic Android Dutch translation do |
+| fi | Neutral and concise, as Apple's Finnish UI: imperative or passive in labels and buttons, sinä-form where the person is addressed. Use Apple's Finnish terms for system features |
 | ko | Formal 합쇼체 |
 | es, fr, it, ja, tr, zh-Hans, zh-Hant, zh-Hant-TW | Professional, siz-form in Turkish |
 | pl | Informal, ty-form, matching the Meshtastic Android Polish translation |
