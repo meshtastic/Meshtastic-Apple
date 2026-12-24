@@ -16,6 +16,8 @@ final class TSPLPrinter {
 
 	private let link: LabelPrinterLink
 	private var received: [UInt8] = []
+	/// A query timed out partway through its reply; the rest may still arrive.
+	private var replyPending = false
 
 	/// The P21 takes 20 bytes a write sent about 12 ms apart, without its flow-control
 	/// credits (nelko-p21-print's notes; firmware 4.2.14 sends none). Between commands it
@@ -63,17 +65,20 @@ final class TSPLPrinter {
 	}
 
 	/// Asks for the status until it's ready. Throws the fault it reports, or that it stayed
-	/// busy. False when the printer doesn't answer the query at all.
+	/// busy. False when the printer never answers the query; once it has answered busy, a
+	/// missed reply is asked again until the deadline rather than taken as ready.
 	private func waitUntilReady(seconds: Int) async throws -> Bool {
 		let deadline = ContinuousClock.now + .seconds(seconds)
-		var answered = false
+		var lastStatus: UInt8?
 		while true {
 			guard let reply = try? await query(TSPLJob.statusQuery, replyLength: 1) else {
 				Logger.services.info("🏷️ [Label] TSPL status: no answer")
-				return answered
+				guard let lastStatus else { return false }
+				guard ContinuousClock.now < deadline else { throw TSPLPrinterError.status(lastStatus) }
+				continue
 			}
-			answered = true
 			let status = reply[0]
+			lastStatus = status
 			Logger.services.debug("🏷️ [Label] TSPL status 0x\(String(status, radix: 16), privacy: .public)")
 			if status == 0 { return true }
 			guard TSPLPrinterError.isBusy(status), ContinuousClock.now < deadline else {
@@ -83,8 +88,18 @@ final class TSPLPrinter {
 		}
 	}
 
-	/// Sends a query and waits for `replyLength` bytes.
+	/// Sends a query and waits for `replyLength` bytes. After a query that timed out partway,
+	/// first waits until the printer goes quiet, so the rest of that reply isn't read as this
+	/// one's.
 	private func query(_ command: [UInt8], replyLength: Int, timeout: Duration = .seconds(2)) async throws -> [UInt8] {
+		if replyPending {
+			var count: Int
+			repeat {
+				count = received.count
+				try await Task.sleep(for: .milliseconds(300))
+			} while received.count != count
+			replyPending = false
+		}
 		received = []
 		try await link.send(command, maxChunk: Self.maxChunk)
 		let deadline = ContinuousClock.now + timeout
@@ -96,6 +111,7 @@ final class TSPLPrinter {
 			}
 			try await Task.sleep(for: .milliseconds(20))
 		}
+		replyPending = true
 		throw TSPLPrinterError.noResponse
 	}
 }

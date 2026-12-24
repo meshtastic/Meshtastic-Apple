@@ -48,6 +48,7 @@ final class LabelPrinterLink: NSObject, ObservableObject {
 	private var notifyChannel: CBCharacteristic?
 	private var poweredOn: CheckedContinuation<Void, Error>?
 	private var ready: CheckedContinuation<Void, Error>?
+	private var written: CheckedContinuation<Void, Error>?
 
 	var isConnected: Bool { writeChannel != nil && notifyChannel != nil }
 	var connectedIdentifier: UUID? { isConnected ? peripheral?.identifier : nil }
@@ -100,7 +101,15 @@ final class LabelPrinterLink: NSObject, ObservableObject {
 		return true
 	}
 
+	/// Closes the sheet's link. A connection still being made ends with CancellationError, so
+	/// the caller knows not to search again.
 	func disconnect() {
+		central?.stopScan()
+		if let ready {
+			self.ready = nil
+			ready.resume(throwing: CancellationError())
+		}
+		finishWrite(throwing: CancellationError())
 		if let peripheral { central?.cancelPeripheralConnection(peripheral) }
 		peripheral = nil
 		writeChannel = nil
@@ -131,9 +140,10 @@ final class LabelPrinterLink: NSObject, ObservableObject {
 	}
 
 	/// Writes bytes in pieces no longer than the printer takes, or than `maxChunk` when it's
-	/// given. Without response when the characteristic allows it, else with: CoreBluetooth
-	/// drops a write of a type the characteristic doesn't list, without an error. `pause`
-	/// waits between pieces, for printers that drop writes sent back to back.
+	/// given. Without response when the characteristic allows it, else with, waiting for each
+	/// acknowledgement: CoreBluetooth drops a write of a type the characteristic doesn't
+	/// list, without an error. `pause` waits between pieces, for printers that drop writes
+	/// sent back to back.
 	func send(_ bytes: [UInt8], maxChunk: Int? = nil, pause: Duration? = nil) async throws {
 		guard let peripheral, let writeChannel else { throw LabelPrinterLinkError.noResponse }
 		let type: CBCharacteristicWriteType = writeChannel.properties.contains(.writeWithoutResponse) ? .withoutResponse : .withResponse
@@ -145,11 +155,38 @@ final class LabelPrinterLink: NSObject, ObservableObject {
 				try await Task.sleep(for: .milliseconds(5))
 			}
 			let end = min(offset + chunk, bytes.count)
-			peripheral.writeValue(Data(bytes[offset..<end]), for: writeChannel, type: type)
+			let piece = Data(bytes[offset..<end])
+			if type == .withResponse {
+				try await writeWithResponse(piece, to: writeChannel, of: peripheral)
+			} else {
+				peripheral.writeValue(piece, for: writeChannel, type: type)
+			}
 			offset = end
 			if let pause, offset < bytes.count {
 				try await Task.sleep(for: pause)
 			}
+		}
+	}
+
+	private func writeWithResponse(_ piece: Data, to characteristic: CBCharacteristic, of peripheral: CBPeripheral) async throws {
+		let timeout = Task { [weak self] in
+			try await Task.sleep(for: .seconds(5))
+			self?.finishWrite(throwing: LabelPrinterLinkError.noResponse)
+		}
+		defer { timeout.cancel() }
+		try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+			written = continuation
+			peripheral.writeValue(piece, for: characteristic, type: .withResponse)
+		}
+	}
+
+	private func finishWrite(throwing error: Error? = nil) {
+		guard let written else { return }
+		self.written = nil
+		if let error {
+			written.resume(throwing: error)
+		} else {
+			written.resume()
 		}
 	}
 }
@@ -211,6 +248,7 @@ extension LabelPrinterLink: CBCentralManagerDelegate, CBPeripheralDelegate {
 			guard peripheral.identifier == self.peripheral?.identifier else { return }
 			writeChannel = nil
 			notifyChannel = nil
+			finishWrite(throwing: error ?? CBError(.peripheralDisconnected))
 			if ready != nil {
 				fail(error ?? CBError(.peripheralDisconnected))
 			} else if case .failed = status {
@@ -286,6 +324,13 @@ extension LabelPrinterLink: CBCentralManagerDelegate, CBPeripheralDelegate {
 			guard let ready else { return }
 			self.ready = nil
 			ready.resume()
+		}
+	}
+
+	nonisolated func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
+		MainActor.assumeIsolated {
+			guard peripheral.identifier == self.peripheral?.identifier else { return }
+			finishWrite(throwing: error)
 		}
 	}
 
