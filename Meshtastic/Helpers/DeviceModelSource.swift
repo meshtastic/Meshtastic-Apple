@@ -186,6 +186,13 @@ actor DeviceModelSource {
 		}
 	}
 
+	/// The bundled or already cached copy of a model, never a download: for callers that only want
+	/// a detail from the file and shouldn't spend the network on it.
+	func existingURL(for name: String) -> URL? {
+		guard DeviceModelCatalog.modelNames.contains(name) || name == DeviceModelCatalog.chirpy else { return nil }
+		return Bundle.main.url(forResource: name, withExtension: "usdz") ?? cache.cachedFile(for: name)
+	}
+
 	/// Removes a cached copy that turned out not to open, so the next view fetches it again.
 	func discardCachedFile(for name: String) {
 		try? FileManager.default.removeItem(at: cache.fileURL(for: name))
