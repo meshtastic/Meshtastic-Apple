@@ -95,7 +95,7 @@ actor MeshPackets: ModelActor {
 	}
 
 	init(modelContainer: ModelContainer) {
-		let executor = QueueModelExecutor(modelContext: ModelContext(modelContainer), label: "com.meshtastic.meshpackets")
+		let executor = QueueModelExecutor(modelContainer: modelContainer, label: "com.meshtastic.meshpackets")
 		self.modelContainer = modelContainer
 		self.modelExecutor = executor
 		self.queueExecutor = executor
