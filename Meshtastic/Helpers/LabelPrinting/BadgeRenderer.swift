@@ -19,21 +19,32 @@ enum BadgeRenderer {
 	static let minimumLengthMM = 60
 	static let height = 384
 
-	/// Ink keeps 2 mm from the die-cut ends, where the gap sensor's slack lands.
+	/// The black band and strip are inset from the label's edges with rounded corners, so the
+	/// white border around them stays even however the label sits on the head: 2 mm from the
+	/// die-cut ends, where the gap sensor's slack lands, and 1 mm across, where the 48 mm head
+	/// already leaves about 1 mm of the 50 mm stock blank.
 	private static let endPx = 16
+	private static let edgePx = 8
+	private static let radiusPx: CGFloat = 14
+	/// Text inside the black keeps this far from its rounded ends.
+	private static let padPx = 12
 	private static let bandPx = 84
-	private static let headline = (size: 54, y: 34)
-	private static let subline = (size: 20, y: 70)
+	/// Largest size, and vertical center below the band's top.
+	private static let headline = (size: 46, y: 30)
+	/// White text on black fills in as the black spreads on thermal paper, so the small lines
+	/// are set no smaller than 26 dots (about 3 mm), where the bold face's strokes stay open.
+	private static let subline = (size: 26, y: 66)
+	private static let stripTextPx = 28
 	/// The full-width line under the band.
-	private static let topLinePx = 58
-	private static let topLineSize = (start: 48, minSize: 18)
-	private static let stripPx = 40
-	private static let logoPx = 24
+	private static let topLinePx = 50
+	private static let topLineSize = (start: 42, minSize: 18)
+	private static let stripPx = 38
+	private static let logoPx = 22
 	/// The QR fills the body between the top line and the strip less this above and below:
-	/// 194 dots, 4 per module for a keyed contact as on the 30 mm card.
+	/// 188 dots, 4 per module for a keyed contact as on the 30 mm card.
 	private static let qrInsetPx = 4
 	private static let gapPx = 12
-	static let qrSide = height - bandPx - topLinePx - stripPx - 2 * qrInsetPx
+	static let qrSide = height - 2 * edgePx - bandPx - topLinePx - stripPx - 2 * qrInsetPx
 
 	static func isBadge(lengthDots: Int) -> Bool {
 		lengthDots >= NameTagRenderer.lengthDots(millimeters: minimumLengthMM)
@@ -119,8 +130,8 @@ enum BadgeRenderer {
 	/// mark, and the QR at the right of the body; the column left of it is for the big name.
 	private final class Badge {
 		let canvas: NameTagCanvas
-		let bodyTop = bandPx + topLinePx
-		let bodyBottom = height - stripPx
+		let bodyTop = edgePx + bandPx + topLinePx
+		let bodyBottom = height - edgePx - stripPx
 		let qrX: Int
 		/// The width of the name column left of the QR.
 		let room: Int
@@ -128,28 +139,38 @@ enum BadgeRenderer {
 		init?(width: Int, headline: String, subline: String, topLine: String, strip: [String]) {
 			guard let canvas = NameTagCanvas(width: width, height: height) else { return nil }
 			self.canvas = canvas
-			let fullRoom = width - 2 * endPx
-			canvas.fill(x: 0, y: 0, width: width, height: bandPx, gray: 0)
+			let right = width - endPx
+			let fullRoom = right - endPx
+			let innerRoom = fullRoom - 2 * padPx
+
+			let bandBottom = edgePx + bandPx
+			Self.fillRounded(canvas, CGRect(x: endPx, y: edgePx, width: fullRoom, height: bandPx))
 			for (text, style) in [(headline, BadgeRenderer.headline), (subline, BadgeRenderer.subline)] {
-				let (fitted, size) = canvas.fit(text, maxWidth: fullRoom, size: style.size, minSize: 12)
-				canvas.drawCentered(fitted, centerX: width / 2, yCenter: style.y, size: size, gray: 1)
+				let (fitted, size) = canvas.fit(text, maxWidth: innerRoom, size: style.size, minSize: 12)
+				canvas.drawCentered(fitted, centerX: width / 2, yCenter: edgePx + style.y, size: size, gray: 1)
 			}
 
-			let stripTop = height - stripPx
+			let stripTop = height - edgePx - stripPx
 			let stripY = stripTop + stripPx / 2
-			canvas.fill(x: 0, y: stripTop, width: width, height: stripPx, gray: 0)
-			let logoWidth = canvas.drawMark(height: logoPx, right: width - endPx, bottom: stripY - logoPx / 2 + logoPx, gray: 1)
-			let stripRoom = fullRoom - logoWidth - 12
+			Self.fillRounded(canvas, CGRect(x: endPx, y: stripTop, width: fullRoom, height: stripPx))
+			let logoWidth = canvas.drawMark(height: logoPx, right: right - padPx, bottom: stripY - logoPx / 2 + logoPx, gray: 1)
+			let stripRoom = innerRoom - logoWidth - 12
 			if let text = canvas.first(of: strip, fitting: stripRoom, size: 16) {
-				let (fitted, size) = canvas.fit(text, maxWidth: stripRoom, size: 26, minSize: 12)
-				canvas.draw(fitted, x: endPx, yCenter: stripY, size: size, gray: 1)
+				let (fitted, size) = canvas.fit(text, maxWidth: stripRoom, size: stripTextPx, minSize: 12)
+				canvas.draw(fitted, x: endPx + padPx, yCenter: stripY, size: size, gray: 1)
 			}
 
 			let (top, topSize) = canvas.fit(topLine, maxWidth: fullRoom, size: topLineSize.start, minSize: topLineSize.minSize)
-			canvas.drawCentered(top, centerX: width / 2, yCenter: bandPx + topLinePx / 2 + 2, size: topSize)
+			canvas.drawCentered(top, centerX: width / 2, yCenter: bandBottom + topLinePx / 2 + 2, size: topSize)
 
 			qrX = width - endPx - qrSide
 			room = qrX - gapPx - endPx
+		}
+
+		private static func fillRounded(_ canvas: NameTagCanvas, _ rect: CGRect) {
+			canvas.context.setFillColor(gray: 0, alpha: 1)
+			canvas.context.addPath(CGPath(roundedRect: rect, cornerWidth: radiusPx, cornerHeight: radiusPx, transform: nil))
+			canvas.context.fillPath()
 		}
 
 		/// A name's lines and size: one line, or two rather than one smaller than `wrap.below`.
