@@ -22,7 +22,7 @@ struct TelemetrySnapshot: Codable, Equatable {
 	var relativeHumidity: Float?
 	/// hPa.
 	var barometricPressure: Float?
-	/// kΩ.
+	/// kΩ. Firmware sends ohms / 1000 (BME680Sensor.cpp), though telemetry.proto says MΩ.
 	var gasResistance: Float?
 	var iaq: Int32?
 	var lux: Float?
