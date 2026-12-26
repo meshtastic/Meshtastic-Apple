@@ -41,8 +41,9 @@ enum BadgeRenderer {
 	private static let stripPx = 38
 	private static let logoPx = 22
 	/// The QR fills the body between the top line and the strip less this above and below:
-	/// 188 dots, 4 per module for a keyed contact as on the 30 mm card.
-	private static let qrInsetPx = 4
+	/// 190 dots, which gives every QR version the same dots per module as the uninset badge's
+	/// 194 (4 for a keyed contact, as on the 30 mm card).
+	private static let qrInsetPx = 3
 	private static let gapPx = 12
 	static let qrSide = height - 2 * edgePx - bandPx - topLinePx - stripPx - 2 * qrInsetPx
 
