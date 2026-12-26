@@ -22,7 +22,7 @@ struct TelemetrySnapshot: Codable, Equatable {
 	var relativeHumidity: Float?
 	/// hPa.
 	var barometricPressure: Float?
-	/// MΩ.
+	/// kΩ.
 	var gasResistance: Float?
 	var iaq: Int32?
 	var lux: Float?
@@ -243,7 +243,7 @@ enum TelemetryMetric: String, CaseIterable, Codable, Identifiable {
 			let dewPoint = Float(calculateDewPoint(temp: temperature, relativeHumidity: humidity, convertToLocale: false))
 			return Self.temperature(dewPoint)
 		case .gasResistance:
-			return telemetry.gasResistance.flatMap { Self.decimal($0, digits: 1, unit: "MΩ") }
+			return telemetry.gasResistance.flatMap { Self.decimal($0, digits: 1, unit: "kΩ") }
 		case .iaq:
 			guard let iaq = telemetry.iaq, iaq >= 0 else { return nil }
 			let level = Iaq.getIaq(for: Int(iaq))
