@@ -26,7 +26,17 @@ final class QueueModelExecutor: ModelExecutor, SerialExecutor, @unchecked Sendab
 	init(modelContainer: ModelContainer, label: String, qos: DispatchQoS = .userInitiated) {
 		let queue = DispatchQueue(label: label, qos: qos)
 		self.queue = queue
-		self.modelContext = queue.sync { ModelContext(modelContainer) }
+		// Not queue.sync: that runs the block on the calling thread, often the main one.
+		// An async block always runs on a worker thread; creating a context is quick.
+		nonisolated(unsafe) var context: ModelContext?
+		let made = DispatchSemaphore(value: 0)
+		// The caller waits on this block, so it runs at the caller's priority.
+		queue.async(qos: .userInteractive, flags: .enforceQoS) {
+			context = ModelContext(modelContainer)
+			made.signal()
+		}
+		made.wait()
+		self.modelContext = context!
 	}
 
 	func enqueue(_ job: consuming ExecutorJob) {
