@@ -1,5 +1,5 @@
 {
-  "api_hash": "6570b49df3d13b3f36a92eaea81aeaf72ed1cdbb8b6ceac9f375f3723791c012",
+  "api_hash": "890c71419c9096e948e0ddb70796d98f6542907f88169fb19a5d221f88b08116",
   "files": {
     "axiometa-genesis-mini.svg": {
       "etag": "\"a4d8be58eb9be17cc08bc03fc71e8d00\""
@@ -97,8 +97,14 @@
     "m5_c6l.svg": {
       "etag": "\"d4651a8a4c79e22d0b562fc032a067e1\""
     },
+    "m5stack-solar-node.svg": {
+      "etag": "\"6b3718e16365f1c4e1bbcc76e317db58\""
+    },
     "m5stack_cardputer.svg": {
       "etag": "\"eb2303debd42ac2ecc6999da4967b9a6\""
+    },
+    "makerfabs-nomad-terminal.svg": {
+      "etag": "\"d0ab6b1c9cab1dc4b5ba3721edc530ec\""
     },
     "meshnology_w10.svg": {
       "etag": "\"6bec794053ed0eca23d74c11820791fe\""
@@ -202,11 +208,17 @@
     "t-deck.svg": {
       "etag": "\"491de675334cf422bfd39ba616ea5446\""
     },
+    "t-echo-card.svg": {
+      "etag": "\"ef7beb821935493380411a142a8ef991\""
+    },
     "t-echo.svg": {
       "etag": "\"2faf8f6a328ed66ee87ef30cfbdec010\""
     },
     "t-echo_plus.svg": {
       "etag": "\"e3bb59ecc62dc0b51a0b904724f0179b\""
+    },
+    "t-impulse-plus.svg": {
+      "etag": "\"8e239ecf8664e18da88ce0b5a7999c0b\""
     },
     "t-watch-s3.svg": {
       "etag": "\"e9eaf8c69612efa763eb910ae1ecc947\""
