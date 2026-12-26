@@ -102,6 +102,21 @@ private struct DeviceRolePicker: View {
 	private static let enumName = "meshtastic.Config.DeviceConfig.Role"
 	private static let warned: Set<Config.DeviceConfig.Role> = [.router, .routerLate, .clientBase]
 
+	/// The picker's own binding, so only a role the user picks is warned about. The form sets
+	/// `role` itself when the radio's settings load (from the blank form's Client to, say,
+	/// Client Base), and watching `role` took that for a choice: the warning came up on every
+	/// visit to a node already on a warned role, and Cancel would then set the picker to Client.
+	private var userChoice: Binding<Config.DeviceConfig.Role> {
+		Binding(get: { role }, set: { new in
+			guard new != role else { return }
+			if Self.warned.contains(new) {
+				previous = role
+				pendingWarning = new
+			}
+			role = new
+		})
+	}
+
 	private func meta(_ r: Config.DeviceConfig.Role) -> FieldMetadata? { FieldMetadataRegistry.get(Self.enumName, tag: r.rawValue) }
 	private var label: String { Config.DeviceConfig.Fields.role.metadata?.label ?? "Device Role" }
 
@@ -113,7 +128,7 @@ private struct DeviceRolePicker: View {
 
 	var body: some View {
 		VStack(alignment: .leading) {
-			Picker(label, selection: $role) {
+			Picker(label, selection: userChoice) {
 				ForEach(options, id: \.self) { r in
 					Text(meta(r)?.label ?? "\(r)").tag(r)
 				}
@@ -127,17 +142,8 @@ private struct DeviceRolePicker: View {
 					.font(.callout)
 			}
 		}
-		.onAppear { previous = role }
-		.onChange(of: role) { old, new in
-			guard new != old else { return }
-			if Self.warned.contains(new), pendingWarning == nil {
-				pendingWarning = new
-			} else {
-				previous = new
-			}
-		}
 		.hostedConfirmation("Are you sure?", isPresented: Binding(get: { pendingWarning != nil }, set: { if !$0 { pendingWarning = nil } }), titleVisibility: .visible) {
-			Button("Confirm") { previous = role; pendingWarning = nil }
+			Button("Confirm") { pendingWarning = nil }
 			Button("Cancel", role: .cancel) { if let previous { role = previous }; pendingWarning = nil }
 		} message: {
 			Text(Self.warning(for: pendingWarning))
