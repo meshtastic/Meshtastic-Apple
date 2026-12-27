@@ -44,6 +44,8 @@ packages:
     path: Packages/ShowcaseContent
   Kp1812:
     path: Packages/Kp1812
+  Kim4:
+    path: Packages/Kim4
   VectorTiles:
     path: Packages/VectorTiles
   CinemaContent:
@@ -296,6 +298,9 @@ targets:
       # On-device coverage estimates (ITU-R P.1812).
       - package: Kp1812
         product: Kp1812
+      # Decodes im4 images.
+      - package: Kim4
+        product: Kim4
       # The cinema's environment images; visionOS only.
       - package: CinemaContent
         product: CinemaContent

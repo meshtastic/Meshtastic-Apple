@@ -13614,6 +13614,9 @@
         }
       }
     },
+    "Image" : {
+      "comment" : "VoiceOver label of an image received over the mesh"
+    },
     "Include PIN" : {
       "localizations" : {
         "da" : {
@@ -30601,6 +30604,9 @@
         }
       }
     },
+    "Unable to display image" : {
+      "comment" : "Shown in place of an image whose data is damaged"
+    },
     "Unplug the radio's USB cable first." : {
       "comment" : "Bluetooth bootloader update screen, before it starts",
       "localizations" : {
@@ -31195,6 +31201,9 @@
           }
         }
       }
+    },
+    "Unsupported image format" : {
+      "comment" : "Shown in place of an image that uses a format feature this app version does not know"
     },
     "Up to date with the latest alpha release" : {
       "comment" : "Firmware Updates card when the radio runs the latest alpha release",
