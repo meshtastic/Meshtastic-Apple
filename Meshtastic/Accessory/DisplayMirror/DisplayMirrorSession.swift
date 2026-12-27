@@ -39,6 +39,10 @@ final class DisplayMirrorSession {
 	@ObservationIgnored private var assembler = DisplayFrameAssembler()
 	@ObservationIgnored private var lastFrame: DisplayMirrorFrame?
 	@ObservationIgnored private var palette: DisplayMirrorPalette?
+	/// The connected model's screen colors, for frames that carry none. Kept across `begin()`; `reset()` drops them.
+	@ObservationIgnored private(set) var screenColors: DeviceModelScreenColors?
+	/// Looks the colors up for the connected radio; cancelled when the connection closes.
+	@ObservationIgnored var screenColorsTask: Task<Void, Never>?
 	@ObservationIgnored private var renderTask: Task<Void, Never>?
 	@ObservationIgnored private var renderPending = false
 	@ObservationIgnored private var renderGeneration = 0
@@ -76,9 +80,21 @@ final class DisplayMirrorSession {
 		}
 	}
 
+	/// Sets the colors a plain one-bit frame is drawn in, and redraws the current frame when they change.
+	func setScreenColors(_ colors: DeviceModelScreenColors?) {
+		guard colors != screenColors else { return }
+		screenColors = colors
+		if let lastFrame, lastFrame.format == .monoVLSB, lastFrame.paletteSignature == 0 {
+			render()
+		}
+	}
+
 	/// Called when the connection closes.
 	func reset() {
 		clear()
+		screenColors = nil
+		screenColorsTask?.cancel()
+		screenColorsTask = nil
 		isStreaming = false
 		// The views ask again when the radio reconnects, and it has forgotten the stream.
 		owners.removeAll()
@@ -107,10 +123,11 @@ final class DisplayMirrorSession {
 		}
 		guard let frame = lastFrame else { return }
 		let palette = self.palette
+		let screenColors = self.screenColors
 		let generation = renderGeneration
 		renderTask = Task {
 			let image = await Task.detached(priority: .userInitiated) {
-				DisplayFrameRenderer.image(for: frame, palette: palette)
+				DisplayFrameRenderer.image(for: frame, palette: palette, screenColors: screenColors)
 			}.value
 			// clear() bumps the generation and has already dropped this task.
 			guard generation == self.renderGeneration else { return }

@@ -30,19 +30,20 @@ enum DisplayFrameRenderer {
 		return RGB(red: (r5 << 3) | (r5 >> 2), green: (g6 << 2) | (g6 >> 4), blue: (b5 << 3) | (b5 >> 2))
 	}
 
-	/// RGBA bytes for the frame, row by row. A palette only applies when the frame names it.
-	static func rgbaPixels(for frame: DisplayMirrorFrame, palette: DisplayMirrorPalette?) -> [UInt8] {
+	/// RGBA bytes for the frame, row by row. A palette only applies when the frame names it; without one, a
+	/// plain one-bit frame uses `screenColors` when the model gave them, else white on black.
+	static func rgbaPixels(for frame: DisplayMirrorFrame, palette: DisplayMirrorPalette?, screenColors: DeviceModelScreenColors? = nil) -> [UInt8] {
 		switch frame.format {
 		case .monoVLSB:
 			let activePalette = palette.flatMap { frame.paletteSignature != 0 && $0.signature == frame.paletteSignature ? $0 : nil }
-			return monoPixels(frame, palette: activePalette)
+			return monoPixels(frame, palette: activePalette, screenColors: screenColors)
 		case .rgb565:
 			return rgb565Pixels(frame)
 		}
 	}
 
-	static func image(for frame: DisplayMirrorFrame, palette: DisplayMirrorPalette?) -> CGImage? {
-		let pixels = rgbaPixels(for: frame, palette: palette)
+	static func image(for frame: DisplayMirrorFrame, palette: DisplayMirrorPalette?, screenColors: DeviceModelScreenColors? = nil) -> CGImage? {
+		let pixels = rgbaPixels(for: frame, palette: palette, screenColors: screenColors)
 		guard let provider = CGDataProvider(data: Data(pixels) as CFData) else { return nil }
 		return CGImage(
 			width: frame.width,
@@ -68,9 +69,9 @@ enum DisplayFrameRenderer {
 		let off: RGB
 	}
 
-	private static func monoPixels(_ frame: DisplayMirrorFrame, palette: DisplayMirrorPalette?) -> [UInt8] {
-		let defaultOn = palette.map { rgb(fromRGB565: $0.defaultOnColor) } ?? .white
-		let defaultOff = palette.map { rgb(fromRGB565: $0.defaultOffColor) } ?? .black
+	private static func monoPixels(_ frame: DisplayMirrorFrame, palette: DisplayMirrorPalette?, screenColors: DeviceModelScreenColors?) -> [UInt8] {
+		let defaultOn = palette.map { rgb(fromRGB565: $0.defaultOnColor) } ?? screenColors?.on ?? .white
+		let defaultOff = palette.map { rgb(fromRGB565: $0.defaultOffColor) } ?? screenColors?.off ?? .black
 		let regions = (palette?.regions ?? []).map {
 			ResolvedRegion(
 				left: $0.x,
