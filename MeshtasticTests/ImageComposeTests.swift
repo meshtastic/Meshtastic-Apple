@@ -269,9 +269,8 @@ import UniformTypeIdentifiers
 		let smallest = stroke.movingHandle(3, by: CGSize(width: -200, height: -200), in: canvas)
 		#expect(smallest.shape == .stroke(points: [.zero, CGPoint(x: 8, y: 4)], width: 4, filled: false))
 
-		let caption = item(.label(.placed(
-			"Hi", anchor: .zero, fontSize: 36, color: 0xFF000000, background: true, alignment: .left, canvas: canvas
-		)))
+		let style = CaptionStyle(text: "Hi", size: 36, background: true, alignment: .left, argb: 0xFF000000)
+		let caption = item(.label(style.label(anchor: .zero, canvas: canvas)))
 		let large = try #require(caption.movingHandle(0, by: CGSize(width: 900, height: 900), in: canvas).label)
 		let small = try #require(caption.movingHandle(0, by: CGSize(width: -900, height: -900), in: canvas).label)
 		#expect(large.fontSize == 72)

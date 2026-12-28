@@ -100,7 +100,7 @@ struct ImageCanvasView: View {
 	private var accessibilityLabel: Text {
 		let texts = model.shown?.texts ?? []
 		guard !texts.isEmpty else { return Text("Image preview") }
-		return Text("Image preview") + Text(verbatim: ", " + texts.joined(separator: ", "))
+		return Text(verbatim: ([String(localized: "Image preview")] + texts).joined(separator: ", "))
 	}
 
 	@ViewBuilder

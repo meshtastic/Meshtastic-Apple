@@ -56,34 +56,6 @@ extension SketchItem.Label {
 		}
 	}
 
-	/// A caption with `anchor` as its top left, top middle or top right as `alignment` says, moved as far as
-	/// it takes to be inside the image. `color` is the glyphs', which the background contrasts with.
-	static func placed(
-		_ text: String, anchor: CGPoint, fontSize: CGFloat, color: UInt32, background: Bool,
-		alignment: ComposeAlignment, canvas: CGSize
-	) -> SketchItem.Label {
-		var label = SketchItem.Label(text: text, origin: anchor, fontSize: fontSize, alignment: alignment)
-		let measured = Self.width(of: text, fontSize: fontSize)
-		if background || alignment != .left {
-			// Room to spare: kim4 rounds the font size to whole cells, and a receiver's font may be wider.
-			let width = min((measured * 1.2).rounded(.up), canvas.width)
-			switch alignment {
-			case .left: break
-			case .center: label.origin.x -= width / 2
-			case .right: label.origin.x -= width
-			}
-			label.boxWidth = width
-			if background {
-				label.boxArgb = isLight(color) ? 0xFF000000 : 0xFFFFFFFF
-			}
-		}
-		let width = label.boxWidth ?? min(measured.rounded(.up), canvas.width)
-		let height = Self.height(of: text, fontSize: fontSize, width: width)
-		label.origin.x = max(min(label.origin.x, canvas.width - width), 0)
-		label.origin.y = max(min(label.origin.y, canvas.height - height), 0)
-		return label
-	}
-
 	static func isLight(_ argb: UInt32) -> Bool {
 		let red = Double((argb >> 16) & 0xFF), green = Double((argb >> 8) & 0xFF), blue = Double(argb & 0xFF)
 		return 0.299 * red + 0.587 * green + 0.114 * blue > 140

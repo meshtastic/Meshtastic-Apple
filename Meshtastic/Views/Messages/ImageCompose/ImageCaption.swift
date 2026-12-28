@@ -15,8 +15,29 @@ struct CaptionStyle: Equatable, Sendable {
 	var alignment: ComposeAlignment
 	var argb: UInt32
 
+	/// A caption with `anchor` as its top left, top middle or top right as `alignment` says, moved as far as
+	/// it takes to be inside the image. `argb` is the glyphs', which the background contrasts with.
 	func label(anchor: CGPoint, canvas: CGSize) -> SketchItem.Label {
-		.placed(text, anchor: anchor, fontSize: size, color: argb, background: background, alignment: alignment, canvas: canvas)
+		var label = SketchItem.Label(text: text, origin: anchor, fontSize: size, alignment: alignment)
+		let measured = SketchItem.Label.width(of: text, fontSize: size)
+		if background || alignment != .left {
+			// Room to spare: kim4 rounds the font size to whole cells, and a receiver's font may be wider.
+			let width = min((measured * 1.2).rounded(.up), canvas.width)
+			switch alignment {
+			case .left: break
+			case .center: label.origin.x -= width / 2
+			case .right: label.origin.x -= width
+			}
+			label.boxWidth = width
+			if background {
+				label.boxArgb = SketchItem.Label.isLight(argb) ? 0xFF000000 : 0xFFFFFFFF
+			}
+		}
+		let width = label.boxWidth ?? min(measured.rounded(.up), canvas.width)
+		let height = SketchItem.Label.height(of: text, fontSize: size, width: width)
+		label.origin.x = max(min(label.origin.x, canvas.width - width), 0)
+		label.origin.y = max(min(label.origin.y, canvas.height - height), 0)
+		return label
 	}
 }
 
