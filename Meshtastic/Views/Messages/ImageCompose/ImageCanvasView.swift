@@ -69,9 +69,6 @@ struct ImageCanvasView: View {
 			.onKeyPress(keys: [.delete, .deleteForward, .upArrow, .downArrow, .leftArrow, .rightArrow]) { press in
 				model.handleKey(press.key) ? .handled : .ignored
 			}
-			.onChange(of: model.selected) { _, selected in
-				if selected != nil { isFocused = true }
-			}
 			.contentShape(Rectangle())
 			.gesture(drag(scale: scale))
 			.simultaneousGesture(magnify)
