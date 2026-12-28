@@ -279,7 +279,9 @@ final class ImageComposeModel {
 	var textSize = ComposeTextSize.medium
 	var textBackground = false
 	var textAlignment = ComposeAlignment.left
-	var captionEdit: CaptionEdit?
+	var captionEdit: CaptionEdit? {
+		didSet { captionEditChanged(from: oldValue) }
+	}
 	/// The shape a drag is drawing.
 	var draft: SketchItem.Shape?
 	var drag: CanvasDrag?
@@ -289,8 +291,12 @@ final class ImageComposeModel {
 	var isPinching = false
 	var isPinchLifted = false
 	var pinchPreview: SketchItem?
+	/// What the pinch scales: the selected item where an unfinished move or resize had it.
+	var pinchBase: SketchItem?
 	/// The item whose color the last undo step changed, while more of the same can join it.
 	@ObservationIgnored var colorRun: Int?
+	/// The target of the step that undoes typing, apart from the history's so that it can be removed alone.
+	@ObservationIgnored private let typing = NSObject()
 	/// The window's, so that the system's undo gestures share this history. It gets a step for each edit, and
 	/// one that `undoDepth` or `photoDepth` has since dropped does nothing.
 	@ObservationIgnored var undoManager: UndoManager? {
@@ -327,7 +333,8 @@ final class ImageComposeModel {
 
 	var canUndo: Bool { !undoStack.isEmpty }
 	var canRedo: Bool { !redoStack.isEmpty }
-	var canSend: Bool { status == .fits && shown != nil }
+	/// Not while a caption is being typed: what is shown does not have it yet.
+	var canSend: Bool { status == .fits && shown != nil && captionEdit == nil }
 	var canvasSize: CGSize { state.shape.size }
 
 	/// The offered encoding of the picked band, or the winner.
@@ -411,7 +418,9 @@ final class ImageComposeModel {
 	}
 
 	func undo() {
-		if let undoManager, undoManager.canUndo {
+		if captionEdit != nil {
+			cancelCaption()
+		} else if let undoManager, undoManager.canUndo {
 			undoManager.undo()
 		} else {
 			performUndo()
@@ -442,13 +451,32 @@ final class ImageComposeModel {
 	}
 
 	private func register(_ action: @escaping @MainActor (ImageComposeModel) -> Void) {
+		grouped { undoManager in
+			undoManager.registerUndo(withTarget: self) { model in
+				MainActor.assumeIsolated { action(model) }
+			}
+		}
+	}
+
+	private func grouped(_ register: (UndoManager) -> Void) {
 		guard let undoManager else { return }
 		let groups = !undoManager.groupsByEvent && !undoManager.isUndoing && !undoManager.isRedoing
 		if groups { undoManager.beginUndoGrouping() }
-		undoManager.registerUndo(withTarget: self) { model in
-			MainActor.assumeIsolated { action(model) }
-		}
+		register(undoManager)
 		if groups { undoManager.endUndoGrouping() }
+	}
+
+	/// The system's undo, while typing, cancels the typing. It registers nothing, so there is no redo.
+	private func captionEditChanged(from previous: CaptionEdit?) {
+		if previous == nil && captionEdit != nil {
+			grouped { undoManager in
+				undoManager.registerUndo(withTarget: typing) { [weak self] _ in
+					MainActor.assumeIsolated { self?.cancelCaption() }
+				}
+			}
+		} else if previous != nil && captionEdit == nil {
+			undoManager?.removeAllActions(withTarget: typing)
+		}
 	}
 
 	func clear() {

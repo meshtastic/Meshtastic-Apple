@@ -62,7 +62,7 @@ struct ImageComposeView: View {
 		ToolbarItemGroup(placement: .primaryAction) {
 			icon("Undo", symbol: "arrow.uturn.backward") { model.undo() }
 				.keyboardShortcut("z", modifiers: .command)
-				.disabled(!model.canUndo || model.captionEdit != nil)
+				.disabled(!model.canUndo && model.captionEdit == nil)
 			icon("Redo", symbol: "arrow.uturn.forward") { model.redo() }
 				.keyboardShortcut("z", modifiers: [.command, .shift])
 				.disabled(!model.canRedo || model.captionEdit != nil)
@@ -79,7 +79,7 @@ struct ImageComposeView: View {
 					}
 				}
 				.buttonStyle(.borderedProminent)
-				.disabled(!model.canSend || model.captionEdit != nil)
+				.disabled(!model.canSend)
 			}
 		}
 	}
@@ -105,6 +105,8 @@ struct ImageComposeContent: View {
 	@Environment(\.undoManager) private var undoManager
 	@State private var pickerItem: PhotosPickerItem?
 	@State private var isPhotoUnreadable = false
+	/// Compact on a phone on its side, where the keyboard leaves no room for a canvas worth reading.
+	@Environment(\.verticalSizeClass) private var verticalSizeClass
 
 	init(model: ImageComposeModel, tab: Tab = .draw) {
 		self.model = model
@@ -112,6 +114,31 @@ struct ImageComposeContent: View {
 	}
 
 	var body: some View {
+		Group {
+			if model.captionEdit != nil && verticalSizeClass == .compact {
+				ImageCaptionBar(model: model)
+					.frame(maxHeight: .infinity, alignment: .top)
+			} else {
+				editor
+			}
+		}
+		.onChange(of: pickerItem) { _, item in
+			guard let item else { return }
+			pickerItem = nil
+			load(item)
+		}
+		.onChange(of: undoManager, initial: true) { _, manager in
+			model.undoManager = manager
+		}
+		.onDisappear { model.undoManager = nil }
+		.sensoryFeedback(.selection, trigger: model.tool)
+		.sensoryFeedback(.selection, trigger: model.argb)
+		.sensoryFeedback(trigger: model.selected) { _, selected in
+			selected == nil ? nil : .selection
+		}
+	}
+
+	private var editor: some View {
 		GeometryReader { geometry in
 			let size = geometry.size
 			// A phone held upright stays that way when the keyboard leaves less height than width.
@@ -147,20 +174,6 @@ struct ImageComposeContent: View {
 						.onTapGesture { model.finishCaption() }
 				}
 			}
-		}
-		.onChange(of: pickerItem) { _, item in
-			guard let item else { return }
-			pickerItem = nil
-			load(item)
-		}
-		.onChange(of: undoManager, initial: true) { _, manager in
-			model.undoManager = manager
-		}
-		.onDisappear { model.undoManager = nil }
-		.sensoryFeedback(.selection, trigger: model.tool)
-		.sensoryFeedback(.selection, trigger: model.argb)
-		.sensoryFeedback(trigger: model.selected) { _, selected in
-			selected == nil ? nil : .selection
 		}
 	}
 

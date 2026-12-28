@@ -95,11 +95,29 @@ extension SketchItem {
 		}
 	}
 
-	/// The ends of a line, the corners of a box or stroke (top left, top right, bottom left, bottom right),
-	/// the bottom right corner of a caption.
+	/// The rectangle around what is drawn: a shape with its stroke and arrow head, a caption with its background.
+	func drawnFrame(in canvas: CGSize) -> CGRect {
+		let half = (lineWidth ?? 0) / 2
+		var frame = frame(in: canvas)
+		if case let .line(from, to, width, arrow) = shape, arrow {
+			// kim4's arrow head: two strokes 3 widths long, 150 degrees from the direction of travel.
+			let angle = atan2(to.y - from.y, to.x - from.x)
+			let head = [CGFloat.pi * 5 / 6, -CGFloat.pi * 5 / 6].map {
+				CGPoint(x: to.x + 3 * width * cos(angle + $0), y: to.y + 3 * width * sin(angle + $0))
+			}
+			frame = Self.bounds([from, to] + head)
+		}
+		return frame.insetBy(dx: -half, dy: -half)
+	}
+
+	/// The ends of a line, the corners of a box or stroke, the bottom right corner of a caption.
 	func handles(in canvas: CGSize) -> [CGPoint] {
 		if case let .line(from, to, _, _) = shape { return [from, to] }
-		let frame = frame(in: canvas)
+		return corners(of: drawnFrame(in: canvas))
+	}
+
+	/// Top left, top right, bottom left, bottom right; a caption has the last only.
+	private func corners(of frame: CGRect) -> [CGPoint] {
 		let bottomRight = CGPoint(x: frame.maxX, y: frame.maxY)
 		if label != nil { return [bottomRight] }
 		return [
@@ -110,7 +128,13 @@ extension SketchItem {
 
 	/// The item with handle `index` moved by `offset`.
 	func movingHandle(_ index: Int, by offset: CGSize, in canvas: CGSize) -> SketchItem {
-		let handles = handles(in: canvas)
+		// The points that move, which a shape's handles sit half a stroke outside.
+		let handles: [CGPoint]
+		if case let .line(from, to, _, _) = shape {
+			handles = [from, to]
+		} else {
+			handles = corners(of: frame(in: canvas))
+		}
 		guard handles.indices.contains(index) else { return self }
 		let corner = handles[index]
 		let point = CGPoint(x: corner.x + offset.width, y: corner.y + offset.height)

@@ -173,27 +173,25 @@ struct ImageCanvasView: View {
 		}
 		let selection = model.captionEdit == nil && !movesPhoto ? model.livePreview ?? model.selectedItem : nil
 		let canvas = model.canvasSize
+		let frame = selection.map { model.hitFrame($0) }
 		return Canvas { context, _ in
 			var sketch = context
 			sketch.scaleBy(x: scale, y: scale)
 			for item in items {
 				Self.draw(item, in: sketch, canvas: canvas)
 			}
-			if let selection {
-				Self.drawSelection(selection, in: context, scale: scale, canvas: canvas)
+			if let selection, let frame {
+				Self.drawSelection(selection, frame: frame, in: context, scale: scale, canvas: canvas)
 			}
 		}
 		.accessibilityHidden(true)
 	}
 
 	/// An outline and 12 point handles, in view points.
-	private static func drawSelection(_ item: SketchItem, in context: GraphicsContext, scale: CGFloat, canvas: CGSize) {
-		if case .line = item.shape {} else {
-			let frame = item.frame(in: canvas)
-			let outline = Path(CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale))
-			context.stroke(outline, with: .color(.white), lineWidth: 3)
-			context.stroke(outline, with: .color(.black), style: StrokeStyle(lineWidth: 1, dash: [5, 3]))
-		}
+	private static func drawSelection(_ item: SketchItem, frame: CGRect, in context: GraphicsContext, scale: CGFloat, canvas: CGSize) {
+		let outline = Path(CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale))
+		context.stroke(outline, with: .color(.white), lineWidth: 3)
+		context.stroke(outline, with: .color(.black), style: StrokeStyle(lineWidth: 1, dash: [5, 3]))
 		for handle in item.handles(in: canvas) {
 			let circle = Path(ellipseIn: CGRect(x: handle.x * scale - 6, y: handle.y * scale - 6, width: 12, height: 12))
 			context.fill(circle, with: .color(.white))

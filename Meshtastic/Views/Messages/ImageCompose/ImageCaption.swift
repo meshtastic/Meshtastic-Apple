@@ -96,6 +96,12 @@ extension ImageComposeModel {
 		captionEdit?.style.text = String(text.prefix(Self.captionLength))
 	}
 
+	/// Takes what a text field holds. The return key of a field that wraps types a line break, so it is Done.
+	func typeCaption(_ text: String) {
+		setCaptionText(text.replacingOccurrences(of: "\n", with: ""))
+		if text.contains("\n") { finishCaption() }
+	}
+
 	/// Adds or changes the caption. Empty text adds nothing, and deletes a caption that was there.
 	func finishCaption() {
 		guard var edited = captionEdit else { return }
@@ -144,7 +150,7 @@ struct ImageCaptionField: View {
 			// An empty caption has no width of its own.
 			let width = empty ? max(label.fontSize * 4, label.boxWidth ?? 0) : label.wrapWidth(in: model.canvasSize)
 			let x = max(min(label.origin.x, model.canvasSize.width - width), 0)
-			TextField("Text", text: Binding(get: { style.text }, set: { type($0) }), axis: .vertical)
+			TextField("Text", text: Binding(get: { style.text }, set: { model.typeCaption($0) }), axis: .vertical)
 				.textFieldStyle(.plain)
 				.font(.system(size: label.fontSize * scale))
 				.foregroundStyle(Color(composeARGB: style.argb))
@@ -161,22 +167,34 @@ struct ImageCaptionField: View {
 		}
 	}
 
-	/// The return key of a field that wraps types a line break, so it is taken as Done.
-	private func type(_ text: String) {
-		if text.contains("\n") {
-			model.setCaptionText(text.replacingOccurrences(of: "\n", with: ""))
-			model.finishCaption()
-		} else {
-			model.setCaptionText(text)
-		}
-	}
-
 	private func alignment(_ alignment: ComposeAlignment) -> TextAlignment {
 		switch alignment {
 		case .left: return .leading
 		case .center: return .center
 		case .right: return .trailing
 		}
+	}
+}
+
+/// A plain full-width field in place of the canvas and panel.
+struct ImageCaptionBar: View {
+	let model: ImageComposeModel
+	@FocusState private var isFocused: Bool
+
+	var body: some View {
+		HStack(spacing: 12) {
+			Button("Cancel") { model.cancelCaption() }
+				.buttonStyle(.bordered)
+				.keyboardShortcut(.cancelAction)
+			TextField("Text", text: Binding(get: { model.captionEdit?.style.text ?? "" }, set: { model.typeCaption($0) }), axis: .vertical)
+				.textFieldStyle(.roundedBorder)
+				.submitLabel(.done)
+				.focused($isFocused)
+			Button("Done") { model.finishCaption() }
+				.buttonStyle(.borderedProminent)
+		}
+		.padding()
+		.onAppear { isFocused = true }
 	}
 }
 

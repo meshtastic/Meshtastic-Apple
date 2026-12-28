@@ -120,20 +120,33 @@ struct ImageDrawControls: View {
 		}
 	}
 
+	/// One row where it fits, else two, so that no tool is cut off.
 	private var tools: some View {
-		ScrollView(.horizontal, showsIndicators: false) {
+		ViewThatFits(in: .horizontal) {
 			HStack(spacing: 4) {
-				ForEach(ComposeTool.allCases, id: \.self) { tool in
-					Toggle(isOn: Binding(get: { model.tool == tool }, set: { _ in model.tool = tool })) {
-						Image(systemName: tool.symbol)
-							.font(.title3)
-							.frame(minWidth: 24, minHeight: 32)
-					}
-					.toggleStyle(.button)
-					.accessibilityLabel(Text(tool.title))
-					.help(Text(tool.title))
+				toolButtons(ComposeTool.allCases)
+			}
+			VStack(alignment: .leading, spacing: 4) {
+				HStack(spacing: 4) {
+					toolButtons(Array(ComposeTool.allCases.prefix(4)))
+				}
+				HStack(spacing: 4) {
+					toolButtons(Array(ComposeTool.allCases.dropFirst(4)))
 				}
 			}
+		}
+	}
+
+	private func toolButtons(_ tools: [ComposeTool]) -> some View {
+		ForEach(tools, id: \.self) { tool in
+			Toggle(isOn: Binding(get: { model.tool == tool }, set: { _ in model.tool = tool })) {
+				Image(systemName: tool.symbol)
+					.font(.title3)
+					.frame(minWidth: 24, minHeight: 32)
+			}
+			.toggleStyle(.button)
+			.accessibilityLabel(Text(tool.title))
+			.help(Text(tool.title))
 		}
 	}
 

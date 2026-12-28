@@ -19,11 +19,13 @@ extension ImageComposeModel {
 	func itemIndex(at point: CGPoint) -> Int? {
 		state.items.indices.reversed().first { index in
 			let item = state.items[index]
-			if item.label != nil {
-				return item.frame(in: canvasSize).insetBy(dx: -Self.hitSlop, dy: -Self.hitSlop).contains(point)
-			}
+			if item.label != nil { return hitFrame(item).contains(point) }
 			return ImageEncoder.itemIndex(at: point, in: [item], canvas: canvasSize, slop: Self.hitSlop) != nil
 		}
+	}
+
+	func captionIndex(at point: CGPoint) -> Int? {
+		state.items.indices.reversed().first { state.items[$0].label != nil && hitFrame(state.items[$0]).contains(point) }
 	}
 
 	func select(at point: CGPoint) {

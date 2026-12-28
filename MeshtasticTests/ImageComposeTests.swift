@@ -324,6 +324,79 @@ import UniformTypeIdentifiers
 		#expect(model.state.items.isEmpty)
 	}
 
+	/// Fails if Send goes out without the caption still being typed.
+	@Test func nothingIsSentWhileACaptionIsOpen() async {
+		let model = model()
+		model.add(line(20))
+		model.apply(.fits(encoding(1), alternatives: [], refined: true), generation: model.generation)
+		model.beginCaption(at: nil)
+
+		let sent = await model.send { _ in }
+
+		#expect(!sent)
+		#expect(!model.canSend)
+	}
+
+	/// Fails if a tap with the Text tool puts a new caption on top of one, selected or not.
+	@Test func theTextToolOpensTheCaptionUnderATap() {
+		let model = model()
+		model.tool = .text
+		model.addText("Here", at: CGPoint(x: 100, y: 100), size: .medium, background: false, alignment: .left)
+		model.selected = nil
+
+		drag(model, [CGPoint(x: 120, y: 120)])
+		model.endDrag()
+
+		#expect(model.captionEdit?.index == 0)
+	}
+
+	/// Fails if a second finger sends an item being moved back to where it was.
+	@Test func aSecondFingerKeepsTheMove() {
+		let model = model()
+		model.tool = .line
+		model.add(line(20))
+
+		drag(model, [CGPoint(x: 20, y: 100), CGPoint(x: 70, y: 100)])
+		model.pinchChanged(1)
+		model.endDrag()
+		model.pinchEnded()
+
+		#expect(model.state.items.map(\.shape) == [line(70)])
+	}
+
+	/// Fails if a stroke's width or a caption's box is left outside the frame that takes a drag.
+	@Test func theFrameIsAroundWhatIsDrawn() {
+		let canvas = CGSize(width: 320, height: 320)
+		let thick = SketchItem(argb: 0xFF000000, shape: .box(CGRect(x: 100, y: 100, width: 50, height: 50), width: 20, filled: false, ellipse: false))
+		let caption = CaptionStyle(text: "Hi", size: 36, background: true, alignment: .left, argb: 0xFF000000)
+			.label(anchor: CGPoint(x: 10, y: 10), canvas: canvas)
+
+		#expect(thick.drawnFrame(in: canvas) == CGRect(x: 90, y: 90, width: 70, height: 70))
+		#expect(SketchItem(argb: 0xFF000000, shape: .label(caption)).drawnFrame(in: canvas).width == caption.boxWidth)
+	}
+
+	/// Fails if Undo while typing takes back an earlier step, or leaves the caption to be redone.
+	@Test func undoWhileTypingOnlyCancelsTheTyping() {
+		let model = model()
+		let manager = UndoManager()
+		manager.groupsByEvent = false
+		model.undoManager = manager
+		model.add(line(20))
+
+		model.beginCaption(at: nil)
+		model.setCaptionText("Hi")
+		manager.undo()
+		#expect(model.captionEdit == nil)
+		#expect(!manager.canRedo)
+
+		model.beginCaption(at: nil)
+		model.undo()
+		#expect(model.captionEdit == nil)
+
+		#expect(model.state.items.count == 1)
+		#expect(!model.canRedo)
+	}
+
 	/// Fails if the system's undo gestures and the buttons walk different histories.
 	@Test func theSystemAndTheButtonsShareOneHistory() {
 		let model = model()

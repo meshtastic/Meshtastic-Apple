@@ -37,14 +37,19 @@ extension ImageComposeModel {
 	/// middle, so that an item too small for its handles can still be moved.
 	func hit(at point: CGPoint, reach: CGFloat) -> SelectionHit {
 		guard let item = selectedItem else { return .outside }
-		let frame = item.frame(in: canvasSize)
+		let frame = hitFrame(item)
 		let toMiddle = hypot(point.x - frame.midX, point.y - frame.midY)
 		let nearest = item.handles(in: canvasSize).enumerated()
 			.map { (index: $0.offset, distance: hypot(point.x - $0.element.x, point.y - $0.element.y)) }
 			.min { $0.distance < $1.distance }
 		if let nearest, nearest.distance <= reach, nearest.distance < toMiddle { return .handle(nearest.index) }
-		let slop = item.label == nil ? max((item.lineWidth ?? 0) / 2, Self.hitSlop) : 0
-		return frame.insetBy(dx: -slop, dy: -slop).contains(point) ? .body : .outside
+		return frame.contains(point) ? .body : .outside
+	}
+
+	/// The dashed frame, with a side too thin to take hold of widened to twice the slop.
+	func hitFrame(_ item: SketchItem) -> CGRect {
+		let frame = item.drawnFrame(in: canvasSize)
+		return frame.insetBy(dx: min(0, frame.width / 2 - Self.hitSlop), dy: min(0, frame.height / 2 - Self.hitSlop))
 	}
 
 	/// The finger is down at `start` and now at `point`.
@@ -75,6 +80,11 @@ extension ImageComposeModel {
 		let shape = draft
 		let changed = preview
 		discardDrag()
+		// With the Text tool, a tap on a caption opens it rather than starting another on top.
+		if tool == .text, !drag.hasMoved, drag.kind != .ignored, drag.kind != .pickColor, let index = captionIndex(at: drag.point) {
+			editCaption(index)
+			return
+		}
 		switch drag.kind {
 		case .ignored:
 			break
@@ -116,11 +126,13 @@ extension ImageComposeModel {
 		if !isPinching || isPinchLifted {
 			isPinching = true
 			isPinchLifted = false
+			// Where the move had it, so that the second finger does not send it back.
+			pinchBase = (isDragLifted ? nil : preview) ?? selectedItem
 			draft = nil
 			preview = nil
 			drag?.kind = .ignored
 		}
-		pinchPreview = selectedItem?.scaled(by: magnification, in: canvasSize)
+		pinchPreview = pinchBase?.scaled(by: magnification, in: canvasSize)
 	}
 
 	func pinchEnded() {
