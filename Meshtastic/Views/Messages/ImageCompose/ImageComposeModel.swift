@@ -352,6 +352,13 @@ final class ImageComposeModel {
 	/// Not while a caption is being typed: what is shown does not have it yet.
 	var canSend: Bool { status == .fits && shown != nil && captionEdit == nil }
 	var canvasSize: CGSize { state.shape.size }
+	var isImproving: Bool { status == .encoding || (status == .fits && !isRefined) }
+
+	/// A drawing that fits with less than a tenth of the packet to spare.
+	var isAlmostFull: Bool {
+		guard state.photo == nil, status == .fits || status == .encoding, let shown else { return false }
+		return shown.byteCount * 10 >= maxBytes * 9
+	}
 
 	/// The offered encoding of the picked band, or the winner.
 	var marked: EncodedImage? {

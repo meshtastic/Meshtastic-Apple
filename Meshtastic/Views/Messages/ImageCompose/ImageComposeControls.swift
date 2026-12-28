@@ -2,28 +2,41 @@
 //  ImageComposeControls.swift
 //  Meshtastic
 //
-//  The byte meter and the Draw tab.
+//  The meter and the Draw tab.
 //
 
 import SwiftUI
 
+/// How full a drawing is. A photo always fills the space, so it has no bar, only whether it is still improving.
 struct ImageByteMeter: View {
 	let model: ImageComposeModel
 	@Environment(\.colorScheme) private var colorScheme
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 4) {
-			if model.status != .empty {
-				meter
+			switch model.status {
+			case .empty:
+				EmptyView()
+			case .tooMuch:
+				error("Too much to send. Clear some of the drawing.")
+			default:
+				if model.state.photo == nil {
+					bar
+				} else if model.isImproving {
+					Text("Improving…")
+						.foregroundStyle(.secondary)
+				}
+				if model.status == .tooBig {
+					error("Too big to send. Undo a few strokes or remove the photo.")
+				} else if model.isAlmostFull {
+					Text("Almost full")
+				}
 			}
 		}
 		.font(.footnote)
-		.frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
-		.accessibilityElement(children: .combine)
-	}
-
-	private var isError: Bool {
-		model.status == .tooBig || model.status == .tooMuch
+		.frame(maxWidth: .infinity, minHeight: 32, alignment: .topLeading)
+		.accessibilityElement(children: .ignore)
+		.accessibilityLabel(accessibilityLabel)
 	}
 
 	/// Error 600 in light mode, as the design standards ask for error text.
@@ -31,50 +44,34 @@ struct ImageByteMeter: View {
 		Color(composeARGB: colorScheme == .dark ? 0xFFFFB4AB : 0xFFBA1A1A)
 	}
 
-	@ViewBuilder
-	private var meter: some View {
-		if model.status == .tooMuch {
-			error("Too much to send. Clear some of the drawing.")
-		} else {
-			HStack(spacing: 6) {
-				if isError {
-					Image(systemName: "exclamationmark.triangle.fill")
-						.accessibilityHidden(true)
-				}
-				if let shown = model.shown, model.status != .encoding {
-					Text("\(shown.byteCount) of \(model.maxBytes) bytes")
-						.monospacedDigit()
-					if !model.isRefined {
-						Text("Improving…")
-							.foregroundStyle(.secondary)
-					}
-				} else {
-					ProgressView()
-						.controlSize(.small)
-				}
-			}
-			.foregroundStyle(isError ? errorColor : .primary)
-			Gauge(value: Double(min(model.shown?.byteCount ?? 0, model.maxBytes)), in: 0...Double(model.maxBytes)) {
-				EmptyView()
-			}
-			.gaugeStyle(.accessoryLinearCapacity)
-			.tint(isError ? errorColor : .accentColor)
-			.accessibilityHidden(true)
-			if model.status == .tooBig {
-				error("Too big to send. Undo a few strokes or remove the photo.")
-			} else if let shown = model.shown, model.state.photo != nil {
-				Text("\(shown.width) x \(shown.height) cells, \(shown.colors) colors")
-					.foregroundStyle(.secondary)
-			}
+	private var bar: some View {
+		Gauge(value: Double(min(model.shown?.byteCount ?? 0, model.maxBytes)), in: 0...Double(model.maxBytes)) {
+			EmptyView()
 		}
+		.gaugeStyle(.accessoryLinearCapacity)
+		.tint(model.status == .tooBig ? errorColor : .accentColor)
+	}
+
+	/// The bytes, which are not on screen, then whatever is.
+	private var accessibilityLabel: Text {
+		var parts: [String] = []
+		if let shown = model.shown, model.status != .empty {
+			parts.append(String(localized: "\(shown.byteCount) of \(model.maxBytes) bytes"))
+		}
+		switch model.status {
+		case .tooMuch: parts.append(String(localized: "Too much to send. Clear some of the drawing."))
+		case .tooBig: parts.append(String(localized: "Too big to send. Undo a few strokes or remove the photo."))
+		case .empty: break
+		default:
+			if model.state.photo != nil && model.isImproving { parts.append(String(localized: "Improving…")) }
+			if model.isAlmostFull { parts.append(String(localized: "Almost full")) }
+		}
+		return Text(verbatim: parts.joined(separator: ", "))
 	}
 
 	private func error(_ message: LocalizedStringKey) -> some View {
 		HStack(alignment: .firstTextBaseline, spacing: 6) {
-			if model.status == .tooMuch {
-				Image(systemName: "exclamationmark.triangle.fill")
-					.accessibilityHidden(true)
-			}
+			Image(systemName: "exclamationmark.triangle.fill")
 			Text(message)
 				.fixedSize(horizontal: false, vertical: true)
 		}

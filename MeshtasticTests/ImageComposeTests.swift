@@ -558,6 +558,21 @@ extension ImageComposeTests {
 
 /// The photo tab.
 extension ImageComposeTests {
+	/// Fails if the warning starts early or late, or shows for a photo, which always fills the packet.
+	@Test(arguments: [(89, false), (90, true)]) func aDrawingIsAlmostFullFromNinetyPercent(bytes: Int, expected: Bool) {
+		let model = ImageComposeModel(maxBytes: 100, encodes: false)
+		var image = encoding(1)
+		image.byteCount = bytes
+
+		model.add(line(20))
+		model.apply(.fits(image, alternatives: [], refined: true), generation: model.generation)
+		#expect(model.isAlmostFull == expected)
+
+		model.setPhoto(PhotoPixels(width: 2, height: 2, bgra: Data(count: 16)))
+		model.apply(.fits(image, alternatives: [], refined: true), generation: model.generation)
+		#expect(!model.isAlmostFull)
+	}
+
 	/// Fails if previews are made before the image is refined, run past their first result, or outlive a change.
 	@Test func lookPreviewsWaitForTheImageAndAreDroppedByAChange() async {
 		let model = model()

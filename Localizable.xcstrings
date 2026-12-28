@@ -53,17 +53,6 @@
         }
       }
     },
-    "%lld x %lld cells, %lld colors" : {
-      "comment" : "Image composer: resolution and colors of the photo",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld x %2$lld cells, %3$lld colors"
-          }
-        }
-      }
-    },
     "%lld x %lld, %lld colors" : {
       "comment" : "Image composer: one of the photo alternatives",
       "localizations" : {
@@ -3971,6 +3960,9 @@
           }
         }
       }
+    },
+    "Almost full" : {
+      "comment" : "Image composer: under the meter of a drawing from 90 percent of the packet"
     },
     "Alpha %@ is available." : {
       "comment" : "Firmware Updates card when the radio runs an alpha and a newer alpha is out; the version",
