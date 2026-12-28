@@ -117,7 +117,7 @@ struct Im4Drawing {
 
 	private func draw(_ text: Im4Text, in context: CGContext) {
 		var attributes: [NSAttributedString.Key: Any] = [
-			NSAttributedString.Key(kCTFontAttributeName as String): Self.font(text)
+			NSAttributedString.Key(kCTFontAttributeName as String): Self.font(text, size: Self.typesetSize)
 		]
 		if text.glyphArgb != 0 {
 			attributes[NSAttributedString.Key(kCTForegroundColorAttributeName as String)] = Self.color(text.glyphArgb)
@@ -125,8 +125,10 @@ struct Im4Drawing {
 		func typeset(_ string: String) -> CTLine {
 			CTLineCreateWithAttributedString(NSAttributedString(string: string, attributes: attributes))
 		}
+		// The system font spaces small sizes wider, so a font a few cells tall would wrap lines that fit when composed.
+		let shrink = CGFloat(text.fontSize) / Self.typesetSize
 		let layout = text.layout { string in
-			KotlinFloat(value: Float(CTLineGetTypographicBounds(typeset(string), nil, nil, nil)))
+			KotlinFloat(value: Float(CTLineGetTypographicBounds(typeset(string), nil, nil, nil) * Double(shrink)))
 		}
 		if text.boxArgb != 0 {
 			context.setFillColor(Self.color(text.boxArgb))
@@ -134,14 +136,20 @@ struct Im4Drawing {
 		}
 		guard text.glyphArgb != 0 else { return }
 		for line in layout.lines {
+			context.saveGState()
+			context.translateBy(x: CGFloat(line.x), y: CGFloat(line.baseline))
+			context.scaleBy(x: shrink, y: shrink)
 			context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
-			context.textPosition = CGPoint(x: CGFloat(line.x), y: CGFloat(line.baseline))
+			context.textPosition = .zero
 			CTLineDraw(typeset(line.text), context)
+			context.restoreGState()
 		}
 	}
 
-	private static func font(_ text: Im4Text) -> CTFont {
-		let size = CGFloat(text.fontSize)
+	/// The point size text is shaped at, before it is scaled to its size in cells.
+	private static let typesetSize: CGFloat = 100
+
+	private static func font(_ text: Im4Text, size: CGFloat) -> CTFont {
 		let base: CTFont
 		if text.fontFamily == .serif {
 			base = CTFontCreateWithName("Times New Roman" as CFString, size, nil)

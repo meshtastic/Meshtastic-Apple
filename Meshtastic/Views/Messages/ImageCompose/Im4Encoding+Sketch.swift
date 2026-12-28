@@ -92,7 +92,9 @@ enum ImageEncoder {
 	private static func sketch(_ items: [SketchItem], canvas: CGSize, input: ImageEncodeInput? = nil) -> Im4Sketch {
 		let builder = Im4SketchBuilder(width: Float(canvas.width), height: Float(canvas.height))
 		if let input, let photo = input.photo {
-			builder.photo(data: photo.bgra, width: Int32(photo.width), height: Int32(photo.height))
+			builder.photo(photo: photo.kept.value {
+				Im4Photo.companion.fromData(data: photo.bgra, width: Int32(photo.width), height: Int32(photo.height))
+			})
 			builder.photoCrop(
 				left: Float(input.crop.minX), top: Float(input.crop.minY),
 				right: Float(input.crop.maxX), bottom: Float(input.crop.maxY)
@@ -173,6 +175,22 @@ enum ImageEncoder {
 	}
 }
 
+/// kim4's own copy of a photo, made at the first encode that needs it, off the main actor.
+/// `Im4Photo` is immutable and shareable between threads, and the lock covers making it.
+final class EncoderPhoto: @unchecked Sendable {
+	private let lock = NSLock()
+	private var photo: Im4Photo?
+
+	func value(_ make: () -> Im4Photo) -> Im4Photo {
+		lock.lock()
+		defer { lock.unlock() }
+		if let photo { return photo }
+		let made = make()
+		photo = made
+		return made
+	}
+}
+
 /// Only `cancel()` is called from a second thread, which kim4 allows.
 private final class SessionHandle: @unchecked Sendable {
 	let session: Im4EncodeSession
@@ -185,11 +203,11 @@ private final class SessionHandle: @unchecked Sendable {
 private extension ComposeLook {
 	var im4: Im4Look {
 		switch self {
-		case .auto: return .auto_
+		case .auto: return .automatic
 		case .photo: return .photo
 		case .graphic: return .graphic
-		case .lineArt: return .lineart
-		case .blackAndWhite: return .blackandwhite
+		case .lineArt: return .lineArt
+		case .blackAndWhite: return .blackAndWhite
 		case .dithered: return .dithered
 		}
 	}

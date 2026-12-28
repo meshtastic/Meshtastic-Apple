@@ -440,6 +440,7 @@ final class ImageComposeModel {
 			$0.quarterTurns = 0
 			$0.transform = PhotoTransform()
 			$0.adjust = PhotoAdjust()
+			$0.look = .auto
 		}
 	}
 

@@ -194,6 +194,21 @@ import UniformTypeIdentifiers
 		#expect(model.canSend)
 	}
 
+	/// Fails if a look chosen for one photo is applied to the next, or the picked band is forgotten with it.
+	@Test func replacingThePhotoResetsTheLookAndKeepsTheBand() {
+		let model = model()
+		model.setPhoto(photo())
+		model.setLook(.dithered)
+		let other = encoding(2, colors: 8)
+		model.apply(.fits(encoding(1, colors: 4), alternatives: [other], refined: true), generation: model.generation)
+		model.choose(other)
+
+		model.setPhoto(photo())
+
+		#expect(model.state.look == .auto)
+		#expect(model.state.band == ComposeColorBand.some)
+	}
+
 	/// A 2 x 1 image, red then blue, tagged "rotate 90 degrees clockwise to view": fails if a photo comes out sideways.
 	@Test func aPhotoKeepsItsOrientation() throws {
 		let pixels: [UInt8] = [255, 0, 0, 255, 0, 0, 255, 255]

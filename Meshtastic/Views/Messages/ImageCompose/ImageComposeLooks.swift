@@ -180,6 +180,8 @@ struct ImagePhotoControls: View {
 			}
 			.labelsHidden()
 			.frame(minHeight: 44)
+			// Keeps a thumb at the end of its track away from the screen's edge.
+			.padding(.horizontal, 16)
 			.accessibilityLabel(Text(title))
 		}
 	}

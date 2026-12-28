@@ -16,6 +16,7 @@ struct PhotoPixels: Sendable, Equatable {
 	let width: Int
 	let height: Int
 	let bgra: Data
+	let kept = EncoderPhoto()
 
 	static func == (lhs: PhotoPixels, rhs: PhotoPixels) -> Bool {
 		lhs.id == rhs.id
