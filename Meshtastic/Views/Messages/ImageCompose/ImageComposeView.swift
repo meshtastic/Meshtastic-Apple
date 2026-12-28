@@ -102,6 +102,7 @@ struct ImageComposeContent: View {
 
 	let model: ImageComposeModel
 	@State private var tab: Tab
+	@Environment(\.undoManager) private var undoManager
 	@State private var pickerItem: PhotosPickerItem?
 	@State private var isPhotoUnreadable = false
 
@@ -152,6 +153,10 @@ struct ImageComposeContent: View {
 			pickerItem = nil
 			load(item)
 		}
+		.onChange(of: undoManager, initial: true) { _, manager in
+			model.undoManager = manager
+		}
+		.onDisappear { model.undoManager = nil }
 		.sensoryFeedback(.selection, trigger: model.tool)
 		.sensoryFeedback(.selection, trigger: model.argb)
 		.sensoryFeedback(trigger: model.selected) { _, selected in

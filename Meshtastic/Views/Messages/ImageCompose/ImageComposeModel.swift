@@ -291,6 +291,13 @@ final class ImageComposeModel {
 	var pinchPreview: SketchItem?
 	/// The item whose color the last undo step changed, while more of the same can join it.
 	@ObservationIgnored var colorRun: Int?
+	/// The window's, so that the system's undo gestures share this history. It gets a step for each edit, and
+	/// one that `undoDepth` or `photoDepth` has since dropped does nothing.
+	@ObservationIgnored var undoManager: UndoManager? {
+		didSet {
+			if undoManager !== oldValue { oldValue?.removeAllActions(withTarget: self) }
+		}
+	}
 	var pickedArgb: UInt32?
 
 	let maxBytes: Int
@@ -404,15 +411,44 @@ final class ImageComposeModel {
 	}
 
 	func undo() {
-		guard let previous = undoStack.popLast() else { return }
-		redoStack.append(state)
-		restore(previous)
+		if let undoManager, undoManager.canUndo {
+			undoManager.undo()
+		} else {
+			performUndo()
+		}
 	}
 
 	func redo() {
+		if let undoManager, undoManager.canRedo {
+			undoManager.redo()
+		} else {
+			performRedo()
+		}
+	}
+
+	private func performUndo() {
+		guard let previous = undoStack.popLast() else { return }
+		redoStack.append(state)
+		// The manager makes its redo step only while it is the one undoing.
+		if undoManager?.isUndoing == true { register { $0.performRedo() } }
+		restore(previous)
+	}
+
+	private func performRedo() {
 		guard let next = redoStack.popLast() else { return }
 		undoStack.append(state)
+		if undoManager?.isRedoing == true { register { $0.performUndo() } }
 		restore(next)
+	}
+
+	private func register(_ action: @escaping @MainActor (ImageComposeModel) -> Void) {
+		guard let undoManager else { return }
+		let groups = !undoManager.groupsByEvent && !undoManager.isUndoing && !undoManager.isRedoing
+		if groups { undoManager.beginUndoGrouping() }
+		undoManager.registerUndo(withTarget: self) { model in
+			MainActor.assumeIsolated { action(model) }
+		}
+		if groups { undoManager.endUndoGrouping() }
 	}
 
 	func clear() {
@@ -562,6 +598,7 @@ final class ImageComposeModel {
 		undoStack.append(snapshot)
 		redoStack = []
 		if undoStack.count > Self.undoDepth { undoStack.removeFirst() }
+		register { $0.performUndo() }
 	}
 
 	/// Drops the oldest undo steps until the history holds no more than `photoDepth` photos.

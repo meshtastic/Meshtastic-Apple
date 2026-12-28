@@ -325,6 +325,27 @@ import UniformTypeIdentifiers
 		#expect(model.state.items.isEmpty)
 	}
 
+	/// Fails if the system's undo gestures and the buttons walk different histories.
+	@Test func theSystemAndTheButtonsShareOneHistory() {
+		let model = model()
+		let manager = UndoManager()
+		manager.groupsByEvent = false
+		model.add(line(20))
+		model.undoManager = manager
+		model.add(line(40))
+		// The first step is older than the manager, so only the buttons can take it back.
+
+		manager.undo()
+		#expect(model.state.items.count == 1)
+		model.undo()
+		#expect(model.state.items.isEmpty)
+		manager.redo()
+		#expect(model.state.items.count == 1)
+		model.redo()
+		#expect(model.state.items.count == 2)
+		#expect(!manager.canRedo)
+	}
+
 	/// Fails if a caption placed by a tap near an edge starts partly off the image.
 	@Test func aNewCaptionIsInsideTheImage() throws {
 		let model = model()
