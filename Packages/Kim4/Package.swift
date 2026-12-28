@@ -13,7 +13,7 @@ let package = Package(
 		.binaryTarget(
 			name: "Kim4",
 			url: "https://github.com/meshtastic/kim4/releases/download/v0.1.0/Kim4.xcframework.zip",
-			checksum: "0000000000000000000000000000000000000000000000000000000000000000"
+			checksum: "fb19b23a1bf1f06c0e68079f7f4bf33dca03ecadff15d4112889a9b0b452f8a7"
 		)
 	]
 )
