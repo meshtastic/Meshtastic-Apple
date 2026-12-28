@@ -79,16 +79,7 @@ enum ImageEncoder {
 		return index < 0 ? nil : Int(index)
 	}
 
-	static func bounds(of index: Int, in items: [SketchItem], canvas: CGSize) -> CGRect? {
-		guard items.indices.contains(index) else { return nil }
-		let bounds = sketch(items, canvas: canvas).boundsOf(index: Int32(index))
-		return CGRect(
-			x: CGFloat(bounds.left), y: CGFloat(bounds.top),
-			width: CGFloat(bounds.right - bounds.left), height: CGFloat(bounds.bottom - bounds.top)
-		)
-	}
-
-	/// Each item becomes one element, so an element's number is its item's index.
+	/// Each item becomes one element.
 	private static func sketch(_ items: [SketchItem], canvas: CGSize, input: ImageEncodeInput? = nil) -> Im4Sketch {
 		let builder = Im4SketchBuilder(width: Float(canvas.width), height: Float(canvas.height))
 		if let input, let photo = input.photo {

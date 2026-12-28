@@ -7236,9 +7236,6 @@
         }
       }
     },
-    "Clear the image?" : {
-      "comment" : "Image composer: confirmation title"
-    },
     "Closing…" : {
       "localizations" : {
         "da" : {
@@ -9848,6 +9845,9 @@
         }
       }
     },
+    "Custom color" : {
+      "comment" : "Image composer: opens the system color picker"
+    },
     "Custom Modem Settings" : {
       "comment" : "Radio setup preset page row title",
       "localizations" : {
@@ -10935,6 +10935,9 @@
         }
       }
     },
+    "Duplicate" : {
+      "comment" : "Image composer: button"
+    },
     "Duplicates" : {
       "comment" : "Mesh Status widget reading",
       "localizations" : {
@@ -11242,6 +11245,9 @@
           }
         }
       }
+    },
+    "Edit text" : {
+      "comment" : "Image composer: button"
     },
     "Editing" : {
       "comment" : "Image composer: tab picker"
@@ -15304,6 +15310,9 @@
     "Large" : {
       "comment" : "Image composer: text size"
     },
+    "Larger" : {
+      "comment" : "Image composer: button"
+    },
     "Latest Bootloader Version" : {
       "comment" : "Firmware screen: label above the newest Meshtastic nRF52 Bootloader release",
       "localizations" : {
@@ -16158,6 +16167,21 @@
           }
         }
       }
+    },
+    "Move and resize" : {
+      "comment" : "Image composer: button"
+    },
+    "Move down" : {
+      "comment" : "Image composer: button"
+    },
+    "Move left" : {
+      "comment" : "Image composer: button"
+    },
+    "Move right" : {
+      "comment" : "Image composer: button"
+    },
+    "Move up" : {
+      "comment" : "Image composer: button"
     },
     "N" : {
       "comment" : "Compass north",
@@ -23971,6 +23995,9 @@
     "Small" : {
       "comment" : "Image composer: text size"
     },
+    "Smaller" : {
+      "comment" : "Image composer: button"
+    },
     "Something interrupted the update. Move your phone close to the radio and try again." : {
       "comment" : "Firmware update screen message after an update fails",
       "localizations" : {
@@ -30521,9 +30548,6 @@
       }
     },
     "This removes the photo and everything drawn." : {
-      "comment" : "Image composer: confirmation message"
-    },
-    "This removes the photo and everything drawn. You can undo it." : {
       "comment" : "Image composer: confirmation message"
     },
     "Tilt down %lld°" : {

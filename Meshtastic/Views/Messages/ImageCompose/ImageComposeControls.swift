@@ -2,7 +2,7 @@
 //  ImageComposeControls.swift
 //  Meshtastic
 //
-//  The byte meter, the Draw tab and the text sheet.
+//  The byte meter and the Draw tab.
 //
 
 import SwiftUI
@@ -90,14 +90,33 @@ struct ImageByteMeter: View {
 ]
 
 struct ImageDrawControls: View {
-	@Bindable var model: ImageComposeModel
-	let onAddText: () -> Void
+	let model: ImageComposeModel
+	@Environment(\.self) private var environment
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 12) {
-			tools
-			colors
-			options
+			if model.captionEdit != nil {
+				HStack {
+					Button("Cancel") { model.cancelCaption() }
+						.buttonStyle(.bordered)
+						.keyboardShortcut(.cancelAction)
+					Spacer()
+					Button("Done") { model.finishCaption() }
+						.buttonStyle(.borderedProminent)
+				}
+				ImageCaptionStyleControls(model: model)
+				colors
+			} else {
+				if model.selectedItem != nil {
+					ImageSelectionRow(model: model)
+				}
+				tools
+				if model.tool == .select {
+					ImageElementStepper(model: model)
+				}
+				colors
+				options
+			}
 		}
 	}
 
@@ -105,20 +124,13 @@ struct ImageDrawControls: View {
 		ScrollView(.horizontal, showsIndicators: false) {
 			HStack(spacing: 4) {
 				ForEach(ComposeTool.allCases, id: \.self) { tool in
-					let isSelected = model.tool == tool
-					Button {
-						model.tool = tool
-					} label: {
+					Toggle(isOn: Binding(get: { model.tool == tool }, set: { _ in model.tool = tool })) {
 						Image(systemName: tool.symbol)
 							.font(.title3)
-							.frame(width: 44, height: 44)
-							.background(RoundedRectangle(cornerRadius: 10).fill(isSelected ? Color.accentColor.opacity(0.2) : .clear))
-							.overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(isSelected ? Color.primary : .clear, lineWidth: 2))
-							.contentShape(Rectangle())
+							.frame(minWidth: 24, minHeight: 32)
 					}
-					.buttonStyle(.plain)
+					.toggleStyle(.button)
 					.accessibilityLabel(Text(tool.title))
-					.accessibilityAddTraits(isSelected ? .isSelected : [])
 					.help(Text(tool.title))
 				}
 			}
@@ -132,31 +144,40 @@ struct ImageDrawControls: View {
 				if let picked = model.pickedArgb, !swatches.contains(where: { $0.argb == picked }) {
 					swatch(picked, name: Text("Color"))
 				}
-				if model.state.photo != nil {
-					Button {
-						model.isPickingColor.toggle()
-					} label: {
+				ColorPicker("Custom color", selection: customColor, supportsOpacity: false)
+					.labelsHidden()
+					.frame(width: 44, height: 44)
+				if model.state.photo != nil && model.captionEdit == nil {
+					Toggle(isOn: Binding(get: { model.isPickingColor }, set: { model.isPickingColor = $0 })) {
 						Image(systemName: "eyedropper")
-							.frame(width: 44, height: 44)
-							.background(Circle().fill(model.isPickingColor ? Color.accentColor.opacity(0.2) : .clear))
-							.overlay(Circle().strokeBorder(model.isPickingColor ? Color.primary : .clear, lineWidth: 2))
-							.contentShape(Rectangle())
+							.frame(minWidth: 24, minHeight: 32)
 					}
-					.buttonStyle(.plain)
+					.toggleStyle(.button)
 					.accessibilityLabel(Text("Pick a color from the photo"))
-					.accessibilityAddTraits(model.isPickingColor ? .isSelected : [])
 					.help(Text("Pick a color from the photo"))
 				}
 			}
 		}
 	}
 
+	/// The system's picker, with its color rounded to what an im4 image can hold.
+	private var customColor: Binding<Color> {
+		Binding(
+			get: { Color(composeARGB: model.styledArgb) },
+			set: { color in
+				let argb = imageColor(color.resolve(in: environment))
+				guard argb != model.styledArgb else { return }
+				model.pickedArgb = argb
+				model.setColor(argb, coalescing: true)
+			}
+		)
+	}
+
 	private func swatch(_ argb: UInt32, name: Text) -> some View {
-		let isSelected = model.argb == argb
-		let isLight = [0xFFFFFFFF, 0xFFFFCC00, 0xFF22CCDD].contains(argb)
+		let isSelected = model.styledArgb == argb
+		let isLight = SketchItem.Label.isLight(argb)
 		return Button {
-			model.argb = argb
-			model.isPickingColor = false
+			model.setColor(argb)
 		} label: {
 			Circle()
 				.fill(Color(composeARGB: argb))
@@ -178,123 +199,58 @@ struct ImageDrawControls: View {
 		.help(name)
 	}
 
+	/// The selected item's options, or else the tool's.
 	@ViewBuilder
 	private var options: some View {
-		switch model.tool {
-		case .select:
-			ImageSelectionControls(model: model)
-		case .pen, .rectangle, .ellipse:
-			HStack(spacing: 12) {
-				widthPicker
-				Toggle(isOn: $model.fill) {
-					Label("Fill", systemImage: model.fill ? "checkmark.square" : "square")
+		if let item = model.selectedItem {
+			if item.label != nil {
+				ImageCaptionStyleControls(model: model)
+			} else {
+				strokeOptions(fills: item.isFilled != nil)
+			}
+		} else {
+			switch model.tool {
+			case .select:
+				EmptyView()
+			case .pen, .rectangle, .ellipse:
+				strokeOptions(fills: true)
+			case .line, .arrow:
+				strokeOptions(fills: false)
+			case .text:
+				Button {
+					model.beginCaption(at: nil)
+				} label: {
+					Label("Add text", systemImage: "plus")
 						.frame(minHeight: 32)
+				}
+				.buttonStyle(.bordered)
+				ImageCaptionStyleControls(model: model)
+			}
+		}
+	}
+
+	private func strokeOptions(fills: Bool) -> some View {
+		HStack(spacing: 12) {
+			Picker("Line width", selection: Binding(get: { model.styledWidth }, set: { $0.map(model.setLineWidth) })) {
+				ForEach(ComposeLineWidth.allCases, id: \.self) { width in
+					Text(width.title).tag(Optional(width))
+				}
+			}
+			.pickerStyle(.segmented)
+			.labelsHidden()
+			if fills {
+				Toggle(isOn: Binding(get: { model.styledFill }, set: { model.setFill($0) })) {
+					Label("Fill", systemImage: model.styledFill ? "checkmark.square" : "square")
 				}
 				.toggleStyle(.button)
 				.buttonStyle(.bordered)
 			}
-		case .line, .arrow:
-			widthPicker
-		case .text:
-			Button(action: onAddText) {
-				Label("Add text", systemImage: "plus")
-					.frame(minHeight: 32)
-			}
-			.buttonStyle(.bordered)
 		}
-	}
-
-	private var widthPicker: some View {
-		ImageSegments(label: "Line width", options: ComposeLineWidth.allCases, title: \.title, selection: $model.lineWidth)
 	}
 }
 
-/// A segmented choice 44 points tall, which the system's segmented control is not.
-struct ImageSegments<Value: Hashable>: View {
-	let label: LocalizedStringKey
-	let options: [Value]
-	let title: (Value) -> LocalizedStringKey
-	@Binding var selection: Value
-
-	var body: some View {
-		HStack(spacing: 2) {
-			ForEach(options, id: \.self) { option in
-				let isSelected = selection == option
-				Button {
-					selection = option
-				} label: {
-					Text(title(option))
-						.font(.subheadline.weight(isSelected ? .semibold : .regular))
-						.lineLimit(1)
-						.minimumScaleFactor(0.6)
-						.frame(maxWidth: .infinity, minHeight: 44)
-						.background(RoundedRectangle(cornerRadius: 8).fill(isSelected ? Color.accentColor.opacity(0.2) : .clear))
-						.overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(isSelected ? Color.primary : .clear, lineWidth: 2))
-						.contentShape(Rectangle())
-				}
-				.buttonStyle(.plain)
-				.accessibilityAddTraits(isSelected ? .isSelected : [])
-			}
-		}
-		.padding(2)
-		.background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.12)))
-		.accessibilityElement(children: .contain)
-		.accessibilityLabel(Text(label))
-	}
-}
-
-/// Where new text goes. A nil point means the Add text button, which places it at the top.
-struct ImageTextRequest: Identifiable {
-	let id = UUID()
-	var point: CGPoint?
-}
-
-struct ImageTextSheet: View {
-	let model: ImageComposeModel
-	let request: ImageTextRequest
-	@Environment(\.dismiss) private var dismiss
-	@State private var text = ""
-	@State private var size = ComposeTextSize.medium
-	@State private var background = false
-	@State private var alignment = ComposeAlignment.left
-	@FocusState private var isFocused: Bool
-
-	var body: some View {
-		NavigationStack {
-			Form {
-				TextField("Text", text: $text)
-					.focused($isFocused)
-					.onChange(of: text) { _, value in
-						if value.count > 60 { text = String(value.prefix(60)) }
-					}
-					.onSubmit(add)
-				ImageSegments(label: "Text size", options: ComposeTextSize.allCases, title: \.title, selection: $size)
-				Toggle("Background", isOn: $background)
-				ImageSegments(label: "Alignment", options: ComposeAlignment.allCases, title: \.title, selection: $alignment)
-			}
-			.navigationTitle("Add text")
-			.toolbar {
-				ToolbarItem(placement: .cancellationAction) {
-					Button("Cancel") { dismiss() }
-				}
-				ToolbarItem(placement: .confirmationAction) {
-					Button("Add", action: add)
-						.disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
-				}
-			}
-			.onAppear { isFocused = true }
-		}
-		.presentationDetents([.medium, .large])
-	}
-
-	private func add() {
-		let edge: CGFloat
-		switch alignment {
-		case .left: edge = 16
-		case .center: edge = model.canvasSize.width / 2
-		case .right: edge = model.canvasSize.width - 16
-		}
-		model.addText(text, at: request.point ?? CGPoint(x: edge, y: 16), size: size, background: background, alignment: alignment)
-		dismiss()
-	}
+/// A color as 0xAARRGGBB with the 4 bits a channel an im4 image holds.
+func imageColor(_ color: Color.Resolved) -> UInt32 {
+	func channel(_ value: Float) -> UInt32 { UInt32((min(max(value, 0), 1) * 15).rounded()) * 17 }
+	return 0xFF000000 | channel(color.red) << 16 | channel(color.green) << 8 | channel(color.blue)
 }

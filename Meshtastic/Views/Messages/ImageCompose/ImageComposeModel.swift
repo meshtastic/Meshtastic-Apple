@@ -4,7 +4,6 @@
 //
 
 import CoreGraphics
-import CoreText
 import Foundation
 import Observation
 import SwiftUI
@@ -266,21 +265,33 @@ final class ImageComposeModel {
 
 	var tool = ComposeTool.pen {
 		didSet {
-			selected = nil
+			if tool == .pen { selected = nil }
 			isPickingColor = false
 		}
 	}
 	var argb: UInt32 = 0xFF000000
 	var lineWidth = ComposeLineWidth.medium
 	var fill = false
-	var selected: Int?
+	var selected: Int? {
+		didSet { colorRun = nil }
+	}
 	var isPickingColor = false
+	var textSize = ComposeTextSize.medium
+	var textBackground = false
+	var textAlignment = ComposeAlignment.left
+	var captionEdit: CaptionEdit?
 	/// The shape a drag is drawing.
-	private(set) var draft: SketchItem.Shape?
-	/// Gesture state resets alike for a finished and a canceled drag, so a lifted draft is hidden and kept:
-	/// only the drag's end commits it, whichever comes first.
-	private(set) var isDraftLifted = false
-	private(set) var pickedArgb: UInt32?
+	var draft: SketchItem.Shape?
+	var drag: CanvasDrag?
+	var isDragLifted = false
+	/// The selected item as the drag would leave it.
+	var preview: SketchItem?
+	var isPinching = false
+	var isPinchLifted = false
+	var pinchPreview: SketchItem?
+	/// The item whose color the last undo step changed, while more of the same can join it.
+	@ObservationIgnored var colorRun: Int?
+	var pickedArgb: UInt32?
 
 	let maxBytes: Int
 
@@ -392,40 +403,6 @@ final class ImageComposeModel {
 		endContinuousEdit()
 	}
 
-	var visibleDraft: SketchItem.Shape? { isDraftLifted ? nil : draft }
-
-	/// The finger is down or has moved. A draft still lifted belonged to a canceled drag.
-	func dragChanged() {
-		if isDraftLifted { discardDraft() }
-	}
-
-	func setDraft(_ shape: SketchItem.Shape) {
-		draft = shape
-	}
-
-	func liftDraft() {
-		isDraftLifted = true
-	}
-
-	/// The drag finished. A line or box under 4 units long is dropped.
-	func commitDraft() {
-		let shape = draft
-		discardDraft()
-		switch shape {
-		case let .line(from, to, _, _) where hypot(to.x - from.x, to.y - from.y) < 4:
-			break
-		case let .box(rect, _, _, _) where max(rect.width, rect.height) < 4:
-			break
-		default:
-			shape.map(add)
-		}
-	}
-
-	private func discardDraft() {
-		draft = nil
-		isDraftLifted = false
-	}
-
 	func undo() {
 		guard let previous = undoStack.popLast() else { return }
 		redoStack.append(state)
@@ -448,34 +425,11 @@ final class ImageComposeModel {
 
 	func add(_ shape: SketchItem.Shape) {
 		edit { $0.items.append(SketchItem(argb: argb, shape: shape)) }
-	}
-
-	/// Adds text placed by `point`, which is its top left, top middle or top right as `alignment` says,
-	/// moved as far as it takes to be inside the image.
-	func addText(_ text: String, at point: CGPoint, size: ComposeTextSize, background: Bool, alignment: ComposeAlignment) {
-		let text = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
-		guard !text.isEmpty else { return }
-		var label = SketchItem.Label(text: text, origin: point, fontSize: size.units, alignment: alignment)
-		if background || alignment != .left {
-			// Room to spare: kim4 rounds the font size to whole cells, and a receiver's font may be wider.
-			let width = min((Self.width(of: text, fontSize: size.units) * 1.2).rounded(.up), canvasSize.width)
-			let left: CGFloat
-			switch alignment {
-			case .left: left = point.x
-			case .center: left = point.x - width / 2
-			case .right: left = point.x - width
-			}
-			label.origin.x = left
-			label.boxWidth = width
-			if background {
-				label.boxArgb = Self.isLight(argb) ? 0xFF000000 : 0xFFFFFFFF
-			}
+		if case .stroke = shape {
+			selected = nil
+		} else {
+			selected = state.items.count - 1
 		}
-		let width = label.boxWidth ?? min(Self.width(of: text, fontSize: size.units).rounded(.up), canvasSize.width)
-		let height = Self.height(of: text, fontSize: size.units, width: width)
-		label.origin.x = max(min(label.origin.x, canvasSize.width - width), 0)
-		label.origin.y = max(min(label.origin.y, canvasSize.height - height), 0)
-		add(.label(label))
 	}
 
 	func setPhoto(_ photo: PhotoPixels) {
@@ -486,6 +440,17 @@ final class ImageComposeModel {
 			$0.adjust = PhotoAdjust()
 			$0.look = .auto
 		}
+	}
+
+	/// A change that joins the last undo step.
+	func amend(_ change: (inout ImageComposeSnapshot) -> Void) {
+		var next = state
+		change(&next)
+		guard next != state else { return }
+		let previous = state
+		redoStack = []
+		state = next
+		changed(from: previous)
 	}
 
 	func removePhoto() {
@@ -534,7 +499,7 @@ final class ImageComposeModel {
 		let y = crop.minY + point.y / canvasSize.height * crop.height
 		let color = photo.argb(x: Int(x.rounded(.down)), y: Int(y.rounded(.down)))
 		pickedArgb = color
-		argb = color
+		setColor(color)
 	}
 
 	// MARK: Encoding
@@ -593,9 +558,10 @@ final class ImageComposeModel {
 	}
 
 	private func remember(_ snapshot: ImageComposeSnapshot) {
+		colorRun = nil
 		undoStack.append(snapshot)
-		if undoStack.count > Self.undoDepth { undoStack.removeFirst() }
 		redoStack = []
+		if undoStack.count > Self.undoDepth { undoStack.removeFirst() }
 	}
 
 	/// Drops the oldest undo steps until the history holds no more than `photoDepth` photos.
@@ -615,6 +581,8 @@ final class ImageComposeModel {
 	private func restore(_ snapshot: ImageComposeSnapshot) {
 		endContinuousEdit()
 		selected = nil
+		colorRun = nil
+		captionEdit = nil
 		let previous = state
 		state = snapshot
 		changed(from: previous)
@@ -662,37 +630,16 @@ final class ImageComposeModel {
 		)
 	}
 
+	/// Something the preview shows has since moved, changed or gone, so it is drawn from the items instead.
+	var isPreviewStale: Bool {
+		if livePreview != nil || captionEdit?.index != nil { return true }
+		return shownGeneration != generation && shownItems.contains { !state.items.contains($0) }
+	}
+
 	func stopEncoding() {
 		encodeTask?.cancel()
 	}
 
-	// MARK: Helpers
-
-	private static func width(of text: String, fontSize: CGFloat) -> CGFloat {
-		let font = CTFontCreateUIFontForLanguage(.system, fontSize, nil) ?? CTFontCreateWithName("Helvetica" as CFString, fontSize, nil)
-		let attributes = [NSAttributedString.Key(kCTFontAttributeName as String): font]
-		let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
-		return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-	}
-
-	/// The height of `text` wrapped to `width`, with kim4's line height of 1.25 font sizes.
-	private static func height(of text: String, fontSize: CGFloat, width: CGFloat) -> CGFloat {
-		let font = CTFontCreateUIFontForLanguage(.system, fontSize, nil) ?? CTFontCreateWithName("Helvetica" as CFString, fontSize, nil)
-		let attributes = [NSAttributedString.Key(kCTFontAttributeName as String): font]
-		let typesetter = CTTypesetterCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
-		var start = 0
-		var lines = 0
-		while start < text.utf16.count {
-			start += max(CTTypesetterSuggestLineBreak(typesetter, start, Double(width)), 1)
-			lines += 1
-		}
-		return CGFloat(lines) * fontSize * 1.25
-	}
-
-	private static func isLight(_ argb: UInt32) -> Bool {
-		let red = Double((argb >> 16) & 0xFF), green = Double((argb >> 8) & 0xFF), blue = Double(argb & 0xFF)
-		return 0.299 * red + 0.587 * green + 0.114 * blue > 140
-	}
 }
 
 extension Color {

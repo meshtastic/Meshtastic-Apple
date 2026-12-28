@@ -15,11 +15,8 @@ struct Im4Preview: View, Equatable {
 	}
 }
 
-/// What a drag started from.
+/// What a photo drag started from: the photo's middle, and how far the finger had already gone.
 private struct DragStart {
-	/// The selected item, for the Select tool.
-	var item: SketchItem?
-	/// The photo's middle, and how far the finger had already gone, for a photo move.
 	var center = CGPoint.zero
 	var offset = CGSize.zero
 }
@@ -29,7 +26,9 @@ struct ImageCanvasView: View {
 	let model: ImageComposeModel
 	let movesPhoto: Bool
 	@Binding var pickerItem: PhotosPickerItem?
-	let onText: (CGPoint) -> Void
+
+	/// The handle's touch area is 44 points.
+	private static let handleReach: CGFloat = 22
 
 	@State private var dragged: DragStart?
 	@State private var zoomStart: CGFloat?
@@ -46,8 +45,10 @@ struct ImageCanvasView: View {
 			let scale = geometry.size.width / model.canvasSize.width
 			ZStack {
 				Color.white
-				if showsSource, let source {
-					sourcePhoto(source.image, scale: scale)
+				if drawsItems {
+					if model.state.photo != nil, let source {
+						sourcePhoto(source.image, scale: scale)
+					}
 				} else if let shown = model.shown {
 					Im4Preview(data: shown.data)
 						.equatable()
@@ -60,9 +61,12 @@ struct ImageCanvasView: View {
 			.simultaneousGesture(magnify)
 			// Outside the gestures, so that they do not take the button's tap.
 			.overlay {
-				if model.state.isEmpty && model.visibleDraft == nil {
+				if model.state.isEmpty && model.visibleDraft == nil && model.captionEdit == nil {
 					emptyState
 				}
+			}
+			.overlay(alignment: .topLeading) {
+				ImageCaptionField(model: model, scale: scale)
 			}
 		}
 		.aspectRatio(model.canvasSize.width / model.canvasSize.height, contentMode: .fit)
@@ -70,6 +74,7 @@ struct ImageCanvasView: View {
 		.border(Color.secondary.opacity(0.5))
 		.accessibilityElement(children: .contain)
 		.accessibilityLabel(accessibilityLabel)
+		.accessibilityActions { selectionActions }
 		.onChange(of: isTouching) { _, touching in
 			// A gesture the system cancels never ends.
 			if !touching {
@@ -78,7 +83,9 @@ struct ImageCanvasView: View {
 		}
 		.onChange(of: isPinching) { _, pinching in
 			if !pinching {
-				endPinch()
+				zoomStart = nil
+				model.lift(.pinch)
+				model.liftPinch()
 			}
 		}
 		.task(id: model.photo?.id) {
@@ -94,6 +101,25 @@ struct ImageCanvasView: View {
 		let texts = model.shown?.texts ?? []
 		guard !texts.isEmpty else { return Text("Image preview") }
 		return Text("Image preview") + Text(verbatim: ", " + texts.joined(separator: ", "))
+	}
+
+	@ViewBuilder
+	private var selectionActions: some View {
+		if model.selectedItem != nil {
+			Button("Delete") { model.deleteSelected() }
+			Button("Duplicate") { model.duplicateSelected() }
+			Button("Move up") { model.moveSelected(by: CGSize(width: 0, height: -ImageComposeModel.nudge)) }
+			Button("Move down") { model.moveSelected(by: CGSize(width: 0, height: ImageComposeModel.nudge)) }
+			Button("Move left") { model.moveSelected(by: CGSize(width: -ImageComposeModel.nudge, height: 0)) }
+			Button("Move right") { model.moveSelected(by: CGSize(width: ImageComposeModel.nudge, height: 0)) }
+			Button("Smaller") { model.resizeSelected(larger: false) }
+			Button("Larger") { model.resizeSelected(larger: true) }
+		}
+	}
+
+	/// The items are drawn here, and not taken from the encoded preview.
+	private var drawsItems: Bool {
+		showsSource || model.isPreviewStale
 	}
 
 	private var showsSource: Bool {
@@ -135,26 +161,47 @@ struct ImageCanvasView: View {
 	}
 
 	private func overlay(scale: CGFloat) -> some View {
-		var items = showsSource ? model.state.items : model.unencodedItems
+		var items = drawsItems ? model.state.items : model.unencodedItems
+		if drawsItems, let selected = model.selected, let preview = model.livePreview, items.indices.contains(selected) {
+			items[selected] = preview
+		}
+		if let index = model.captionEdit?.index, items.indices.contains(index) {
+			items.remove(at: index)
+		}
 		if let live = model.visibleDraft {
 			items.append(SketchItem(argb: model.argb, shape: live))
 		}
-		let selection = model.tool == .select ? model.selectionBounds : nil
+		let selection = model.captionEdit == nil && !movesPhoto ? model.livePreview ?? model.selectedItem : nil
+		let canvas = model.canvasSize
 		return Canvas { context, _ in
-			context.scaleBy(x: scale, y: scale)
+			var sketch = context
+			sketch.scaleBy(x: scale, y: scale)
 			for item in items {
-				Self.draw(item, in: context)
+				Self.draw(item, in: sketch, canvas: canvas)
 			}
 			if let selection {
-				let outline = Path(selection.insetBy(dx: -3, dy: -3))
-				context.stroke(outline, with: .color(.white), lineWidth: 4 / scale)
-				context.stroke(outline, with: .color(.black), style: StrokeStyle(lineWidth: 2 / scale, dash: [6 / scale, 4 / scale]))
+				Self.drawSelection(selection, in: context, scale: scale, canvas: canvas)
 			}
 		}
 		.accessibilityHidden(true)
 	}
 
-	private static func draw(_ item: SketchItem, in context: GraphicsContext) {
+	/// An outline and 12 point handles, in view points.
+	private static func drawSelection(_ item: SketchItem, in context: GraphicsContext, scale: CGFloat, canvas: CGSize) {
+		if case .line = item.shape {} else {
+			let frame = item.frame(in: canvas)
+			let outline = Path(CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale))
+			context.stroke(outline, with: .color(.white), lineWidth: 3)
+			context.stroke(outline, with: .color(.black), style: StrokeStyle(lineWidth: 1, dash: [5, 3]))
+		}
+		for handle in item.handles(in: canvas) {
+			let circle = Path(ellipseIn: CGRect(x: handle.x * scale - 6, y: handle.y * scale - 6, width: 12, height: 12))
+			context.fill(circle, with: .color(.white))
+			context.stroke(circle, with: .color(.black), lineWidth: 2)
+		}
+	}
+
+	private static func draw(_ item: SketchItem, in context: GraphicsContext, canvas: CGSize) {
 		let shading = GraphicsContext.Shading.color(Color(composeARGB: item.argb))
 		func stroke(_ path: Path, _ width: CGFloat) {
 			context.stroke(path, with: shading, style: StrokeStyle(lineWidth: width, lineCap: .square, lineJoin: .miter, miterLimit: 4))
@@ -192,9 +239,9 @@ struct ImageCanvasView: View {
 			}
 			stroke(path, width)
 		case let .label(label):
-			if label.boxArgb != 0, let boxWidth = label.boxWidth {
-				let box = CGRect(x: label.origin.x, y: label.origin.y, width: boxWidth, height: label.fontSize * 1.25)
-				context.fill(Path(box), with: .color(Color(composeARGB: label.boxArgb)))
+			let frame = label.frame(in: canvas)
+			if label.boxArgb != 0 {
+				context.fill(Path(frame), with: .color(Color(composeARGB: label.boxArgb)))
 			}
 			var origin = label.origin
 			var anchor = UnitPoint.topLeading
@@ -205,7 +252,11 @@ struct ImageCanvasView: View {
 			let text = Text(verbatim: label.text)
 				.font(.system(size: label.fontSize))
 				.foregroundColor(Color(composeARGB: item.argb))
-			context.draw(text, at: origin, anchor: anchor)
+			if frame.height > label.fontSize * 1.5 {
+				context.draw(text, in: frame.insetBy(dx: -1, dy: 0))
+			} else {
+				context.draw(text, at: origin, anchor: anchor)
+			}
 		}
 	}
 
@@ -218,33 +269,29 @@ struct ImageCanvasView: View {
 				let start = CGPoint(x: value.startLocation.x / scale, y: value.startLocation.y / scale)
 				let point = CGPoint(x: value.location.x / scale, y: value.location.y / scale)
 				let offset = CGSize(width: point.x - start.x, height: point.y - start.y)
-				model.touch(.drag)
-				model.dragChanged()
 				if movesPhoto {
+					model.touch(.drag)
 					movePhoto(by: offset)
-				} else if !model.isPickingColor {
-					draw(from: start, to: point, offset: offset)
+				} else {
+					model.dragChanged(from: start, to: point, reach: Self.handleReach / scale)
 				}
 			}
 			.onEnded { value in
-				let point = CGPoint(x: value.location.x / scale, y: value.location.y / scale)
 				if !movesPhoto {
-					finish(at: point)
+					let start = CGPoint(x: value.startLocation.x / scale, y: value.startLocation.y / scale)
+					let point = CGPoint(x: value.location.x / scale, y: value.location.y / scale)
+					model.dragChanged(from: start, to: point, reach: Self.handleReach / scale)
+					model.endDrag()
 				}
 				endDrag()
 			}
 	}
 
 	private func endDrag() {
-		model.liftDraft()
+		model.liftDrag()
 		dragged = nil
 		pinchedDuringDrag = false
 		model.lift(.drag)
-	}
-
-	private func endPinch() {
-		zoomStart = nil
-		model.lift(.pinch)
 	}
 
 	private func movePhoto(by offset: CGSize) {
@@ -272,50 +319,12 @@ struct ImageCanvasView: View {
 		movedGeneration = model.generation
 	}
 
-	private func draw(from start: CGPoint, to point: CGPoint, offset: CGSize) {
-		let width = model.lineWidth.units
-		let rect = CGRect(x: min(start.x, point.x), y: min(start.y, point.y), width: abs(offset.width), height: abs(offset.height))
-		switch model.tool {
-		case .select:
-			if dragged == nil {
-				model.select(at: start)
-				dragged = DragStart(item: model.selected.map { model.state.items[$0] })
-			}
-			if let item = dragged?.item, hypot(offset.width, offset.height) > 3 {
-				model.moveSelected(from: item, by: offset)
-			}
-		case .pen:
-			if case let .stroke(points, _, _) = model.draft, points.first == start {
-				model.setDraft(.stroke(points: points + [point], width: width, filled: model.fill))
-			} else {
-				model.setDraft(.stroke(points: [start], width: width, filled: model.fill))
-			}
-		case .line, .arrow:
-			model.setDraft(.line(from: start, to: point, width: width, arrow: model.tool == .arrow))
-		case .rectangle, .ellipse:
-			model.setDraft(.box(rect, width: width, filled: model.fill, ellipse: model.tool == .ellipse))
-		case .text:
-			break
-		}
-	}
-
-	private func finish(at point: CGPoint) {
-		if model.isPickingColor {
-			model.pickColor(at: point)
-			return
-		}
-		if model.tool == .text {
-			onText(point)
-			return
-		}
-		model.commitDraft()
-	}
-
 	private var magnify: some Gesture {
-		MagnifyGesture()
+		MagnifyGesture(minimumScaleDelta: 0)
 			.updating($isPinching) { _, state, _ in state = true }
 			.onChanged { value in
-				guard movesPhoto, model.state.photo != nil else { return }
+				guard movesPhoto else { return model.pinchChanged(value.magnification) }
+				guard model.state.photo != nil else { return }
 				if zoomStart == nil {
 					zoomStart = model.state.transform.zoom
 					model.touch(.pinch)
@@ -328,6 +337,10 @@ struct ImageCanvasView: View {
 				}
 				movedGeneration = model.generation
 			}
-			.onEnded { _ in endPinch() }
+			.onEnded { _ in
+				zoomStart = nil
+				model.lift(.pinch)
+				if !movesPhoto { model.pinchEnded() }
+			}
 	}
 }

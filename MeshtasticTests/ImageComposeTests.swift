@@ -21,6 +21,17 @@ import UniformTypeIdentifiers
 		.line(from: CGPoint(x: x, y: 10), to: CGPoint(x: x, y: 200), width: 10, arrow: false)
 	}
 
+	private func box(_ rect: CGRect = CGRect(x: 100, y: 100, width: 100, height: 100)) -> SketchItem.Shape {
+		.box(rect, width: 4, filled: false, ellipse: false)
+	}
+
+	/// A finger down at the first point and through the rest, with handles that reach 22 units.
+	private func drag(_ model: ImageComposeModel, _ points: [CGPoint]) {
+		for point in points {
+			model.dragChanged(from: points[0], to: point, reach: 22)
+		}
+	}
+
 	private func encoding(_ byte: UInt8, colors: Int = 0) -> EncodedImage {
 		EncodedImage(data: Data([byte]), byteCount: 1, width: 32, height: 32, colors: colors, look: .photo)
 	}
@@ -86,18 +97,16 @@ import UniformTypeIdentifiers
 	/// Fails if a drag records an undo step for every point it moves through.
 	@Test func movingAnElementIsOneUndoStep() {
 		let model = model()
+		model.tool = .line
 		model.add(line(20))
-		model.selected = 0
-		let original = model.state.items[0]
+		let original = model.state.items
 
-		model.beginContinuousEdit()
-		model.moveSelected(from: original, by: CGSize(width: 10, height: 0))
-		model.moveSelected(from: original, by: CGSize(width: 30, height: 0))
-		model.endContinuousEdit()
-		#expect(model.state.items[0].shape == line(50))
+		drag(model, [CGPoint(x: 20, y: 100), CGPoint(x: 30, y: 100), CGPoint(x: 50, y: 100)])
+		model.endDrag()
+		#expect(model.state.items.map(\.shape) == [line(50)])
 		model.undo()
 
-		#expect(model.state.items == [original])
+		#expect(model.state.items == original)
 	}
 
 	/// Fails if a pick is lost on the next edit, narrows the row, starts an encode or moves the look chip.
@@ -159,29 +168,160 @@ import UniformTypeIdentifiers
 	@Test func aFinishedDragCommitsOnceInEitherOrder() {
 		let model = model()
 
-		model.dragChanged()
-		model.setDraft(line(20))
-		model.commitDraft()
-		model.liftDraft()
-		#expect(model.state.items.map(\.shape) == [line(20)])
+		drag(model, [CGPoint(x: 20, y: 20), CGPoint(x: 80, y: 20)])
+		model.endDrag()
+		model.liftDrag()
+		#expect(model.state.items.count == 1)
 
-		model.dragChanged()
-		model.setDraft(line(40))
-		model.liftDraft()
-		model.commitDraft()
-		#expect(model.state.items.map(\.shape) == [line(20), line(40)])
+		drag(model, [CGPoint(x: 20, y: 60), CGPoint(x: 80, y: 60)])
+		model.liftDrag()
+		model.endDrag()
+		#expect(model.state.items.count == 2)
 	}
 
-	/// Fails if a canceled drag stays on screen, or is committed by the next touch.
-	@Test func aCanceledDragIsDiscarded() {
+	/// Fails if a canceled draw, resize or pinch changes the image, stays on screen or joins the next gesture.
+	@Test func aCanceledGestureChangesNothing() {
 		let model = model()
-		model.setDraft(line(20))
+		model.tool = .rectangle
+		model.add(box())
+		let items = model.state.items
 
-		model.liftDraft()
+		drag(model, [CGPoint(x: 200, y: 200), CGPoint(x: 250, y: 260)])
+		model.liftDrag()
+		#expect(model.livePreview == nil)
+		model.pinchChanged(2)
+		model.liftPinch()
+		#expect(model.livePreview == nil)
+		drag(model, [CGPoint(x: 20, y: 20), CGPoint(x: 80, y: 80)])
+		model.liftDrag()
 		#expect(model.visibleDraft == nil)
-		model.dragChanged()
-		model.commitDraft()
+		drag(model, [CGPoint(x: 300, y: 20)])
+		model.endDrag()
 
+		#expect(model.state.items == items)
+	}
+
+	/// Fails if a second finger leaves the shape the first had begun.
+	@Test func aSecondFingerDropsTheUnfinishedShape() {
+		let model = model()
+
+		drag(model, [CGPoint(x: 20, y: 20), CGPoint(x: 80, y: 20)])
+		model.pinchChanged(1.2)
+		drag(model, [CGPoint(x: 20, y: 20), CGPoint(x: 90, y: 20)])
+		model.pinchEnded()
+		model.endDrag()
+
+		#expect(model.state.items.isEmpty)
+	}
+
+	/// Fails if a new shape is not selected, a pen stroke is, or a tap on empty canvas does more than deselect.
+	@Test func aNewShapeIsSelectedAndATapBesideItDeselects() {
+		let model = model()
+		model.tool = .line
+
+		drag(model, [CGPoint(x: 20, y: 20), CGPoint(x: 100, y: 20)])
+		model.endDrag()
+		#expect(model.selected == 0)
+
+		model.tool = .text
+		drag(model, [CGPoint(x: 200, y: 200)])
+		model.endDrag()
+		#expect(model.selected == nil)
+		#expect(model.captionEdit == nil)
+
+		model.tool = .pen
+		drag(model, [CGPoint(x: 20, y: 20), CGPoint(x: 100, y: 100)])
+		model.endDrag()
+		#expect(model.selected == nil)
+		#expect(model.state.items.count == 2)
+	}
+
+	/// Fails if a handle is mistaken for the middle, or an item too small for its handles cannot be moved.
+	@Test func handlesBodyAndOutsideAreToldApart() {
+		let model = model()
+		model.tool = .rectangle
+		model.add(box())
+		#expect(model.hit(at: CGPoint(x: 96, y: 96), reach: 22) == .handle(0))
+		#expect(model.hit(at: CGPoint(x: 205, y: 196), reach: 22) == .handle(3))
+		#expect(model.hit(at: CGPoint(x: 150, y: 150), reach: 22) == .body)
+		#expect(model.hit(at: CGPoint(x: 250, y: 150), reach: 22) == .outside)
+
+		model.add(box(CGRect(x: 40, y: 40, width: 10, height: 10)))
+		#expect(model.hit(at: CGPoint(x: 45, y: 45), reach: 22) == .body)
+		#expect(model.hit(at: CGPoint(x: 36, y: 36), reach: 22) == .handle(0))
+	}
+
+	/// Fails if a handle moves the wrong edges, a stroke distorts, or something shrinks or grows past its limit.
+	@Test func resizingKeepsTheOppositeCornerAndTheLimits() throws {
+		let canvas = CGSize(width: 320, height: 320)
+		func item(_ shape: SketchItem.Shape) -> SketchItem { SketchItem(argb: 0xFF000000, shape: shape) }
+
+		let wide = item(box()).movingHandle(3, by: CGSize(width: 50, height: -300), in: canvas)
+		#expect(wide.shape == box(CGRect(x: 100, y: 100, width: 150, height: 8)))
+
+		let short = item(.line(from: .zero, to: CGPoint(x: 100, y: 0), width: 4, arrow: false))
+			.movingHandle(1, by: CGSize(width: -97, height: 0), in: canvas)
+		#expect(short.shape == .line(from: .zero, to: CGPoint(x: 8, y: 0), width: 4, arrow: false))
+
+		let stroke = item(.stroke(points: [.zero, CGPoint(x: 40, y: 20)], width: 4, filled: false))
+		let doubled = stroke.movingHandle(3, by: CGSize(width: 40, height: 20), in: canvas)
+		#expect(doubled.shape == .stroke(points: [.zero, CGPoint(x: 80, y: 40)], width: 4, filled: false))
+		let smallest = stroke.movingHandle(3, by: CGSize(width: -200, height: -200), in: canvas)
+		#expect(smallest.shape == .stroke(points: [.zero, CGPoint(x: 8, y: 4)], width: 4, filled: false))
+
+		let caption = item(.label(.placed(
+			"Hi", anchor: .zero, fontSize: 36, color: 0xFF000000, background: true, alignment: .left, canvas: canvas
+		)))
+		let large = try #require(caption.movingHandle(0, by: CGSize(width: 900, height: 900), in: canvas).label)
+		let small = try #require(caption.movingHandle(0, by: CGSize(width: -900, height: -900), in: canvas).label)
+		#expect(large.fontSize == 72)
+		#expect(small.fontSize == 12)
+		#expect(large.boxWidth == caption.label?.boxWidth.map { $0 * 2 })
+	}
+
+	/// Fails if a new style misses the selected item, or takes more than one undo to take back.
+	@Test func restylingTheSelectionIsOneUndoStep() {
+		let model = model()
+		model.add(box())
+		let original = model.state.items
+
+		model.setColor(0xFFDD2222)
+		#expect(model.state.items[0].argb == 0xFFDD2222)
+		model.undo()
+		#expect(model.state.items == original)
+
+		model.selected = 0
+		model.setColor(0xFF110000, coalescing: true)
+		model.setColor(0xFF220000, coalescing: true)
+		model.undo()
+		#expect(model.state.items == original)
+	}
+
+	/// Fails if typing does not change the caption, Cancel does, or empty text leaves one behind.
+	@Test func editingACaptionAndEmptyingIt() {
+		let model = model()
+
+		model.beginCaption(at: CGPoint(x: 20, y: 20))
+		model.finishCaption()
+		#expect(model.state.items.isEmpty)
+		#expect(!model.canUndo)
+
+		model.beginCaption(at: CGPoint(x: 20, y: 20))
+		model.setCaptionText("Here")
+		model.finishCaption()
+		model.editCaption(0)
+		model.setCaptionText("There")
+		model.finishCaption()
+		#expect(model.state.items.first?.label?.text == "There")
+
+		model.editCaption(0)
+		model.setCaptionText("Nowhere")
+		model.cancelCaption()
+		#expect(model.state.items.first?.label?.text == "There")
+
+		model.editCaption(0)
+		model.setCaptionText("  ")
+		model.finishCaption()
 		#expect(model.state.items.isEmpty)
 	}
 

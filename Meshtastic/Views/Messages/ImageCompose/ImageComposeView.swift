@@ -9,7 +9,6 @@ import SwiftUI
 /// Makes an image small enough for one packet, showing what the receiver will get.
 struct ImageComposeView: View {
 	@State private var model: ImageComposeModel
-	@State private var isConfirmingClear = false
 	@State private var isConfirmingDiscard = false
 	@Environment(\.dismiss) private var dismiss
 	private let onSend: @MainActor (Data) async throws -> Void
@@ -30,12 +29,6 @@ struct ImageComposeView: View {
 				.navigationBarTitleDisplayMode(.inline)
 				#endif
 				.toolbar { toolbar }
-				.alert("Clear the image?", isPresented: $isConfirmingClear) {
-					Button("Clear", role: .destructive) { model.clear() }
-					Button("Cancel", role: .cancel) {}
-				} message: {
-					Text("This removes the photo and everything drawn. You can undo it.")
-				}
 		}
 		.alert("Discard the image?", isPresented: $isConfirmingDiscard) {
 			Button("Discard", role: .destructive) { dismiss() }
@@ -57,6 +50,7 @@ struct ImageComposeView: View {
 	private var toolbar: some ToolbarContent {
 		ToolbarItem(placement: .cancellationAction) {
 			icon("Close", symbol: "xmark") {
+				model.finishCaption()
 				if model.state.isEmpty {
 					dismiss()
 				} else {
@@ -67,11 +61,13 @@ struct ImageComposeView: View {
 		}
 		ToolbarItemGroup(placement: .primaryAction) {
 			icon("Undo", symbol: "arrow.uturn.backward") { model.undo() }
-				.disabled(!model.canUndo)
+				.keyboardShortcut("z", modifiers: .command)
+				.disabled(!model.canUndo || model.captionEdit != nil)
 			icon("Redo", symbol: "arrow.uturn.forward") { model.redo() }
-				.disabled(!model.canRedo)
-			icon("Clear", symbol: "trash") { isConfirmingClear = true }
-				.disabled(model.state.isEmpty)
+				.keyboardShortcut("z", modifiers: [.command, .shift])
+				.disabled(!model.canRedo || model.captionEdit != nil)
+			icon("Clear", symbol: "trash") { model.clear() }
+				.disabled(model.state.isEmpty || model.captionEdit != nil)
 		}
 		ToolbarItem(placement: .confirmationAction) {
 			if model.isSending {
@@ -82,7 +78,8 @@ struct ImageComposeView: View {
 						if await model.send(using: onSend) { dismiss() }
 					}
 				}
-				.disabled(!model.canSend)
+				.buttonStyle(.borderedProminent)
+				.disabled(!model.canSend || model.captionEdit != nil)
 			}
 		}
 	}
@@ -105,7 +102,6 @@ struct ImageComposeContent: View {
 
 	let model: ImageComposeModel
 	@State private var tab: Tab
-	@State private var textRequest: ImageTextRequest?
 	@State private var pickerItem: PhotosPickerItem?
 	@State private var isPhotoUnreadable = false
 
@@ -117,36 +113,49 @@ struct ImageComposeContent: View {
 	var body: some View {
 		GeometryReader { geometry in
 			let size = geometry.size
-			if size.width >= 700 || size.width > size.height {
-				let panelWidth = min(360, size.width * 0.5)
-				HStack(alignment: .top, spacing: 16) {
-					VStack(spacing: 8) {
-						// The height left over once the meter has its place.
-						canvas(within: CGSize(width: size.width - panelWidth - 48, height: size.height - 92))
+			// A phone held upright stays that way when the keyboard leaves less height than width.
+			let isWide = size.width >= 700 || (size.width > size.height && size.width > 500)
+			let isTyping = model.captionEdit != nil
+			let panelWidth = min(360, size.width * 0.5)
+			// One layout for both, so that turning the device keeps the text field and its keyboard.
+			let layout = isWide
+				? AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+				: AnyLayout(VStackLayout(spacing: 8))
+			layout {
+				VStack(spacing: 8) {
+					// The height left over once the meter, or the caption's controls, have their place.
+					canvas(within: isWide
+						? CGSize(width: size.width - panelWidth - 48, height: size.height - (isTyping ? 32 : 92))
+						: CGSize(width: size.width - 32, height: isTyping ? size.height - 140 : size.height * 0.45))
+					if !isTyping {
 						ImageByteMeter(model: model)
 							.frame(maxWidth: 480)
 					}
-					.frame(maxWidth: .infinity)
-					panel
-						.frame(width: panelWidth)
 				}
-				.padding()
-			} else {
-				VStack(spacing: 8) {
-					canvas(within: CGSize(width: size.width - 32, height: size.height * 0.45))
-					ImageByteMeter(model: model)
-					panel
-				}
-				.padding([.horizontal, .top])
+				.frame(maxWidth: isWide ? .infinity : nil)
+				panel
+					.frame(width: isWide ? panelWidth : nil)
 			}
-		}
-		.sheet(item: $textRequest) { request in
-			ImageTextSheet(model: model, request: request)
+			.padding(isWide ? .all : [.horizontal, .top])
+			.frame(width: size.width, height: size.height, alignment: .top)
+			.background {
+				if isTyping {
+					// A tap beside the canvas is a tap outside the field.
+					Color.clear
+						.contentShape(Rectangle())
+						.onTapGesture { model.finishCaption() }
+				}
+			}
 		}
 		.onChange(of: pickerItem) { _, item in
 			guard let item else { return }
 			pickerItem = nil
 			load(item)
+		}
+		.sensoryFeedback(.selection, trigger: model.tool)
+		.sensoryFeedback(.selection, trigger: model.argb)
+		.sensoryFeedback(trigger: model.selected) { _, selected in
+			selected == nil ? nil : .selection
 		}
 	}
 
@@ -154,9 +163,7 @@ struct ImageComposeContent: View {
 	private func canvas(within space: CGSize) -> some View {
 		let aspect = model.canvasSize.width / model.canvasSize.height
 		let width = max(0, min(space.width, 480, min(space.height, 480) * aspect))
-		return ImageCanvasView(model: model, movesPhoto: tab == .photo, pickerItem: $pickerItem) { point in
-			textRequest = ImageTextRequest(point: point)
-		}
+		return ImageCanvasView(model: model, movesPhoto: tab == .photo, pickerItem: $pickerItem)
 		.frame(width: width, height: width / aspect)
 		.overlay(alignment: .bottom) {
 			if isPhotoUnreadable {
@@ -175,12 +182,19 @@ struct ImageComposeContent: View {
 
 	private var panel: some View {
 		VStack(spacing: 12) {
-			ImageSegments(label: "Editing", options: [Tab.draw, Tab.photo], title: { $0 == .draw ? "Draw" : "Photo" }, selection: $tab)
+			if model.captionEdit == nil {
+				Picker("Editing", selection: $tab) {
+					Text("Draw").tag(Tab.draw)
+					Text("Photo").tag(Tab.photo)
+				}
+				.pickerStyle(.segmented)
+				.labelsHidden()
+			}
 			ScrollView {
 				Group {
 					switch tab {
 					case .draw:
-						ImageDrawControls(model: model) { textRequest = ImageTextRequest() }
+						ImageDrawControls(model: model)
 					case .photo:
 						ImagePhotoControls(model: model, pickerItem: $pickerItem)
 					}
@@ -189,6 +203,7 @@ struct ImageComposeContent: View {
 			}
 		}
 		.onChange(of: tab) { _, _ in
+			model.finishCaption()
 			model.isPickingColor = false
 			model.selected = nil
 		}

@@ -134,10 +134,13 @@ struct ImagePhotoControls: View {
 	}
 
 	private var shape: some View {
-		ImageSegments(
-			label: "Shape", options: ComposeShape.allCases, title: \.title,
-			selection: Binding(get: { model.state.shape }, set: { model.setShape($0) })
-		)
+		Picker("Shape", selection: Binding(get: { model.state.shape }, set: { model.setShape($0) })) {
+			ForEach(ComposeShape.allCases, id: \.self) { shape in
+				Text(shape.title).tag(shape)
+			}
+		}
+		.pickerStyle(.segmented)
+		.labelsHidden()
 	}
 
 	private var zoom: some View {
