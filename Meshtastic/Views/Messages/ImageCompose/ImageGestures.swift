@@ -109,6 +109,13 @@ extension ImageComposeModel {
 		}
 	}
 
+	/// The finger came up at `point`. SwiftUI may have reset the gesture's state first, which lifted this drag.
+	func finishDrag(from start: CGPoint, to point: CGPoint, reach: CGFloat) {
+		if drag?.start == start { isDragLifted = false }
+		dragChanged(from: start, to: point, reach: reach)
+		endDrag()
+	}
+
 	/// The drag's gesture reset, after it finished or because it was canceled.
 	func liftDrag() {
 		isDragLifted = true

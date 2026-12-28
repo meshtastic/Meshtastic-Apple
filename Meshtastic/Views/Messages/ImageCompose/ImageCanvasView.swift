@@ -39,6 +39,8 @@ struct ImageCanvasView: View {
 	@State private var source: (id: UUID, image: CGImage)?
 	@GestureState private var isTouching = false
 	@GestureState private var isPinching = false
+	/// For the hardware keyboard's Delete and arrow keys.
+	@FocusState private var isFocused: Bool
 
 	var body: some View {
 		GeometryReader { geometry in
@@ -56,6 +58,20 @@ struct ImageCanvasView: View {
 				}
 				overlay(scale: scale)
 			}
+			// A real element, since everything it is made of is hidden.
+			.accessibilityElement(children: .ignore)
+			.accessibilityLabel(accessibilityLabel)
+			.accessibilityAddTraits(.isImage)
+			.accessibilityActions { selectionActions }
+			.focusable(model.captionEdit == nil)
+			.focused($isFocused)
+			.focusEffectDisabled()
+			.onKeyPress(keys: [.delete, .deleteForward, .upArrow, .downArrow, .leftArrow, .rightArrow]) { press in
+				model.handleKey(press.key) ? .handled : .ignored
+			}
+			.onChange(of: model.selected) { _, selected in
+				if selected != nil { isFocused = true }
+			}
 			.contentShape(Rectangle())
 			.gesture(drag(scale: scale))
 			.simultaneousGesture(magnify)
@@ -72,9 +88,6 @@ struct ImageCanvasView: View {
 		.aspectRatio(model.canvasSize.width / model.canvasSize.height, contentMode: .fit)
 		.clipped()
 		.border(Color.secondary.opacity(0.5))
-		.accessibilityElement(children: .contain)
-		.accessibilityLabel(accessibilityLabel)
-		.accessibilityActions { selectionActions }
 		.onChange(of: isTouching) { _, touching in
 			// A gesture the system cancels never ends.
 			if !touching {
@@ -105,7 +118,7 @@ struct ImageCanvasView: View {
 
 	@ViewBuilder
 	private var selectionActions: some View {
-		if model.selectedItem != nil {
+		if model.selectedItem != nil && model.captionEdit == nil {
 			Button("Delete") { model.deleteSelected() }
 			Button("Duplicate") { model.duplicateSelected() }
 			Button("Move up") { model.moveSelected(by: CGSize(width: 0, height: -ImageComposeModel.nudge)) }
@@ -278,8 +291,8 @@ struct ImageCanvasView: View {
 				if !movesPhoto {
 					let start = CGPoint(x: value.startLocation.x / scale, y: value.startLocation.y / scale)
 					let point = CGPoint(x: value.location.x / scale, y: value.location.y / scale)
-					model.dragChanged(from: start, to: point, reach: Self.handleReach / scale)
-					model.endDrag()
+					model.finishDrag(from: start, to: point, reach: Self.handleReach / scale)
+					isFocused = true
 				}
 				endDrag()
 			}

@@ -99,6 +99,11 @@ extension SketchItem {
 	func drawnFrame(in canvas: CGSize) -> CGRect {
 		let half = (lineWidth ?? 0) / 2
 		var frame = frame(in: canvas)
+		if let label {
+			// Glyphs reach below the lines' height once the encoder has moved the text to whole cells.
+			// Not past the image, where the handle could not be taken hold of.
+			frame.size.height = min(frame.height + label.fontSize * 0.25, max(frame.height, canvas.height - frame.minY))
+		}
 		if case let .line(from, to, width, arrow) = shape, arrow {
 			// kim4's arrow head: two strokes 3 widths long, 150 degrees from the direction of travel.
 			let angle = atan2(to.y - from.y, to.x - from.x)

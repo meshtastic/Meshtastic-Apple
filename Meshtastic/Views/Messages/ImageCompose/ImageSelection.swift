@@ -24,6 +24,21 @@ extension ImageComposeModel {
 		}
 	}
 
+	/// Delete and the arrow keys, for the selected item. Whether the key was used.
+	func handleKey(_ key: KeyEquivalent) -> Bool {
+		guard selectedItem != nil, captionEdit == nil else { return false }
+		let step = Self.nudge
+		switch key {
+		case .delete, .deleteForward: deleteSelected()
+		case .upArrow: moveSelected(by: CGSize(width: 0, height: -step))
+		case .downArrow: moveSelected(by: CGSize(width: 0, height: step))
+		case .leftArrow: moveSelected(by: CGSize(width: -step, height: 0))
+		case .rightArrow: moveSelected(by: CGSize(width: step, height: 0))
+		default: return false
+		}
+		return true
+	}
+
 	func captionIndex(at point: CGPoint) -> Int? {
 		state.items.indices.reversed().first { state.items[$0].label != nil && hitFrame(state.items[$0]).contains(point) }
 	}

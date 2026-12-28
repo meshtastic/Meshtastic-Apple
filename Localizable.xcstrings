@@ -13742,6 +13742,9 @@
     "Image" : {
       "comment" : "VoiceOver label of an image received over the mesh"
     },
+    "Image edit" : {
+      "comment" : "Image composer: what the system's undo prompt names"
+    },
     "Image preview" : {
       "comment" : "Image composer: VoiceOver: the canvas"
     },

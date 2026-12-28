@@ -61,10 +61,11 @@ struct ImageComposeView: View {
 		}
 		ToolbarItemGroup(placement: .primaryAction) {
 			icon("Undo", symbol: "arrow.uturn.backward") { model.undo() }
-				.keyboardShortcut("z", modifiers: .command)
+				// While typing, the shortcuts are the text field's.
+				.keyboardShortcut(model.captionEdit == nil ? KeyboardShortcut("z") : nil)
 				.disabled(!model.canUndo && model.captionEdit == nil)
 			icon("Redo", symbol: "arrow.uturn.forward") { model.redo() }
-				.keyboardShortcut("z", modifiers: [.command, .shift])
+				.keyboardShortcut(model.captionEdit == nil ? KeyboardShortcut("z", modifiers: [.command, .shift]) : nil)
 				.disabled(!model.canRedo || model.captionEdit != nil)
 			icon("Clear", symbol: "trash") { model.clear() }
 				.disabled(model.state.isEmpty || model.captionEdit != nil)
@@ -262,5 +263,6 @@ private struct ImageComposePreview: View {
 		model.add(.line(from: CGPoint(x: 40, y: 240), to: CGPoint(x: 200, y: 100), width: 10, arrow: true))
 		model.add(.box(CGRect(x: 170, y: 40, width: 120, height: 90), width: 10, filled: false, ellipse: true))
 		model.addText("On my way", at: CGPoint(x: 16, y: 260), size: .medium, background: false, alignment: .left)
+		model.selected = nil
 	}
 }

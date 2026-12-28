@@ -397,6 +397,44 @@ import UniformTypeIdentifiers
 		#expect(!model.canRedo)
 	}
 
+	/// Fails if a gesture state reset that comes before the end restarts the drag, leaving a dot.
+	@Test(arguments: [true, false]) func aStrokeIsWholeInEitherCallbackOrder(liftsFirst: Bool) {
+		let model = model()
+		model.tool = .pen
+		let points = [CGPoint(x: 10, y: 10), CGPoint(x: 60, y: 10), CGPoint(x: 60, y: 60)]
+
+		drag(model, points)
+		if liftsFirst { model.liftDrag() }
+		model.finishDrag(from: points[0], to: points[2], reach: 22)
+		model.liftDrag()
+
+		guard case let .stroke(drawn, _, _) = model.state.items.first?.shape else {
+			Issue.record("no stroke")
+			return
+		}
+		#expect(Array(drawn.prefix(3)) == points)
+	}
+
+	/// Fails if the buttons undo another view's step in a manager they share.
+	@Test func theButtonsLeaveOthersStepsAlone() {
+		final class Other { var isUndone = false }
+		let model = model()
+		let other = Other()
+		let manager = UndoManager()
+		manager.groupsByEvent = false
+		model.undoManager = manager
+		model.add(line(20))
+		manager.beginUndoGrouping()
+		manager.registerUndo(withTarget: other) { $0.isUndone = true }
+		manager.setActionName("Typing")
+		manager.endUndoGrouping()
+
+		model.undo()
+
+		#expect(model.state.items.isEmpty)
+		#expect(!other.isUndone)
+	}
+
 	/// Fails if the system's undo gestures and the buttons walk different histories.
 	@Test func theSystemAndTheButtonsShareOneHistory() {
 		let model = model()

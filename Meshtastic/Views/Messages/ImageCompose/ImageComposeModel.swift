@@ -417,10 +417,13 @@ final class ImageComposeModel {
 		endContinuousEdit()
 	}
 
+	/// Names the model's steps, to tell them from a text field's in the same manager.
+	private static let actionName = String(localized: "Image edit", comment: "Image composer: what the system's undo prompt names")
+
 	func undo() {
 		if captionEdit != nil {
 			cancelCaption()
-		} else if let undoManager, undoManager.canUndo {
+		} else if let undoManager, undoManager.canUndo, undoManager.undoActionName == Self.actionName {
 			undoManager.undo()
 		} else {
 			performUndo()
@@ -428,7 +431,7 @@ final class ImageComposeModel {
 	}
 
 	func redo() {
-		if let undoManager, undoManager.canRedo {
+		if let undoManager, undoManager.canRedo, undoManager.redoActionName == Self.actionName {
 			undoManager.redo()
 		} else {
 			performRedo()
@@ -455,6 +458,7 @@ final class ImageComposeModel {
 			undoManager.registerUndo(withTarget: self) { model in
 				MainActor.assumeIsolated { action(model) }
 			}
+			undoManager.setActionName(Self.actionName)
 		}
 	}
 

@@ -163,7 +163,11 @@ struct ImageCaptionField: View {
 				.overlay(Rectangle().strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 1, dash: [4])))
 				.environment(\.colorScheme, .light)
 				.offset(x: x * scale, y: label.origin.y * scale)
-				.onAppear { isFocused = true }
+				.task {
+					// Inside a cover, focus set as the field appears is dropped.
+					try? await Task.sleep(for: .milliseconds(100))
+					isFocused = true
+				}
 		}
 	}
 
@@ -194,7 +198,11 @@ struct ImageCaptionBar: View {
 				.buttonStyle(.borderedProminent)
 		}
 		.padding()
-		.onAppear { isFocused = true }
+		.task {
+			// Inside a cover, focus set as the field appears is dropped.
+			try? await Task.sleep(for: .milliseconds(100))
+			isFocused = true
+		}
 	}
 }
 
