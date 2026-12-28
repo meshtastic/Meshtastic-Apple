@@ -249,7 +249,7 @@ private struct TurnedKey: Equatable {
 @Observable
 final class ImageComposeModel {
 	static let undoDepth = 50
-	/// The most source photos the undo history keeps decoded.
+	/// The most source photos the undo history keeps decoded, besides the current one.
 	static let photoDepth = 3
 	/// How near a tap must be to an element, in sketch units.
 	static let hitSlop: CGFloat = 12
@@ -275,6 +275,11 @@ final class ImageComposeModel {
 	var fill = false
 	var selected: Int?
 	var isPickingColor = false
+	/// The shape a drag is drawing.
+	private(set) var draft: SketchItem.Shape?
+	/// Gesture state resets alike for a finished and a canceled drag, so a lifted draft is hidden and kept:
+	/// only the drag's end commits it, whichever comes first.
+	private(set) var isDraftLifted = false
 	private(set) var pickedArgb: UInt32?
 
 	let maxBytes: Int
@@ -385,6 +390,40 @@ final class ImageComposeModel {
 	func lift(_ gesture: ComposeCanvasGesture) {
 		guard touches.remove(gesture) != nil, touches.isEmpty else { return }
 		endContinuousEdit()
+	}
+
+	var visibleDraft: SketchItem.Shape? { isDraftLifted ? nil : draft }
+
+	/// The finger is down or has moved. A draft still lifted belonged to a canceled drag.
+	func dragChanged() {
+		if isDraftLifted { discardDraft() }
+	}
+
+	func setDraft(_ shape: SketchItem.Shape) {
+		draft = shape
+	}
+
+	func liftDraft() {
+		isDraftLifted = true
+	}
+
+	/// The drag finished. A line or box under 4 units long is dropped.
+	func commitDraft() {
+		let shape = draft
+		discardDraft()
+		switch shape {
+		case let .line(from, to, _, _) where hypot(to.x - from.x, to.y - from.y) < 4:
+			break
+		case let .box(rect, _, _, _) where max(rect.width, rect.height) < 4:
+			break
+		default:
+			shape.map(add)
+		}
+	}
+
+	private func discardDraft() {
+		draft = nil
+		isDraftLifted = false
 	}
 
 	func undo() {
@@ -554,11 +593,11 @@ final class ImageComposeModel {
 		redoStack = []
 	}
 
-	/// Drops the oldest undo steps until the history and the image hold no more than `photoDepth` photos.
+	/// Drops the oldest undo steps until the history holds no more than `photoDepth` photos.
 	private func limitPhotos() {
 		while true {
 			var photos: [UUID] = []
-			for id in (undoStack + [state]).compactMap(\.photo?.id) where !photos.contains(id) {
+			for id in undoStack.compactMap(\.photo?.id) where !photos.contains(id) {
 				photos.append(id)
 			}
 			guard photos.count > Self.photoDepth,

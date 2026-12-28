@@ -167,8 +167,11 @@ struct TextMessageField: View {
 		}
 	}
 
+	/// Thrown so that the editor stays open with its image.
+	private struct ImageSendUnavailable: Error {}
+
 	private func sendImage(_ im4: Data) async throws {
-		guard let mediaSender else { return }
+		guard let mediaSender else { throw ImageSendUnavailable() }
 		do {
 			try await mediaSender.sendIm4(im4, toUserNum: destination.userNum, channel: destination.channelNum, replyID: replyMessageId)
 		} catch {

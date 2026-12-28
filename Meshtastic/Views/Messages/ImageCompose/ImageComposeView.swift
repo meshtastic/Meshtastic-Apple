@@ -63,6 +63,7 @@ struct ImageComposeView: View {
 					isConfirmingDiscard = true
 				}
 			}
+			.disabled(model.isSending)
 		}
 		ToolbarItemGroup(placement: .primaryAction) {
 			icon("Undo", symbol: "arrow.uturn.backward") { model.undo() }

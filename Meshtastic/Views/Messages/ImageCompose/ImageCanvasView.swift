@@ -31,7 +31,6 @@ struct ImageCanvasView: View {
 	@Binding var pickerItem: PhotosPickerItem?
 	let onText: (CGPoint) -> Void
 
-	@State private var live: SketchItem.Shape?
 	@State private var dragged: DragStart?
 	@State private var zoomStart: CGFloat?
 	/// A pinch happened under the dragging finger, so the drag starts over from where the finger is.
@@ -61,7 +60,7 @@ struct ImageCanvasView: View {
 			.simultaneousGesture(magnify)
 			// Outside the gestures, so that they do not take the button's tap.
 			.overlay {
-				if model.state.isEmpty && live == nil {
+				if model.state.isEmpty && model.visibleDraft == nil {
 					emptyState
 				}
 			}
@@ -137,7 +136,7 @@ struct ImageCanvasView: View {
 
 	private func overlay(scale: CGFloat) -> some View {
 		var items = showsSource ? model.state.items : model.unencodedItems
-		if let live {
+		if let live = model.visibleDraft {
 			items.append(SketchItem(argb: model.argb, shape: live))
 		}
 		let selection = model.tool == .select ? model.selectionBounds : nil
@@ -220,6 +219,7 @@ struct ImageCanvasView: View {
 				let point = CGPoint(x: value.location.x / scale, y: value.location.y / scale)
 				let offset = CGSize(width: point.x - start.x, height: point.y - start.y)
 				model.touch(.drag)
+				model.dragChanged()
 				if movesPhoto {
 					movePhoto(by: offset)
 				} else if !model.isPickingColor {
@@ -236,7 +236,7 @@ struct ImageCanvasView: View {
 	}
 
 	private func endDrag() {
-		live = nil
+		model.liftDraft()
 		dragged = nil
 		pinchedDuringDrag = false
 		model.lift(.drag)
@@ -285,15 +285,15 @@ struct ImageCanvasView: View {
 				model.moveSelected(from: item, by: offset)
 			}
 		case .pen:
-			if case let .stroke(points, _, _) = live {
-				live = .stroke(points: points + [point], width: width, filled: model.fill)
+			if case let .stroke(points, _, _) = model.draft, points.first == start {
+				model.setDraft(.stroke(points: points + [point], width: width, filled: model.fill))
 			} else {
-				live = .stroke(points: [start], width: width, filled: model.fill)
+				model.setDraft(.stroke(points: [start], width: width, filled: model.fill))
 			}
 		case .line, .arrow:
-			live = .line(from: start, to: point, width: width, arrow: model.tool == .arrow)
+			model.setDraft(.line(from: start, to: point, width: width, arrow: model.tool == .arrow))
 		case .rectangle, .ellipse:
-			live = .box(rect, width: width, filled: model.fill, ellipse: model.tool == .ellipse)
+			model.setDraft(.box(rect, width: width, filled: model.fill, ellipse: model.tool == .ellipse))
 		case .text:
 			break
 		}
@@ -308,16 +308,7 @@ struct ImageCanvasView: View {
 			onText(point)
 			return
 		}
-		switch live {
-		case .stroke:
-			live.map(model.add)
-		case let .line(from, to, _, _) where hypot(to.x - from.x, to.y - from.y) >= 4:
-			live.map(model.add)
-		case let .box(rect, _, _, _) where max(rect.width, rect.height) >= 4:
-			live.map(model.add)
-		default:
-			break
-		}
+		model.commitDraft()
 	}
 
 	private var magnify: some Gesture {

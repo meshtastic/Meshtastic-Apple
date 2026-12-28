@@ -63,35 +63,42 @@ struct ImagePhotoControls: View {
 		}
 	}
 
+	/// Four columns, one for each color band, so that the marked one is always on screen.
 	private var alternatives: some View {
-		ScrollView(.horizontal, showsIndicators: false) {
-			HStack(alignment: .top, spacing: 12) {
-				ForEach(Array(model.alternatives.enumerated()), id: \.offset) { _, image in
-					let isSelected = image == model.marked
-					Button {
-						model.choose(image)
-					} label: {
-						VStack(spacing: 4) {
-							Im4Preview(data: image.data)
-								.equatable()
-								.frame(width: 64, height: 64)
-								.padding(3)
-								.overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(isSelected ? Color.primary : .clear, lineWidth: 2))
-							HStack(spacing: 2) {
-								if isSelected {
-									Image(systemName: "checkmark")
-								}
-								Text("\(image.width) x \(image.height), \(image.colors) colors")
+		HStack(alignment: .top, spacing: 8) {
+			ForEach(Array(model.alternatives.enumerated()), id: \.offset) { _, image in
+				let isSelected = image == model.marked
+				Button {
+					model.choose(image)
+				} label: {
+					VStack(spacing: 4) {
+						Im4Preview(data: image.data)
+							.equatable()
+							.frame(maxWidth: 64)
+							.frame(height: 64)
+							.padding(3)
+							.overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(isSelected ? Color.primary : .clear, lineWidth: 2))
+						HStack(alignment: .firstTextBaseline, spacing: 2) {
+							if isSelected {
+								Image(systemName: "checkmark")
 							}
-							.font(.caption2)
+							Text("\(image.width) x \(image.height), \(image.colors) colors")
+								.multilineTextAlignment(.center)
+								.fixedSize(horizontal: false, vertical: true)
 						}
-						.contentShape(Rectangle())
+						.font(.caption2)
 					}
-					.buttonStyle(.plain)
-					.accessibilityElement(children: .ignore)
-					.accessibilityLabel(Text("\(image.width) x \(image.height), \(image.colors) colors"))
-					.accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+					.frame(maxWidth: .infinity)
+					.contentShape(Rectangle())
 				}
+				.buttonStyle(.plain)
+				.accessibilityElement(children: .ignore)
+				.accessibilityLabel(Text("\(image.width) x \(image.height), \(image.colors) colors"))
+				.accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+			}
+			ForEach(model.alternatives.count..<max(model.alternatives.count, ComposeColorBand.allCases.count), id: \.self) { _ in
+				Color.clear
+					.frame(maxWidth: .infinity, maxHeight: 0)
 			}
 		}
 	}

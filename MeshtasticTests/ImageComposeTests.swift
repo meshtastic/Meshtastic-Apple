@@ -144,14 +144,45 @@ import UniformTypeIdentifiers
 	/// Fails if undo keeps every replaced photo decoded.
 	@Test func undoKeepsThreePhotos() {
 		let model = model()
-		let photos = [photo(), photo(), photo(), photo()]
+		let photos = [photo(), photo(), photo(), photo(), photo()]
 		photos.forEach(model.setPhoto)
 
+		model.undo()
 		model.undo()
 		model.undo()
 
 		#expect(model.state.photo == photos[1])
 		#expect(!model.canUndo)
+	}
+
+	/// Fails if the gesture's reset, arriving before or after its end, loses the stroke or adds it twice.
+	@Test func aFinishedDragCommitsOnceInEitherOrder() {
+		let model = model()
+
+		model.dragChanged()
+		model.setDraft(line(20))
+		model.commitDraft()
+		model.liftDraft()
+		#expect(model.state.items.map(\.shape) == [line(20)])
+
+		model.dragChanged()
+		model.setDraft(line(40))
+		model.liftDraft()
+		model.commitDraft()
+		#expect(model.state.items.map(\.shape) == [line(20), line(40)])
+	}
+
+	/// Fails if a canceled drag stays on screen, or is committed by the next touch.
+	@Test func aCanceledDragIsDiscarded() {
+		let model = model()
+		model.setDraft(line(20))
+
+		model.liftDraft()
+		#expect(model.visibleDraft == nil)
+		model.dragChanged()
+		model.commitDraft()
+
+		#expect(model.state.items.isEmpty)
 	}
 
 	/// Fails if the drawing keeps its old coordinates, and so drifts to a side, when the shape changes.
