@@ -323,7 +323,10 @@ import UniformTypeIdentifiers
 		model.finishCaption()
 		#expect(model.state.items.isEmpty)
 	}
+}
 
+/// The caption, gesture order and shared history cases.
+extension ImageComposeTests {
 	/// Fails if Send goes out without the caption still being typed.
 	@Test func nothingIsSentWhileACaptionIsOpen() async {
 		let model = model()
