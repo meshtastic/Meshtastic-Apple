@@ -555,3 +555,33 @@ extension ImageComposeTests {
 		#expect(photo.argb(x: 0, y: 1) == 0xFF0000FF)
 	}
 }
+
+/// The photo tab.
+extension ImageComposeTests {
+	/// Fails if previews are made before the image is refined, run past their first result, or outlive a change.
+	@Test func lookPreviewsWaitForTheImageAndAreDroppedByAChange() async {
+		let model = model()
+		model.setPhoto(PhotoPixels(width: 2, height: 2, bgra: Data(count: 16)))
+		var encodes = 0
+		let encode: (ImageEncodeInput, Int) -> AsyncStream<ImageEncodeUpdate> = { _, _ in
+			encodes += 1
+			return AsyncStream { continuation in
+				continuation.yield(.pending)
+				continuation.yield(.fits(self.encoding(7), alternatives: [], refined: false))
+				continuation.yield(.fits(self.encoding(8), alternatives: [], refined: true))
+				continuation.finish()
+			}
+		}
+
+		await model.makeLookPreviews(encode)
+		#expect(encodes == 0)
+
+		model.apply(.fits(encoding(1), alternatives: [], refined: true), generation: model.generation)
+		await model.makeLookPreviews(encode)
+		#expect(encodes == ComposeLook.allCases.count)
+		#expect(model.lookPreviews[.graphic] == encoding(7))
+
+		model.rotatePhoto()
+		#expect(model.lookPreviews.isEmpty)
+	}
+}

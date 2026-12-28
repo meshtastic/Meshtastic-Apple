@@ -207,6 +207,19 @@ enum ComposeColorBand: CaseIterable, Sendable {
 	}
 }
 
+/// The group of photo controls on show.
+enum ComposePhotoGroup: CaseIterable, Sendable {
+	case look, crop, adjust
+
+	var title: LocalizedStringKey {
+		switch self {
+		case .look: return "Look"
+		case .crop: return "Crop"
+		case .adjust: return "Adjust"
+		}
+	}
+}
+
 /// The gestures on the canvas, which can overlap.
 enum ComposeCanvasGesture: Sendable {
 	case drag, pinch
@@ -262,6 +275,9 @@ final class ImageComposeModel {
 	private(set) var isSending = false
 	var hasSendFailed = false
 	private(set) var isRefined = false
+	var photoGroup = ComposePhotoGroup.look
+	/// The photo in each look, for the looks made since the last change.
+	private(set) var lookPreviews: [ComposeLook: EncodedImage] = [:]
 
 	var tool = ComposeTool.pen {
 		didSet {
@@ -545,6 +561,43 @@ final class ImageComposeModel {
 		}
 	}
 
+	func resetCrop() {
+		edit {
+			$0.transform = PhotoTransform()
+			$0.quarterTurns = 0
+		}
+	}
+
+	func resetAdjust() {
+		edit { $0.adjust = PhotoAdjust() }
+	}
+
+	/// The missing look previews, one encode at a time, each dropped at its first result. Nothing until the
+	/// image itself is refined, and a change or a canceled task stops it.
+	func makeLookPreviews(
+		_ encode: (ImageEncodeInput, Int) -> AsyncStream<ImageEncodeUpdate> = { ImageEncoder.updates(for: $0, maxBytes: $1) }
+	) async {
+		guard isRefined, state.photo != nil else { return }
+		let generation = generation
+		var input = encodeInput
+		input.items = []
+		for look in ComposeLook.allCases where lookPreviews[look] == nil {
+			input.look = look
+			for await update in encode(input, maxBytes) {
+				guard generation == self.generation, !Task.isCancelled else { return }
+				if case let .fits(image, _, _) = update {
+					lookPreviews[look] = image
+				} else if case let .tooBig(image) = update {
+					lookPreviews[look] = image
+				} else {
+					continue
+				}
+				break
+			}
+			guard generation == self.generation, !Task.isCancelled else { return }
+		}
+	}
+
 	func setLook(_ look: ComposeLook) {
 		edit {
 			$0.look = look
@@ -668,6 +721,7 @@ final class ImageComposeModel {
 		}
 		generation += 1
 		isRefined = false
+		lookPreviews = [:]
 		encodeTask?.cancel()
 		if state.photo?.id != previous.photo?.id {
 			offered = []

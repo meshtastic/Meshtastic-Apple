@@ -3480,6 +3480,9 @@
         }
       }
     },
+    "Adjust" : {
+      "comment" : "Image composer: the group of photo sliders"
+    },
     "Advertise your own mesh so people nearby can find and join it." : {
       "comment" : "Radio setup beacons page",
       "localizations" : {
@@ -9726,6 +9729,9 @@
         }
       }
     },
+    "Crop" : {
+      "comment" : "Image composer: the group of photo crop controls"
+    },
     "Current Bootloader Version" : {
       "comment" : "Firmware screen: label above the radio's installed nRF52 bootloader version",
       "localizations" : {
@@ -15933,6 +15939,12 @@
         }
       }
     },
+    "More detail" : {
+      "comment" : "Image composer: end of the row of encodings with the finest grid"
+    },
+    "More color" : {
+      "comment" : "Image composer: end of the row of encodings with the most colors"
+    },
     "More Info" : {
       "comment" : "Disclosure at the bottom of the Firmware Updates card that shows the radio's build target, architecture and region",
       "localizations" : {
@@ -18222,6 +18234,12 @@
     },
     "Photo" : {
       "comment" : "Image composer: tab and look"
+    },
+    "Photo options" : {
+      "comment" : "Image composer: label of the photo's overflow menu"
+    },
+    "Photo controls" : {
+      "comment" : "Image composer: label of the Look, Crop and Adjust choice"
     },
     "Pick a color from the photo" : {
       "comment" : "Image composer: eyedropper button"
@@ -22028,6 +22046,9 @@
     "Remove photo" : {
       "comment" : "Image composer: button"
     },
+    "Replace photo" : {
+      "comment" : "Image composer: menu item"
+    },
     "Replaces channels" : {
       "comment" : "Printed channel label: scanning it replaces the radio's channels",
       "localizations" : {
@@ -22146,6 +22167,9 @@
           }
         }
       }
+    },
+    "Reset" : {
+      "comment" : "Image composer: puts a group of photo controls back"
     },
     "Restart Into Update Mode" : {
       "comment" : "Button that restarts the connected radio into its USB update mode",

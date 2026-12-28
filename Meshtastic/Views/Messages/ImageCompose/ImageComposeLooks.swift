@@ -29,6 +29,7 @@ private extension ImageComposeModel {
 struct ImagePhotoControls: View {
 	let model: ImageComposeModel
 	@Binding var pickerItem: PhotosPickerItem?
+	@State private var isReplacing = false
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 16) {
@@ -43,53 +44,71 @@ struct ImagePhotoControls: View {
 				if !model.alternatives.isEmpty {
 					alternatives
 				}
-				looks
-				shape
-				zoom
-				adjust
-				PhotosPicker(selection: $pickerItem, matching: .images) {
-					Label("Add photo", systemImage: "photo.badge.plus")
-						.frame(minHeight: 32)
+				HStack(spacing: 12) {
+					Picker("Photo controls", selection: Binding(get: { model.photoGroup }, set: { model.photoGroup = $0 })) {
+						ForEach(ComposePhotoGroup.allCases, id: \.self) { group in
+							Text(group.title).tag(group)
+						}
+					}
+					.pickerStyle(.segmented)
+					.labelsHidden()
+					overflow
 				}
-				.buttonStyle(.bordered)
-				Button(role: .destructive) {
-					model.removePhoto()
-				} label: {
-					Label("Remove photo", systemImage: "trash")
-						.frame(minHeight: 32)
+				switch model.photoGroup {
+				case .look:
+					looks
+				case .crop:
+					shape
+					zoom
+					reset(isDisabled: model.state.transform == PhotoTransform() && model.state.quarterTurns == 0) { model.resetCrop() }
+				case .adjust:
+					adjust
+					reset(isDisabled: model.state.adjust == PhotoAdjust()) { model.resetAdjust() }
 				}
-				.buttonStyle(.bordered)
 			}
 		}
+		.photosPicker(isPresented: $isReplacing, selection: $pickerItem, matching: .images)
 	}
 
-	/// Four columns, one for each color band, so that the marked one is always on screen.
+	private var overflow: some View {
+		Menu {
+			Button {
+				isReplacing = true
+			} label: {
+				Label("Replace photo", systemImage: "photo")
+			}
+			Button(role: .destructive) {
+				model.removePhoto()
+			} label: {
+				Label("Remove photo", systemImage: "trash")
+			}
+		} label: {
+			Image(systemName: "ellipsis.circle")
+				.font(.title3)
+				.frame(minWidth: 44, minHeight: 44)
+		}
+		.accessibilityLabel(Text("Photo options"))
+	}
+
+	private func reset(isDisabled: Bool, action: @escaping () -> Void) -> some View {
+		Button("Reset", action: action)
+			.buttonStyle(.bordered)
+			.disabled(isDisabled)
+	}
+
+	/// Four columns, one for each color band, so that the marked one is always on screen. They run from the
+	/// fewest colors, which has the finest grid, to the most.
 	private var alternatives: some View {
-		HStack(alignment: .top, spacing: 8) {
+		HStack(spacing: 6) {
+			end("More detail")
 			ForEach(Array(model.alternatives.enumerated()), id: \.offset) { _, image in
 				let isSelected = image == model.marked
 				Button {
 					model.choose(image)
 				} label: {
-					VStack(spacing: 4) {
-						Im4Preview(data: image.data)
-							.equatable()
-							.frame(maxWidth: 64)
-							.frame(height: 64)
-							.padding(3)
-							.overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(isSelected ? Color.primary : .clear, lineWidth: 2))
-						HStack(alignment: .firstTextBaseline, spacing: 2) {
-							if isSelected {
-								Image(systemName: "checkmark")
-							}
-							Text("\(image.width) x \(image.height), \(image.colors) colors")
-								.multilineTextAlignment(.center)
-								.fixedSize(horizontal: false, vertical: true)
-						}
-						.font(.caption2)
-					}
-					.frame(maxWidth: .infinity)
-					.contentShape(Rectangle())
+					thumbnail(image, isSelected: isSelected)
+						.frame(maxWidth: .infinity)
+						.contentShape(Rectangle())
 				}
 				.buttonStyle(.plain)
 				.accessibilityElement(children: .ignore)
@@ -100,36 +119,70 @@ struct ImagePhotoControls: View {
 				Color.clear
 					.frame(maxWidth: .infinity, maxHeight: 0)
 			}
+			end("More color")
 		}
 	}
 
+	private func end(_ title: LocalizedStringKey) -> some View {
+		Text(title)
+			.font(.caption2)
+			.foregroundStyle(.secondary)
+			.multilineTextAlignment(.center)
+			.frame(maxWidth: 48)
+			.fixedSize(horizontal: false, vertical: true)
+	}
+
+	private func thumbnail(_ image: EncodedImage, isSelected: Bool) -> some View {
+		Im4Preview(data: image.data)
+			.equatable()
+			.frame(maxWidth: 64)
+			.frame(height: 64)
+			.padding(3)
+			.overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(isSelected ? Color.primary : .clear, lineWidth: 2))
+			.overlay(alignment: .bottomTrailing) {
+				if isSelected {
+					Image(systemName: "checkmark.circle.fill")
+						.foregroundStyle(.white, .black)
+				}
+			}
+	}
+
+	/// Each look by name, with the photo in it once that is made.
 	private var looks: some View {
-		VStack(alignment: .leading, spacing: 4) {
-			Text("Look")
-				.font(.subheadline)
-			ScrollView(.horizontal, showsIndicators: false) {
-				HStack(spacing: 8) {
-					ForEach(ComposeLook.allCases, id: \.self) { look in
-						let isSelected = model.state.look == look
-						Button {
-							model.setLook(look)
-						} label: {
+		ScrollView(.horizontal, showsIndicators: false) {
+			HStack(alignment: .top, spacing: 8) {
+				ForEach(ComposeLook.allCases, id: \.self) { look in
+					let isSelected = model.state.look == look
+					Button {
+						model.setLook(look)
+					} label: {
+						VStack(spacing: 4) {
+							if let image = model.lookPreviews[look] {
+								thumbnail(image, isSelected: false)
+									.frame(width: 70)
+									.accessibilityHidden(true)
+							}
 							HStack(spacing: 4) {
 								if isSelected {
 									Image(systemName: "checkmark")
 								}
 								Text(look.title)
 							}
-							.padding(.horizontal, 12)
-							.frame(minHeight: 44)
-							.background(Capsule().fill(isSelected ? Color.accentColor.opacity(0.2) : Color.secondary.opacity(0.12)))
-							.contentShape(Capsule())
+							.font(.footnote)
 						}
-						.buttonStyle(.plain)
-						.accessibilityAddTraits(isSelected ? .isSelected : [])
+						.padding(.horizontal, 10)
+						.padding(.vertical, 6)
+						.frame(minWidth: 44, minHeight: 44)
+						.background(RoundedRectangle(cornerRadius: 10).fill(isSelected ? Color.accentColor.opacity(0.2) : Color.secondary.opacity(0.12)))
+						.contentShape(Rectangle())
 					}
+					.buttonStyle(.plain)
+					.accessibilityAddTraits(isSelected ? .isSelected : [])
 				}
 			}
+		}
+		.task(id: "\(model.generation) \(model.isRefined)") {
+			await model.makeLookPreviews()
 		}
 	}
 
