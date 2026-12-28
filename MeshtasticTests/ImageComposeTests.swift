@@ -185,6 +185,24 @@ import UniformTypeIdentifiers
 		#expect(model.state.items.isEmpty)
 	}
 
+	/// Fails if a caption placed by a tap near an edge starts partly off the image.
+	@Test func aNewCaptionIsInsideTheImage() throws {
+		let model = model()
+		func place(_ text: String, size: ComposeTextSize) throws -> CGPoint {
+			model.addText(text, at: CGPoint(x: 310, y: 310), size: size, background: false, alignment: .left)
+			guard case let .label(label) = try #require(model.state.items.last).shape else { throw CancellationError() }
+			return label.origin
+		}
+
+		let short = try place("On my way", size: .medium)
+		#expect(short.x > 0 && short.x < 200)
+		#expect(short.y == CGFloat(275))
+
+		model.setShape(.landscape)
+		let tall = try place(String(repeating: "Meet at the trailhead ", count: 3), size: .large)
+		#expect(tall == .zero)
+	}
+
 	/// Fails if the drawing keeps its old coordinates, and so drifts to a side, when the shape changes.
 	@Test func aShapeChangeKeepsTheDrawingCentered() {
 		let model = model()

@@ -450,7 +450,8 @@ final class ImageComposeModel {
 		edit { $0.items.append(SketchItem(argb: argb, shape: shape)) }
 	}
 
-	/// Adds text placed by `point`, which is its top left, top middle or top right as `alignment` says.
+	/// Adds text placed by `point`, which is its top left, top middle or top right as `alignment` says,
+	/// moved as far as it takes to be inside the image.
 	func addText(_ text: String, at point: CGPoint, size: ComposeTextSize, background: Bool, alignment: ComposeAlignment) {
 		let text = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
 		guard !text.isEmpty else { return }
@@ -464,12 +465,16 @@ final class ImageComposeModel {
 			case .center: left = point.x - width / 2
 			case .right: left = point.x - width
 			}
-			label.origin.x = min(max(left, 0), canvasSize.width - width)
+			label.origin.x = left
 			label.boxWidth = width
 			if background {
 				label.boxArgb = Self.isLight(argb) ? 0xFF000000 : 0xFFFFFFFF
 			}
 		}
+		let width = label.boxWidth ?? min(Self.width(of: text, fontSize: size.units).rounded(.up), canvasSize.width)
+		let height = Self.height(of: text, fontSize: size.units, width: width)
+		label.origin.x = max(min(label.origin.x, canvasSize.width - width), 0)
+		label.origin.y = max(min(label.origin.y, canvasSize.height - height), 0)
 		add(.label(label))
 	}
 
@@ -668,6 +673,20 @@ final class ImageComposeModel {
 		let attributes = [NSAttributedString.Key(kCTFontAttributeName as String): font]
 		let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
 		return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+	}
+
+	/// The height of `text` wrapped to `width`, with kim4's line height of 1.25 font sizes.
+	private static func height(of text: String, fontSize: CGFloat, width: CGFloat) -> CGFloat {
+		let font = CTFontCreateUIFontForLanguage(.system, fontSize, nil) ?? CTFontCreateWithName("Helvetica" as CFString, fontSize, nil)
+		let attributes = [NSAttributedString.Key(kCTFontAttributeName as String): font]
+		let typesetter = CTTypesetterCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
+		var start = 0
+		var lines = 0
+		while start < text.utf16.count {
+			start += max(CTTypesetterSuggestLineBreak(typesetter, start, Double(width)), 1)
+			lines += 1
+		}
+		return CGFloat(lines) * fontSize * 1.25
 	}
 
 	private static func isLight(_ argb: UInt32) -> Bool {
