@@ -125,29 +125,18 @@ struct Im4Drawing {
 		func typeset(_ string: String) -> CTLine {
 			CTLineCreateWithAttributedString(NSAttributedString(string: string, attributes: attributes))
 		}
-		func width(_ line: CTLine) -> CGFloat {
-			CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+		let layout = text.layout { string in
+			KotlinFloat(value: Float(CTLineGetTypographicBounds(typeset(string), nil, nil, nil)))
 		}
-		let lines = text.wrap { KotlinFloat(value: Float(width(typeset($0)))) }
-		let x = CGFloat(text.x)
-		let y = CGFloat(text.y)
-		let boxWidth = CGFloat(text.boxWidth)
-		let lineHeight = CGFloat(text.lineHeight)
 		if text.boxArgb != 0 {
 			context.setFillColor(Self.color(text.boxArgb))
-			context.fill(CGRect(x: x, y: y, width: boxWidth, height: lineHeight * CGFloat(lines.count)))
+			context.fill(CGRect(x: CGFloat(text.x), y: CGFloat(text.y), width: CGFloat(text.boxWidth), height: CGFloat(layout.boxHeight)))
 		}
 		guard text.glyphArgb != 0 else { return }
-		for (index, string) in lines.enumerated() {
-			let top = y + lineHeight * CGFloat(index)
-			if top >= CGFloat(document.height) { break }
-			let line = typeset(string)
-			var shift: CGFloat = 0
-			if text.align == .center { shift = (boxWidth - width(line)) / 2 }
-			if text.align == .right { shift = boxWidth - width(line) }
+		for line in layout.lines {
 			context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
-			context.textPosition = CGPoint(x: x + shift, y: top + CGFloat(text.baseline))
-			CTLineDraw(line, context)
+			context.textPosition = CGPoint(x: CGFloat(line.x), y: CGFloat(line.baseline))
+			CTLineDraw(typeset(line.text), context)
 		}
 	}
 
