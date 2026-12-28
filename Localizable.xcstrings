@@ -8,6 +8,12 @@
             "state" : "machine_translated",
             "value" : "%@ yläpuolellasi"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比您高 %@"
+          }
         }
       }
     },
@@ -18,6 +24,12 @@
             "state" : "machine_translated",
             "value" : "%@ alapuolellasi"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比您低 %@"
+          }
         }
       }
     },
@@ -27,6 +39,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "%@, %@, kello %lld:n suunnassa"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，%@，在 %lld 點鐘方向"
           }
         }
       }
@@ -3921,6 +3939,12 @@
             "state" : "machine_translated",
             "value" : "Salli kameran käyttö, niin näet solmut kameranäkymän päällä."
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請允許取用相機，以在相機畫面上顯示節點。"
+          }
         }
       }
     },
@@ -5840,6 +5864,12 @@
             "state" : "machine_translated",
             "value" : "Kamera ei ole käytettävissä. Näkymä toimii silti kompassina."
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用相機。此畫面仍可作為指南針使用。"
+          }
         }
       }
     },
@@ -6088,6 +6118,12 @@
             "state" : "machine_translated",
             "value" : "Chirpy"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chirpy"
+          }
         }
       }
     },
@@ -6097,6 +6133,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Chirpy sanoo: ”Tämä kuluttaa akkua ja kuumentaa puhelimesi!”"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chirpy 說：「這會消耗電量，還會讓手機發燙！」"
           }
         }
       }
@@ -10972,6 +11014,12 @@
             "state" : "machine_translated",
             "value" : "I"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "東"
+          }
         }
       }
     },
@@ -11397,6 +11445,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Korkeus on likimääräinen"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高度為概略值"
           }
         }
       }
@@ -12713,6 +12767,12 @@
             "state" : "machine_translated",
             "value" : "Etsitään: %@ · %@"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在尋找 %@ · %@"
+          }
         }
       }
     },
@@ -12955,7 +13015,15 @@
       }
     },
     "For 14 mm die-cut labels on a Nelko P21." : {
-      "comment" : "Label printing sheet: footer under the label length"
+      "comment" : "Label printing sheet: footer under the label length",
+      "localizations" : {
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用於 Nelko P21 的 14 mm 模切標籤。"
+          }
+        }
+      }
     },
     "For 50 × 30 mm die-cut labels on a Niimbot B1." : {
       "comment" : "Label printing sheet: footer under the label length",
@@ -13083,6 +13151,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Niimbot B1 -tulostimen 50 × 70 mm:n stanssatuille tarroille."
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用於 Niimbot B1 的 50 × 70 mm 模切標籤。"
           }
         }
       }
@@ -13213,6 +13287,12 @@
             "state" : "machine_translated",
             "value" : "Selvä"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "知道了"
+          }
         }
       }
     },
@@ -13223,6 +13303,12 @@
             "state" : "machine_translated",
             "value" : "Suunta %@"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朝向 %@"
+          }
         }
       }
     },
@@ -13232,6 +13318,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Suunta %@ ± %@"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朝向 %@ ± %@"
           }
         }
       }
@@ -13362,6 +13454,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "HEI"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HELLO"
           }
         }
       }
@@ -13610,6 +13708,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Nosta puhelin ylös ja osoita sillä kohti horisonttia."
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請舉起手機，並對準地平線。"
           }
         }
       }
@@ -14692,6 +14796,12 @@
             "state" : "machine_translated",
             "value" : "LIITY"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JOIN"
+          }
         }
       }
     },
@@ -15653,6 +15763,12 @@
             "state" : "machine_translated",
             "value" : "Suunnan tarkkuus on heikko. Kalibroi liikuttamalla puhelinta kahdeksikkoa piirtäen."
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朝向精確度偏低。請拿著手機以 8 字形移動來校正。"
+          }
         }
       }
     },
@@ -16021,6 +16137,12 @@
             "state" : "machine_translated",
             "value" : "P"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "北"
+          }
         }
       }
     },
@@ -16032,6 +16154,12 @@
             "state" : "machine_translated",
             "value" : "MESH-VERKKOONI"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MY MESH"
+          }
         }
       }
     },
@@ -16042,6 +16170,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "SOLMUNI ON"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MY NODE IS"
           }
         }
       }
@@ -16291,6 +16425,12 @@
             "state" : "machine_translated",
             "value" : "Lähellä. Olet tämän solmun sijaintitarkkuuden sisällä."
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就在附近。您已在此節點的位置精確度範圍內。"
+          }
         }
       }
     },
@@ -16448,6 +16588,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "ei korkeustietoa"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無高度資料"
           }
         }
       }
@@ -17530,6 +17676,12 @@
             "state" : "machine_translated",
             "value" : "Kohteessa"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已對準"
+          }
         }
       }
     },
@@ -17658,6 +17810,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Avaa mesh-näkymä"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟 Mesh 檢視"
           }
         }
       }
@@ -18025,6 +18183,12 @@
             "state" : "machine_translated",
             "value" : "Puhelin on kuuma. Päivitetään harvemmin."
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手機溫度偏高，已降低更新頻率。"
+          }
         }
       }
     },
@@ -18034,6 +18198,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Puhelin on liian kuuma. Kamera on keskeytetty."
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手機溫度過高，相機已暫停。"
           }
         }
       }
@@ -22419,6 +22589,12 @@
             "state" : "machine_translated",
             "value" : "E"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "南"
+          }
         }
       }
     },
@@ -22429,6 +22605,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "SKANNAA"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SCAN"
           }
         }
       }
@@ -23148,7 +23330,14 @@
       }
     },
     "Searching… Turn the printer on and close the printer's own app." : {
-
+      "localizations" : {
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋中⋯請開啟印表機電源，並關閉印表機的專用 App。"
+          }
+        }
+      }
     },
     "Sending Firmware" : {
       "comment" : "Firmware update screen title while firmware is transferred",
@@ -25637,6 +25826,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Mesh-näkymä sijoittaa solmut ympärillesi sijaintisi perusteella."
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesh 檢視會使用您的位置，在您周圍標示節點。"
           }
         }
       }
@@ -29337,6 +29532,12 @@
             "state" : "machine_translated",
             "value" : "Tässä laitteessa ei ole kompassia. Suunta ei ole käytettävissä."
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置沒有指南針，無法取得朝向。"
+          }
         }
       }
     },
@@ -29346,6 +29547,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Tällä solmulla ei ole sijaintia."
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此節點沒有位置資料。"
           }
         }
       }
@@ -30309,6 +30516,12 @@
             "state" : "machine_translated",
             "value" : "Kallista alaspäin %lld°"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向下傾斜 %lld°"
+          }
         }
       }
     },
@@ -30318,6 +30531,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Kallista ylöspäin %lld°"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向上傾斜 %lld°"
           }
         }
       }
@@ -30329,6 +30548,12 @@
             "state" : "machine_translated",
             "value" : "Käänny vasemmalle %lld°"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向左轉 %lld°"
+          }
         }
       }
     },
@@ -30339,6 +30564,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "JA YHDISTÄ"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TO CONNECT"
           }
         }
       }
@@ -30588,6 +30819,12 @@
             "state" : "machine_translated",
             "value" : "Käänny oikealle %lld°"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向右轉 %lld°"
+          }
         }
       }
     },
@@ -30597,6 +30834,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Käänny, kunnes solmu on keskellä olevan ympyrän sisällä."
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請轉動手機，直到節點進入畫面中央的圓圈。"
           }
         }
       }
@@ -33076,6 +33319,12 @@
             "state" : "machine_translated",
             "value" : "L"
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "西"
+          }
         }
       }
     },
@@ -33086,6 +33335,12 @@
             "state" : "machine_translated",
             "value" : "Odotetaan GPS-sijaintia etäisyyden ja suunnan laskemiseksi."
           }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待 GPS 定位，以計算距離與方位。"
+          }
         }
       }
     },
@@ -33095,6 +33350,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Odotetaan asentoanturia"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待方向感測器"
           }
         }
       }
@@ -44637,6 +44898,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Sinä ± %@"
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "定位 ± %@"
           }
         }
       }
@@ -453578,6 +453845,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Apin tietokantaa ei voitu nollata tälle radiolle. Sulje appi, avaa se uudelleen ja muodosta yhteys uudelleen."
+          }
+        },
+        "zh-Hant-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法為此無線電重設 App 的資料庫。請關閉 App 並重新開啟，然後再次連線。"
           }
         }
       }
