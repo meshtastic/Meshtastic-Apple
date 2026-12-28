@@ -10089,6 +10089,12 @@
         }
       }
     },
+    "Discard" : {
+      "comment" : "Image composer: button"
+    },
+    "Discard the image?" : {
+      "comment" : "Image composer: confirmation title"
+    },
     "Dithered" : {
       "comment" : "Image composer: look"
     },
@@ -11239,6 +11245,17 @@
     },
     "Editing" : {
       "comment" : "Image composer: tab picker"
+    },
+    "Element %lld of %lld" : {
+      "comment" : "Image composer: which element is selected",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Element %1$lld of %2$lld"
+          }
+        }
+      }
     },
     "Elevated" : {
       "comment" : "VOC index from 151 to 300",
@@ -25823,6 +25840,9 @@
         }
       }
     },
+    "The image was not sent. Try again." : {
+      "comment" : "Image composer: error"
+    },
     "The mesh view uses your location to place nodes around you." : {
       "localizations" : {
         "fi" : {
@@ -30499,6 +30519,9 @@
           }
         }
       }
+    },
+    "This removes the photo and everything drawn." : {
+      "comment" : "Image composer: confirmation message"
     },
     "This removes the photo and everything drawn. You can undo it." : {
       "comment" : "Image composer: confirmation message"

@@ -67,7 +67,7 @@ struct ImagePhotoControls: View {
 		ScrollView(.horizontal, showsIndicators: false) {
 			HStack(alignment: .top, spacing: 12) {
 				ForEach(Array(model.alternatives.enumerated()), id: \.offset) { _, image in
-					let isSelected = image == model.shown
+					let isSelected = image == model.marked
 					Button {
 						model.choose(image)
 					} label: {
@@ -103,7 +103,7 @@ struct ImagePhotoControls: View {
 			ScrollView(.horizontal, showsIndicators: false) {
 				HStack(spacing: 8) {
 					ForEach(ComposeLook.allCases, id: \.self) { look in
-						let isSelected = model.effectiveLook == look
+						let isSelected = model.state.look == look
 						Button {
 							model.setLook(look)
 						} label: {
@@ -127,13 +127,10 @@ struct ImagePhotoControls: View {
 	}
 
 	private var shape: some View {
-		Picker("Shape", selection: Binding(get: { model.state.shape }, set: { shape in model.edit { $0.shape = shape } })) {
-			ForEach(ComposeShape.allCases, id: \.self) { Text($0.title).tag($0) }
-		}
-		.pickerStyle(.segmented)
-		.labelsHidden()
-		.controlSize(.large)
-		.frame(minHeight: 44)
+		ImageSegments(
+			label: "Shape", options: ComposeShape.allCases, title: \.title,
+			selection: Binding(get: { model.state.shape }, set: { model.setShape($0) })
+		)
 	}
 
 	private var zoom: some View {

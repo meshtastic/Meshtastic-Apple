@@ -10,17 +10,21 @@ import SwiftUI
 struct ImageComposeView: View {
 	@State private var model: ImageComposeModel
 	@State private var isConfirmingClear = false
+	@State private var isConfirmingDiscard = false
 	@Environment(\.dismiss) private var dismiss
-	private let onSend: (Data) -> Void
+	private let onSend: @MainActor (Data) async throws -> Void
 
-	init(maxBytes: Int, onSend: @escaping (Data) -> Void) {
+	/// The editor closes when `onSend` returns, and stays open with the image when it throws.
+	init(maxBytes: Int, onSend: @escaping @MainActor (Data) async throws -> Void) {
 		_model = State(initialValue: ImageComposeModel(maxBytes: maxBytes))
 		self.onSend = onSend
 	}
 
 	var body: some View {
-		NavigationStack {
+		@Bindable var model = model
+		return NavigationStack {
 			ImageComposeContent(model: model)
+				.disabled(model.isSending)
 				.navigationTitle("Image")
 				#if !os(macOS)
 				.navigationBarTitleDisplayMode(.inline)
@@ -33,13 +37,32 @@ struct ImageComposeView: View {
 					Text("This removes the photo and everything drawn. You can undo it.")
 				}
 		}
+		.alert("Discard the image?", isPresented: $isConfirmingDiscard) {
+			Button("Discard", role: .destructive) { dismiss() }
+			Button("Cancel", role: .cancel) {}
+		} message: {
+			Text("This removes the photo and everything drawn.")
+		}
+		.background {
+			// On a view of its own, so that it does not displace the other alerts.
+			Color.clear
+				.alert("The image was not sent. Try again.", isPresented: $model.hasSendFailed) {
+					Button("OK", role: .cancel) {}
+				}
+		}
 		.onDisappear { model.stopEncoding() }
 	}
 
 	@ToolbarContentBuilder
 	private var toolbar: some ToolbarContent {
 		ToolbarItem(placement: .cancellationAction) {
-			icon("Close", symbol: "xmark") { dismiss() }
+			icon("Close", symbol: "xmark") {
+				if model.state.isEmpty {
+					dismiss()
+				} else {
+					isConfirmingDiscard = true
+				}
+			}
 		}
 		ToolbarItemGroup(placement: .primaryAction) {
 			icon("Undo", symbol: "arrow.uturn.backward") { model.undo() }
@@ -50,12 +73,16 @@ struct ImageComposeView: View {
 				.disabled(model.state.isEmpty)
 		}
 		ToolbarItem(placement: .confirmationAction) {
-			Button("Send") {
-				guard model.canSend, let shown = model.shown else { return }
-				onSend(shown.data)
-				dismiss()
+			if model.isSending {
+				ProgressView()
+			} else {
+				Button("Send") {
+					Task {
+						if await model.send(using: onSend) { dismiss() }
+					}
+				}
+				.disabled(!model.canSend)
 			}
-			.disabled(!model.canSend)
 		}
 	}
 
@@ -147,14 +174,7 @@ struct ImageComposeContent: View {
 
 	private var panel: some View {
 		VStack(spacing: 12) {
-			Picker("Editing", selection: $tab) {
-				Text("Draw").tag(Tab.draw)
-				Text("Photo").tag(Tab.photo)
-			}
-			.pickerStyle(.segmented)
-			.labelsHidden()
-			.controlSize(.large)
-			.frame(minHeight: 44)
+			ImageSegments(label: "Editing", options: [Tab.draw, Tab.photo], title: { $0 == .draw ? "Draw" : "Photo" }, selection: $tab)
 			ScrollView {
 				Group {
 					switch tab {

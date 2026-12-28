@@ -193,14 +193,24 @@ struct PhotoTransform: Equatable, Sendable {
 	}
 }
 
-/// The alternative the user picked.
-struct ComposeChoice: Equatable, Sendable {
-	var look: ComposeLook
-	var colors: Int
+/// The color counts an alternative stands for. A pick is remembered as its band, which outlives edits.
+enum ComposeColorBand: CaseIterable, Sendable {
+	case two, few, some, many
 
-	func matches(_ image: EncodedImage) -> Bool {
-		image.look == look && image.colors == colors
+	init?(colors: Int) {
+		switch colors {
+		case 2: self = .two
+		case 3...4: self = .few
+		case 5...8: self = .some
+		case 9...16: self = .many
+		default: return nil
+		}
 	}
+}
+
+/// The gestures on the canvas, which can overlap.
+enum ComposeCanvasGesture: Sendable {
+	case drag, pinch
 }
 
 /// Everything undo restores.
@@ -212,9 +222,18 @@ struct ImageComposeSnapshot: Equatable, Sendable {
 	var adjust = PhotoAdjust()
 	var shape = ComposeShape.square
 	var look = ComposeLook.auto
-	var choice: ComposeChoice?
+	var band: ComposeColorBand?
 
 	var isEmpty: Bool { items.isEmpty && photo == nil }
+
+	mutating func removePhoto() {
+		photo = nil
+		quarterTurns = 0
+		transform = PhotoTransform()
+		adjust = PhotoAdjust()
+		look = .auto
+		band = nil
+	}
 }
 
 enum ImageComposeStatus: Equatable {
@@ -230,6 +249,8 @@ private struct TurnedKey: Equatable {
 @Observable
 final class ImageComposeModel {
 	static let undoDepth = 50
+	/// The most source photos the undo history keeps decoded.
+	static let photoDepth = 3
 	/// How near a tap must be to an element, in sketch units.
 	static let hitSlop: CGFloat = 12
 
@@ -237,8 +258,10 @@ final class ImageComposeModel {
 	private(set) var status = ImageComposeStatus.empty
 	/// What the canvas shows: the latest encoding, which may be older than the latest edit.
 	private(set) var shown: EncodedImage?
-	/// The encodings to pick from.
+	/// The row of encodings to pick from, fewest colors first. It keeps the last choices while encoding.
 	private(set) var alternatives: [EncodedImage] = []
+	private(set) var isSending = false
+	var hasSendFailed = false
 	private(set) var isRefined = false
 
 	var tool = ComposeTool.pen {
@@ -265,7 +288,9 @@ final class ImageComposeModel {
 	private(set) var generation = 0
 	private var shownGeneration = 0
 	private var shownItems: [SketchItem] = []
-	private var chosen: EncodedImage?
+	/// The latest result: the winner, then the best of each other band.
+	private var offered: [EncodedImage] = []
+	private var touches: Set<ComposeCanvasGesture> = []
 	private var encodeTask: Task<Void, Never>?
 	private let encodes: Bool
 	/// A cache that views fill while they draw, so it is not observed.
@@ -281,7 +306,11 @@ final class ImageComposeModel {
 	var canRedo: Bool { !redoStack.isEmpty }
 	var canSend: Bool { status == .fits && shown != nil }
 	var canvasSize: CGSize { state.shape.size }
-	var effectiveLook: ComposeLook { state.choice?.look ?? state.look }
+
+	/// The offered encoding of the picked band, or the winner.
+	var marked: EncodedImage? {
+		offered.first { state.band != nil && ComposeColorBand(colors: $0.colors) == state.band } ?? offered.first
+	}
 
 	/// The items the preview does not have yet.
 	var unencodedItems: [SketchItem] {
@@ -314,9 +343,10 @@ final class ImageComposeModel {
 		var next = state
 		change(&next)
 		guard next != state else { return }
-		remember(state)
+		let previous = state
+		remember(previous)
 		state = next
-		changed()
+		changed(from: previous)
 	}
 
 	/// Until `endContinuousEdit`, every `continuousEdit` is part of one undo step.
@@ -335,13 +365,26 @@ final class ImageComposeModel {
 			remember(continuousBase)
 			self.continuousBase = nil
 		}
+		let previous = state
 		state = next
-		changed()
+		changed(from: previous)
 	}
 
 	func endContinuousEdit() {
 		isContinuous = false
 		continuousBase = nil
+	}
+
+	/// A canvas gesture is under way. Gestures that overlap share one undo step.
+	func touch(_ gesture: ComposeCanvasGesture) {
+		touches.insert(gesture)
+		beginContinuousEdit()
+	}
+
+	/// The undo step closes only when nothing is touching.
+	func lift(_ gesture: ComposeCanvasGesture) {
+		guard touches.remove(gesture) != nil, touches.isEmpty else { return }
+		endContinuousEdit()
 	}
 
 	func undo() {
@@ -359,8 +402,7 @@ final class ImageComposeModel {
 	func clear() {
 		edit {
 			$0.items = []
-			$0.photo = nil
-			$0.choice = nil
+			$0.removePhoto()
 		}
 		selected = nil
 	}
@@ -375,8 +417,8 @@ final class ImageComposeModel {
 		guard !text.isEmpty else { return }
 		var label = SketchItem.Label(text: text, origin: point, fontSize: size.units, alignment: alignment)
 		if background || alignment != .left {
-			// Room to spare, so that a receiver with a wider font does not wrap the line.
-			let width = min((Self.width(of: text, fontSize: size.units) * 1.1).rounded(.up), canvasSize.width)
+			// Room to spare: kim4 rounds the font size to whole cells, and a receiver's font may be wider.
+			let width = min((Self.width(of: text, fontSize: size.units) * 1.2).rounded(.up), canvasSize.width)
 			let left: CGFloat
 			switch alignment {
 			case .left: left = point.x
@@ -398,47 +440,44 @@ final class ImageComposeModel {
 			$0.quarterTurns = 0
 			$0.transform = PhotoTransform()
 			$0.adjust = PhotoAdjust()
-			$0.choice = nil
 		}
 	}
 
 	func removePhoto() {
 		isPickingColor = false
-		edit {
-			$0.photo = nil
-			$0.choice = nil
-		}
+		edit { $0.removePhoto() }
 	}
 
 	func rotatePhoto() {
 		edit {
 			$0.quarterTurns = ($0.quarterTurns + 1) % 4
-			$0.transform.center = CGPoint(x: 1 - $0.transform.center.y, y: $0.transform.center.x)
+			$0.transform.center = PhotoTransform().center
+		}
+	}
+
+	/// Changes the proportions, keeping the drawing in the middle.
+	func setShape(_ shape: ComposeShape) {
+		edit {
+			let offset = CGSize(
+				width: (shape.size.width - $0.shape.size.width) / 2,
+				height: (shape.size.height - $0.shape.size.height) / 2
+			)
+			$0.items = $0.items.map { $0.moved(by: offset) }
+			$0.shape = shape
 		}
 	}
 
 	func setLook(_ look: ComposeLook) {
 		edit {
 			$0.look = look
-			$0.choice = nil
+			$0.band = nil
 		}
 	}
 
-	/// Shows one of the alternatives, and asks for its look and colors from now on.
+	/// Picks an alternative's color band. The one already marked does nothing.
 	func choose(_ image: EncodedImage) {
-		var next = state
-		if image.colors >= 2 {
-			next.choice = ComposeChoice(look: image.look, colors: image.colors)
-		}
-		if next != state {
-			remember(state)
-			state = next
-		}
-		// An alternative from before the latest edit is only a choice; the encode under way will show it.
-		if status == .fits {
-			chosen = image
-			shown = image
-		}
+		guard image != marked, let band = ComposeColorBand(colors: image.colors) else { return }
+		edit { $0.band = band }
 	}
 
 	/// Takes the photo's color under `point` as the drawing color.
@@ -462,16 +501,13 @@ final class ImageComposeModel {
 		case .pending:
 			break
 		case let .fits(best, others, refined):
-			let all = [best] + others
-			var next = best
-			if let choice = state.choice {
-				next = all.first(where: choice.matches) ?? chosen ?? best
-			}
-			alternatives = all.contains(next) ? all : [next] + all
-			show(next)
+			offered = [best] + others
+			alternatives = Self.row(offered, after: refined ? [] : alternatives)
+			show(marked ?? best)
 			status = .fits
 			isRefined = refined
 		case let .tooBig(closest):
+			offered = []
 			alternatives = []
 			if let closest {
 				show(closest)
@@ -480,6 +516,28 @@ final class ImageComposeModel {
 				status = .tooMuch
 			}
 			isRefined = true
+		}
+	}
+
+	/// The offered encodings by band. Until the search is over, a band it has not reached keeps its last thumbnail.
+	private static func row(_ offered: [EncodedImage], after last: [EncodedImage]) -> [EncodedImage] {
+		let bands = ComposeColorBand.allCases.compactMap { band in
+			offered.first { ComposeColorBand(colors: $0.colors) == band } ?? last.first { ComposeColorBand(colors: $0.colors) == band }
+		}
+		return bands.isEmpty ? offered : bands
+	}
+
+	/// Sends what is shown. False when nothing was sent, with the image kept as it was.
+	func send(using sender: @MainActor (Data) async throws -> Void) async -> Bool {
+		guard canSend, !isSending, let shown else { return false }
+		isSending = true
+		defer { isSending = false }
+		do {
+			try await sender(shown.data)
+			return true
+		} catch {
+			hasSendFailed = true
+			return false
 		}
 	}
 
@@ -495,19 +553,44 @@ final class ImageComposeModel {
 		redoStack = []
 	}
 
+	/// Drops the oldest undo steps until the history and the image hold no more than `photoDepth` photos.
+	private func limitPhotos() {
+		while true {
+			var photos: [UUID] = []
+			for id in (undoStack + [state]).compactMap(\.photo?.id) where !photos.contains(id) {
+				photos.append(id)
+			}
+			guard photos.count > Self.photoDepth,
+				  let last = undoStack.lastIndex(where: { $0.photo?.id == photos[0] })
+			else { return }
+			undoStack.removeFirst(last + 1)
+		}
+	}
+
 	private func restore(_ snapshot: ImageComposeSnapshot) {
 		endContinuousEdit()
 		selected = nil
+		let previous = state
 		state = snapshot
-		changed()
+		changed(from: previous)
 	}
 
-	private func changed() {
+	private func changed(from previous: ImageComposeSnapshot) {
+		limitPhotos()
+		var sameImage = previous
+		sameImage.band = state.band
+		// A pick only chooses among encodings already made, or being made.
+		if sameImage == state {
+			if status == .fits, let marked { shown = marked }
+			return
+		}
 		generation += 1
-		chosen = nil
 		isRefined = false
 		encodeTask?.cancel()
-		if state.photo == nil { alternatives = [] }
+		if state.photo?.id != previous.photo?.id {
+			offered = []
+			alternatives = []
+		}
 		if state.isEmpty {
 			status = .empty
 			shown = nil
@@ -530,7 +613,7 @@ final class ImageComposeModel {
 	var encodeInput: ImageEncodeInput {
 		ImageEncodeInput(
 			items: state.items, canvas: canvasSize, photo: photo, crop: crop, adjust: state.adjust,
-			look: effectiveLook, colors: state.choice?.colors ?? 0
+			look: state.look
 		)
 	}
 

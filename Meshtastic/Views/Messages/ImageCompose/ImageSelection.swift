@@ -47,6 +47,11 @@ struct ImageSelectionControls: View {
 				.disabled(model.state.items.isEmpty)
 			button("Next element", symbol: "chevron.forward") { model.selectNext(1) }
 				.disabled(model.state.items.isEmpty)
+			if let selected = model.selected, selected < model.state.items.count {
+				Text("Element \(selected + 1) of \(model.state.items.count)")
+					.font(.footnote)
+					.monospacedDigit()
+			}
 			Spacer()
 			button("Delete", symbol: "trash", role: .destructive) { model.deleteSelected() }
 				.disabled(model.selected == nil)

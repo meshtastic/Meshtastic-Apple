@@ -15,6 +15,15 @@ struct Im4Preview: View, Equatable {
 	}
 }
 
+/// What a drag started from.
+private struct DragStart {
+	/// The selected item, for the Select tool.
+	var item: SketchItem?
+	/// The photo's middle, and how far the finger had already gone, for a photo move.
+	var center = CGPoint.zero
+	var offset = CGSize.zero
+}
+
 /// What the receiver gets, with the gesture in progress drawn over it.
 struct ImageCanvasView: View {
 	let model: ImageComposeModel
@@ -23,12 +32,15 @@ struct ImageCanvasView: View {
 	let onText: (CGPoint) -> Void
 
 	@State private var live: SketchItem.Shape?
-	@State private var dragged: (item: SketchItem?, center: CGPoint)?
+	@State private var dragged: DragStart?
 	@State private var zoomStart: CGFloat?
+	/// A pinch happened under the dragging finger, so the drag starts over from where the finger is.
+	@State private var pinchedDuringDrag = false
 	/// The photo has moved and no result since shows where it went.
 	@State private var movedGeneration: Int?
 	@State private var source: (id: UUID, image: CGImage)?
 	@GestureState private var isTouching = false
+	@GestureState private var isPinching = false
 
 	var body: some View {
 		GeometryReader { geometry in
@@ -62,9 +74,12 @@ struct ImageCanvasView: View {
 		.onChange(of: isTouching) { _, touching in
 			// A gesture the system cancels never ends.
 			if !touching {
-				live = nil
-				dragged = nil
-				model.endContinuousEdit()
+				endDrag()
+			}
+		}
+		.onChange(of: isPinching) { _, pinching in
+			if !pinching {
+				endPinch()
 			}
 		}
 		.task(id: model.photo?.id) {
@@ -204,6 +219,7 @@ struct ImageCanvasView: View {
 				let start = CGPoint(x: value.startLocation.x / scale, y: value.startLocation.y / scale)
 				let point = CGPoint(x: value.location.x / scale, y: value.location.y / scale)
 				let offset = CGSize(width: point.x - start.x, height: point.y - start.y)
+				model.touch(.drag)
 				if movesPhoto {
 					movePhoto(by: offset)
 				} else if !model.isPickingColor {
@@ -215,10 +231,20 @@ struct ImageCanvasView: View {
 				if !movesPhoto {
 					finish(at: point)
 				}
-				live = nil
-				dragged = nil
-				model.endContinuousEdit()
+				endDrag()
 			}
+	}
+
+	private func endDrag() {
+		live = nil
+		dragged = nil
+		pinchedDuringDrag = false
+		model.lift(.drag)
+	}
+
+	private func endPinch() {
+		zoomStart = nil
+		model.lift(.pinch)
 	}
 
 	private func movePhoto(by offset: CGSize) {
@@ -227,10 +253,12 @@ struct ImageCanvasView: View {
 		let size = CGSize(width: photo.width, height: photo.height)
 		let crop = model.crop
 		if dragged == nil {
-			dragged = (nil, CGPoint(x: crop.midX / size.width, y: crop.midY / size.height))
-			model.beginContinuousEdit()
+			let center = CGPoint(x: crop.midX / size.width, y: crop.midY / size.height)
+			dragged = DragStart(center: center, offset: pinchedDuringDrag ? offset : .zero)
 		}
-		guard let start = dragged?.center else { return }
+		guard let dragged else { return }
+		let start = dragged.center
+		let offset = CGSize(width: offset.width - dragged.offset.width, height: offset.height - dragged.offset.height)
 		let perUnit = crop.width / model.canvasSize.width
 		var moved = model.state.transform
 		moved.center = CGPoint(
@@ -251,8 +279,7 @@ struct ImageCanvasView: View {
 		case .select:
 			if dragged == nil {
 				model.select(at: start)
-				dragged = (model.selected.map { model.state.items[$0] }, .zero)
-				model.beginContinuousEdit()
+				dragged = DragStart(item: model.selected.map { model.state.items[$0] })
 			}
 			if let item = dragged?.item, hypot(offset.width, offset.height) > 3 {
 				model.moveSelected(from: item, by: offset)
@@ -295,21 +322,21 @@ struct ImageCanvasView: View {
 
 	private var magnify: some Gesture {
 		MagnifyGesture()
+			.updating($isPinching) { _, state, _ in state = true }
 			.onChanged { value in
 				guard movesPhoto, model.state.photo != nil else { return }
 				if zoomStart == nil {
 					zoomStart = model.state.transform.zoom
-					model.beginContinuousEdit()
+					model.touch(.pinch)
 				}
+				dragged = nil
+				pinchedDuringDrag = true
 				let zoom = (zoomStart ?? 1) * value.magnification
 				model.continuousEdit {
 					$0.transform.zoom = min(max(zoom, PhotoTransform.zoomRange.lowerBound), PhotoTransform.zoomRange.upperBound)
 				}
 				movedGeneration = model.generation
 			}
-			.onEnded { _ in
-				zoomStart = nil
-				model.endContinuousEdit()
-			}
+			.onEnded { _ in endPinch() }
 	}
 }

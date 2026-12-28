@@ -18,8 +18,6 @@ struct ImageEncodeInput: Sendable {
 	var crop: CGRect
 	var adjust: PhotoAdjust
 	var look: ComposeLook
-	/// The number of photo colors asked for, or 0 for kim4's choice.
-	var colors: Int
 }
 
 /// One encoding, as plain values.
@@ -62,7 +60,6 @@ enum ImageEncoder {
 		guard !sketch.isEmpty, !Task.isCancelled else { return }
 		let options = Im4EncodeOptionsBuilder(maxBytes: Int32(maxBytes))
 		options.look(look: input.look.im4)
-		options.photoColors(colors: Int32(input.colors))
 		let handle = SessionHandle(Im4Encoder.shared.start(sketch: sketch, options: options.build()))
 		await withTaskCancellationHandler {
 			while !handle.session.isFinished && !Task.isCancelled {
@@ -197,7 +194,7 @@ private extension ComposeLook {
 		}
 	}
 
-	init(_ look: Im4Look) {
+	init(_ look: Im4Look?) {
 		self = ComposeLook.allCases.first { $0.im4 == look } ?? .auto
 	}
 }

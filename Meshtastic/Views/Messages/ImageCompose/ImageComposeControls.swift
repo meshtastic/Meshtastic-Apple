@@ -205,13 +205,41 @@ struct ImageDrawControls: View {
 	}
 
 	private var widthPicker: some View {
-		Picker("Line width", selection: $model.lineWidth) {
-			ForEach(ComposeLineWidth.allCases, id: \.self) { Text($0.title).tag($0) }
+		ImageSegments(label: "Line width", options: ComposeLineWidth.allCases, title: \.title, selection: $model.lineWidth)
+	}
+}
+
+/// A segmented choice 44 points tall, which the system's segmented control is not.
+struct ImageSegments<Value: Hashable>: View {
+	let label: LocalizedStringKey
+	let options: [Value]
+	let title: (Value) -> LocalizedStringKey
+	@Binding var selection: Value
+
+	var body: some View {
+		HStack(spacing: 2) {
+			ForEach(options, id: \.self) { option in
+				let isSelected = selection == option
+				Button {
+					selection = option
+				} label: {
+					Text(title(option))
+						.font(.subheadline.weight(isSelected ? .semibold : .regular))
+						.lineLimit(1)
+						.minimumScaleFactor(0.6)
+						.frame(maxWidth: .infinity, minHeight: 44)
+						.background(RoundedRectangle(cornerRadius: 8).fill(isSelected ? Color.accentColor.opacity(0.2) : .clear))
+						.overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(isSelected ? Color.primary : .clear, lineWidth: 2))
+						.contentShape(Rectangle())
+				}
+				.buttonStyle(.plain)
+				.accessibilityAddTraits(isSelected ? .isSelected : [])
+			}
 		}
-		.pickerStyle(.segmented)
-		.labelsHidden()
-		.controlSize(.large)
-		.frame(minHeight: 44)
+		.padding(2)
+		.background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.12)))
+		.accessibilityElement(children: .contain)
+		.accessibilityLabel(Text(label))
 	}
 }
 
@@ -240,15 +268,9 @@ struct ImageTextSheet: View {
 						if value.count > 60 { text = String(value.prefix(60)) }
 					}
 					.onSubmit(add)
-				Picker("Text size", selection: $size) {
-					ForEach(ComposeTextSize.allCases, id: \.self) { Text($0.title).tag($0) }
-				}
-				.pickerStyle(.segmented)
+				ImageSegments(label: "Text size", options: ComposeTextSize.allCases, title: \.title, selection: $size)
 				Toggle("Background", isOn: $background)
-				Picker("Alignment", selection: $alignment) {
-					ForEach(ComposeAlignment.allCases, id: \.self) { Text($0.title).tag($0) }
-				}
-				.pickerStyle(.segmented)
+				ImageSegments(label: "Alignment", options: ComposeAlignment.allCases, title: \.title, selection: $alignment)
 			}
 			.navigationTitle("Add text")
 			.toolbar {

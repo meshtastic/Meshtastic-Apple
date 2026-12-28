@@ -24,13 +24,12 @@ struct TextMessageField: View {
 
 	var body: some View {
 		composeArea
-			.sheet(isPresented: $showImageCompose) {
+			// A sheet's own drag would compete with vertical strokes.
+			.fullScreenCover(isPresented: $showImageCompose) {
 				ImageComposeView(
 					maxBytes: ImageEncoder.maxBytes(direct: destination.isDirect, reply: replyMessageId != 0),
 					onSend: sendImage
 				)
-				.presentationDetents([.large])
-				.interactiveDismissDisabled()
 			}
 	}
 
@@ -168,18 +167,16 @@ struct TextMessageField: View {
 		}
 	}
 
-	private func sendImage(_ im4: Data) {
+	private func sendImage(_ im4: Data) async throws {
 		guard let mediaSender else { return }
-		let replyID = replyMessageId
-		Task {
-			do {
-				try await mediaSender.sendIm4(im4, toUserNum: destination.userNum, channel: destination.channelNum, replyID: replyID)
-				replyMessageId = 0
-				onMessageSent?()
-			} catch {
-				Logger.mesh.error("Error sending image: \(error.localizedDescription, privacy: .public)")
-			}
+		do {
+			try await mediaSender.sendIm4(im4, toUserNum: destination.userNum, channel: destination.channelNum, replyID: replyMessageId)
+		} catch {
+			Logger.mesh.error("Error sending image: \(error.localizedDescription, privacy: .public)")
+			throw error
 		}
+		replyMessageId = 0
+		onMessageSent?()
 	}
 
 	private func requestPosition() {

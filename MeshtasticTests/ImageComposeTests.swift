@@ -100,20 +100,83 @@ import UniformTypeIdentifiers
 		#expect(model.state.items == [original])
 	}
 
-	/// Fails if the next stroke flips the picture back from the alternative the user picked.
-	@Test func choosingAnAlternativeSurvivesAnEdit() {
+	/// Fails if a pick is lost on the next edit, narrows the row, starts an encode or moves the look chip.
+	@Test func thePickedBandOutlivesAnEdit() {
 		let model = model()
 		model.setPhoto(photo())
 		let best = encoding(1, colors: 4)
 		let other = encoding(2, colors: 8)
-		model.apply(.fits(best, alternatives: [other], refined: false), generation: model.generation)
+		model.apply(.fits(best, alternatives: [other], refined: true), generation: model.generation)
 
+		let generation = model.generation
 		model.choose(other)
+		#expect(model.generation == generation)
 		model.add(line(20))
-		#expect(model.encodeInput.colors == 8)
-		model.apply(.fits(encoding(3, colors: 4), alternatives: [encoding(4, colors: 8)], refined: true), generation: model.generation)
+		#expect(model.alternatives == [best, other])
+		// The search reaches the winner's band first.
+		model.apply(.fits(encoding(3, colors: 3), alternatives: [], refined: false), generation: model.generation)
+		#expect(model.alternatives == [encoding(3, colors: 3), other])
+		model.apply(.fits(encoding(4, colors: 4), alternatives: [encoding(5, colors: 6)], refined: true), generation: model.generation)
 
-		#expect(model.shown == encoding(4, colors: 8))
+		#expect(model.shown == encoding(5, colors: 6))
+		#expect(model.marked == model.shown)
+		#expect(model.state.look == .auto)
+	}
+
+	/// Fails if a pinch that ends under a dragging finger splits the gesture into an undo step per event.
+	@Test func aPinchThenADragIsOneUndoStep() {
+		let model = model()
+		model.setPhoto(photo())
+		let original = model.state.transform
+
+		model.touch(.drag)
+		model.touch(.pinch)
+		model.continuousEdit { $0.transform.zoom = 2 }
+		model.lift(.pinch)
+		model.continuousEdit { $0.transform.center.x = 0.6 }
+		model.continuousEdit { $0.transform.center.x = 0.7 }
+		model.lift(.drag)
+		model.undo()
+
+		#expect(model.state.transform == original)
+	}
+
+	/// Fails if undo keeps every replaced photo decoded.
+	@Test func undoKeepsThreePhotos() {
+		let model = model()
+		let photos = [photo(), photo(), photo(), photo()]
+		photos.forEach(model.setPhoto)
+
+		model.undo()
+		model.undo()
+
+		#expect(model.state.photo == photos[1])
+		#expect(!model.canUndo)
+	}
+
+	/// Fails if the drawing keeps its old coordinates, and so drifts to a side, when the shape changes.
+	@Test func aShapeChangeKeepsTheDrawingCentered() {
+		let model = model()
+		model.add(line(160))
+
+		model.setShape(.portrait)
+
+		#expect(model.state.items.map(\.shape) == [line(120)])
+	}
+
+	/// Fails if a send that throws loses the image, or leaves Send stuck.
+	@Test func aFailedSendKeepsTheImage() async {
+		let model = model()
+		model.add(line(20))
+		model.apply(.fits(encoding(1), alternatives: [], refined: true), generation: model.generation)
+
+		let sent = await model.send { _ in throw CancellationError() }
+
+		#expect(!sent)
+		#expect(model.hasSendFailed)
+		#expect(!model.isSending)
+		#expect(model.canSend)
+		#expect(model.shown == encoding(1))
 	}
 
 	/// Fails if Send waits for the thorough search, or sends something other than the preview.
