@@ -68,7 +68,7 @@ struct ImageComposeView: View {
 	private func saveDraft() throws {
 		// The slot would refuse, but this spares encoding the photo.
 		guard slot.key != nil, !slot.isClosed else { return }
-		try slot.save(model.imageDraft)
+		try slot.save(try model.imageDraft)
 	}
 
 	private func close(deletingDraft: Bool) {

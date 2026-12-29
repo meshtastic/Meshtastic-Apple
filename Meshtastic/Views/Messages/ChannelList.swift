@@ -235,7 +235,7 @@ struct ChannelList: View {
 					Button(role: .destructive) {
 						guard let channel = channelToDeleteMessages else { return }
 						let key = channel.index
-						let radio = accessoryManager.activeDeviceNum ?? Int64(UserDefaults.preferredPeripheralNum)
+						let radio = accessoryManager.draftRadioNum
 						ImageDraftStore.shared.delete(ImageDraft.key(radio: radio, channel: key))
 						Task {
 							if key < 0 {

@@ -199,7 +199,7 @@ private struct DeviceResetSection: View {
 		guard let user = node?.user else { return }
 		isResetting = true
 		// Read before the disconnect.
-		let radio = accessoryManager.activeDeviceNum ?? Int64(UserDefaults.preferredPeripheralNum)
+		let radio = accessoryManager.draftRadioNum
 		Task {
 			do {
 				try await accessoryManager.sendNodeDBReset(fromUser: user, toUser: user, preserveFavorites: preserveFavorites)
@@ -223,7 +223,7 @@ private struct DeviceResetSection: View {
 		guard let user = node?.user else { return }
 		isResetting = true
 		// Read before the disconnect.
-		let radio = accessoryManager.activeDeviceNum ?? Int64(UserDefaults.preferredPeripheralNum)
+		let radio = accessoryManager.draftRadioNum
 		Task {
 			do {
 				try await accessoryManager.sendFactoryReset(fromUser: user, toUser: user, resetDevice: resetDevice)

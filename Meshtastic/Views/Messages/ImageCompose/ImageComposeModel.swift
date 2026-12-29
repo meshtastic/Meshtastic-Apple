@@ -744,21 +744,26 @@ extension ImageComposeModel {
 
 	/// The image as it would be left, with a caption being typed as it would be added.
 	var imageDraft: ImageDraft {
-		var items = state.items
-		if let captionEdit {
-			let text = captionEdit.style.text.trimmingCharacters(in: .whitespacesAndNewlines)
-			let item = text.isEmpty ? nil : captionLabel.map { SketchItem(argb: captionEdit.style.argb, shape: .label($0)) }
-			if let index = captionEdit.index, items.indices.contains(index) {
-				items.replaceSubrange(index...index, with: [item].compactMap { $0 })
-			} else if let item {
-				items.append(item)
+		get throws {
+			var items = state.items
+			if let captionEdit {
+				let text = captionEdit.style.text.trimmingCharacters(in: .whitespacesAndNewlines)
+				let item = text.isEmpty ? nil : captionLabel.map { SketchItem(argb: captionEdit.style.argb, shape: .label($0)) }
+				if let index = captionEdit.index, items.indices.contains(index) {
+					items.replaceSubrange(index...index, with: [item].compactMap { $0 })
+				} else if let item {
+					items.append(item)
+				}
 			}
+			let photo = state.photo?.pngData()
+			// Without this the draft would be one with no photo, which may delete the stored one.
+			if state.photo != nil && photo == nil { throw CocoaError(.fileWriteUnknown) }
+			return ImageDraft(
+				items: items, photo: photo, quarterTurns: state.quarterTurns, transform: state.transform,
+				adjust: state.adjust, shape: state.shape, look: state.look, band: state.band, argb: argb,
+				lineWidth: lineWidth, fill: fill, textSize: textSize, textBackground: textBackground, textAlignment: textAlignment
+			)
 		}
-		return ImageDraft(
-			items: items, photo: state.photo?.pngData(), quarterTurns: state.quarterTurns, transform: state.transform,
-			adjust: state.adjust, shape: state.shape, look: state.look, band: state.band, argb: argb,
-			lineWidth: lineWidth, fill: fill, textSize: textSize, textBackground: textBackground, textAlignment: textAlignment
-		)
 	}
 
 	/// Opens a saved draft in an editor nothing has been done in yet. There is nothing to undo it to.

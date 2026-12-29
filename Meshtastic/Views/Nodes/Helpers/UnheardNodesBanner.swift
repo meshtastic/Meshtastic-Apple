@@ -265,11 +265,12 @@ struct UnheardNodesBanner: View {
 				if isAppOnly(node) {
 					// The radio doesn't have it, so there is nothing to remove there.
 					if let user = node.user { context.delete(user) }
-					ImageDraftStore.shared.delete(ImageDraft.key(radio: connectedNodeNum, user: node.num))
 					TelemetryEntity.deleteAll(forNodes: [node.num], in: context)
 					NeighborLinkEntity.deleteAll(forNodes: [node.num], in: context)
+					let key = ImageDraft.key(radio: connectedNodeNum, user: node.num)
 					context.delete(node)
 					try context.save()
+					ImageDraftStore.shared.delete(key)
 				} else {
 					try await accessoryManager.removeNode(node: node, connectedNodeNum: connectedNodeNum)
 				}

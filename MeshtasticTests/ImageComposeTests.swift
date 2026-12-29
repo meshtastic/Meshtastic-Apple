@@ -624,7 +624,7 @@ extension ImageComposeTests {
 		left.beginCaption(at: CGPoint(x: 40, y: 40))
 		left.setCaptionText("Half typed")
 
-		try store.save(left.imageDraft, for: "user-1")
+		try store.save(try left.imageDraft, for: "user-1")
 		let opened = model()
 		let saved = try #require(store.load("user-1"))
 		opened.open(saved.draft, photo: saved.photo)
@@ -704,6 +704,14 @@ extension ImageComposeTests {
 
 		#expect(mine.allSatisfy { store.load($0) == nil })
 		#expect(store.load(other) != nil)
+	}
+
+	/// Fails if a photo that cannot be written leaves a draft without it, which would replace the stored one.
+	@Test func aPhotoThatCannotBeWrittenFailsTheSave() {
+		let model = model()
+		model.setPhoto(PhotoPixels(width: 0, height: 0, bgra: Data()))
+
+		#expect(throws: CocoaError.self) { try model.imageDraft }
 	}
 
 	/// Fails if a damaged draft, or another version's, is opened, kept or crashes the editor.
