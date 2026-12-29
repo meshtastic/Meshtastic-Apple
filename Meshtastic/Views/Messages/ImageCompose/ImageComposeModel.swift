@@ -389,44 +389,6 @@ final class ImageComposeModel {
 		return state.transform.crop(photo: CGSize(width: photo.width, height: photo.height), canvas: canvasSize)
 	}
 
-	// MARK: Drafts
-
-	/// The image as it would be left, with a caption being typed as it would be added.
-	var imageDraft: ImageDraft {
-		var items = state.items
-		if let captionEdit {
-			let text = captionEdit.style.text.trimmingCharacters(in: .whitespacesAndNewlines)
-			let item = text.isEmpty ? nil : captionLabel.map { SketchItem(argb: captionEdit.style.argb, shape: .label($0)) }
-			if let index = captionEdit.index, items.indices.contains(index) {
-				items.replaceSubrange(index...index, with: [item].compactMap { $0 })
-			} else if let item {
-				items.append(item)
-			}
-		}
-		return ImageDraft(
-			items: items, photo: state.photo?.pngData(), quarterTurns: state.quarterTurns, transform: state.transform,
-			adjust: state.adjust, shape: state.shape, look: state.look, band: state.band, argb: argb,
-			lineWidth: lineWidth, fill: fill, textSize: textSize, textBackground: textBackground, textAlignment: textAlignment
-		)
-	}
-
-	/// Opens a saved draft in an editor nothing has been done in yet. There is nothing to undo it to.
-	func open(_ draft: ImageDraft, photo: PhotoPixels?) {
-		guard state.isEmpty, undoStack.isEmpty else { return }
-		argb = draft.argb
-		lineWidth = draft.lineWidth
-		fill = draft.fill
-		textSize = draft.textSize
-		textBackground = draft.textBackground
-		textAlignment = draft.textAlignment
-		let previous = state
-		state = ImageComposeSnapshot(
-			items: draft.items, photo: photo, quarterTurns: draft.quarterTurns, transform: draft.transform,
-			adjust: draft.adjust, shape: draft.shape, look: draft.look, band: draft.band
-		)
-		changed(from: previous)
-	}
-
 	// MARK: Editing
 
 	/// Changes the image as one undo step.
@@ -606,43 +568,6 @@ final class ImageComposeModel {
 		}
 	}
 
-	func resetCrop() {
-		edit {
-			$0.transform = PhotoTransform()
-			$0.quarterTurns = 0
-		}
-	}
-
-	func resetAdjust() {
-		edit { $0.adjust = PhotoAdjust() }
-	}
-
-	/// The missing look previews, one encode at a time, each dropped at its first result. Nothing until the
-	/// image itself is refined, and a change or a canceled task stops it.
-	func makeLookPreviews(
-		_ encode: (ImageEncodeInput, Int) -> AsyncStream<ImageEncodeUpdate> = { ImageEncoder.updates(for: $0, maxBytes: $1) }
-	) async {
-		guard isRefined, state.photo != nil else { return }
-		let generation = generation
-		var input = encodeInput
-		input.items = []
-		for look in ComposeLook.allCases where lookPreviews[look] == nil {
-			input.look = look
-			for await update in encode(input, maxBytes) {
-				guard generation == self.generation, !Task.isCancelled else { return }
-				if case let .fits(image, _, _) = update {
-					lookPreviews[look] = image
-				} else if case let .tooBig(image) = update {
-					lookPreviews[look] = image
-				} else {
-					continue
-				}
-				break
-			}
-			guard generation == self.generation, !Task.isCancelled else { return }
-		}
-	}
-
 	func setLook(_ look: ComposeLook) {
 		edit {
 			$0.look = look
@@ -808,6 +733,85 @@ final class ImageComposeModel {
 		encodeTask?.cancel()
 	}
 
+}
+
+extension ImageComposeModel {
+	// MARK: Drafts
+
+	/// The image as it would be left, with a caption being typed as it would be added.
+	var imageDraft: ImageDraft {
+		var items = state.items
+		if let captionEdit {
+			let text = captionEdit.style.text.trimmingCharacters(in: .whitespacesAndNewlines)
+			let item = text.isEmpty ? nil : captionLabel.map { SketchItem(argb: captionEdit.style.argb, shape: .label($0)) }
+			if let index = captionEdit.index, items.indices.contains(index) {
+				items.replaceSubrange(index...index, with: [item].compactMap { $0 })
+			} else if let item {
+				items.append(item)
+			}
+		}
+		return ImageDraft(
+			items: items, photo: state.photo?.pngData(), quarterTurns: state.quarterTurns, transform: state.transform,
+			adjust: state.adjust, shape: state.shape, look: state.look, band: state.band, argb: argb,
+			lineWidth: lineWidth, fill: fill, textSize: textSize, textBackground: textBackground, textAlignment: textAlignment
+		)
+	}
+
+	/// Opens a saved draft in an editor nothing has been done in yet. There is nothing to undo it to.
+	func open(_ draft: ImageDraft, photo: PhotoPixels?) {
+		guard state.isEmpty, undoStack.isEmpty else { return }
+		argb = draft.argb
+		lineWidth = draft.lineWidth
+		fill = draft.fill
+		textSize = draft.textSize
+		textBackground = draft.textBackground
+		textAlignment = draft.textAlignment
+		let previous = state
+		state = ImageComposeSnapshot(
+			items: draft.items, photo: photo, quarterTurns: draft.quarterTurns, transform: draft.transform,
+			adjust: draft.adjust, shape: draft.shape, look: draft.look, band: draft.band
+		)
+		changed(from: previous)
+	}
+
+	// MARK: Photo
+
+	func resetCrop() {
+		edit {
+			$0.transform = PhotoTransform()
+			$0.quarterTurns = 0
+		}
+	}
+
+	func resetAdjust() {
+		edit { $0.adjust = PhotoAdjust() }
+	}
+
+	/// The missing look previews, one encode at a time, each dropped at its first result. Nothing until the
+	/// image itself is refined, and a change or a canceled task stops it.
+	func makeLookPreviews(
+		_ encode: (ImageEncodeInput, Int) -> AsyncStream<ImageEncodeUpdate> = { ImageEncoder.updates(for: $0, maxBytes: $1) }
+	) async {
+		guard isRefined, state.photo != nil else { return }
+		let generation = generation
+		var input = encodeInput
+		input.items = []
+		for look in ComposeLook.allCases where lookPreviews[look] == nil {
+			input.look = look
+			for await update in encode(input, maxBytes) {
+				guard generation == self.generation, !Task.isCancelled else { return }
+				if case let .fits(image, _, _) = update {
+					lookPreviews[look] = image
+				} else if case let .tooBig(image) = update {
+					lookPreviews[look] = image
+				} else {
+					continue
+				}
+				break
+			}
+			guard generation == self.generation, !Task.isCancelled else { return }
+		}
+	}
 }
 
 extension Color {
