@@ -11,19 +11,16 @@ struct ImageComposeView: View {
 	@State private var model: ImageComposeModel
 	@State private var isConfirmingClose = false
 	@State private var hasSaveFailed = false
-	@State private var hasOpenedDraft = false
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.scenePhase) private var scenePhase
-	private let draftKey: String
-	private let drafts: ImageDraftStore
+	@State private var slot: ImageDraftSlot
 	private let onSend: @MainActor (Data) async throws -> Void
 
 	/// The editor closes when `onSend` returns, and stays open with the image when it throws. It opens with
-	/// the draft kept under `draftKey`, if there is one.
-	init(maxBytes: Int, draftKey: String, drafts: ImageDraftStore = .shared, onSend: @escaping @MainActor (Data) async throws -> Void) {
+	/// the draft kept under `draftKey`, if there is one. Without a key nothing is kept.
+	init(maxBytes: Int, draftKey: String?, drafts: ImageDraftStore = .shared, onSend: @escaping @MainActor (Data) async throws -> Void) {
 		_model = State(initialValue: ImageComposeModel(maxBytes: maxBytes))
-		self.draftKey = draftKey
-		self.drafts = drafts
+		_slot = State(initialValue: ImageDraftSlot(key: draftKey, store: drafts))
 		self.onSend = onSend
 	}
 
@@ -51,36 +48,31 @@ struct ImageComposeView: View {
 					Button("OK", role: .cancel) {}
 				}
 		}
-		.task { openDraft() }
+		.task {
+			if let saved = await slot.open() {
+				model.open(saved.draft, photo: saved.photo)
+			}
+		}
 		.onChange(of: scenePhase) { _, phase in
-			// Before the draft is open, an empty editor would delete it.
-			if phase == .background && hasOpenedDraft {
+			if phase == .background {
 				try? saveDraft()
 			}
 		}
-		.onDisappear { model.stopEncoding() }
-	}
-
-	private func openDraft() {
-		guard !hasOpenedDraft else { return }
-		if let saved = drafts.load(draftKey) {
-			model.open(saved.draft, photo: saved.photo)
+		.onDisappear {
+			// A parent can take the editor down without closing it.
+			try? saveDraft()
+			model.stopEncoding()
 		}
-		hasOpenedDraft = true
 	}
 
-	/// An image with nothing in it keeps no draft.
 	private func saveDraft() throws {
-		let draft = model.imageDraft
-		if draft.items.isEmpty && draft.photo == nil {
-			drafts.delete(draftKey)
-		} else {
-			try drafts.save(draft, for: draftKey)
-		}
+		// The slot would refuse, but this spares encoding the photo.
+		guard slot.key != nil, !slot.isClosed else { return }
+		try slot.save(model.imageDraft)
 	}
 
 	private func close(deletingDraft: Bool) {
-		if deletingDraft { drafts.delete(draftKey) }
+		slot.close(deletingDraft: deletingDraft)
 		dismiss()
 	}
 
@@ -96,13 +88,15 @@ struct ImageComposeView: View {
 				}
 			}
 			.disabled(model.isSending)
-			.confirmationDialog("Save this image as a draft?", isPresented: $isConfirmingClose, titleVisibility: .visible) {
-				Button("Save draft") {
-					do {
-						try saveDraft()
-						close(deletingDraft: false)
-					} catch {
-						hasSaveFailed = true
+			.confirmationDialog(slot.key == nil ? "Discard the image?" : "Save this image as a draft?", isPresented: $isConfirmingClose, titleVisibility: .visible) {
+				if slot.key != nil {
+					Button("Save draft") {
+						do {
+							try saveDraft()
+							close(deletingDraft: false)
+						} catch {
+							hasSaveFailed = true
+						}
 					}
 				}
 				Button("Discard", role: .destructive) { close(deletingDraft: true) }

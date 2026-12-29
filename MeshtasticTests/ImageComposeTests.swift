@@ -596,6 +596,11 @@ extension ImageComposeTests {
 		#expect(encodes == ComposeLook.allCases.count)
 		#expect(model.lookPreviews[.graphic] == encoding(7))
 
+		// A look or something drawn leaves the photo as it was.
+		model.setLook(.graphic)
+		model.add(line(20))
+		#expect(model.lookPreviews.count == ComposeLook.allCases.count)
+
 		model.rotatePhoto()
 		#expect(model.lookPreviews.isEmpty)
 	}
@@ -632,6 +637,73 @@ extension ImageComposeTests {
 		#expect(opened.argb == 0xFF2255DD)
 		#expect(!opened.canUndo)
 		#expect(try store.directory.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+	}
+
+	private func draft() -> ImageDraft {
+		ImageDraft(items: [SketchItem(argb: 0xFF000000, shape: line(20))])
+	}
+
+	/// Fails if an image that was sent or discarded is written back, as on going to the background.
+	@Test func nothingIsSavedOnceTheEditorClosed() async throws {
+		let store = store()
+		defer { try? FileManager.default.removeItem(at: store.directory) }
+		let slot = ImageDraftSlot(key: "1-user-5", store: store)
+		_ = await slot.open()
+		try slot.save(draft())
+
+		slot.close(deletingDraft: true)
+		try slot.save(draft())
+
+		#expect(store.load("1-user-5") == nil)
+	}
+
+	/// Fails if an editor that has not read the stored draft yet deletes it.
+	@Test func anEditorStillOpeningKeepsTheStoredDraft() throws {
+		let store = store()
+		defer { try? FileManager.default.removeItem(at: store.directory) }
+		try store.save(draft(), for: "1-user-5")
+		let slot = ImageDraftSlot(key: "1-user-5", store: store)
+
+		try slot.save(ImageDraft())
+		slot.close(deletingDraft: true)
+
+		#expect(store.load("1-user-5") != nil)
+	}
+
+	/// Fails if the sweep takes the draft being opened, or one saved within 30 days.
+	@Test func theSweepKeepsTheDraftBeingOpened() throws {
+		let store = store()
+		defer { try? FileManager.default.removeItem(at: store.directory) }
+		for key in ["1-user-5", "1-user-6", "1-user-7"] {
+			try store.save(draft(), for: key)
+		}
+		for key in ["1-user-5", "1-user-6"] {
+			try FileManager.default.setAttributes(
+				[.modificationDate: Date.now - 31 * 86_400], ofItemAtPath: store.directory.appending(path: "\(key).json").path
+			)
+		}
+
+		store.sweep(keeping: "1-user-5")
+
+		#expect(store.load("1-user-5") != nil)
+		#expect(store.load("1-user-6") == nil)
+		#expect(store.load("1-user-7") != nil)
+	}
+
+	/// Fails if a reset of one radio's data takes another's drafts.
+	@Test func deletingARadiosDraftsLeavesTheOthers() throws {
+		let store = store()
+		defer { try? FileManager.default.removeItem(at: store.directory) }
+		let mine = [ImageDraft.key(radio: 1, user: 5), ImageDraft.key(radio: 1, channel: 0)]
+		let other = ImageDraft.key(radio: 12, user: 5)
+		for key in mine + [other] {
+			try store.save(draft(), for: key)
+		}
+
+		store.deleteAll(radio: 1)
+
+		#expect(mine.allSatisfy { store.load($0) == nil })
+		#expect(store.load(other) != nil)
 	}
 
 	/// Fails if a damaged draft, or another version's, is opened, kept or crashes the editor.

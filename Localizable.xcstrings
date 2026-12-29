@@ -10090,6 +10090,9 @@
     "Discard" : {
       "comment" : "Image composer: button"
     },
+    "Discard the image?" : {
+      "comment" : "Image composer: title when closing the editor with no radio connected"
+    },
     "Dithered" : {
       "comment" : "Image composer: look"
     },

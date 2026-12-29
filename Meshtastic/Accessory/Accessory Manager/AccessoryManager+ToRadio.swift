@@ -1628,6 +1628,7 @@ extension AccessoryManager {
 				}
 				TelemetryEntity.deleteAll(forNodes: [node.num], in: context)
 				NeighborLinkEntity.deleteAll(forNodes: [node.num], in: context)
+				ImageDraftStore.shared.delete(ImageDraft.key(radio: connectedNodeNum, user: node.num))
 				context.delete(node)
 				try context.save()
 				// A Node Tracker widget may be set to it.

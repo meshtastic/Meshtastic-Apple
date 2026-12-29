@@ -34,11 +34,12 @@ struct TextMessageField: View {
 			}
 	}
 
-	/// Channel numbers are one radio's, so its number is part of a channel's key.
-	private var imageDraftKey: String {
-		destination.isDirect
-			? "user-\(destination.userNum)"
-			: "channel-\(accessoryManager.activeDeviceNum ?? 0)-\(destination.channelNum)"
+	/// Nil with no radio connected.
+	private var imageDraftKey: String? {
+		guard let radio = accessoryManager.activeConnection?.device.num else { return nil }
+		return destination.isDirect
+			? ImageDraft.key(radio: radio, user: destination.userNum)
+			: ImageDraft.key(radio: radio, channel: destination.channelNum)
 	}
 
 	private var onImage: (() -> Void)? {

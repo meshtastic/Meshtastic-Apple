@@ -203,6 +203,7 @@ struct AppSettings: View {
 								for entry in NodeBackupManager.shared.listBackups() {
 									_ = NodeBackupManager.shared.deleteBackup(forKey: entry.key)
 								}
+								ImageDraftStore.shared.deleteAll()
 								await AccessoryManager.shared.clearDatabaseBehindResetGate(includeRoutes: true)
 								clearNotifications()
 								// Repopulate device catalog immediately — no reconnect happens after a full reset.

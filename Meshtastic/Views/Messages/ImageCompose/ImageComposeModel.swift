@@ -691,7 +691,11 @@ final class ImageComposeModel {
 		}
 		generation += 1
 		isRefined = false
-		lookPreviews = [:]
+		// The previews are the photo alone, so only what changes the photo drops them.
+		if state.photo?.id != previous.photo?.id || state.transform != previous.transform
+			|| state.quarterTurns != previous.quarterTurns || state.adjust != previous.adjust || state.shape != previous.shape {
+			lookPreviews = [:]
+		}
 		encodeTask?.cancel()
 		if state.photo?.id != previous.photo?.id {
 			offered = []
@@ -759,7 +763,7 @@ extension ImageComposeModel {
 
 	/// Opens a saved draft in an editor nothing has been done in yet. There is nothing to undo it to.
 	func open(_ draft: ImageDraft, photo: PhotoPixels?) {
-		guard state.isEmpty, undoStack.isEmpty else { return }
+		guard state.isEmpty, undoStack.isEmpty, redoStack.isEmpty, captionEdit == nil, self.draft == nil else { return }
 		argb = draft.argb
 		lineWidth = draft.lineWidth
 		fill = draft.fill

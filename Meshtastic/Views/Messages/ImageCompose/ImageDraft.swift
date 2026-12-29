@@ -10,8 +10,12 @@ import ImageIO
 import UniformTypeIdentifiers
 
 /// An image left unfinished, as it is written to disk.
-struct ImageDraft: Codable, Equatable {
+struct ImageDraft: Codable, Equatable, Sendable {
 	static let currentVersion = 1
+
+	/// The radio's node number is in both keys, since channel numbers and message histories are one radio's.
+	static func key(radio: Int64, user: Int64) -> String { "\(radio)-user-\(user)" }
+	static func key(radio: Int64, channel: Int32) -> String { "\(radio)-channel-\(channel)" }
 
 	var version = ImageDraft.currentVersion
 	var items: [SketchItem] = []
@@ -52,7 +56,10 @@ struct ImageDraft: Codable, Equatable {
 }
 
 /// Drafts in app-private storage, one file for each conversation, left out of backups.
-struct ImageDraftStore {
+struct ImageDraftStore: Sendable {
+	/// A draft not saved again for this long is removed.
+	static let maxAge: TimeInterval = 30 * 86_400
+
 	let directory: URL
 
 	static let shared = ImageDraftStore(
@@ -77,15 +84,83 @@ struct ImageDraftStore {
 		values.isExcludedFromBackup = true
 		var folder = directory
 		try folder.setResourceValues(values)
-		try JSONEncoder().encode(draft).write(to: file(key), options: .atomic)
+		try JSONEncoder().encode(draft).write(
+			to: file(key), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+		)
 	}
 
 	func delete(_ key: String) {
 		try? FileManager.default.removeItem(at: file(key))
 	}
 
+	/// The drafts of every conversation of `radio`, or of every radio.
+	func deleteAll(radio: Int64? = nil) {
+		for file in files() where radio.map({ file.lastPathComponent.hasPrefix("\($0)-") }) ?? true {
+			try? FileManager.default.removeItem(at: file)
+		}
+	}
+
+	/// Removes the drafts older than `maxAge`, never the one under `key`.
+	func sweep(keeping key: String?, now: Date = .now) {
+		let kept = key.map { file($0).lastPathComponent }
+		for file in files() where file.lastPathComponent != kept {
+			let saved = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+			if let saved, now.timeIntervalSince(saved) > Self.maxAge {
+				try? FileManager.default.removeItem(at: file)
+			}
+		}
+	}
+
+	private func files() -> [URL] {
+		(try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+	}
+
 	private func file(_ key: String) -> URL {
 		directory.appending(path: "\(key).json")
+	}
+}
+
+/// One editor's hold on its conversation's draft, from opening to closing.
+@MainActor
+final class ImageDraftSlot {
+	/// Nil with no radio connected, and then nothing is kept.
+	let key: String?
+	private let store: ImageDraftStore
+	/// Whether the stored draft has been read, so that an empty editor may delete it.
+	private(set) var isOpened = false
+	private(set) var isClosed = false
+
+	init(key: String?, store: ImageDraftStore) {
+		self.key = key
+		self.store = store
+	}
+
+	/// The stored draft, read and decoded off the main actor. Old drafts of other conversations go first.
+	func open() async -> (draft: ImageDraft, photo: PhotoPixels?)? {
+		let store = store
+		let key = key
+		let saved = await Task.detached {
+			store.sweep(keeping: key)
+			return key.flatMap { store.load($0) }
+		}.value
+		isOpened = true
+		return saved
+	}
+
+	/// Nothing once closed: what was sent or discarded must not come back. An image with nothing in it
+	/// keeps no draft.
+	func save(_ draft: ImageDraft) throws {
+		guard let key, !isClosed else { return }
+		if !draft.items.isEmpty || draft.photo != nil {
+			try store.save(draft, for: key)
+		} else if isOpened {
+			store.delete(key)
+		}
+	}
+
+	func close(deletingDraft: Bool) {
+		if let key, deletingDraft, isOpened { store.delete(key) }
+		isClosed = true
 	}
 }
 
