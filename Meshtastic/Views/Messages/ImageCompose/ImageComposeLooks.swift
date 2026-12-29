@@ -87,6 +87,9 @@ struct ImagePhotoControls: View {
 				.font(.title3)
 				.frame(minWidth: 44, minHeight: 44)
 		}
+		// Elsewhere than a phone, a menu is otherwise a wide pop-up button.
+		.menuIndicator(.hidden)
+		.fixedSize()
 		.accessibilityLabel(Text("Photo options"))
 	}
 
