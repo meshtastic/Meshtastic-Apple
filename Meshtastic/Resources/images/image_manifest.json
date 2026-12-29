@@ -1,5 +1,5 @@
 {
-  "api_hash": "890c71419c9096e948e0ddb70796d98f6542907f88169fb19a5d221f88b08116",
+  "api_hash": "c3e70851b5b8d6d1d1c4fef4b992c218cf49b7506a344927615b51807ec3dcf6",
   "files": {
     "axiometa-genesis-mini.svg": {
       "etag": "\"a4d8be58eb9be17cc08bc03fc71e8d00\""
@@ -132,6 +132,9 @@
     },
     "nano-g2-ultra.svg": {
       "etag": "\"1a01abae97b6b691abf3e747912ce545\""
+    },
+    "nodara.svg": {
+      "etag": "\"cda09986209723e4413678c86cea8cec\""
     },
     "pico.svg": {
       "etag": "\"8680a045ce1bd28de1bdc57970000c8e\""
