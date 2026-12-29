@@ -193,6 +193,9 @@ class AccessoryManager: ObservableObject, MqttClientProxyManagerDelegate {
 		appState?.containerStamp = UUID()
 	}
 
+	/// The radio whose drafts a delete or reset of the store's data takes, connected or not.
+	var draftRadioNum: Int64 { activeDeviceNum ?? Int64(UserDefaults.preferredPeripheralNum) }
+
 	/// Clears the store for a reset that is not a radio switch: Clear App Data, a node database
 	/// or factory reset, and a connect that lands on another radio's data.
 	///

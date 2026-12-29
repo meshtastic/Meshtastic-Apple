@@ -198,6 +198,8 @@ private struct DeviceResetSection: View {
 	private func reset(preserveFavorites: Bool) {
 		guard let user = node?.user else { return }
 		isResetting = true
+		// Read before the disconnect.
+		let radio = accessoryManager.draftRadioNum
 		Task {
 			do {
 				try await accessoryManager.sendNodeDBReset(fromUser: user, toUser: user, preserveFavorites: preserveFavorites)
@@ -207,6 +209,7 @@ private struct DeviceResetSection: View {
 				}
 				dismiss()
 				try await Task.sleep(for: .milliseconds(500))
+				ImageDraftStore.shared.deleteAll(radio: radio)
 				await AccessoryManager.shared.clearDatabaseBehindResetGate(includeRoutes: false, preserveFavorites: preserveFavorites)
 				clearNotifications()
 			} catch {
@@ -219,6 +222,8 @@ private struct DeviceResetSection: View {
 	private func factoryReset(resetDevice: Bool) {
 		guard let user = node?.user else { return }
 		isResetting = true
+		// Read before the disconnect.
+		let radio = accessoryManager.draftRadioNum
 		Task {
 			do {
 				try await accessoryManager.sendFactoryReset(fromUser: user, toUser: user, resetDevice: resetDevice)
@@ -230,6 +235,7 @@ private struct DeviceResetSection: View {
 				}
 				dismiss()
 				try await Task.sleep(for: .milliseconds(500))
+				ImageDraftStore.shared.deleteAll(radio: radio)
 				await AccessoryManager.shared.clearDatabaseBehindResetGate(includeRoutes: false)
 				clearNotifications()
 			} catch {

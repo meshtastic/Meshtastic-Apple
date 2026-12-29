@@ -13,13 +13,42 @@ struct TextMessageField: View {
 	/// Called on the main actor after the sent message is saved so the list can
 	/// reload immediately and show the new bubble.
 	var onMessageSent: (@MainActor () -> Void)?
+	/// Sends images. Without one there is no image button.
+	var mediaSender: (any PacketMediaSending)?
 
 	@State private var typingMessage: String = ""
 	@State private var totalBytes = 0
 	@State private var sendPositionWithMessage = false
 	@State private var mentionQuery: String? = nil
+	@State private var showImageCompose = false
 
 	var body: some View {
+		composeArea
+			// A sheet's own drag would compete with vertical strokes.
+			.fullScreenCover(isPresented: $showImageCompose) {
+				ImageComposeView(
+					maxBytes: ImageEncoder.maxBytes(direct: destination.isDirect, reply: replyMessageId != 0),
+					draftKey: imageDraftKey,
+					onSend: sendImage
+				)
+			}
+	}
+
+	/// Nil with no radio connected.
+	private var imageDraftKey: String? {
+		guard let radio = accessoryManager.activeConnection?.device.num else { return nil }
+		return destination.isDirect
+			? ImageDraft.key(radio: radio, user: destination.userNum)
+			: ImageDraft.key(radio: radio, channel: destination.channelNum)
+	}
+
+	private var onImage: (() -> Void)? {
+		guard mediaSender != nil else { return nil }
+		return { showImageCompose = true }
+	}
+
+	@ViewBuilder
+	private var composeArea: some View {
 		if #available(iOS 18.0, macOS 15.0, *) {
 			FormattingComposeArea(
 				typingMessage: $typingMessage,
@@ -29,7 +58,9 @@ struct TextMessageField: View {
 				maxbytes: Self.maxbytes,
 				onSend: sendMessage,
 				onAlert: { typingMessage += "🔔 Alert Bell Character! \u{7}" },
-				onRequestPosition: requestPosition
+				onRequestPosition: requestPosition,
+				onImage: onImage,
+				showImageCompose: $showImageCompose
 			)
 		} else {
 			VStack(spacing: 0) {
@@ -135,10 +166,29 @@ struct TextMessageField: View {
 			#endif
 			AlertButton { typingMessage += "🔔 Alert Bell Character! \u{7}" }
 			Spacer()
+			if let onImage {
+				ImageComposeButton(action: onImage)
+				Spacer()
+			}
 			RequestPositionButton(action: requestPosition)
 			Spacer()
 			TextMessageSize(maxbytes: Self.maxbytes, totalBytes: totalBytes)
 		}
+	}
+
+	/// Thrown so that the editor stays open with its image.
+	private struct ImageSendUnavailable: Error {}
+
+	private func sendImage(_ im4: Data) async throws {
+		guard let mediaSender else { throw ImageSendUnavailable() }
+		do {
+			try await mediaSender.sendIm4(im4, toUserNum: destination.userNum, channel: destination.channelNum, replyID: replyMessageId)
+		} catch {
+			Logger.mesh.error("Error sending image: \(error.localizedDescription, privacy: .public)")
+			throw error
+		}
+		replyMessageId = 0
+		onMessageSent?()
 	}
 
 	private func requestPosition() {
@@ -190,6 +240,8 @@ private struct FormattingComposeArea: View {
 	let onSend: () -> Void
 	let onAlert: () -> Void
 	let onRequestPosition: () -> Void
+	let onImage: (() -> Void)?
+	@Binding var showImageCompose: Bool
 
 	@State private var textSelection: TextSelection?
 	@State private var showToolbar = false
@@ -292,7 +344,7 @@ private struct FormattingComposeArea: View {
 				showToolbar = true
 			} else {
 				DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-					if !isFocused && !showLinkSheet {
+					if !isFocused && !showLinkSheet && !showImageCompose {
 						showToolbar = false
 					}
 				}
@@ -352,6 +404,9 @@ private struct FormattingComposeArea: View {
 					.accessibilityLabel(String(localized: "Emoji picker", comment: "VoiceOver: open the character/emoji picker"))
 					#endif
 					AlertButton(action: alert, compact: true)
+					if let onImage {
+						ImageComposeButton(action: onImage)
+					}
 					RequestPositionButton(action: requestPosition, compact: true)
 				}
 			}
@@ -362,6 +417,11 @@ private struct FormattingComposeArea: View {
 }
 
 private extension MessageDestination {
+	var isDirect: Bool {
+		if case .user = self { return true }
+		return false
+	}
+
 	var positionShareMessage: String {
 		switch self {
 		case .user: return "has shared their position and requested a response with your position"

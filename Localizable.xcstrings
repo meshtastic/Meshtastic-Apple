@@ -42,6 +42,28 @@
       },
       "shouldTranslate" : false
     },
+    "%lld of %lld bytes" : {
+      "comment" : "Image composer: size of the image and the most that fits",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld bytes"
+          }
+        }
+      }
+    },
+    "%lld x %lld, %lld colors" : {
+      "comment" : "Image composer: one of the photo alternatives",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld x %2$lld, %3$lld colors"
+          }
+        }
+      }
+    },
     "100 is the average the sensor has learned for its surroundings; higher means more VOCs than usual." : {
       "comment" : "Footnote under the VOC Index legend",
       "localizations" : {
@@ -3200,6 +3222,15 @@
         }
       }
     },
+    "Add image" : {
+      "comment" : "Image composer: button that opens the composer"
+    },
+    "Add photo" : {
+      "comment" : "Image composer: button"
+    },
+    "Add text" : {
+      "comment" : "Image composer: button and sheet title"
+    },
     "Adds %lld channels" : {
       "comment" : "Printed channel label: scanning it adds this many channels",
       "localizations" : {
@@ -3437,6 +3468,9 @@
           }
         }
       }
+    },
+    "Adjust" : {
+      "comment" : "Image composer: the group of photo sliders"
     },
     "Advertise your own mesh so people nearby can find and join it." : {
       "comment" : "Radio setup beacons page",
@@ -3795,6 +3829,9 @@
         }
       }
     },
+    "Alignment" : {
+      "comment" : "Image composer: picker"
+    },
     "All Messages" : {
       "comment" : "Messages widget choice",
       "localizations" : {
@@ -3923,6 +3960,9 @@
           }
         }
       }
+    },
+    "Almost full" : {
+      "comment" : "Image composer: under the meter of a drawing from 90 percent of the packet"
     },
     "Alpha %@ is available." : {
       "comment" : "Firmware Updates card when the radio runs an alpha and a newer alpha is out; the version",
@@ -4517,6 +4557,9 @@
         }
       }
     },
+    "Arrow" : {
+      "comment" : "Image composer: tool"
+    },
     "Back to the list" : {
       "comment" : "Cinema lookout: button on a node's card that goes back to the list of nodes the marker stands for",
       "localizations" : {
@@ -4635,6 +4678,9 @@
           }
         }
       }
+    },
+    "Background" : {
+      "comment" : "Image composer: draws a box behind the text"
     },
     "Banana for Scale" : {
       "comment" : "Cinema: button on the card beside a device model on the stand; lays a real-size banana beside it",
@@ -4873,6 +4919,15 @@
           }
         }
       }
+    },
+    "Black" : {
+      "comment" : "Image composer: color"
+    },
+    "Black and white" : {
+      "comment" : "Image composer: look"
+    },
+    "Blue" : {
+      "comment" : "Image composer: color"
     },
     "Bluetooth updates often fail on older bootloaders. Updating the bootloader over USB first makes this update much more likely to work." : {
       "comment" : "Firmware update screen warning before an update, when the radio's bootloader is older than 2.6.0",
@@ -5469,6 +5524,9 @@
         }
       }
     },
+    "Brightness" : {
+      "comment" : "Image composer: slider"
+    },
     "Brought to you by" : {
       "comment" : "Showcase: plaque on the wall naming who made the showcase, above the Meshtastic Solutions name",
       "extractionState" : "extracted_with_value",
@@ -5594,6 +5652,9 @@
           }
         }
       }
+    },
+    "Brown" : {
+      "comment" : "Image composer: color"
     },
     "Building Terrain" : {
       "comment" : "Spatial map loading card: title while the 3D terrain is being built",
@@ -8710,6 +8771,9 @@
         }
       }
     },
+    "Contrast" : {
+      "comment" : "Image composer: slider"
+    },
     "Could not open the session (%@). The node must list your radio's public key as an admin key, and be in range." : {
       "localizations" : {
         "da" : {
@@ -9657,6 +9721,9 @@
         }
       }
     },
+    "Crop" : {
+      "comment" : "Image composer: the group of photo crop controls"
+    },
     "Current Bootloader Version" : {
       "comment" : "Firmware screen: label above the radio's installed nRF52 bootloader version",
       "localizations" : {
@@ -9775,6 +9842,9 @@
           }
         }
       }
+    },
+    "Custom color" : {
+      "comment" : "Image composer: opens the system color picker"
     },
     "Custom Modem Settings" : {
       "comment" : "Radio setup preset page row title",
@@ -9895,6 +9965,9 @@
         }
       }
     },
+    "Cyan" : {
+      "comment" : "Image composer: color"
+    },
     "Default channel" : {
       "comment" : "Printed channel label: the preset's default channel",
       "localizations" : {
@@ -10013,6 +10086,15 @@
           }
         }
       }
+    },
+    "Discard" : {
+      "comment" : "Image composer: button"
+    },
+    "Discard the image?" : {
+      "comment" : "Image composer: title when closing the editor with no radio connected"
+    },
+    "Dithered" : {
+      "comment" : "Image composer: look"
     },
     "Down arrow" : {
       "localizations" : {
@@ -10726,6 +10808,12 @@
         }
       }
     },
+    "Draw" : {
+      "comment" : "Image composer: tab"
+    },
+    "Draw here, or add a photo" : {
+      "comment" : "Image composer: empty canvas"
+    },
     "Drawing the map" : {
       "comment" : "Spatial map loading card: drawing the map image laid over the terrain",
       "localizations" : {
@@ -10844,6 +10932,9 @@
           }
         }
       }
+    },
+    "Duplicate" : {
+      "comment" : "Image composer: button"
     },
     "Duplicates" : {
       "comment" : "Mesh Status widget reading",
@@ -11153,6 +11244,23 @@
         }
       }
     },
+    "Edit text" : {
+      "comment" : "Image composer: button"
+    },
+    "Editing" : {
+      "comment" : "Image composer: tab picker"
+    },
+    "Element %lld of %lld" : {
+      "comment" : "Image composer: which element is selected",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Element %1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "Elevated" : {
       "comment" : "VOC index from 151 to 300",
       "localizations" : {
@@ -11400,6 +11508,9 @@
           }
         }
       }
+    },
+    "Ellipse" : {
+      "comment" : "Image composer: tool"
     },
     "End" : {
       "localizations" : {
@@ -12706,6 +12817,9 @@
         }
       }
     },
+    "Fill" : {
+      "comment" : "Image composer: filled shapes toggle"
+    },
     "Finding %@ · %@" : {
       "localizations" : {
         "fi" : {
@@ -13216,6 +13330,15 @@
         }
       }
     },
+    "Graphic" : {
+      "comment" : "Image composer: look"
+    },
+    "Gray" : {
+      "comment" : "Image composer: color"
+    },
+    "Green" : {
+      "comment" : "Image composer: color"
+    },
     "Heading %@" : {
       "localizations" : {
         "fi" : {
@@ -13613,6 +13736,18 @@
           }
         }
       }
+    },
+    "Image" : {
+      "comment" : "VoiceOver label of an image received over the mesh"
+    },
+    "Image edit" : {
+      "comment" : "Image composer: what the system's undo prompt names"
+    },
+    "Image preview" : {
+      "comment" : "Image composer: VoiceOver: the canvas"
+    },
+    "Improving…" : {
+      "comment" : "Image composer: a better encoding is still being searched for"
     },
     "Include PIN" : {
       "localizations" : {
@@ -14814,6 +14949,9 @@
         }
       }
     },
+    "Keep editing" : {
+      "comment" : "Image composer: closes the prompt and stays in the editor"
+    },
     "Keep the app open and your phone near the radio." : {
       "comment" : "Firmware update screen message while firmware is transferred",
       "localizations" : {
@@ -15170,6 +15308,15 @@
         }
       }
     },
+    "Landscape" : {
+      "comment" : "Image composer: shape"
+    },
+    "Large" : {
+      "comment" : "Image composer: text size"
+    },
+    "Larger" : {
+      "comment" : "Image composer: button"
+    },
     "Latest Bootloader Version" : {
       "comment" : "Firmware screen: label above the newest Meshtastic nRF52 Bootloader release",
       "localizations" : {
@@ -15408,6 +15555,15 @@
         }
       }
     },
+    "Line" : {
+      "comment" : "Image composer: tool"
+    },
+    "Line art" : {
+      "comment" : "Image composer: look"
+    },
+    "Line width" : {
+      "comment" : "Image composer: picker"
+    },
     "Locations" : {
       "comment" : "Where the Mac's file picker lists a radio's USB drive",
       "localizations" : {
@@ -15526,6 +15682,9 @@
           }
         }
       }
+    },
+    "Look" : {
+      "comment" : "Image composer: heading"
     },
     "Lost the radio while checking its bootloader." : {
       "comment" : "Bluetooth bootloader upgrade lost the connection while reading the bootloader",
@@ -15775,6 +15934,12 @@
         }
       }
     },
+    "More detail" : {
+      "comment" : "Image composer: end of the row of encodings with the finest grid"
+    },
+    "More color" : {
+      "comment" : "Image composer: end of the row of encodings with the most colors"
+    },
     "More Info" : {
       "comment" : "Disclosure at the bottom of the Firmware Updates card that shows the radio's build target, architecture and region",
       "localizations" : {
@@ -16012,6 +16177,21 @@
           }
         }
       }
+    },
+    "Move and resize" : {
+      "comment" : "Image composer: button"
+    },
+    "Move down" : {
+      "comment" : "Image composer: button"
+    },
+    "Move left" : {
+      "comment" : "Image composer: button"
+    },
+    "Move right" : {
+      "comment" : "Image composer: button"
+    },
+    "Move up" : {
+      "comment" : "Image composer: button"
     },
     "N" : {
       "comment" : "Compass north",
@@ -16441,6 +16621,9 @@
           }
         }
       }
+    },
+    "Next element" : {
+      "comment" : "Image composer: button"
     },
     "no altitude" : {
       "localizations" : {
@@ -17781,6 +17964,9 @@
         }
       }
     },
+    "Orange" : {
+      "comment" : "Image composer: color"
+    },
     "Other Versions" : {
       "localizations" : {
         "da" : {
@@ -18018,6 +18204,9 @@
         }
       }
     },
+    "Pen" : {
+      "comment" : "Image composer: tool"
+    },
     "Phone is hot. Updating less often." : {
       "localizations" : {
         "fi" : {
@@ -18037,6 +18226,18 @@
           }
         }
       }
+    },
+    "Photo" : {
+      "comment" : "Image composer: tab and look"
+    },
+    "Photo options" : {
+      "comment" : "Image composer: label of the photo's overflow menu"
+    },
+    "Photo controls" : {
+      "comment" : "Image composer: label of the Look, Crop and Adjust choice"
+    },
+    "Pick a color from the photo" : {
+      "comment" : "Image composer: eyedropper button"
     },
     "Pick the radio's drive under %@. The app chooses the erase file from it." : {
       "comment" : "Factory erase step: choosing the radio's USB drive; where the file picker lists the drive",
@@ -19228,6 +19429,9 @@
         }
       }
     },
+    "Pink" : {
+      "comment" : "Image composer: color"
+    },
     "Plug in the USB cable and press the radio's reset button twice." : {
       "comment" : "Firmware USB screen step, when the app isn't connected to the radio",
       "localizations" : {
@@ -19644,6 +19848,12 @@
           }
         }
       }
+    },
+    "Portrait" : {
+      "comment" : "Image composer: shape"
+    },
+    "Previous element" : {
+      "comment" : "Image composer: button"
     },
     "Print" : {
       "comment" : "Label printing sheet: print button",
@@ -20477,6 +20687,9 @@
           }
         }
       }
+    },
+    "Purple" : {
+      "comment" : "Image composer: color"
     },
     "Put the radio in update mode" : {
       "comment" : "Firmware USB screen step title",
@@ -21697,6 +21910,15 @@
         }
       }
     },
+    "Rectangle" : {
+      "comment" : "Image composer: tool"
+    },
+    "Red" : {
+      "comment" : "Image composer: color"
+    },
+    "Redo" : {
+      "comment" : "Image composer: button"
+    },
     "Reinstalling the Firmware" : {
       "comment" : "Bluetooth bootloader update screen title while the firmware is written",
       "localizations" : {
@@ -21816,6 +22038,12 @@
         }
       }
     },
+    "Remove photo" : {
+      "comment" : "Image composer: button"
+    },
+    "Replace photo" : {
+      "comment" : "Image composer: menu item"
+    },
     "Replaces channels" : {
       "comment" : "Printed channel label: scanning it replaces the radio's channels",
       "localizations" : {
@@ -21934,6 +22162,9 @@
           }
         }
       }
+    },
+    "Reset" : {
+      "comment" : "Image composer: puts a group of photo controls back"
     },
     "Restart Into Update Mode" : {
       "comment" : "Button that restarts the connected radio into its USB update mode",
@@ -22292,6 +22523,9 @@
         }
       }
     },
+    "Rotate" : {
+      "comment" : "Image composer: button"
+    },
     "Running a nightly build" : {
       "comment" : "Firmware Updates card when the radio runs a nightly build",
       "localizations" : {
@@ -22421,6 +22655,15 @@
           }
         }
       }
+    },
+    "Saturation" : {
+      "comment" : "Image composer: slider"
+    },
+    "Save this image as a draft?" : {
+      "comment" : "Image composer: title when closing the editor with unsent work"
+    },
+    "Save draft" : {
+      "comment" : "Image composer: keeps the unfinished image for this conversation"
     },
     "SCAN" : {
       "comment" : "Printed 50 × 70 connect badge header, the big word over TO CONNECT",
@@ -23507,6 +23750,9 @@
         }
       }
     },
+    "Shape" : {
+      "comment" : "Image composer: picker"
+    },
     "Show Labels" : {
       "comment" : "Node Map widget setting: counts over the map on the small size",
       "localizations" : {
@@ -23774,6 +24020,12 @@
         }
       }
     },
+    "Small" : {
+      "comment" : "Image composer: text size"
+    },
+    "Smaller" : {
+      "comment" : "Image composer: button"
+    },
     "Something interrupted the update. Move your phone close to the radio and try again." : {
       "comment" : "Firmware update screen message after an update fails",
       "localizations" : {
@@ -23916,6 +24168,9 @@
           }
         }
       }
+    },
+    "Square" : {
+      "comment" : "Image composer: shape"
     },
     "Stable %@ is available." : {
       "comment" : "Firmware Updates card when the radio is behind the latest stable release; the version",
@@ -24798,6 +25053,15 @@
         }
       }
     },
+    "Text" : {
+      "comment" : "Image composer: tool and text field"
+    },
+    "Text size" : {
+      "comment" : "Image composer: picker"
+    },
+    "That image can't be opened. Try another." : {
+      "comment" : "Image composer: error"
+    },
     "The app couldn't find the radio's bootloader." : {
       "comment" : "Bluetooth bootloader upgrade couldn't find the radio's bootloader",
       "localizations" : {
@@ -25512,6 +25776,9 @@
         }
       }
     },
+    "The draft was not saved." : {
+      "comment" : "Image composer: alert after saving a draft fails"
+    },
     "The firmware is back on, but the bootloader reports %@ instead of %@." : {
       "comment" : "Bluetooth bootloader update finished, but the bootloader reports another version; the reported version, then the expected one",
       "localizations" : {
@@ -25630,6 +25897,9 @@
           }
         }
       }
+    },
+    "The image was not sent. Try again." : {
+      "comment" : "Image composer: error"
     },
     "The mesh view uses your location to place nodes around you." : {
       "localizations" : {
@@ -29330,6 +29600,12 @@
         }
       }
     },
+    "Thick" : {
+      "comment" : "Image composer: line width"
+    },
+    "Thin" : {
+      "comment" : "Image composer: line width"
+    },
     "This device does not have a compass. Heading is unavailable." : {
       "localizations" : {
         "fi" : {
@@ -30322,6 +30598,12 @@
         }
       }
     },
+    "Too big to send. Undo a few strokes or remove the photo." : {
+      "comment" : "Image composer: error"
+    },
+    "Too much to send. Clear some of the drawing." : {
+      "comment" : "Image composer: error"
+    },
     "Turn left %lld°" : {
       "localizations" : {
         "fi" : {
@@ -30600,6 +30882,12 @@
           }
         }
       }
+    },
+    "Unable to display image" : {
+      "comment" : "Shown in place of an image whose data is damaged"
+    },
+    "Undo" : {
+      "comment" : "Image composer: button"
     },
     "Unplug the radio's USB cable first." : {
       "comment" : "Bluetooth bootloader update screen, before it starts",
@@ -31195,6 +31483,9 @@
           }
         }
       }
+    },
+    "Unsupported image format" : {
+      "comment" : "Shown in place of an image that uses a format feature this app version does not know"
     },
     "Up to date with the latest alpha release" : {
       "comment" : "Firmware Updates card when the radio runs the latest alpha release",
@@ -33127,6 +33418,9 @@
           }
         }
       }
+    },
+    "White" : {
+      "comment" : "Image composer: color"
     },
     "Wi-Fi" : {
       "comment" : "Printed connect label: how scanning connects",
@@ -44630,6 +44924,9 @@
           }
         }
       }
+    },
+    "Yellow" : {
+      "comment" : "Image composer: color"
     },
     "You ± %@" : {
       "localizations" : {

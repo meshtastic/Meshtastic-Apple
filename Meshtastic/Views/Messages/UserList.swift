@@ -173,6 +173,8 @@ private struct FilteredUserList: View {
 			Button(role: .destructive) {
 				Task {
 					if let userToDelete = userToDeleteMessages {
+						let radio = accessoryManager.draftRadioNum
+						ImageDraftStore.shared.delete(ImageDraft.key(radio: radio, user: userToDelete.num))
 						await MeshPackets.shared.deleteUserMessages(userNum: userToDelete.num)
 						await MainActor.run {
 							userToDeleteMessages = nil

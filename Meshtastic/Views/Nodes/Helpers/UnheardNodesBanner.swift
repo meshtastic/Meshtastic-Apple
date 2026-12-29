@@ -267,8 +267,10 @@ struct UnheardNodesBanner: View {
 					if let user = node.user { context.delete(user) }
 					TelemetryEntity.deleteAll(forNodes: [node.num], in: context)
 					NeighborLinkEntity.deleteAll(forNodes: [node.num], in: context)
+					let key = ImageDraft.key(radio: connectedNodeNum, user: node.num)
 					context.delete(node)
 					try context.save()
+					ImageDraftStore.shared.delete(key)
 				} else {
 					try await accessoryManager.removeNode(node: node, connectedNodeNum: connectedNodeNum)
 				}

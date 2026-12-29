@@ -1628,8 +1628,10 @@ extension AccessoryManager {
 				}
 				TelemetryEntity.deleteAll(forNodes: [node.num], in: context)
 				NeighborLinkEntity.deleteAll(forNodes: [node.num], in: context)
+				let key = ImageDraft.key(radio: connectedNodeNum, user: node.num)
 				context.delete(node)
 				try context.save()
+				ImageDraftStore.shared.delete(key)
 				// A Node Tracker widget may be set to it.
 				WidgetDataBroker.shared.refresh(.config)
 			} catch {
