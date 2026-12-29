@@ -600,3 +600,56 @@ extension ImageComposeTests {
 		#expect(model.lookPreviews.isEmpty)
 	}
 }
+
+/// Drafts.
+extension ImageComposeTests {
+	private func store() -> ImageDraftStore {
+		ImageDraftStore(directory: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory))
+	}
+
+	/// Fails if a saved image comes back without its items, photo, settings or the caption being typed.
+	@Test func aDraftComesBackAsItWasLeft() throws {
+		let store = store()
+		defer { try? FileManager.default.removeItem(at: store.directory) }
+		let left = model()
+		left.argb = 0xFF2255DD
+		left.add(line(20))
+		left.setPhoto(PhotoPixels(width: 2, height: 3, bgra: Data(repeating: 255, count: 24)))
+		left.rotatePhoto()
+		left.beginCaption(at: CGPoint(x: 40, y: 40))
+		left.setCaptionText("Half typed")
+
+		try store.save(left.imageDraft, for: "user-1")
+		let opened = model()
+		let saved = try #require(store.load("user-1"))
+		opened.open(saved.draft, photo: saved.photo)
+
+		#expect(opened.state.items.count == 2)
+		#expect(opened.state.items.first == left.state.items.first)
+		#expect(opened.state.items.last?.label?.text == "Half typed")
+		#expect(opened.state.photo?.width == 2 && opened.state.photo?.height == 3)
+		#expect(opened.state.quarterTurns == 1)
+		#expect(opened.argb == 0xFF2255DD)
+		#expect(!opened.canUndo)
+		#expect(try store.directory.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+	}
+
+	/// Fails if a damaged draft, or another version's, is opened, kept or crashes the editor.
+	@Test(arguments: ["not json", "version", "numbers", "photo"]) func aDraftThatCannotBeReadIsDeleted(damage: String) throws {
+		let store = store()
+		defer { try? FileManager.default.removeItem(at: store.directory) }
+		var draft = ImageDraft(items: [SketchItem(argb: 0xFF000000, shape: line(20))])
+		switch damage {
+		case "version": draft.version = ImageDraft.currentVersion + 1
+		case "numbers": draft.quarterTurns = -1
+		case "photo": draft.photo = Data([1, 2, 3])
+		default: break
+		}
+		try store.save(draft, for: "user-1")
+		let file = store.directory.appending(path: "user-1.json")
+		if damage == "not json" { try Data("{".utf8).write(to: file) }
+
+		#expect(store.load("user-1") == nil)
+		#expect(!FileManager.default.fileExists(atPath: file.path))
+	}
+}

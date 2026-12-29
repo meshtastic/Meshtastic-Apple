@@ -37,7 +37,7 @@ enum ComposeTool: CaseIterable, Sendable {
 }
 
 /// The image's proportions, as a size in sketch units with 320 on the long side.
-enum ComposeShape: CaseIterable, Sendable {
+enum ComposeShape: CaseIterable, Codable, Sendable {
 	case square, landscape, portrait
 
 	var size: CGSize {
@@ -57,7 +57,7 @@ enum ComposeShape: CaseIterable, Sendable {
 	}
 }
 
-enum ComposeLook: CaseIterable, Sendable {
+enum ComposeLook: CaseIterable, Codable, Sendable {
 	case auto, photo, graphic, lineArt, blackAndWhite, dithered
 
 	var title: LocalizedStringKey {
@@ -72,7 +72,7 @@ enum ComposeLook: CaseIterable, Sendable {
 	}
 }
 
-enum ComposeAlignment: CaseIterable, Sendable {
+enum ComposeAlignment: CaseIterable, Codable, Sendable {
 	case left, center, right
 
 	var title: LocalizedStringKey {
@@ -84,7 +84,7 @@ enum ComposeAlignment: CaseIterable, Sendable {
 	}
 }
 
-enum ComposeLineWidth: CaseIterable, Sendable {
+enum ComposeLineWidth: CaseIterable, Codable, Sendable {
 	case thin, medium, thick
 
 	var units: CGFloat {
@@ -104,7 +104,7 @@ enum ComposeLineWidth: CaseIterable, Sendable {
 	}
 }
 
-enum ComposeTextSize: CaseIterable, Sendable {
+enum ComposeTextSize: CaseIterable, Codable, Sendable {
 	case small, medium, large
 
 	var units: CGFloat {
@@ -125,8 +125,8 @@ enum ComposeTextSize: CaseIterable, Sendable {
 }
 
 /// One thing drawn, in sketch units.
-struct SketchItem: Equatable, Sendable {
-	struct Label: Equatable, Sendable {
+struct SketchItem: Equatable, Sendable, Codable {
+	struct Label: Equatable, Sendable, Codable {
 		var text: String
 		var origin: CGPoint
 		var fontSize: CGFloat
@@ -137,7 +137,7 @@ struct SketchItem: Equatable, Sendable {
 		var alignment: ComposeAlignment = .left
 	}
 
-	enum Shape: Equatable, Sendable {
+	enum Shape: Equatable, Sendable, Codable {
 		case stroke(points: [CGPoint], width: CGFloat, filled: Bool)
 		case line(from: CGPoint, to: CGPoint, width: CGFloat, arrow: Bool)
 		case box(CGRect, width: CGFloat, filled: Bool, ellipse: Bool)
@@ -167,14 +167,14 @@ struct SketchItem: Equatable, Sendable {
 	}
 }
 
-struct PhotoAdjust: Equatable, Sendable {
+struct PhotoAdjust: Equatable, Sendable, Codable {
 	var brightness: Float = 0
 	var contrast: Float = 0
 	var saturation: Float = 0
 }
 
 /// Where the photo sits under the canvas.
-struct PhotoTransform: Equatable, Sendable {
+struct PhotoTransform: Equatable, Sendable, Codable {
 	static let zoomRange: ClosedRange<CGFloat> = 1...4
 
 	var zoom: CGFloat = 1
@@ -193,7 +193,7 @@ struct PhotoTransform: Equatable, Sendable {
 }
 
 /// The color counts an alternative stands for. A pick is remembered as its band, which outlives edits.
-enum ComposeColorBand: CaseIterable, Sendable {
+enum ComposeColorBand: CaseIterable, Codable, Sendable {
 	case two, few, some, many
 
 	init?(colors: Int) {
@@ -387,6 +387,44 @@ final class ImageComposeModel {
 	var crop: CGRect {
 		guard let photo else { return .zero }
 		return state.transform.crop(photo: CGSize(width: photo.width, height: photo.height), canvas: canvasSize)
+	}
+
+	// MARK: Drafts
+
+	/// The image as it would be left, with a caption being typed as it would be added.
+	var imageDraft: ImageDraft {
+		var items = state.items
+		if let captionEdit {
+			let text = captionEdit.style.text.trimmingCharacters(in: .whitespacesAndNewlines)
+			let item = text.isEmpty ? nil : captionLabel.map { SketchItem(argb: captionEdit.style.argb, shape: .label($0)) }
+			if let index = captionEdit.index, items.indices.contains(index) {
+				items.replaceSubrange(index...index, with: [item].compactMap { $0 })
+			} else if let item {
+				items.append(item)
+			}
+		}
+		return ImageDraft(
+			items: items, photo: state.photo?.pngData(), quarterTurns: state.quarterTurns, transform: state.transform,
+			adjust: state.adjust, shape: state.shape, look: state.look, band: state.band, argb: argb,
+			lineWidth: lineWidth, fill: fill, textSize: textSize, textBackground: textBackground, textAlignment: textAlignment
+		)
+	}
+
+	/// Opens a saved draft in an editor nothing has been done in yet. There is nothing to undo it to.
+	func open(_ draft: ImageDraft, photo: PhotoPixels?) {
+		guard state.isEmpty, undoStack.isEmpty else { return }
+		argb = draft.argb
+		lineWidth = draft.lineWidth
+		fill = draft.fill
+		textSize = draft.textSize
+		textBackground = draft.textBackground
+		textAlignment = draft.textAlignment
+		let previous = state
+		state = ImageComposeSnapshot(
+			items: draft.items, photo: photo, quarterTurns: draft.quarterTurns, transform: draft.transform,
+			adjust: draft.adjust, shape: draft.shape, look: draft.look, band: draft.band
+		)
+		changed(from: previous)
 	}
 
 	// MARK: Editing

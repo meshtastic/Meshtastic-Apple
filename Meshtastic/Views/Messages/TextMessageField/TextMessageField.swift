@@ -28,9 +28,17 @@ struct TextMessageField: View {
 			.fullScreenCover(isPresented: $showImageCompose) {
 				ImageComposeView(
 					maxBytes: ImageEncoder.maxBytes(direct: destination.isDirect, reply: replyMessageId != 0),
+					draftKey: imageDraftKey,
 					onSend: sendImage
 				)
 			}
+	}
+
+	/// Channel numbers are one radio's, so its number is part of a channel's key.
+	private var imageDraftKey: String {
+		destination.isDirect
+			? "user-\(destination.userNum)"
+			: "channel-\(accessoryManager.activeDeviceNum ?? 0)-\(destination.channelNum)"
 	}
 
 	private var onImage: (() -> Void)? {

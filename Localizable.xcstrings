@@ -10090,9 +10090,6 @@
     "Discard" : {
       "comment" : "Image composer: button"
     },
-    "Discard the image?" : {
-      "comment" : "Image composer: confirmation title"
-    },
     "Dithered" : {
       "comment" : "Image composer: look"
     },
@@ -14948,6 +14945,9 @@
           }
         }
       }
+    },
+    "Keep editing" : {
+      "comment" : "Image composer: closes the prompt and stays in the editor"
     },
     "Keep the app open and your phone near the radio." : {
       "comment" : "Firmware update screen message while firmware is transferred",
@@ -22656,6 +22656,12 @@
     "Saturation" : {
       "comment" : "Image composer: slider"
     },
+    "Save this image as a draft?" : {
+      "comment" : "Image composer: title when closing the editor with unsent work"
+    },
+    "Save draft" : {
+      "comment" : "Image composer: keeps the unfinished image for this conversation"
+    },
     "SCAN" : {
       "comment" : "Printed 50 × 70 connect badge header, the big word over TO CONNECT",
       "localizations" : {
@@ -25766,6 +25772,9 @@
           }
         }
       }
+    },
+    "The draft was not saved." : {
+      "comment" : "Image composer: alert after saving a draft fails"
     },
     "The firmware is back on, but the bootloader reports %@ instead of %@." : {
       "comment" : "Bluetooth bootloader update finished, but the bootloader reports another version; the reported version, then the expected one",
@@ -30565,9 +30574,6 @@
           }
         }
       }
-    },
-    "This removes the photo and everything drawn." : {
-      "comment" : "Image composer: confirmation message"
     },
     "Tilt down %lld°" : {
       "localizations" : {

@@ -9,13 +9,21 @@ import SwiftUI
 /// Makes an image small enough for one packet, showing what the receiver will get.
 struct ImageComposeView: View {
 	@State private var model: ImageComposeModel
-	@State private var isConfirmingDiscard = false
+	@State private var isConfirmingClose = false
+	@State private var hasSaveFailed = false
+	@State private var hasOpenedDraft = false
 	@Environment(\.dismiss) private var dismiss
+	@Environment(\.scenePhase) private var scenePhase
+	private let draftKey: String
+	private let drafts: ImageDraftStore
 	private let onSend: @MainActor (Data) async throws -> Void
 
-	/// The editor closes when `onSend` returns, and stays open with the image when it throws.
-	init(maxBytes: Int, onSend: @escaping @MainActor (Data) async throws -> Void) {
+	/// The editor closes when `onSend` returns, and stays open with the image when it throws. It opens with
+	/// the draft kept under `draftKey`, if there is one.
+	init(maxBytes: Int, draftKey: String, drafts: ImageDraftStore = .shared, onSend: @escaping @MainActor (Data) async throws -> Void) {
 		_model = State(initialValue: ImageComposeModel(maxBytes: maxBytes))
+		self.draftKey = draftKey
+		self.drafts = drafts
 		self.onSend = onSend
 	}
 
@@ -30,12 +38,6 @@ struct ImageComposeView: View {
 				#endif
 				.toolbar { toolbar }
 		}
-		.alert("Discard the image?", isPresented: $isConfirmingDiscard) {
-			Button("Discard", role: .destructive) { dismiss() }
-			Button("Cancel", role: .cancel) {}
-		} message: {
-			Text("This removes the photo and everything drawn.")
-		}
 		.background {
 			// On a view of its own, so that it does not displace the other alerts.
 			Color.clear
@@ -43,7 +45,43 @@ struct ImageComposeView: View {
 					Button("OK", role: .cancel) {}
 				}
 		}
+		.background {
+			Color.clear
+				.alert("The draft was not saved.", isPresented: $hasSaveFailed) {
+					Button("OK", role: .cancel) {}
+				}
+		}
+		.task { openDraft() }
+		.onChange(of: scenePhase) { _, phase in
+			// Before the draft is open, an empty editor would delete it.
+			if phase == .background && hasOpenedDraft {
+				try? saveDraft()
+			}
+		}
 		.onDisappear { model.stopEncoding() }
+	}
+
+	private func openDraft() {
+		guard !hasOpenedDraft else { return }
+		if let saved = drafts.load(draftKey) {
+			model.open(saved.draft, photo: saved.photo)
+		}
+		hasOpenedDraft = true
+	}
+
+	/// An image with nothing in it keeps no draft.
+	private func saveDraft() throws {
+		let draft = model.imageDraft
+		if draft.items.isEmpty && draft.photo == nil {
+			drafts.delete(draftKey)
+		} else {
+			try drafts.save(draft, for: draftKey)
+		}
+	}
+
+	private func close(deletingDraft: Bool) {
+		if deletingDraft { drafts.delete(draftKey) }
+		dismiss()
 	}
 
 	@ToolbarContentBuilder
@@ -52,12 +90,24 @@ struct ImageComposeView: View {
 			icon("Close", symbol: "xmark") {
 				model.finishCaption()
 				if model.state.isEmpty {
-					dismiss()
+					close(deletingDraft: true)
 				} else {
-					isConfirmingDiscard = true
+					isConfirmingClose = true
 				}
 			}
 			.disabled(model.isSending)
+			.confirmationDialog("Save this image as a draft?", isPresented: $isConfirmingClose, titleVisibility: .visible) {
+				Button("Save draft") {
+					do {
+						try saveDraft()
+						close(deletingDraft: false)
+					} catch {
+						hasSaveFailed = true
+					}
+				}
+				Button("Discard", role: .destructive) { close(deletingDraft: true) }
+				Button("Keep editing", role: .cancel) {}
+			}
 		}
 		ToolbarItemGroup(placement: .primaryAction) {
 			icon("Undo", symbol: "arrow.uturn.backward") { model.undo() }
@@ -76,7 +126,7 @@ struct ImageComposeView: View {
 			} else {
 				Button("Send") {
 					Task {
-						if await model.send(using: onSend) { dismiss() }
+						if await model.send(using: onSend) { close(deletingDraft: true) }
 					}
 				}
 				.buttonStyle(.borderedProminent)
@@ -244,7 +294,7 @@ struct ImageComposeContent: View {
 }
 
 #Preview("Empty") {
-	ImageComposeView(maxBytes: 163) { _ in }
+	ImageComposeView(maxBytes: 163, draftKey: "preview") { _ in }
 }
 
 private struct ImageComposePreview: View {
