@@ -770,48 +770,23 @@ enum ModemPresets: Int, CaseIterable, Identifiable {
 			return 5
 		}
 	}
+	/// The lowest SNR, in dB, the preset's spreading factor can demodulate: -7.5 at SF7 and 2.5 lower
+	/// for each step up. Bandwidth doesn't change it. Spreading factors are firmware's
+	/// `modemPresetToParams` (`MeshRadio.h`).
 	func snrLimit() -> Float {
 		switch self {
-		case .longFast:
+		case .shortFast, .shortTurbo, .narrowFast, .tinyFast: // SF7
+			return -7.5
+		case .shortSlow, .narrowSlow, .tinySlow: // SF8
+			return -10
+		case .medFast, .mediumTurbo, .liteFast: // SF9
+			return -12.5
+		case .medSlow, .liteSlow: // SF10
+			return -15
+		case .longFast, .longModerate, .longTurbo: // SF11
 			return -17.5
-		case .longSlow:
-			// SF12 demodulation floor (~-20 dB). Matches Android's LONG_SLOW value.
+		case .longSlow: // SF12
 			return -20
-		case .longTurbo:
-			return -12.5
-		case .longModerate:
-			return -17.5
-		case .medSlow:
-			return -15
-		case .medFast:
-			return -12.5
-		case .shortSlow:
-			return -10
-		case .shortFast:
-			return -7.5
-		case .shortTurbo:
-			return -7.5
-		case .liteFast:
-			// Lite presets are 125kHz, comparable link-budget to LongFast / ShortSlow.
-			// Conservative middle-of-the-road SNR floor pending field data.
-			return -12.5
-		case .liteSlow:
-			return -15
-		case .narrowFast:
-			// 62.5kHz narrow presets — similar to shortSlow link budget.
-			return -10
-		case .narrowSlow:
-			return -12.5
-		case .tinyFast:
-			// 20kHz ham presets — narrowest bandwidth, best link budget.
-			return -12.5
-		case .tinySlow:
-			return -15
-		case .mediumTurbo:
-			// 500 kHz medium-range turbo; performs similarly to MEDIUM_FAST (-12.5),
-			// whose spreading factor it shares — the wider bandwidth does not change
-			// the (bandwidth-normalised) demodulation SNR floor.
-			return -12.5
 		}
 	}
 	func protoEnumValue() -> Config.LoRaConfig.ModemPreset {

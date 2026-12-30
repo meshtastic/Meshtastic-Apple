@@ -21,18 +21,23 @@ struct ModemPresetSnrLimitTests {
 		#expect(ModemPresets.longSlow.snrLimit() == -20)
 	}
 
-	// MARK: Table guards (representative presets, matching Android)
+	// MARK: Table guard
 
-	@Test("Representative preset SNR floors match the cross-platform table")
-	func representativeFloorsMatchTable() {
-		#expect(ModemPresets.longFast.snrLimit() == -17.5)
-		#expect(ModemPresets.longModerate.snrLimit() == -17.5)
-		#expect(ModemPresets.longTurbo.snrLimit() == -12.5)
-		#expect(ModemPresets.medSlow.snrLimit() == -15)
-		#expect(ModemPresets.medFast.snrLimit() == -12.5)
-		#expect(ModemPresets.shortSlow.snrLimit() == -10)
-		#expect(ModemPresets.shortFast.snrLimit() == -7.5)
-		#expect(ModemPresets.shortTurbo.snrLimit() == -7.5)
+	// Spreading factors from firmware's modemPresetToParams, limits from the Semtech datasheet; the same
+	// table as Android's LoraSignalIndicatorTest.
+	@Test("Every preset's SNR floor is its spreading factor's")
+	func everyFloorMatchesItsSpreadingFactor() {
+		let expected: [ModemPresets: Float] = [
+			.shortTurbo: -7.5, .shortFast: -7.5, .narrowFast: -7.5, .tinyFast: -7.5, // SF7
+			.shortSlow: -10, .narrowSlow: -10, .tinySlow: -10, // SF8
+			.medFast: -12.5, .mediumTurbo: -12.5, .liteFast: -12.5, // SF9
+			.medSlow: -15, .liteSlow: -15, // SF10
+			.longFast: -17.5, .longModerate: -17.5, .longTurbo: -17.5, // SF11
+			.longSlow: -20 // SF12
+		]
+		for preset in ModemPresets.allCases {
+			#expect(preset.snrLimit() == expected[preset], "\(preset)")
+		}
 	}
 
 	// MARK: Regression scenario from the issue
