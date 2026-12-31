@@ -287,6 +287,9 @@ extension MeshPackets {
 		let isLiveLora = packet.hasRxRssi && !packet.viaMqtt
 		
 		let num = Int64(packet.from)
+		if !isReplay && !isImplicitAck {
+			UdpBridgedNodes.record(num, transport: packet.transportMechanism)
+		}
 		var descriptor = FetchDescriptor<NodeInfoEntity>(
 			predicate: #Predicate<NodeInfoEntity> { $0.num == num }
 		)

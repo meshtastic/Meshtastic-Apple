@@ -430,10 +430,10 @@ extension NodeInfoEntity {
 		return (try? ctx.fetch(descriptor)) ?? []
 	}
 
-	/// The radio has not heard this node on its current LoRa settings. MQTT nodes are left out: they
-	/// never reach the radio over RF, so the radio can never report them heard.
+	/// The radio has not heard this node on its current LoRa settings. MQTT and UDP-bridged nodes are
+	/// left out because they reach the radio over another transport, not LoRa.
 	var isUnheardOnCurrentLora: Bool {
-		heardOnCurrentLora == false && !viaMqtt
+		heardOnCurrentLora == false && !viaMqtt && !UdpBridgedNodes.contains(num)
 	}
 
 	var isOnline: Bool {

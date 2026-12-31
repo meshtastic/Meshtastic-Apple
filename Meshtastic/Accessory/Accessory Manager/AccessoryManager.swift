@@ -680,6 +680,7 @@ class AccessoryManager: ObservableObject, MqttClientProxyManagerDelegate {
 
 		nodeDatabaseSaveGeneration += 1
 		nodeDatabaseSavedAt = nil
+		UdpBridgedNodes.removeAll()
 
 		Logger.transport.debug("[AccessoryManager] received disconnect request")
 

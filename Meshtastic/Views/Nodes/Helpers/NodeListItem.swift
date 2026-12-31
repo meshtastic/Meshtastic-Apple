@@ -33,11 +33,13 @@ struct NodeListRowRefreshGate {
 /// fault.
 /// What a node row watches to rebuild its snapshot: the last-heard time, the radio's answer on
 /// whether it heard the node on the current LoRa settings, which can change without a new packet,
-/// the stored AQI, which is written a little after the packet that changes it, and the status
-/// message, which a save or a broadcast changes without touching the last-heard time.
+/// the session-only UDP bridge state, the stored AQI, which is written a little after the packet
+/// that changes it, and the status message, which a save or a broadcast changes without touching
+/// the last-heard time.
 struct NodeRowRefreshKey: Equatable {
 	let lastHeard: Date?
 	let heardOnCurrentLora: Bool?
+	let viaUdpBridge: Bool
 	let airQualityAQI: Int32?
 	let airQualityAQIExpiry: Date?
 	let statusMessage: String?
@@ -45,6 +47,7 @@ struct NodeRowRefreshKey: Equatable {
 	@MainActor init(_ node: NodeInfoEntity) {
 		lastHeard = node.lastHeard
 		heardOnCurrentLora = node.heardOnCurrentLora
+		viaUdpBridge = UdpBridgedNodes.contains(node.num)
 		airQualityAQI = node.airQualityAQI
 		airQualityAQIExpiry = node.airQualityAQIExpiry
 		statusMessage = node.statusMessageDisplay

@@ -118,6 +118,36 @@ struct UnheardOnCurrentLoraTests {
 		#expect(fetchNode(num)?.heardOnCurrentLora == true)
 	}
 
+	@Test @MainActor func udpBridgeNodesStayExemptUntilALiveLoRaPacket() async {
+		let mp = MeshPackets(modelContainer: sharedModelContainer)
+		let num: Int64 = 0x00E0_0205
+		_ = await mp.nodeInfoPacket(nodeInfo: nodeInfo(num: UInt32(num), heard: false), channel: 0,
+									reportsHeardOnCurrentLora: true)
+
+		var udp = MeshPacket()
+		udp.from = UInt32(num)
+		udp.rxTime = UInt32(Date().timeIntervalSince1970)
+		udp.transportMechanism = .transportMulticastUdp
+		await mp.updateAnyPacketFrom(packet: udp, activeDeviceNum: 1, reportsHeardOnCurrentLora: false)
+		await mp.flushDebouncedSaves()
+		#expect(UdpBridgedNodes.contains(num))
+		#expect(fetchNode(num)?.isUnheardOnCurrentLora == false)
+
+		var replayed = udp
+		replayed.transportMechanism = .transportLora
+		await mp.updateAnyPacketFrom(packet: replayed, activeDeviceNum: 1, reportsHeardOnCurrentLora: false)
+		await mp.flushDebouncedSaves()
+		#expect(fetchNode(num)?.isUnheardOnCurrentLora == false)
+
+		var liveLora = replayed
+		liveLora.rxRssi = 0
+		#expect(liveLora.hasRxRssi)
+		await mp.updateAnyPacketFrom(packet: liveLora, activeDeviceNum: 1, reportsHeardOnCurrentLora: false)
+		await mp.flushDebouncedSaves()
+		#expect(!UdpBridgedNodes.contains(num))
+		#expect(fetchNode(num)?.isUnheardOnCurrentLora == true)
+	}
+
 	// MARK: Row refresh
 
 	/// The row rebuilds its snapshot when this key changes. The radio's answer can change on
@@ -128,6 +158,14 @@ struct UnheardOnCurrentLoraTests {
 		node.heardOnCurrentLora = true
 		let before = NodeRowRefreshKey(node)
 		node.heardOnCurrentLora = false
+		#expect(NodeRowRefreshKey(node) != before)
+	}
+
+	@Test @MainActor func theRowRefreshKeyFollowsUdpBridgeState() {
+		let node = NodeInfoEntity()
+		node.num = 0x00E0_0206
+		let before = NodeRowRefreshKey(node)
+		UdpBridgedNodes.record(node.num, transport: .transportMulticastUdp)
 		#expect(NodeRowRefreshKey(node) != before)
 	}
 

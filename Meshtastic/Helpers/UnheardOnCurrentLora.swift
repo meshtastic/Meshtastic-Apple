@@ -6,6 +6,8 @@
 //
 
 import Foundation
+import MeshtasticProtobufs
+import os
 
 /// The marker for a node the radio has not heard on its current LoRa settings (meshtastic/design#146).
 ///
@@ -20,6 +22,30 @@ enum UnheardOnCurrentLora {
 	/// The full wording, for VoiceOver and the node detail screen.
 	static var label: String {
 		String(localized: "Not heard on your current LoRa settings", comment: "Marker for a node the radio has not heard on its current LoRa settings")
+	}
+}
+
+/// Nodes whose last live packet this session came over the UDP bridge. The radio only records hearing
+/// a node over LoRa, so these are not "not heard" any more than MQTT nodes are. Kept in memory only.
+enum UdpBridgedNodes {
+	private static let nums = OSAllocatedUnfairLock<Set<Int64>>(initialState: [])
+
+	static func contains(_ num: Int64) -> Bool {
+		nums.withLock { $0.contains(num) }
+	}
+
+	static func record(_ num: Int64, transport: MeshPacket.TransportMechanism) {
+		nums.withLock { nodes in
+			if transport == .transportMulticastUdp || transport == .transportUnicastUdp {
+				nodes.insert(num)
+			} else {
+				nodes.remove(num)
+			}
+		}
+	}
+
+	static func removeAll() {
+		nums.withLock { $0.removeAll() }
 	}
 }
 
