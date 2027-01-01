@@ -136,13 +136,18 @@ struct NiimbotProtocolTests {
 		#expect(image.width == 556 && image.height == 384)
 		let bitmap = try #require(LabelBitmap(readingOrientation: image, headDots: LabelPrinterModel.b1.headDots))
 		#expect(bitmap.width == 384 && bitmap.height == 556)
-		// Between the band and the strip, nothing within 2 mm of either die-cut end. Turned a
+		// No ink, black band and strip included, within 2 mm of either die-cut end or 1 mm of
+		// the label's long edges, so the white border is even however the label sits. Turned a
 		// quarter clockwise, the label's row y is head column 383 - y and its column x feed row x.
-		for x in 0..<bitmap.width where (40..<300).contains(x) {
-			for y in 0..<bitmap.height where bitmap.isInk(x: x, y: y) {
-				#expect(y >= 16 && y < 556 - 16)
+		var inkOutside = 0
+		for x in 0..<bitmap.width {
+			for y in 0..<bitmap.height where bitmap.isInk(x: x, y: y) && !((8..<376).contains(x) && (16..<540).contains(y)) {
+				inkOutside += 1
 			}
 		}
+		#expect(inkOutside == 0)
+		// The band is black inside it.
+		#expect(bitmap.isInk(x: 383 - 50, y: 20))
 		let inked = NiimbotImageEncoder.packets(for: bitmap).filter { $0.bytes[2] == 0x85 }
 		#expect(!inked.isEmpty)
 		#expect(inked.allSatisfy { $0.bytes[6] != 0 || $0.bytes[7] != 0 || $0.bytes[8] != 0 })
