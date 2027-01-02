@@ -253,6 +253,7 @@ targets:
         type: folder
       - path: "Localizable.xcstrings"
       - path: "Settings.bundle"
+      - path: "Meshtastic/PrivacyInfo.xcprivacy"
       # Must be compiled into Meshtastic.momd and land in the bundle: the Core Data ->
       # SwiftData migration loads it from Bundle.main at launch for anyone upgrading
       # (CoreDataMigrationService, called from Persistence). buildPhase: none left it in
