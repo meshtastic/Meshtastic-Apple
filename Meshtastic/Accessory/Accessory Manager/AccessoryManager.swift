@@ -1048,8 +1048,10 @@ class AccessoryManager: ObservableObject, MqttClientProxyManagerDelegate {
 			}
 			// All received packets get passed through updateAnyPacketFrom to update lastHeard, rxSnr, etc. (like firmware's NodeDB::updateFrom).
 			if let connectedNodeNum = self.activeDeviceNum {
+				// The session is read here, before suspending, so a disconnect that lands first wins.
 				await MeshPackets.shared.updateAnyPacketFrom(packet: packet, activeDeviceNum: connectedNodeNum,
-				                                             reportsHeardOnCurrentLora: reportsHeardOnCurrentLora)
+				                                             reportsHeardOnCurrentLora: reportsHeardOnCurrentLora,
+				                                             udpBridgeSession: UdpBridgedNodes.session)
 			} else {
 				Logger.mesh.error("🕸️ Unable to determine connectedNodeNum for updateAnyPacketFrom. Skipping.")
 			}

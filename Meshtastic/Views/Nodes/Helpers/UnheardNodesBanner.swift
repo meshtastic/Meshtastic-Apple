@@ -98,6 +98,10 @@ struct UnheardNodesBanner: View {
 		.onChange(of: scenePhase) { _, phase in
 			if phase == .active { refresh() }
 		}
+		// The UDP bridge set is not stored, so nothing above fires when a node joins or leaves it.
+		.onReceive(NotificationCenter.default.publisher(for: UdpBridgedNodes.didChange).receive(on: DispatchQueue.main)) { _ in
+			refresh()
+		}
 	}
 
 	/// One aggregate when most of the list is unheard; the rows carry the marker otherwise.

@@ -28,24 +28,46 @@ enum UnheardOnCurrentLora {
 /// Nodes whose last live packet this session came over the UDP bridge. The radio only records hearing
 /// a node over LoRa, so these are not "not heard" any more than MQTT nodes are. Kept in memory only.
 enum UdpBridgedNodes {
-	private static let nums = OSAllocatedUnfairLock<Set<Int64>>(initialState: [])
+	/// Posted when a node joins or leaves the set, so views that cache counts can refresh.
+	static let didChange = Notification.Name("UdpBridgedNodesDidChange")
 
-	static func contains(_ num: Int64) -> Bool {
-		nums.withLock { $0.contains(num) }
+	private struct State {
+		var nums: Set<Int64> = []
+		var session = 0
 	}
 
-	static func record(_ num: Int64, transport: MeshPacket.TransportMechanism) {
-		nums.withLock { nodes in
+	private static let state = OSAllocatedUnfairLock(initialState: State())
+
+	/// Changes each time the set is cleared on disconnect. A packet is recorded with the value read
+	/// when it arrived, so one still being processed during a disconnect is not carried into the
+	/// next connection.
+	static var session: Int {
+		state.withLock { $0.session }
+	}
+
+	static func contains(_ num: Int64) -> Bool {
+		state.withLock { $0.nums.contains(num) }
+	}
+
+	/// - Parameter session: the value of `session` when the packet arrived; nil records unconditionally.
+	static func record(_ num: Int64, transport: MeshPacket.TransportMechanism, session: Int? = nil) {
+		let changed = state.withLock { current -> Bool in
+			if let session, session != current.session { return false }
 			if transport == .transportMulticastUdp || transport == .transportUnicastUdp {
-				nodes.insert(num)
-			} else {
-				nodes.remove(num)
+				return current.nums.insert(num).inserted
 			}
+			return current.nums.remove(num) != nil
+		}
+		if changed {
+			NotificationCenter.default.post(name: didChange, object: nil, userInfo: ["num": num])
 		}
 	}
 
 	static func removeAll() {
-		nums.withLock { $0.removeAll() }
+		state.withLock { current in
+			current.nums.removeAll()
+			current.session += 1
+		}
 	}
 }
 

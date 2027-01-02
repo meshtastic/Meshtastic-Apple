@@ -6,6 +6,7 @@
 //
 import Foundation
 import MeshtasticProtobufs
+import os
 import SwiftData
 import Testing
 @testable import Meshtastic
@@ -146,6 +147,37 @@ struct UnheardOnCurrentLoraTests {
 		await mp.flushDebouncedSaves()
 		#expect(!UdpBridgedNodes.contains(num))
 		#expect(fetchNode(num)?.isUnheardOnCurrentLora == true)
+	}
+
+	/// A packet still being processed when the connection closes carries the old session, and is
+	/// not recorded against the next connection. A stale value stands in for the disconnect here,
+	/// because clearing the shared set would disturb tests running alongside.
+	@Test func aPacketFromAnEarlierSessionIsNotRecorded() {
+		let num: Int64 = 0x00E0_0207
+		UdpBridgedNodes.record(num, transport: .transportMulticastUdp, session: UdpBridgedNodes.session - 1)
+		#expect(!UdpBridgedNodes.contains(num))
+		UdpBridgedNodes.record(num, transport: .transportMulticastUdp, session: UdpBridgedNodes.session)
+		#expect(UdpBridgedNodes.contains(num))
+	}
+
+	/// The banner caches its counts and refreshes on this notification, so it is posted when a node
+	/// joins or leaves the set and not for a packet that changes nothing.
+	@Test func aChangeInUdpBridgeMembershipIsPosted() {
+		let num: Int64 = 0x00E0_0208
+		let posts = OSAllocatedUnfairLock(initialState: 0)
+		let observer = NotificationCenter.default.addObserver(forName: UdpBridgedNodes.didChange, object: nil, queue: nil) { note in
+			if note.userInfo?["num"] as? Int64 == num { posts.withLock { $0 += 1 } }
+		}
+		defer { NotificationCenter.default.removeObserver(observer) }
+
+		UdpBridgedNodes.record(num, transport: .transportUnicastUdp)
+		#expect(posts.withLock { $0 } == 1)
+		UdpBridgedNodes.record(num, transport: .transportUnicastUdp)
+		#expect(posts.withLock { $0 } == 1)
+		UdpBridgedNodes.record(num, transport: .transportLora)
+		#expect(posts.withLock { $0 } == 2)
+		UdpBridgedNodes.record(num, transport: .transportLora)
+		#expect(posts.withLock { $0 } == 2)
 	}
 
 	// MARK: Row refresh
