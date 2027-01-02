@@ -148,7 +148,10 @@ enum RouteDataPackageGenerator {
 			try fileManager.createDirectory(at: tempDir, withIntermediateDirectories: true)
 
 			try result.kml.write(to: tempDir.appendingPathComponent(kmlFileName), atomically: true, encoding: .utf8)
-			try manifest.write(to: tempDir.appendingPathComponent("manifest.xml"), atomically: true, encoding: .utf8)
+			// ATAK reads a package's manifest only from a MANIFEST folder.
+			let manifestDir = tempDir.appendingPathComponent("MANIFEST")
+			try fileManager.createDirectory(at: manifestDir, withIntermediateDirectories: true)
+			try manifest.write(to: manifestDir.appendingPathComponent("manifest.xml"), atomically: true, encoding: .utf8)
 
 			// Create zip using NSFileCoordinator (same pattern as TAKDataPackageGenerator)
 			var zipData: Data?
