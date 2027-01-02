@@ -29,7 +29,7 @@ enum UnheardOnCurrentLora {
 /// a node over LoRa, so these are not "not heard" any more than MQTT nodes are. Kept in memory only.
 enum UdpBridgedNodes {
 	/// Posted when a node joins or leaves the set, so views that cache counts can refresh.
-	static let didChange = Notification.Name("UdpBridgedNodesDidChange")
+	static let didChange = NSNotification.Name("UdpBridgedNodesDidChange")
 
 	private struct State {
 		var nums: Set<Int64> = []
