@@ -98,6 +98,10 @@ struct UnheardNodesBanner: View {
 		.onChange(of: scenePhase) { _, phase in
 			if phase == .active { refresh() }
 		}
+		// The UDP bridge set is not stored, so nothing above fires when a node joins or leaves it.
+		.onReceive(NotificationCenter.default.publisher(for: UdpBridgedNodes.didChange).receive(on: DispatchQueue.main)) { _ in
+			refresh()
+		}
 	}
 
 	/// One aggregate when most of the list is unheard; the rows carry the marker otherwise.
@@ -204,7 +208,8 @@ struct UnheardNodesBanner: View {
 	/// session (so absent nodes have been marked), and it gave no answer for this node. The radio
 	/// adds every node it hears, so it has not heard these on its current settings either.
 	private func isAppOnly(_ node: NodeInfoEntity) -> Bool {
-		accessoryManager.nodeDatabaseSavedAt != nil && node.heardOnCurrentLora == nil && !node.viaMqtt
+		accessoryManager.nodeDatabaseSavedAt != nil && node.heardOnCurrentLora == nil
+			&& !node.viaMqtt && !UdpBridgedNodes.contains(node.num)
 	}
 
 	private func isRemovable(_ node: NodeInfoEntity) -> Bool {
@@ -232,7 +237,9 @@ struct UnheardNodesBanner: View {
 			unheardNodes = []
 			return
 		}
-		radioNodeCount = candidates.filter { !$0.viaMqtt && $0.heardOnCurrentLora != nil }.count
+		radioNodeCount = candidates.filter {
+			!$0.viaMqtt && !UdpBridgedNodes.contains($0.num) && $0.heardOnCurrentLora != nil
+		}.count
 		reportedUnheardCount = candidates.filter(\.isUnheardOnCurrentLora).count
 		unheardNodes = candidates.filter(isRemovable)
 		UnheardOnCurrentLoraOffer.migrateCountDismissal(currentCount: unheardNodes.count, forNode: connectedNodeNum)

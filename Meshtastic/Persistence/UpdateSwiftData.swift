@@ -266,7 +266,7 @@ extension MeshPackets {
 		}
 	}
 	
-	func updateAnyPacketFrom (packet: MeshPacket, activeDeviceNum: Int64, reportsHeardOnCurrentLora: Bool = false) {
+	func updateAnyPacketFrom (packet: MeshPacket, activeDeviceNum: Int64, reportsHeardOnCurrentLora: Bool = false, udpBridgeSession: Int? = nil) {
 		// Update NodeInfoEntity for any packet received. This mirrors the firmware's NodeDB::updateFrom, which sniffs ALL received packets and updates the radio's nodeDB with packet.from's:
 		// - last_heard (from rxTime)
 		// - snr
@@ -287,6 +287,9 @@ extension MeshPackets {
 		let isLiveLora = packet.hasRxRssi && !packet.viaMqtt
 		
 		let num = Int64(packet.from)
+		if !isReplay && !isImplicitAck {
+			UdpBridgedNodes.record(num, transport: packet.transportMechanism, session: udpBridgeSession)
+		}
 		var descriptor = FetchDescriptor<NodeInfoEntity>(
 			predicate: #Predicate<NodeInfoEntity> { $0.num == num }
 		)

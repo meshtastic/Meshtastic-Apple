@@ -6,6 +6,8 @@
 //
 
 import Foundation
+import MeshtasticProtobufs
+import os
 
 /// The marker for a node the radio has not heard on its current LoRa settings (meshtastic/design#146).
 ///
@@ -20,6 +22,52 @@ enum UnheardOnCurrentLora {
 	/// The full wording, for VoiceOver and the node detail screen.
 	static var label: String {
 		String(localized: "Not heard on your current LoRa settings", comment: "Marker for a node the radio has not heard on its current LoRa settings")
+	}
+}
+
+/// Nodes whose last live packet this session came over the UDP bridge. The radio only records hearing
+/// a node over LoRa, so these are not "not heard" any more than MQTT nodes are. Kept in memory only.
+enum UdpBridgedNodes {
+	/// Posted when a node joins or leaves the set, so views that cache counts can refresh.
+	static let didChange = NSNotification.Name("UdpBridgedNodesDidChange")
+
+	private struct State {
+		var nums: Set<Int64> = []
+		var session = 0
+	}
+
+	private static let state = OSAllocatedUnfairLock(initialState: State())
+
+	/// Changes each time the set is cleared on disconnect. A packet is recorded with the value read
+	/// when it arrived, so one still being processed during a disconnect is not carried into the
+	/// next connection.
+	static var session: Int {
+		state.withLock { $0.session }
+	}
+
+	static func contains(_ num: Int64) -> Bool {
+		state.withLock { $0.nums.contains(num) }
+	}
+
+	/// - Parameter session: the value of `session` when the packet arrived; nil records unconditionally.
+	static func record(_ num: Int64, transport: MeshPacket.TransportMechanism, session: Int? = nil) {
+		let changed = state.withLock { current -> Bool in
+			if let session, session != current.session { return false }
+			if transport == .transportMulticastUdp || transport == .transportUnicastUdp {
+				return current.nums.insert(num).inserted
+			}
+			return current.nums.remove(num) != nil
+		}
+		if changed {
+			NotificationCenter.default.post(name: didChange, object: nil, userInfo: ["num": num])
+		}
+	}
+
+	static func removeAll() {
+		state.withLock { current in
+			current.nums.removeAll()
+			current.session += 1
+		}
 	}
 }
 
